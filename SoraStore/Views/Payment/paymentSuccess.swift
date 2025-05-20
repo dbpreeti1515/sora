@@ -3,9 +3,13 @@ import SwiftUI
 struct PaymentSuccessView: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
-    
+
+    @State private var navigateToChangeAccount = false
     var body: some View {
+        NavigationView{
             ScrollView {
+                
+
                 VStack {
                     ZStack {
                         // Background image
@@ -73,19 +77,34 @@ struct PaymentSuccessView: View {
                             .frame(maxWidth: .infinity, alignment: .leading) // Align order details to the left
                             
                             ReusableButton(label: "Continue", action: {
+
+                                navigateToChangeAccount = true
+
                                 // Your continue action logic here
                                 print("Continue Button Pressed")
                             })
                             Spacer()
                         }
+
+                        .background(
+                            NavigationLink(destination: welcome(), isActive: $navigateToChangeAccount) {
+                                EmptyView()
+                            }
+                                .hidden()
+                        )
+
                         .padding(.horizontal, 16) // Add padding to the inner content
                         
                     }
                 }
+
+               
             }
+        }
         
         
-        
+        .navigationBarHidden(true)
+
         .ignoresSafeArea(.all)
     }
 }
@@ -153,7 +172,10 @@ struct ReusableButton: View {
                     maxHeight: height
                 )
                 .padding()
-                .background(color ?? AppColors.primary) // Use passed color or default
+
+                .background(color ?? AppColors.primary
+                ) // Use passed color or default
+
                 .cornerRadius(20)
                 .padding(.top, 10)
         }
