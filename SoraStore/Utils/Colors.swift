@@ -1,0 +1,32 @@
+import SwiftUI
+
+// Define your color palette in one place for easy reuse across your app
+struct AppColors {
+    // Primary color
+    static let primary = Color(#colorLiteral(red: 0.541, green: 0.298, blue: 0.243, alpha: 1)) // #8A4C3D
+    static let primaryLight = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 26/255) // #8A4C3D1A
+    
+    // Secondary color (example gold)
+    static let secondary = Color(#colorLiteral(red: 0.902, green: 0.678, blue: 0.408, alpha: 1)) // #E5AD66
+    
+    // Background color (light gray)
+    static let background = Color(#colorLiteral(red: 0.973, green: 0.973, blue: 0.973, alpha: 1)) // #F7F7F7
+    
+    // Text color (dark gray)
+    static let text = Color(#colorLiteral(red: 0.192, green: 0.192, blue: 0.192, alpha: 1)) // #
+    static let categoryGold = Color(.sRGB, red: 250/255, green: 218/255, blue: 122/255, opacity: 1.0) // #FADA7A
+    static let categoryPurple = Color(.sRGB, red: 183/255, green: 177/255, blue: 242/255, opacity: 1.0) // #B7B1F2
+       static let categoryPink = Color(.sRGB, red: 253/255, green: 183/255, blue: 234/255, opacity: 1.0) // #FDB7EA
+       static let categoryGreen = Color(.sRGB, red: 208/255, green: 232/255, blue: 197/255, opacity: 1.0) // #D0E8C5
+       static let categoryLavender = Color(.sRGB, red: 229/255, green: 217/255, blue: 242/255, opacity: 1.0) // #E5D9F2
+    static let categoryYellow = Color(.sRGB, red: 255/255, green: 175/255, blue: 23/255, opacity: 1.0) // #FFAF17
+    static let successColour = Color(.sRGB, red: 7/255, green: 189/255, blue: 116/255, opacity: 1.0) // rgba(7, 189, 116, 1)
+    static let lightYelloColour = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 0.1)
+    static let lightgolden = Color(.sRGB,
+                                        red: 181 / 255,
+                                        green: 131 / 255,
+                                        blue: 83 / 255,
+                                        opacity: 1)
+
+
+}
