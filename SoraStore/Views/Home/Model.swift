@@ -7,6 +7,9 @@
 
 import SwiftUI
 
+let h = UIScreen.main.bounds.height
+let w = UIScreen.main.bounds.width
+
 // MARK: - Category Model
 struct Category: Identifiable {
     let id = UUID()
@@ -243,6 +246,88 @@ struct CategoryDetailItem: View {
         .padding(.horizontal, 5)
         .border(Color.gray.opacity(0.2), width: 1)
         .cornerRadius(5) // Ensure rounded corners for the container
+    }
+}
+
+
+struct FavoriteItem: View {
+    let product: Product
+    let addToCartAction: () -> Void
+    
+    var body: some View {
+        VStack {
+            // Container with background, shadow, and border
+            ZStack {
+                // Background Image (like the blue square in the image)
+                Image(product.backgroundImage)
+                    .resizable()
+                    .frame(width: 120, height: 120)
+                
+                // Like Button (Heart Icon) in the top-left corner
+                Button(action: {
+                    // Action to handle the like button click (e.g., add to favorites)
+                }) {
+                    Image(systemName: "heart.fill") // Heart icon
+                        .foregroundColor(AppColors.primary)
+                        .padding(6)
+                        .background(AppColors.primaryLight)
+                        .clipShape(Circle())
+                        .offset(x: -70, y: -70) // Position it in the top-left corner
+                }
+                
+                // Product Image (centered within the background)
+                Image(product.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 100, height: 150)
+            }
+            .padding(.horizontal,20)
+//            .background(Color.accentColor)
+            
+            // Product Name
+            HStack {
+                Text(product.name)
+                    .font(TextStyle.small14.font)
+                    .fontWeight(TextStyle.small14.weight)
+                    .foregroundColor(.black)
+                    .lineLimit(2)
+//                    .multilineTextAlignment(.leading) // Align the text to the left
+//                    .padding(.leading, 8)
+                Spacer()
+            }
+            .frame(width: w * 0.37, alignment: .leading)
+//            .background(Color.blue)
+            // Left-align the text container
+            
+            // Product Price (Left-aligned)
+            HStack {
+                           Text("KD \(product.price, specifier: "%.3f")")
+                               .font(TextStyle.SmallBold10.font)
+                               .foregroundColor(AppColors.primary)
+                           
+                           Spacer()
+                           
+                           Button(action: addToCartAction) {
+                               Image(systemName: "plus")
+                                   .resizable()
+                                   .scaledToFit()
+                                   .frame(width: 18, height: 18)
+                                   .foregroundColor(.white)
+                                   .padding(10)
+                                   .background(AppColors.primary)
+                                   .cornerRadius(15)
+                           }
+                           .frame(width: 30, height: 15)
+                       }
+//                       .frame(width: w * 0.44)
+            .padding(.horizontal)
+                   }
+        
+                .frame(width: w * 0.45, height: h * 0.33)
+                .background(Color.white)
+                .cornerRadius(35)
+                .shadow(color: Color.black.opacity(0.1), radius: 9, x: 1, y: 5)
+//                .border(Color.black.opacity(0.1))
     }
 }
 

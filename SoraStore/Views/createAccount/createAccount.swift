@@ -27,6 +27,8 @@ struct createAccount: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var showOTPVerification = false
 
+    @State private var navigateToLogin = false
+
     let optionList = [
         StateOptionItem(name: "Option 1"),
         StateOptionItem(name: "Option 2"),
@@ -35,7 +37,9 @@ struct createAccount: View {
     ]
 
     var body: some View {
-        
+
+        NavigationView{
+
             ZStack {
                 Image(ImageUtils.paymentSuccessImages.paymentBackground)
                     .resizable()
@@ -70,99 +74,114 @@ struct createAccount: View {
                     
                     //                    Spacer()
                     ScrollView {
-                    VStack{
-                        
-                        ProfileImageView(defaultImageName: ImageUtils.wellcomeImages.dummy, size: 130, image: inputImage) {
-                            showingImagePicker = true
-                            print("Image Picker Clicked")
-                        }
-                        CustomProfileTextField(
-                            icon: Image(ImageUtils.wellcomeImages.profileName),
-                            placeholder: "Leslie Alexander",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,10)
-                        CustomProfileTextField(
-                            icon: Image(ImageUtils.wellcomeImages.sms),
-                            placeholder: "lesliealexandar@mail.com",
-                            text: $email
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        CustomProfileTextField(
-                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                            placeholder: "Phone Number",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        CustomProfileTextField(
-                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                            placeholder: "Address 1",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        CustomProfileTextField(
-                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                            placeholder: "Address 2",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        CustomProfileTextField(
-                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                            placeholder: "Enter Zip Code",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        CustomProfileTextField(
-                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                            placeholder: "Enter City",
-                            text: $name
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        
-                        DropdownViewProfile(
-                            selectedOption: $selected,
-                            options: optionList ,
-                            label: "Select State",
-                            optionDisplay: { $0.name }  // example property
-//                            icon: Image(systemName: "list.bullet")
-                        )
-                        .padding(.horizontal,10)
-                        .padding(.top,5)
-                        
-                        TermsCheckboxView()
-                        
-                        ReusableButton(label: "Continue", action: {
-                            // Your continue action logic here
-                            showOTPVerification = true
-                            print("Login Button Pressed")
-                        },  height: h/25
-                        ) .padding(.horizontal)
-                        
-                            .sheet(isPresented: $showOTPVerification) {
-                                OTPVerificationView(phoneNumber: "(308) 555-0121")
-                                    .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
-                                    .presentationDragIndicator(.visible)
-                            }
 
-                        
+                        VStack{
+                            
+                            ProfileImageView(defaultImageName: ImageUtils.wellcomeImages.dummy, size: 130, image: inputImage) {
+                                showingImagePicker = true
+                                print("Image Picker Clicked")
+                            }
+                            CustomProfileTextField(
+                                icon: Image(ImageUtils.wellcomeImages.profileName),
+                                placeholder: "Leslie Alexander",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,10)
+                            CustomProfileTextField(
+                                icon: Image(ImageUtils.wellcomeImages.sms),
+                                placeholder: "lesliealexandar@mail.com",
+                                text: $email
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            CustomProfileTextField(
+                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                                placeholder: "Phone Number",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            CustomProfileTextField(
+                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                                placeholder: "Address 1",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            CustomProfileTextField(
+                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                                placeholder: "Address 2",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            CustomProfileTextField(
+                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                                placeholder: "Enter Zip Code",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            CustomProfileTextField(
+                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                                placeholder: "Enter City",
+                                text: $name
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            
+                            DropdownViewProfile(
+                                selectedOption: $selected,
+                                options: optionList ,
+                                label: "Select State",
+                                optionDisplay: { $0.name }  // example property
+                                //                            icon: Image(systemName: "list.bullet")
+                            )
+                            .padding(.horizontal,10)
+                            .padding(.top,5)
+                            
+                            TermsCheckboxView()
+                            
+                            ReusableButton(label: "Continue", action: {
+                                // Your continue action logic here
+                                showOTPVerification = true
+//                                print("Login Button Pressed")
+                            },  height: h/25
+                            ) .padding(.horizontal)
+                            
+                                .sheet(isPresented: $showOTPVerification) {
+                                    OTPVerificationView(
+                                        
+                                        phoneNumber: "(308) 555-0121")
+                                    {
+                                        showOTPVerification = false
+                                        navigateToLogin = true
+                                    }
+                                    
+                                        .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
+                                        .presentationDragIndicator(.visible)
+                                }
+                            
+                            
+                            Spacer()
+                            
+                        }
                         Spacer()
-                        
-                    }
-                        Spacer()
-                    .sheet(isPresented: $showingImagePicker) {
-                        ImagePicker(image: $inputImage)
+                            .sheet(isPresented: $showingImagePicker) {
+                                ImagePicker(image: $inputImage)
+                            }
                     }
                 }
+                .ignoresSafeArea(.all)
+                NavigationLink(destination: LoginScreen(), isActive: $navigateToLogin) {
+                               EmptyView()
+                           }
             }
-            .ignoresSafeArea(.all)
         }
+     
+        .navigationBarHidden(true)
+
     }
 }
 

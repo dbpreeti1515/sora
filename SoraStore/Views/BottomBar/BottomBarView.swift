@@ -44,7 +44,9 @@ struct BottomNavBar: View {
                     .padding(.top, -10)
 
                 // Favorites Tab
-                ContactDetailsView()
+
+                Favorite()
+
                 .tabItem {
                     Image(systemName: "heart.fill") // Icon for Favorites
                     Text("Favorites")
@@ -55,16 +57,18 @@ struct BottomNavBar: View {
                 .padding(.top, -10)
 
                 // Profile Tab
-                VStack {
-                    Text("Profile View")
-                }
+
+                userProfile()
+
                 .tabItem {
                     Image(systemName: "person.fill") // Icon for Profile
                     Text("Profile")
                 }
                 .tag(3)
                 .padding(.top, 5)
-                .background(selectedTab == 3 ? Color.brown : Color.clear)
+
+//                .background(selectedTab == 3 ? Color.brown : Color.clear)
+
                 .cornerRadius(10)
                 .padding(.top, -10)
             }

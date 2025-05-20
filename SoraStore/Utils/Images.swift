@@ -106,4 +106,23 @@ struct ImageUtils {
         static let sms = "sms"
         static let phone = "phone"
     }
+
+    struct LoginScreen{
+        
+        static let loginScreen = "loginScreen"
+    }
+    struct ProfileScreen{
+        
+        static let pensil = "pencil"
+        static let myorder = "myorders"
+        static let myaddress = "myaddress"
+        static let notification = "notification"
+        static let language = "language"
+        static let country = "country"
+        static let tc = "t&c"
+        static let privacypolicy = "privacypolicy"
+        static let faq = "faq"
+        static let contactus = "contactus"
+    }
+
 }
