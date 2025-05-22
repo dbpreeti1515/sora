@@ -122,7 +122,7 @@ struct TextStyle {
         static let lineHeight: CGFloat = 20 // Line height in pixels (Cap height)
         static let letterSpacing: CGFloat = 0 // No letter spacing
     }
-
+    
     struct Medium14 {
         static let font = Font.custom("Montserrat", size: 14) // Montserrat font with 14px size
         static let color = AppColors.primary // Primary color for the text
@@ -130,8 +130,8 @@ struct TextStyle {
         static let lineHeight: CGFloat = 18 // Line height in pixels
         static let letterSpacing: CGFloat = 0 // No letter spacing
     }
-
-
+    
+    
     struct MediumBobble {
         static let font = Font.custom("BubbleBobble", size: 24) // Montserrat font with 14px size
         static let color = Color.black // Primary color for the text
@@ -155,5 +155,5 @@ struct TextStyle {
         static let letterSpacing: CGFloat = 0 // No letter spacing
         static let textAlign: TextAlignment = .center // Center text alignment
     }
-
+    
 }
