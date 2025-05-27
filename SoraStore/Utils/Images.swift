@@ -130,4 +130,11 @@ struct ImageUtils {
         static let English_flag = "Country_flag_english"
         static let Kwuait_flag = " Country_flag_kuwait"
     }
+    struct Notificationscreen {
+        static let welc = "welc"
+        static let cnfrm = "cnfrm"
+        static let saving = "saving"
+        static let deleiverd = "deleiverd"
+    }
+
 }

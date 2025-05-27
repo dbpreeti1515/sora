@@ -277,6 +277,7 @@ struct SelectLanguageView: View {
         .background(Color.white)
         .cornerRadius(25)
         .padding()
+
     }
 }
 
@@ -374,3 +375,4 @@ struct DottedDivider: View {
 {
     userProfile()
 }
+
