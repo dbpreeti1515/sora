@@ -125,4 +125,9 @@ struct ImageUtils {
         static let contactus = "contactus"
     }
 
+    
+    struct CountryFlag{
+        static let English_flag = "Country_flag_english"
+        static let Kwuait_flag = " Country_flag_kuwait"
+    }
 }

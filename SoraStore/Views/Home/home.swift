@@ -96,7 +96,6 @@ struct HomeView: View {
 //                                            .background(Color.black)
                                             .clipShape(Rectangle())
                                         
-                                        
                                         HStack(spacing: 0) {
                                             // Left part: Text and Button (60% width)
                                             VStack(alignment: .leading, spacing: 10) {
