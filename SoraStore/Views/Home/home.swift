@@ -67,6 +67,7 @@ struct HomeView: View {
     let w = UIScreen.main.bounds.width
     var body: some View {
         GeometryReader { geometry in
+
             NavigationView{
                 ScrollView {
                     
@@ -130,6 +131,7 @@ struct HomeView: View {
                                                             .padding(.vertical, 8)
                                                             .background(Color.black) // Button color
                                                             .cornerRadius(35)
+
                                                     }
                                                     .padding(.top, 5)
                                                     .padding(.leading , geometry.size.width * 0.05)

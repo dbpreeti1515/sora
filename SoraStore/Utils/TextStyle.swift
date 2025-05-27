@@ -13,7 +13,7 @@ struct TextStyle {
         static let color = AppColors.primary
         static let weight: Font.Weight = .regular
     }
-    struct black25 {
+    struct black25 {				            		
         static let font = Font.custom("Montserrat-Regular", size: 20)
         static let color = AppColors.primary
         static let weight: Font.Weight = .regular
@@ -122,7 +122,14 @@ struct TextStyle {
         static let lineHeight: CGFloat = 20 // Line height in pixels (Cap height)
         static let letterSpacing: CGFloat = 0 // No letter spacing
     }
-
+    struct Medium24Bold {
+        static let font = Font.custom("Montserrat", size: 24) // Montserrat font with 24px size
+        static let color = AppColors.primary // Black color for the text
+        static let weight: Font.Weight = .bold // 700 weight for the font
+        static let lineHeight: CGFloat = 20 // Line height in pixels (Cap height)
+        static let letterSpacing: CGFloat = 0 // No letter spacing
+    }
+    
     struct Medium14 {
         static let font = Font.custom("Montserrat", size: 14) // Montserrat font with 14px size
         static let color = AppColors.primary // Primary color for the text
@@ -130,8 +137,8 @@ struct TextStyle {
         static let lineHeight: CGFloat = 18 // Line height in pixels
         static let letterSpacing: CGFloat = 0 // No letter spacing
     }
-
-
+    
+    
     struct MediumBobble {
         static let font = Font.custom("BubbleBobble", size: 24) // Montserrat font with 14px size
         static let color = Color.black // Primary color for the text
@@ -155,5 +162,5 @@ struct TextStyle {
         static let letterSpacing: CGFloat = 0 // No letter spacing
         static let textAlign: TextAlignment = .center // Center text alignment
     }
-
+    
 }

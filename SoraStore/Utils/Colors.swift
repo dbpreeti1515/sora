@@ -11,7 +11,12 @@ struct AppColors {
     
     // Background color (light gray)
     static let background = Color(#colorLiteral(red: 0.973, green: 0.973, blue: 0.973, alpha: 1)) // #F7F7F7
-    
+
+    // New color #F75555
+    static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
+    static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
+
+
     // Text color (dark gray)
     static let text = Color(#colorLiteral(red: 0.192, green: 0.192, blue: 0.192, alpha: 1)) // #
     static let categoryGold = Color(.sRGB, red: 250/255, green: 218/255, blue: 122/255, opacity: 1.0) // #FADA7A
