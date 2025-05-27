@@ -124,5 +124,11 @@ struct ImageUtils {
         static let faq = "faq"
         static let contactus = "contactus"
     }
+    struct Notificationscreen {
+        static let welc = "welc"
+        static let cnfrm = "cnfrm"
+        static let saving = "saving"
+        static let deleiverd = "deleiverd"
+    }
 
 }

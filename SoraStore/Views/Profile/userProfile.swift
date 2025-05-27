@@ -6,6 +6,8 @@ struct userProfile: View {
     
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
+    @State private var notificationsPage = false
+    
     
     var body: some View {
         ScrollView{
@@ -20,6 +22,7 @@ struct userProfile: View {
                     
                     Button(action: {
                         // Notification bell action
+                        notificationsPage = true
                     }) {
                         Image(systemName: "bell")
                             .resizable()
@@ -27,7 +30,13 @@ struct userProfile: View {
                             .frame(width: w * 0.07, height: h * 0.04)
                             .foregroundColor(.black)
                             .padding(13)
-                            .background(AppColors.primaryLight)
+                            .background(
+                                NavigationLink(destination: notificationView(), isActive: $notificationsPage) {
+                                    EmptyView()
+                                }
+                                    .hidden()
+                            )
+//                            .background(AppColors.primaryLight)
                             .clipShape(Circle())
                     }
                 }

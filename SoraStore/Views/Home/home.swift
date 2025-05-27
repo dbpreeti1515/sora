@@ -6,7 +6,7 @@ struct Banner {
     let subtitle: String
     let buttonText: String
     let imageName: String
-//    let ProductimageName: String
+    //    let ProductimageName: String
     let buttonActionURL: String
 }
 
@@ -17,24 +17,24 @@ class BannerViewModel: ObservableObject {
                subtitle: "Limited Time Sale! Get up to 30% off on selected items.",
                buttonText: "Explore Now",
                imageName: ImageUtils.HomeViewImages.card1,
-//               ProductimageName: ImageUtils.HomeViewImages.child, // Your product image name here
+               //               ProductimageName: ImageUtils.HomeViewImages.child, // Your product image name here
                buttonActionURL: "https://www.example.com"),
         
         Banner(title: "Effortless Style, Timeless Elegance",
                subtitle: "Limited Time Sale! Get up to 30% off on selected items.",
-                      buttonText: "Explore Now",
+               buttonText: "Explore Now",
                imageName: ImageUtils.HomeViewImages.card2,
-//               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-                      buttonActionURL: "https://www.example.com"),
+               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
+               buttonActionURL: "https://www.example.com"),
         
         Banner(title: "Amazing Deals on Shoes",
-                      subtitle: "Get up to 40% off on your favorite footwear.",
-                      buttonText: "Explore Now",
+               subtitle: "Get up to 40% off on your favorite footwear.",
+               buttonText: "Explore Now",
                imageName: ImageUtils.HomeViewImages.card3,
-//               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-                      buttonActionURL: "https://www.example.com")
+               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
+               buttonActionURL: "https://www.example.com")
         
-           
+        
     ]
     
 }
@@ -44,16 +44,16 @@ class CaroselViewModel: ObservableObject {
                subtitle: "Up to 30% Off",
                buttonText: "Explore Now",
                imageName: ImageUtils.HomeViewImages.card3,
-//               ProductimageName: ImageUtils.HomeViewImages.bannerToy, // Your product image name here
+               //               ProductimageName: ImageUtils.HomeViewImages.bannerToy, // Your product image name here
                buttonActionURL: "https://www.example.com"),
         
-//        Banner(title: "Amazing Deals ",
-//                      subtitle: "Get up to 40% off",
-//                      buttonText: "Shop Now",
-//                      imageName: ImageUtils.HomeViewImages.banner,
-//               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-//                      buttonActionURL: "https://www.example.com")
-           
+        //        Banner(title: "Amazing Deals ",
+        //                      subtitle: "Get up to 40% off",
+        //                      buttonText: "Shop Now",
+        //                      imageName: ImageUtils.HomeViewImages.banner,
+        //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
+        //                      buttonActionURL: "https://www.example.com")
+        
     ]
     
 }
@@ -67,153 +67,155 @@ struct HomeView: View {
     let w = UIScreen.main.bounds.width
     var body: some View {
         GeometryReader { geometry in
-            ScrollView {
-                
-                VStack(spacing: 0) {
-                    CustomAppBar(
-                        logoImage: "AppLogo", // Replace with your logo image name
-                        notificationAction: {
-                            // Action when the bell icon is clicked
-                            print("Notification clicked")
-                        },
-                        searchAction: {
-                            // Action when the search icon is clicked
-                            print("Search clicked")
-                        }
-                    ).padding(10)
-                    GeometryReader { geometry in
-                        TabView {
-                            // Loop through the banners
-                            ForEach(viewModel.banners, id: \.imageName) { banner in
-                                GeometryReader { geometry in
-                                    ZStack {
-                                        // Background image (main banner image)
-                                        Image(banner.imageName) // Your image name here
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
-                                            .cornerRadius(10)
-//                                            .background(Color.black)
-                                            .clipShape(Rectangle())
-                                        
-                                        
-                                        HStack(spacing: 0) {
-                                            // Left part: Text and Button (60% width)
-                                            VStack(alignment: .leading, spacing: 10) {
-                                                Text(banner.title)
-                                                    .font(TextStyle.Small12.font)
-                                                    .fontWeight(TextStyle.Small15.weight)
-                                                    .foregroundColor(Color.black)
-                                                    .padding(.trailing, geometry.size.height * 1 )
-                                                    .padding(.top, geometry.size.height * 0.15)
-                                                    .multilineTextAlignment(.leading)
-                                                    .padding(.leading , geometry.size.width * 0.05)
-                                                Text(banner.subtitle)
-                                                    .font(.system(size: 10))
-                                                    .foregroundColor(.black)
-                                                    .padding(.top, geometry.size.height * 0.0)
-                                                    .padding(.trailing, geometry.size.height * 1)
-                                                    .padding(.leading , geometry.size.width * 0.05)
-                                                
-                                                Button(action: {
-                                                    // Open the URL when the button is clicked
-                                                    if let url = URL(string: banner.buttonActionURL) {
-                                                        UIApplication.shared.open(url)
+            NavigationView{
+                ScrollView {
+                    
+                    VStack(spacing: 0) {
+                        CustomAppBar(
+                            logoImage: "AppLogo", // Replace with your logo image name
+                            notificationAction: {
+                                // Action when the bell icon is clicked
+                                print("Notification clicked")
+                            },
+                            searchAction: {
+                                // Action when the search icon is clicked
+                                print("Search clicked")
+                            }
+                            
+                        ).padding(10)
+                        GeometryReader { geometry in
+                            TabView {
+                                // Loop through the banners
+                                ForEach(viewModel.banners, id: \.imageName) { banner in
+                                    GeometryReader { geometry in
+                                        ZStack {
+                                            // Background image (main banner image)
+                                            Image(banner.imageName) // Your image name here
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
+                                                .cornerRadius(10)
+                                            //                                            .background(Color.black)
+                                                .clipShape(Rectangle())
+                                            
+                                            
+                                            HStack(spacing: 0) {
+                                                // Left part: Text and Button (60% width)
+                                                VStack(alignment: .leading, spacing: 10) {
+                                                    Text(banner.title)
+                                                        .font(TextStyle.Small12.font)
+                                                        .fontWeight(TextStyle.Small15.weight)
+                                                        .foregroundColor(Color.black)
+                                                        .padding(.trailing, geometry.size.height * 1 )
+                                                        .padding(.top, geometry.size.height * 0.15)
+                                                        .multilineTextAlignment(.leading)
+                                                        .padding(.leading , geometry.size.width * 0.05)
+                                                    Text(banner.subtitle)
+                                                        .font(.system(size: 10))
+                                                        .foregroundColor(.black)
+                                                        .padding(.top, geometry.size.height * 0.0)
+                                                        .padding(.trailing, geometry.size.height * 1)
+                                                        .padding(.leading , geometry.size.width * 0.05)
+                                                    
+                                                    Button(action: {
+                                                        // Open the URL when the button is clicked
+                                                        if let url = URL(string: banner.buttonActionURL) {
+                                                            UIApplication.shared.open(url)
+                                                        }
+                                                    }) {
+                                                        Text(banner.buttonText)
+                                                            .font(.system(size: 9, weight: .bold))
+                                                            .foregroundColor(.white)
+                                                            .padding(.horizontal, 15)
+                                                            .padding(.vertical, 8)
+                                                            .background(Color.black) // Button color
+                                                            .cornerRadius(35)
                                                     }
-                                                }) {
-                                                    Text(banner.buttonText)
-                                                        .font(.system(size: 9, weight: .bold))
-                                                        .foregroundColor(.white)
-                                                        .padding(.horizontal, 15)
-                                                        .padding(.vertical, 8)
-                                                        .background(Color.black) // Button color
-                                                        .cornerRadius(35)
+                                                    .padding(.top, 5)
+                                                    .padding(.leading , geometry.size.width * 0.05)
+                                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
+                                                    Spacer()
                                                 }
-                                                .padding(.top, 5)
-                                                .padding(.leading , geometry.size.width * 0.05)
-//                                                .padding(.trailing, geometry.size.height * 0.1)
-                                                Spacer()
+                                                
+                                                
+                                                
                                             }
+                                        }
+                                    }
+                                    .frame(height: geometry.size.height) // Set dynamic height for the entire banner
+                                    //                                .background(Color.red) // Set background color
+                                }
+                            }
+                        }
+                        .padding(5)
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: geometry.size.height * 0.25) // Adjust overall frame size of the TabView
+                        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
+                        
+                        
+                        
+                        // Home screen content
+                        
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 20)
+                            HStack {
+                                Text(TextUtils.HomeViewText.categories)
+                                    .font(TextStyle.Small18.font)
+                                    .foregroundColor(TextStyle.Small18.color)
                                 
-                                            
-                                            
+                                Spacer()
+                                
+                                Text(TextUtils.HomeViewText.seeAll)
+                                    .font(TextStyle.Small10.font)
+                                    .foregroundColor(TextStyle.Small10.color)
+                                    .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
+                                    .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
+                            }
+                            
+                            .padding(.horizontal, 15)
+                            Spacer(minLength: 20)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 16) {
+                                    ForEach(categories) { category in
+                                        // Pass the action closure to the CategoryItem
+                                        CategoryItem(category: category) {
+                                            // Perform a specific action when a category is tapped
+                                            print("\(category.name) tapped!")
+                                            // You can add more custom actions here
                                         }
                                     }
                                 }
-                                .frame(height: geometry.size.height) // Set dynamic height for the entire banner
-                                //                                .background(Color.red) // Set background color
+                                .padding(.horizontal, 15)
+                                .padding(.top, 10)
                             }
+                            Spacer(minLength: 30)
+                            HStack {
+                                Text(TextUtils.HomeViewText.newarrival)
+                                    .font(TextStyle.Small18.font)
+                                    .foregroundColor(TextStyle.Small18.color)
+                                
+                                Spacer()
+                                
+                                Text(TextUtils.HomeViewText.seeAll)
+                                    .font(TextStyle.Small10.font)
+                                    .foregroundColor(TextStyle.Small10.color)
+                                    .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
+                                    .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
+                            } .padding(.horizontal, 15)
+                            Spacer(minLength: 20)
                         }
-                    }
-                    .padding(5)
-                    .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                    .frame(height: geometry.size.height * 0.25) // Adjust overall frame size of the TabView
-                    .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-                    
-                    
-                    
-                    // Home screen content
-                    
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 20)
-                        HStack {
-                            Text(TextUtils.HomeViewText.categories)
-                                .font(TextStyle.Small18.font)
-                                .foregroundColor(TextStyle.Small18.color)
-                            
-                            Spacer()
-                            
-                            Text(TextUtils.HomeViewText.seeAll)
-                                .font(TextStyle.Small10.font)
-                                .foregroundColor(TextStyle.Small10.color)
-                                .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
-                                .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
-                        }
-                       
-                        .padding(.horizontal, 15)
-                        Spacer(minLength: 20)
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 16) {
-                                ForEach(categories) { category in
-                                    // Pass the action closure to the CategoryItem
-                                    CategoryItem(category: category) {
-                                        // Perform a specific action when a category is tapped
-                                        print("\(category.name) tapped!")
-                                        // You can add more custom actions here
+                            HStack(spacing: 15) {
+                                ForEach(products) { product in
+                                    NewArrivalItem(product: product) {
+                                        // Handle "Add to Cart" action here
+                                        print("\(product.name) added to cart")
                                     }
                                 }
                             }
                             .padding(.horizontal, 15)
-                            .padding(.top, 10)
+                            
                         }
-                        Spacer(minLength: 30)
-                        HStack {
-                            Text(TextUtils.HomeViewText.newarrival)
-                                .font(TextStyle.Small18.font)
-                                .foregroundColor(TextStyle.Small18.color)
-                            
-                            Spacer()
-                            
-                            Text(TextUtils.HomeViewText.seeAll)
-                                .font(TextStyle.Small10.font)
-                                .foregroundColor(TextStyle.Small10.color)
-                                .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
-                                .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
-                        } .padding(.horizontal, 15)
-                        Spacer(minLength: 20)
-                    }
-                    ScrollView(.horizontal, showsIndicators: false) {
-                                            HStack(spacing: 15) {
-                                                ForEach(products) { product in
-                                                    NewArrivalItem(product: product) {
-                                                        // Handle "Add to Cart" action here
-                                                        print("\(product.name) added to cart")
-                                                    }
-                                                }
-                                            }
-                                            .padding(.horizontal, 15)
-                                            
-                                        }
                         Spacer(minLength: 30)
                         
                         HStack {
@@ -303,11 +305,11 @@ struct HomeView: View {
                                         //                                       .padding(10)
                                         
                                         // Right part: Product image (30% width)
-//                                        Image(banner.ProductimageName)
-//                                            .resizable()
-//                                            .scaledToFit()
-//                                            .frame(width: geometry.size.width * 0.35, height: geometry.size.height * 0.90)
-//                                            .clipShape(Rectangle())
+                                        //                                        Image(banner.ProductimageName)
+                                        //                                            .resizable()
+                                        //                                            .scaledToFit()
+                                        //                                            .frame(width: geometry.size.width * 0.35, height: geometry.size.height * 0.90)
+                                        //                                            .clipShape(Rectangle())
                                     }
                                 }
                                 
@@ -477,13 +479,16 @@ struct HomeView: View {
                 }
             }
         }
-        
-        
-        // Preview for HomeView
-        struct HomeView_Previews: PreviewProvider {
-            static var previews: some View {
-                HomeView()
-            }
-        }
     }
+    
+    
+    // Preview for HomeView
+    struct HomeView_Previews: PreviewProvider {
+        static var previews: some View {
+            HomeView()
+        }
+//            .navigationBarHidden(true)
+    }
+//        .navigationBarHidden(true)
+}
 
