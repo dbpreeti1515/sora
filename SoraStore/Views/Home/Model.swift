@@ -21,7 +21,7 @@ struct Category: Identifiable {
 // MARK: - Dummy Data
 let categories: [Category] = [
     Category(name: "Toys & Plushies", iconName: ImageUtils.HomeViewImages.tedy, backgroundColor: AppColors.categoryGold),
-    Category(name: "Clothing", iconName: ImageUtils.HomeViewImages.cloth, backgroundColor: AppColors.categoryPurple),
+    Category(name: "Clothing Product", iconName: ImageUtils.HomeViewImages.cloth, backgroundColor: AppColors.categoryPurple),
     Category(name: "Baby Essentials", iconName: ImageUtils.HomeViewImages.shampoo, backgroundColor: AppColors.categoryPink),
     Category(name: "Cups & Mugs", iconName: ImageUtils.HomeViewImages.tea, backgroundColor: AppColors.categoryGreen),
     Category(name: "Accessories", iconName: ImageUtils.HomeViewImages.asesories, backgroundColor: AppColors.categoryLavender),
@@ -33,38 +33,43 @@ let categories: [Category] = [
 struct CategoryItem: View {
     let category: Category
     let action: () -> Void // Action closure
-
+    let w = UIScreen.main.bounds.width
     var body: some View {
+     
+        
         VStack(spacing: 0) {
             Button(action: {
                 action() // Execute the action when tapped
+                print(w * 0.152)
             }) {
                 ZStack {
                     // Circle with fixed height of 70px
                     Circle()
                         .fill(category.backgroundColor)
-                        .frame(width: 70, height: 70) // Fixed size for the circle
+                        .frame(width: w * 0.152, height: w * 0.152) // Fixed size for the circle
 
                     Image(category.iconName)
                         .resizable()
                         .scaledToFit()
-                        .foregroundColor(.black)
-                        .frame(width: 30, height: 30) // Fixed size for the icon
+                        .foregroundColor(.white)
+                        .frame(width: w * 0.08, height: w * 0.08) // Fixed size for the icon
                 }
             }
 
             // Text below the circle, with fixed height of 30px
-            Text(category.name)
-                .font(.system(size: 10, weight: .semibold))
-                .multilineTextAlignment(.center)
-                .foregroundColor(Color.black)
-                .frame(width: 70, height: 30)
+            MyMontserratText(
+                text: category.name,
+                fontSize: w * 0.025,
+                textAlign: .center
+            ).frame(maxWidth: .infinity,alignment: .center)
+                .foregroundColor(Color.secondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 5)
+                .padding(.top, 10)
         }
-        .frame(width: 70, height: 100)
+        .frame(width: w * 0.152, height: w * 0.26)
     }
+
 }
 struct Product: Identifiable {
     let id = UUID()
@@ -674,4 +679,28 @@ struct BrandItem: View {
         .border(Color.gray.opacity(0.2), width: 1)
         .cornerRadius(10)
     }
+}
+
+struct ContentViewRed: View {
+    var body: some View {
+        VStack {
+            Spacer()
+            Text("Main Content")
+        }
+        .background(Color.red)
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Spacer()
+                Text("Bottom Safe Area")
+                    .padding()
+                    .background(Color.gray)
+                    .foregroundColor(.white)
+                Spacer()
+            }
+        }
+    }
+}
+
+#Preview {
+    ContentViewRed()
 }

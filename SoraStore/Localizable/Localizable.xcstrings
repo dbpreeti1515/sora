@@ -1,0 +1,316 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    " and " : {
+
+    },
+    " Privacy Policy" : {
+
+    },
+    "-" : {
+
+    },
+    "(308) 555-0121" : {
+
+    },
+    "(308) 555-0121." : {
+
+    },
+    "%@" : {
+
+    },
+    "%@:" : {
+
+    },
+    "•" : {
+
+    },
+    "• %@" : {
+
+    },
+    "+" : {
+
+    },
+    "1" : {
+
+    },
+    "9am - 11pm Customer Service" : {
+
+    },
+    "Account" : {
+
+    },
+    "Account Details" : {
+
+    },
+    "Add Item" : {
+
+    },
+    "Add Rating & Review" : {
+
+    },
+    "Add to Cart" : {
+
+    },
+    "Amount Paid : KD 5.500" : {
+
+    },
+    "Apply" : {
+
+    },
+    "Back" : {
+
+    },
+    "Bottom Safe Area" : {
+
+    },
+    "Call us on phone 123456" : {
+
+    },
+    "Call us on WhatsApp 123456" : {
+
+    },
+    "cart" : {
+      "comment" : "Cart screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عربة التسوق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cart"
+          }
+        }
+      }
+    },
+    "Cart" : {
+
+    },
+    "categories" : {
+      "comment" : "Categories screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفئات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories"
+          }
+        }
+      }
+    },
+    "Categories" : {
+
+    },
+    "Code (Optional)" : {
+
+    },
+    "Congratulations! You’ve saved KD 4.500!" : {
+
+    },
+    "Contact Details" : {
+
+    },
+    "Contact us on mail abc@.com" : {
+
+    },
+    "Contact Us!" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Coupon Code" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delivery Charges" : {
+
+    },
+    "Discount (10%)" : {
+
+    },
+    "Favorite" : {
+
+    },
+    "favorites" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "Features" : {
+
+    },
+    "home" : {
+      "comment" : "Home screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصفحة الرئيسية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "I agree to the " : {
+
+    },
+    "Item at %@" : {
+
+    },
+    "KD %.2f" : {
+
+    },
+    "KD %.3f" : {
+
+    },
+    "KD 0.500" : {
+
+    },
+    "KD 3.500" : {
+
+    },
+    "KD 5.500" : {
+
+    },
+    "KD 12.000" : {
+
+    },
+    "KD 16.500" : {
+
+    },
+    "KD6.500" : {
+
+    },
+    "Leslie Alexander" : {
+
+    },
+    "Main Content" : {
+
+    },
+    "Need Help?" : {
+
+    },
+    "Notifications" : {
+
+    },
+    "Other Charges" : {
+
+    },
+    "Others" : {
+
+    },
+    "Phone number" : {
+
+    },
+    "Please enter the verification code sent to your mobile number " : {
+
+    },
+    "Price (3 Items)" : {
+
+    },
+    "Price:" : {
+
+    },
+    "Product Details" : {
+
+    },
+    "profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملف الشخصي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        }
+      }
+    },
+    "Profile" : {
+
+    },
+    "Qty - 02" : {
+
+    },
+    "Read More" : {
+
+    },
+    "Resend" : {
+
+    },
+    "Search for a country" : {
+
+    },
+    "Select an item" : {
+
+    },
+    "Show Less" : {
+
+    },
+    "Skip" : {
+
+    },
+    "Soft Plush Bear Toy" : {
+
+    },
+    "Submit" : {
+
+    },
+    "Terms & Conditions" : {
+
+    },
+    "Total Amount" : {
+
+    },
+    "Verification" : {
+
+    },
+    "Your country" : {
+
+    },
+    "Your order has been confirmed, and we're preparing it for shipment." : {
+
+    }
+  },
+  "version" : "1.0"
+}

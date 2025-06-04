@@ -21,7 +21,7 @@ struct MyMontserratText: View {
     var isItalic: Bool = false  // New flag for italic font
 
     var body: some View {
-        Text(text)
+        Text(LocalizedStringKey(text))
             .font(.custom(isItalic ? "Montserrat-Italic" : "Montserrat", size: fontSize))
             .fontWeight(fontWeight)
             .foregroundColor(color)

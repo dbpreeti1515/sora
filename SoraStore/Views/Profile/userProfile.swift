@@ -5,7 +5,7 @@ struct userProfile: View {
     let w = UIScreen.main.bounds.width
     @State private var showLanguageSheet = false
     @State private var showCountrySheet = false
-
+    @EnvironmentObject var languageManager: LanguageManager
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
     
@@ -117,23 +117,23 @@ struct userProfile: View {
                                        ProfileMenuItem(
                                            iconName: ImageUtils.ProfileScreen.language,
                                            title: "Languages",
-                                           trailingText: "English"
+                                           trailingText: languageManager.appLanguage == "ar" ? "Arbic" : "English"
                                        )
                                    }
                                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
 //                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.language, title: "Languages", trailingText: "English")
                                    .sheet(isPresented: $showLanguageSheet) {
-                                              SelectLanguageView()
-                                          }
+                                       SelectLanguageView()
+                                    }
                         
-                        DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
-                            .padding(.horizontal)
-                        Button(action:{
-                            showCountrySheet = true
-                        }){
-                    
-                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.country, title: "Country", trailingText: "Kuwait")
-                        }
+//                        DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
+//                            .padding(.horizontal)
+//                        Button(action:{
+//                            showCountrySheet = true
+//                        }){
+//                    
+//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.country, title: "Country", trailingText: "Kuwait")
+//                        }
                         
                         .sheet(isPresented: $showCountrySheet) {
                             SelectCountryView()
@@ -204,7 +204,29 @@ struct userProfile: View {
                 .background(Color.white)
                 .edgesIgnoringSafeArea(.bottom)
             }
-        }.navigationBarHidden(true)  // if you want to hide default nav bar
+            .navigationBarBackButtonHidden(true) // Hide the back button
+//            .navigationTitle("Profile")
+//            .toolbar {
+//                          ToolbarItem(placement: .navigationBarTrailing) {
+//                              NavigationLink(destination: notificationView()) {
+//                                  Image(systemName: "bell")
+//                                      .resizable()
+//                                      .scaledToFit()
+//                                      .frame(width: 50, height: 50)
+//                                      .foregroundColor(.black)
+//                                      .padding(13)
+//                                      .background(AppColors.primaryLight)
+//                                      .clipShape(Circle())
+//                              }
+//                          }
+//                      }
+            .navigationBarHidden(true)
+            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                        Color.clear
+                            .frame(height: 0)
+                            .background(Color.white)
+                    }
+        } // if you want to hide default nav bar
 
     }
 }
@@ -213,8 +235,9 @@ struct userProfile: View {
 struct SelectLanguageView: View {
     let h = UIScreen.main.bounds.height
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var languageManager: LanguageManager
     @State private var selectedLanguage: Language = .english
-    
+  
     private let w = UIScreen.main.bounds.width
     
     enum Language: String, CaseIterable, Identifiable {
@@ -231,6 +254,21 @@ struct SelectLanguageView: View {
                 return ImageUtils.CountryFlag.United_Arab_Emirates // Add this asset in your project
             }
         }
+        
+        var languageCode: String {
+            switch self {
+            case .english:
+                return "en" // Add this asset in your project
+            case .arabic:
+                return "ar" // Add this asset in your project
+            }
+        }
+        
+    }
+    
+    init() {
+        let current = LanguageManager().appLanguage
+        _selectedLanguage = State(initialValue: current == "ar" ? .arabic : .english)
     }
     
     var body: some View {
@@ -238,7 +276,7 @@ struct SelectLanguageView: View {
             // Header with title and close button
             HStack {
                 MyMontserratText(text: "Select Language",
-                                 fontSize: w*0.045,
+                                 fontSize: w * 0.045,
                                  color: AppColors.primary,fontWeight: .bold )
                 
                 Spacer()
@@ -295,11 +333,17 @@ struct SelectLanguageView: View {
             
             CustomButton(title: "Continue") {
                 print("Selected language: \(selectedLanguage.rawValue)")
+                if selectedLanguage == .english {
+                    languageManager.appLanguage = "en"
+                } else {
+                    languageManager.appLanguage = "ar"
+                }
                 dismiss()
             }
             
 
         }
+      
         .presentationDetents([.fraction(0.45)]) // iOS 16+ sheet height control
         .background(Color.white)
         .cornerRadius(25)
@@ -307,6 +351,37 @@ struct SelectLanguageView: View {
 
     }
 }
+
+
+class LanguageManager: ObservableObject {
+    @AppStorage("appLanguage") var appLanguage: String = "en" {
+        didSet {
+            Bundle.setLanguage(appLanguage)
+        }
+    }
+}
+
+
+
+extension Bundle {
+    private static var bundleKey: UInt8 = 0
+
+    static func setLanguage(_ language: String) {
+        guard let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+              let langBundle = Bundle(path: path) else { return }
+
+        objc_setAssociatedObject(Bundle.main, &bundleKey, langBundle, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        object_setClass(Bundle.main, PrivateBundle.self)
+    }
+
+    private class PrivateBundle: Bundle {
+        override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
+            let langBundle = objc_getAssociatedObject(self, &Bundle.PrivateBundle.bundleKey) as? Bundle ?? self
+            return langBundle.localizedString(forKey: key, value: value, table: tableName)
+        }
+    }
+}
+
 
 
 

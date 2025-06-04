@@ -9,7 +9,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var appState: AppState
-
+    @State private var selectedTab = 0
     var body: some View {
         switch appState.currentRoute {
         case .splash:
@@ -17,7 +17,7 @@ struct RootView: View {
         case .onboarding:
             OnboardingView()
         case .home:
-            BottomNavBar()
+            BottomNavBar(selectedTab: $selectedTab)
         }
     }
 }
