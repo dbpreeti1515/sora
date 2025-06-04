@@ -1,17 +1,17 @@
 
 import SwiftUI
 struct BottomNavBar: View {
-    @State private var selectedTab = 0
+    @Binding var selectedTab: Int
     
     private let w = UIScreen.main.bounds.width
     private let h = UIScreen.main.bounds.height
 
     let tabs = [
-        (selectedIcon: ImageUtils.BottomBarIcons.homeSelected, unselectedIcon: ImageUtils.BottomBarIcons.homeUnselected, title: "Home"),
-        (selectedIcon: ImageUtils.BottomBarIcons.categoriesSelected, unselectedIcon: ImageUtils.BottomBarIcons.categoriesUnselected, title: "Categories"),
-        (selectedIcon: ImageUtils.BottomBarIcons.cartSelected, unselectedIcon: ImageUtils.BottomBarIcons.cartUnselected, title: "Cart"),
-        (selectedIcon: ImageUtils.BottomBarIcons.favoritesSelected, unselectedIcon: ImageUtils.BottomBarIcons.favoritesUnselected, title: "Favorites"),
-        (selectedIcon: ImageUtils.BottomBarIcons.profileSelected, unselectedIcon: ImageUtils.BottomBarIcons.profileUnselected, title: "Profile"),
+        (selectedIcon: ImageUtils.BottomBarIcons.homeSelected, unselectedIcon: ImageUtils.BottomBarIcons.homeUnselected, title: "home"),
+        (selectedIcon: ImageUtils.BottomBarIcons.categoriesSelected, unselectedIcon: ImageUtils.BottomBarIcons.categoriesUnselected, title: "categories"),
+        (selectedIcon: ImageUtils.BottomBarIcons.cartSelected, unselectedIcon: ImageUtils.BottomBarIcons.cartUnselected, title: "cart"),
+        (selectedIcon: ImageUtils.BottomBarIcons.favoritesSelected, unselectedIcon: ImageUtils.BottomBarIcons.favoritesUnselected, title: "favorites"),
+        (selectedIcon: ImageUtils.BottomBarIcons.profileSelected, unselectedIcon: ImageUtils.BottomBarIcons.profileUnselected, title: "profile"),
     ]
 
     var body: some View {
@@ -41,11 +41,8 @@ struct BottomNavBar: View {
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: w * 0.05, height: w * 0.05)
                                 .foregroundColor(selectedTab == i ? .white : .gray)
-
                             if selectedTab == i {
-                                
-                                MyMontserratText(text:tabs[i].title,fontSize:w*0.035,color:.white,fontWeight:.bold)
-
+                                MyMontserratText(text:tabs[i].title  ,fontSize:w*0.035,color:.white,fontWeight:.bold)
                             }
                         }
                         .padding(.vertical, h * 0.012)
@@ -61,7 +58,7 @@ struct BottomNavBar: View {
             .frame(height: h * 0.1)
             .background(Color(UIColor.systemBackground).shadow(radius: 1))
         }
-        .edgesIgnoringSafeArea(.bottom)
+        .edgesIgnoringSafeArea([.bottom, .top])
         .animation(.easeInOut, value: selectedTab)
     }
 }
@@ -209,6 +206,7 @@ struct BottomNavBar: View {
 //    }
 //}
 
-#Preview {
-    BottomNavBar()
-}
+//#Preview {
+//  
+//    BottomNavBar(selectedTab: $0)
+//}

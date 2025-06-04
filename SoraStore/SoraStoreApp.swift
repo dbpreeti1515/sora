@@ -10,7 +10,8 @@ import SwiftData
 @main
 struct SoraStoreApp: App {
     @StateObject private var appState = AppState()  // 1. Add AppState instance
-
+    @StateObject var languageManager = LanguageManager()
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -28,6 +29,8 @@ struct SoraStoreApp: App {
         WindowGroup {
             RootView()                    // 2. Use RootView, not SplashView directly
                 .environmentObject(appState)  // 3. Inject AppState into environment
+                .environmentObject(languageManager)
+                .environment(\.layoutDirection, languageManager.appLanguage == "ar" ? .rightToLeft : .leftToRight)
         }
         .modelContainer(sharedModelContainer)
     }

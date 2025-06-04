@@ -16,7 +16,6 @@ struct CartView: View {
         NavigationView {
             GeometryReader { geometry in
                 List{
-                    
                     HStack {
                         Text("Cart")
                             .font(.largeTitle)
@@ -221,6 +220,11 @@ struct CartView: View {
                 } .listStyle(PlainListStyle())  // Remove default list styling
                     .scrollDisabled(false)
             }
+            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                        Color.clear
+                            .frame(height: 0)
+                            .background(Color.white)
+                    }
         }
         
     }

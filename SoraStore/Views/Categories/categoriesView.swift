@@ -16,6 +16,7 @@ struct CategoryView: View {
     
     var body: some View {
         NavigationView {
+          
             ScrollView {
                 Text("Categories")
                     .font(TextStyle.Small18.font)
@@ -71,8 +72,14 @@ struct CategoryView: View {
                     }
                 }
             }
-//            .navigationTitle("Categories")
-//            .frame(alignment: .center)
+            .background(ignoresSafeAreaEdges: .top)
+           // .navigationTitle("Categories")
+            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                        Color.clear
+                            .frame(height: 0)
+                            .background(Color.white)
+                    }
+            .frame(alignment: .center)
         }
     }
 }

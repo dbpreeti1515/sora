@@ -65,12 +65,15 @@ struct HomeView: View {
     @ObservedObject var caroselViewModel = CaroselViewModel() // Corrected initialization here
     let h = UIScreen.main.bounds.height
     let w = UIScreen.main.bounds.width
+    @State private var selectedTab = 1
+    @State private var isPushed = false
+  
     var body: some View {
         GeometryReader { geometry in
 
             NavigationView{
                 ScrollView {
-                    
+                 
                     VStack(spacing: 0) {
                         CustomAppBar(
                             logoImage: "AppLogo", // Replace with your logo image name
@@ -96,7 +99,7 @@ struct HomeView: View {
                                                 .scaledToFill()
                                                 .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
                                                 .cornerRadius(10)
-                                            //                                            .background(Color.black)
+                                            //  .background(Color.black)
                                                 .clipShape(Rectangle())
                                             
                                             
@@ -151,15 +154,14 @@ struct HomeView: View {
                         }
                         .padding(5)
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                        .frame(height: geometry.size.height * 0.25) // Adjust overall frame size of the TabView
+                        .frame(height: geometry.size.height * 0.26) // Adjust overall frame size of the TabView
                         .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-                        
                         
                         
                         // Home screen content
                         
-                        VStack(spacing: 0) {
-                            Spacer(minLength: 20)
+                        VStack(alignment: .leading) {
+                            //Spacer(minLength: 16)
                             HStack {
                                 Text(TextUtils.HomeViewText.categories)
                                     .font(TextStyle.Small18.font)
@@ -171,13 +173,18 @@ struct HomeView: View {
                                     .font(TextStyle.Small10.font)
                                     .foregroundColor(TextStyle.Small10.color)
                                     .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
-                                    .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
+                                    .kerning(TextStyle.Small10.letterSpacing)
+                                    .opacity(0.5)
+                                    .onTapGesture(count: 1, perform: {
+                                       // CategoryView()
+                                    })
+                                // letter spacing
                             }
                             
-                            .padding(.horizontal, 15)
-                            Spacer(minLength: 20)
+                            .padding(.horizontal, 16)
+                         
                             ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 16) {
+                                HStack(spacing: 20) {
                                     ForEach(categories) { category in
                                         // Pass the action closure to the CategoryItem
                                         CategoryItem(category: category) {
@@ -188,13 +195,14 @@ struct HomeView: View {
                                     }
                                 }
                                 .padding(.horizontal, 15)
-                                .padding(.top, 10)
                             }
+                            
                             Spacer(minLength: 30)
                             HStack {
                                 Text(TextUtils.HomeViewText.newarrival)
                                     .font(TextStyle.Small18.font)
                                     .foregroundColor(TextStyle.Small18.color)
+                                
                                 
                                 Spacer()
                                 
@@ -469,16 +477,19 @@ struct HomeView: View {
                         }
                         
                     }
-                    
-                    
-                    
-                    .navigationBarBackButtonHidden(true) // Hide the back button
-                    .navigationBarHidden(true)
-                    .background(Color.white)// Optionally hide the entire navigation bar if you don't want any default navigation UI
-                    .edgesIgnoringSafeArea(.all) // To ensure the app bar stays on top
-                    
-                    .background(Color.white)
+                  
                 }
+                .navigationBarBackButtonHidden(true) // Hide the back button
+                .navigationBarHidden(true)
+                .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                            Color.clear
+                                .frame(height: 0)
+                                .background(Color.white)
+                        }
+                
+                .background(Color.white)
+                
+                
             }
         }
     }
@@ -493,6 +504,8 @@ struct HomeView: View {
     }
 //        .navigationBarHidden(true)
 }
+
+
 
 #Preview {
     HomeView()
