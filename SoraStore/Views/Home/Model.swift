@@ -435,6 +435,9 @@ let towel: [Product] = [
     Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50,quantity: nil),
     Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00,quantity: nil)
 ]
+
+
+
 struct TowelItem: View {
     let towel: Product
     

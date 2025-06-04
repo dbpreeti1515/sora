@@ -24,7 +24,7 @@ struct BackButton: View {
                 .background(AppColors.primaryLight)
                 .clipShape(Circle())
         }
-        .padding()
+  
     }
 }
 
