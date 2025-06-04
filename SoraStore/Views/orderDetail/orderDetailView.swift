@@ -17,12 +17,10 @@ struct OrderDetailView: View {
     var body: some View {
         VStack {
             headerView
-                .padding(.horizontal, w * 0.04)
-                .padding(.top, h * 0.02)
-                .padding(.bottom, 10)
+               
             
             ScrollView {
-                VStack(spacing: 0) {
+                VStack() {
                     OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
                     OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
@@ -116,14 +114,9 @@ struct OrderDetailView: View {
             )
             
             HStack {
-                Button(action: { presentationMode.wrappedValue.dismiss() }) {
-                    Image(systemName: "arrow.left")
-                        .foregroundColor(.black)
-                        .font(.title3)
-                        .padding(w * 0.03)
-                        .background(Color.gray.opacity(0.15))
-                        .clipShape(Circle())
-                }
+                
+                
+                BackButton()
                 Spacer()
             }
         }

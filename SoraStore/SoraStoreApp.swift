@@ -4,12 +4,13 @@
 //
 //  Created by Krishnkant Arjariya on 21/04/25.
 //
-
 import SwiftUI
 import SwiftData
 
 @main
 struct SoraStoreApp: App {
+    @StateObject private var appState = AppState()  // 1. Add AppState instance
+
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -25,11 +26,38 @@ struct SoraStoreApp: App {
 
     var body: some Scene {
         WindowGroup {
-            
-            SplashView()
-//            ContentView()
-            
+            RootView()                    // 2. Use RootView, not SplashView directly
+                .environmentObject(appState)  // 3. Inject AppState into environment
         }
         .modelContainer(sharedModelContainer)
     }
 }
+
+//import SwiftUI
+//import SwiftData
+//
+//@main
+//struct SoraStoreApp: App {
+//    var sharedModelContainer: ModelContainer = {
+//        let schema = Schema([
+//            Item.self,
+//        ])
+//        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+//
+//        do {
+//            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+//        } catch {
+//            fatalError("Could not create ModelContainer: \(error)")
+//        }
+//    }()
+//
+//    var body: some Scene {
+//        WindowGroup {
+//            
+//            SplashView()
+////            ContentView()
+//            
+//        }
+//        .modelContainer(sharedModelContainer)
+//    }
+//}

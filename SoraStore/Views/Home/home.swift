@@ -494,3 +494,6 @@ struct HomeView: View {
 //        .navigationBarHidden(true)
 }
 
+#Preview {
+    HomeView()
+}

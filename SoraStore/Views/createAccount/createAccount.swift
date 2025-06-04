@@ -151,17 +151,11 @@ struct createAccount: View {
                             ) .padding(.horizontal)
                             
                                 .sheet(isPresented: $showOTPVerification) {
-                                    OTPVerificationView(
-                                        
-                                        phoneNumber: "(308) 555-0121")
-                                    {
-                                        showOTPVerification = false
-                                        navigateToLogin = true
-                                    }
-                                    
-                                        .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
-                                        .presentationDragIndicator(.visible)
-                                }
+                                           OTPVerificationView()
+                                               .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
+                                               .presentationDragIndicator(.visible)
+                                       }
+
                             
                             
                             Spacer()

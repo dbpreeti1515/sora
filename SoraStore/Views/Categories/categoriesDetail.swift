@@ -1,107 +1,464 @@
+
 import SwiftUI
 
 struct CategoryDetailView: View {
     var categoryName: String
     @State private var selectedTab = "All"
-    
+    @Environment(\.dismiss) var dismiss
+
     let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
-    let w = UIScreen.main.bounds.width
-    let h = UIScreen.main.bounds.height
+    let maxNavBarHeightFactor: CGFloat = 0.13  // Relative to screen height
+    let minNavBarHeightFactor: CGFloat = 0.065
+
+    // let products: [Product]
+
+    @State private var scrollOffset: CGFloat = 0
+    @State private var lastScrollOffset: CGFloat = 0
+
+    @Namespace private var teddyNamespace
+
     var body: some View {
-        ScrollView {
-            VStack{
-                VStack {
-                    // Top bar with category name and cart icon
-                    HStack {
-                        Button(action: {
-                            // Action for back button
-                        }) {
-                            Image(ImageUtils.ProductViewImage.leftArrow)
+        GeometryReader { geo in
+            let safeAreaTop = geo.safeAreaInsets.top
+            let maxNavBarHeight = geo.size.height * maxNavBarHeightFactor
+            let minNavBarHeight = geo.size.height * minNavBarHeightFactor
+
+            // Declare expandedExtraHeight here inside GeometryReader scope
+            let expandedExtraHeight = geo.size.width * 0.25 + geo.size.width * 0.025 * 2 + geo.size.height * 0.065
+
+            let rawHeight = maxNavBarHeight - scrollOffset
+            let clampedHeight = min(max(rawHeight, minNavBarHeight), maxNavBarHeight)
+            let navBarHeight = clampedHeight + safeAreaTop
+
+            VStack() {
+                VStack() {
+                    HStack(spacing: geo.size.width * 0.04) {
+                        Button(action: { dismiss() }) {
+                            Image(systemName: "arrow.left")
                                 .resizable()
-                                .frame(width: 30, height: 30)
+                                .scaledToFit()
+                                .frame(width: geo.size.width * 0.06, height: geo.size.width * 0.06)
                                 .foregroundColor(.black)
-                            //                        .padding(.top, 20)
+                                .padding(geo.size.width * 0.02)
+                                .background(Color.white.opacity(0.4))
+                                .clipShape(Circle())
                         }
-                        
+                        .padding(.leading, geo.size.width * 0.03)
+
                         Spacer()
-                        
-                        Text(categoryName)
-                            .font(.title)
-                            .bold()
-                            .foregroundColor(.black)
-                        
+
+                        HStack(spacing: geo.size.width * 0.02) {
+                            let iconSize = (navBarHeight - safeAreaTop) / maxNavBarHeight * (geo.size.width * 0.1)
+                            if scrollOffset >= (maxNavBarHeight - minNavBarHeight) {
+                                Image(ImageUtils.HomeViewImages.tedy)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: iconSize, height: iconSize)
+                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                            }
+
+                            Text(categoryName)
+                                .font(.system(size: geo.size.width * 0.05, weight: .bold))
+                                .foregroundColor(.black)
+                                .scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.7)
+                        }
+
                         Spacer()
-                        
+
                         Button(action: {
-                            // Action for cart button
+                            // Cart action
                         }) {
                             Image(ImageUtils.ProductViewImage.cart)
                                 .resizable()
-                                .frame(width: 30, height: 30)
-                                .foregroundColor(.black)
-                            //                        .padding(.top, 20)
+                                .scaledToFit()
+                                .padding(geo.size.width * 0.03)
+                                .frame(width: geo.size.width * 0.1, height: geo.size.width * 0.1)
+                                .background(AppColors.primaryLight)
+                                .clipShape(Circle())
                         }
+                        .padding(.trailing, geo.size.width * 0.03)
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 20)
-                    
-                    // Center image (e.g., bear icon)
-                    Image(ImageUtils.HomeViewImages.tedy)
-                        .resizable()
-                        .frame(width: 50, height: 50)
-                        .foregroundColor(.black)
-                        .padding(.top, 20)
-                    
-                    // Scrollable tab view
+                    .padding(.top, safeAreaTop)
+                    .frame(height: navBarHeight)
+
+                    if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
+                        Image(ImageUtils.HomeViewImages.tedy)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: geo.size.width * 0.25, height: geo.size.width * 0.25)
+                            .padding(geo.size.width * 0.025)
+                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                            .transition(.opacity)
+                            .zIndex(4)
+                    }
+
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
+                        HStack(spacing: geo.size.width * 0.03) {
                             ForEach(categories, id: \.self) { category in
-                                Button(action: {
-                                    selectedTab = category
-                                }) {
+                                Button(action: { selectedTab = category }) {
                                     Text(category)
-                                        .font(TextStyle.Small10.font)
-                                        .padding(.vertical, 10)
-                                        .padding(.horizontal, 20)
+                                        .fontWeight(.medium)
+                                        .padding(.vertical, geo.size.height * 0.01)
+                                        .padding(.horizontal, geo.size.width * 0.04)
                                         .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
-                                        .cornerRadius(25)
+                                        .cornerRadius(geo.size.height * 0.015)
                                         .foregroundColor(.black)
                                 }
                             }
                         }
-                        .padding(20)
-                        .padding(.horizontal)
+                        .padding(.horizontal, geo.size.width * 0.04)
+                        .padding(.vertical, geo.size.height * 0.015)
+                        .background(Color.clear)
                     }
-                    
-                    
+                    .frame(height: geo.size.height * 0.065)
+                    .zIndex(2)
                 }
-                
-                .padding(.top,20)
-                .background(AppColors.categoryGold) // Background color to match the image
-                .edgesIgnoringSafeArea(.top)
-                .navigationTitle(categoryName)
-                Spacer()
-                
-            }
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
-                    ForEach(products, id: \.name) { product in
-                        CategoryDetailItem(product: product, addToCartAction: {
-                            // Handle add to cart action
-                            print("\(product.name) added to cart")
-                        })
+                .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
+                .background(
+                    ZStack {
+                        // Solid golden background (visible when scrolled down)
+                        AppColors.categoryGold
+                            .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+                        
+                        // Gradient background (visible when near top)
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                AppColors.categoryGold,
+                                AppColors.categoryGold.opacity(0.8),
+                                AppColors.categoryGold.opacity(0.6),
+                                AppColors.categoryGold.opacity(0.4),
+                                AppColors.categoryGold.opacity(0.3),
+                                AppColors.categoryGold.opacity(0.1),
+                                AppColors.categoryGold.opacity(0.07)
+                            ]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
                     }
-                }
-                .padding()
-            }
-        
-        }
-        Spacer(minLength: 30)
-        
-    }
+                    .animation(.easeInOut(duration: 0.25), value: scrollOffset)
+                    .edgesIgnoringSafeArea(.top)
+                )
 
+
+                ScrollView {
+                    VStack(spacing: 0) {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: geo.size.width * 0.04) {
+                            ForEach(products, id: \.name) { product in
+                                CategoryDetailItem(product: product, addToCartAction: {
+                                    print("\(product.name) added to cart")
+                                })
+                            }
+                        }
+                        .padding(geo.size.width * 0.04)
+                    }
+                    .background(
+                        GeometryReader { proxy -> Color in
+                            let offset = -proxy.frame(in: .named("scroll")).origin.y
+                            DispatchQueue.main.async {
+                                if abs(offset - lastScrollOffset) > 5 {
+                                    withAnimation(.easeInOut(duration: 0.25)) {
+                                        scrollOffset = offset
+                                    }
+                                    lastScrollOffset = offset
+                                }
+                            }
+                            return Color.clear
+                        }
+                    )
+                }
+                .coordinateSpace(name: "scroll")
+            }
+            .edgesIgnoringSafeArea(.top)
+            .navigationBarHidden(true)
+            .navigationBarBackButtonHidden(true)
+        }
+    }
+}
+
+//struct CategoryDetailView: View {
+//    var categoryName: String
+//    @State private var selectedTab = "All"
+//    @Environment(\.dismiss) var dismiss
 //
-    } 
+//    let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
+//    let maxNavBarHeight: CGFloat = 100
+//    let minNavBarHeight: CGFloat = 50
+//
+//    // Your existing products array — keep as is, no change here
+////    let products: [Product]
+//
+//    // Needed to track scroll offset and throttle updates
+//    @State private var scrollOffset: CGFloat = 0
+//    @State private var lastScrollOffset: CGFloat = 0
+//
+//    @Namespace private var teddyNamespace
+//
+//    var body: some View {
+//        GeometryReader { geo in
+//            
+//            
+//            VStack{
+//                let safeAreaTop = geo.safeAreaInsets.top
+//                let rawHeight = maxNavBarHeight - scrollOffset
+//                let navBarHeight = max(minNavBarHeight, rawHeight) + safeAreaTop
+//                ZStack(alignment: .top) {
+//                   
+//                    AppColors.categoryGold
+//                        .edgesIgnoringSafeArea(.top)
+//                        .frame(height: navBarHeight)
+//                        .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//                        .animation(.easeInOut, value: scrollOffset)
+//
+//                    LinearGradient(
+//                        gradient: Gradient(colors: [
+//                            AppColors.categoryGold,
+//                            AppColors.categoryGold.opacity(0.8),
+//                            AppColors.categoryGold.opacity(0.6),
+//                            AppColors.categoryGold.opacity(0.4),
+//                            AppColors.categoryGold.opacity(0.3),
+//                            AppColors.categoryGold.opacity(0.1),
+//                            AppColors.categoryGold.opacity(0.07)
+//                        ]),
+//                        startPoint: .top,
+//                        endPoint: .bottom
+//                    )
+//                    .edgesIgnoringSafeArea(.top)
+//                    .frame(height: navBarHeight)
+//                    .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//                    .animation(.easeInOut, value: scrollOffset)
+//       
+//            
+//                        VStack{
+//                            HStack {
+//                                Button(action: {
+//                                    dismiss()
+//                                }) {
+//                                    Image(systemName: "arrow.left")
+//                                        .foregroundColor(.black)
+//                                        .padding()
+//                                        .background(Color.white.opacity(0.4))
+//                                        .clipShape(Circle())
+//                                }
+//                                .padding(.leading)
+//
+//                                Spacer()
+//
+//                                HStack(spacing: 8) {
+//                                    let iconSize = (navBarHeight - safeAreaTop) / maxNavBarHeight * 40
+//                                    if scrollOffset >= (maxNavBarHeight - minNavBarHeight) {
+//                                        Image(ImageUtils.HomeViewImages.tedy)
+//                                            .resizable()
+//                                            .scaledToFit()
+//                                            .frame(width: iconSize, height: iconSize)
+//                                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+//                                            .animation(.easeInOut, value: scrollOffset)
+//                                    }
+//
+//                                    Text(categoryName)
+//                                        .font(.headline)
+//                                        .fontWeight(.bold)
+//                                        .foregroundColor(.black)
+//                                        .scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.7)
+//                                        .animation(.easeInOut, value: navBarHeight)
+//                                }
+//
+//                                Spacer()
+//
+//                                Button(action: {
+//                                    // Cart action
+//                                }) {
+//                                    Image(ImageUtils.ProductViewImage.cart)
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .padding(12)
+//                                        .frame(width: 40, height: 40)
+//                                        .background(AppColors.primaryLight)
+//                                        .clipShape(Circle())
+//                                }
+//                                .padding(.trailing)
+//                            }
+//                            .frame(height: navBarHeight)
+//
+//                            // Big Teddy Image below app bar and above category filter bar
+//                            if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
+//                                Image(ImageUtils.HomeViewImages.tedy)
+//                                    .resizable()
+//                                    .scaledToFit()
+//                                    .frame(width: 100, height: 100)
+//                                    .padding()
+//                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+//                                    .transition(.opacity)
+//                                    .animation(.easeInOut, value: scrollOffset).background(Color.clear)
+//                            }
+//
+//                            // Category filter bar below teddy image
+//                            ScrollView(.horizontal, showsIndicators: false) {
+//                                HStack(spacing: 10) {
+//                                    ForEach(categories, id: \.self) { category in
+//                                        Button(action: {
+//                                            selectedTab = category
+//                                        }) {
+//                                            Text(category)
+//                                                .fontWeight(.medium)
+//                                                .padding(.vertical, 8)
+//                                                .padding(.horizontal, 16)
+//                                                .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
+//                                                .cornerRadius(25)
+//                                                .foregroundColor(.black)
+//                                        }
+//                                    }
+//                                }
+//                                .padding(.horizontal)
+//                                .background(Color.clear)
+//                            }.background(Color.purple)
+//                            .zIndex(2)
+//                        }  .edgesIgnoringSafeArea(.top)
+//                            .navigationBarHidden(true)
+//                            .navigationBarBackButtonHidden(true)
+//
+//         
+//                
+//                }.background(Color.green)
+//                
+//                
+//                ScrollView {
+//                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
+//                        ForEach(products, id: \.name) { product in
+//                            CategoryDetailItem(product: product, addToCartAction: {
+//                                print("\(product.name) added to cart")
+//                            })
+//                        }
+//                    }
+//            
+//                    .background(
+//                        GeometryReader { proxy -> Color in
+//                            let offset = -proxy.frame(in: .named("scroll")).origin.y
+//                            DispatchQueue.main.async {
+//                                if abs(offset - lastScrollOffset) > 2 {
+//                                    scrollOffset = offset
+//                                    lastScrollOffset = offset
+//                                }
+//                            }
+//                            return Color.clear
+//                        }
+//                    )
+//                }.background(Color.red)
+//                .coordinateSpace(name: "scroll")
+//            }
+//        
+//        }
+//    }
+//}
+
+//struct CategoryDetailView: View {
+//    var categoryName: String
+//    @State private var selectedTab = "All"
+//    @Environment(\.dismiss) var dismiss
+//
+//    let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
+//    let w = UIScreen.main.bounds.width
+//    let h = UIScreen.main.bounds.height
+//    var body: some View {
+//        ScrollView {
+//                VStack {
+//                    HStack {
+//                        BackButton(dismiss: _dismiss)
+//                        Spacer()
+//                        MyMontserratText(text: categoryName,fontSize:w*0.05, fontWeight: .bold)
+//
+//
+//                        Spacer()
+//                    
+//                        Button(action: {
+//                            // Action for cart button
+//                        }) {
+//                            Image(ImageUtils.ProductViewImage.cart)
+//                                .resizable()
+//                                .scaledToFit()                                .padding(12)
+//
+//                                .frame(width: w * 0.1, height: h * 0.05)
+//                                .background(AppColors.primaryLight)
+//                                .clipShape(Circle()).padding()
+//                            //                        .padding(.top, 20)
+//                        }
+//                    }
+//                  
+//                    Image(ImageUtils.HomeViewImages.tedy)
+//                        .resizable()
+//                        .frame(width: w*0.11,height: h*0.065)
+//                        .foregroundColor(.black)
+//                    
+//                    ScrollView(.horizontal, showsIndicators: false) {
+//                        HStack {
+//                            ForEach(categories, id: \.self) { category in
+//                                Button(action: {
+//                                    selectedTab = category
+//                                }) {
+//                                    
+//                                    
+//                                    MyMontserratText(text: category, fontSize: w*0.025,fontWeight: .medium)  .padding(.vertical, h*0.01)
+//                                        .padding(.horizontal, w*0.035) .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
+//                                        .cornerRadius(25)
+//                                      
+////                                    Text(category)
+////                                        .font(TextStyle.Small10.font)
+////                                        .padding(.vertical, 10)
+////                                        .padding(.horizontal, 20)
+////                                        .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
+////                                        .cornerRadius(25)
+////                                        .foregroundColor(.black)
+//                                }
+//                            }
+//                        }
+//                        .padding(20)
+////                        .padding(.horizontal)
+//                    }
+//                    
+//                    
+//                }
+//                .navigationBarBackButtonHidden(true)
+//                   .navigationBarHidden(true)
+//          .background(
+//                    LinearGradient(
+//                        gradient: Gradient(colors: [
+//                            AppColors.categoryGold,
+//                            
+//                            AppColors.categoryGold.opacity(0.8),
+//                            AppColors.categoryGold.opacity(0.6),
+//                            AppColors.categoryGold.opacity(0.4),   //
+//                               AppColors.categoryGold.opacity(0.3),
+//                          AppColors.categoryGold.opacity(0.1),   //
+//                          AppColors.categoryGold.opacity(0.07),   //
+//
+//                        ]),
+//                        startPoint: .top,
+//                        endPoint: .bottom
+//                    )
+//                )
+////                .background(AppColors.categoryGold) // Background color to match the image
+//                Spacer()
+//                
+//            
+//   
+//                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
+//                    ForEach(products, id: \.name) { product in
+//                        CategoryDetailItem(product: product, addToCartAction: {
+//                            // Handle add to cart action
+//                            print("\(product.name) added to cart")
+//                        })
+//                    }
+//                }
+//                .padding()
+//            
+//        
+//        }   .navigationBarBackButtonHidden(true)
+//            .navigationBarHidden(true)
+////
+//    }
+//
+////
+//    } 
 
 
 

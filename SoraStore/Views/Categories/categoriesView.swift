@@ -66,7 +66,7 @@ struct CategoryView: View {
                                     }
                                 }
                             }
-                            .padding(.horizontal, 30)
+                            .padding(.horizontal, 15)
                         }
                     }
                 }
