@@ -14,14 +14,12 @@ struct ProductCard: View {
     private let w = UIScreen.main.bounds.width
     var body: some View {
         VStack (alignment: .leading){
-
             ZStack(alignment: .topLeading) {
                 // Inner ZStack centered within the outer ZStack
                 ZStack(alignment: .center) {
                     Image(product.backgroundImage)
                         .resizable()
                         .frame(width: w*0.32, height: h*0.125)
-
                     // Product Image (centered within the background)
                     Image(product.image)
                         .resizable()
@@ -48,16 +46,11 @@ struct ProductCard: View {
             
             VStack(){
                 HStack {
-                    
-                    
                     MyMontserratText(text: product.name,fontWeight: .medium)
-
                     Spacer()
                 }
                 
                 HStack(alignment: .top) {
-                    
-  
                            MyMontserratText(
                                text: "KD \(String(format: "%.2f", product.price))", // Format the price as a string
                                fontSize: w * 0.025,

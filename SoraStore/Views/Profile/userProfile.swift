@@ -5,7 +5,7 @@ struct userProfile: View {
     let w = UIScreen.main.bounds.width
     @State private var showLanguageSheet = false
     @State private var showCountrySheet = false
-    @EnvironmentObject var languageManager: LanguageManager
+    @StateObject var localizationManager = LocalizationManager.shared
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
     
@@ -16,9 +16,7 @@ struct userProfile: View {
                 VStack(spacing: 15) {
                     // Header
                     HStack {
-                        Text("Profile")
-                            .font(TextStyle.black36.font)
-                            .foregroundColor(.black)
+                        MyMontserratText(text:"profile" , fontSize:  h * 0.05, fontWeight: .medium)
                         
                         Spacer()
                         
@@ -73,10 +71,7 @@ struct userProfile: View {
                     .padding(.horizontal, w * 0.04)
                     
                     // Section Title
-                    Text("Account")
-                        .font(TextStyle.Medium24.font)
-                        .foregroundColor(AppColors.primary)
-                        .bold()
+                    MyMontserratText(text: "Account" ,fontSize:  h * 0.028, color: AppColors.primary, fontWeight: .bold)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, w * 0.04)
                         .padding(.top, 20)
@@ -117,7 +112,7 @@ struct userProfile: View {
                                        ProfileMenuItem(
                                            iconName: ImageUtils.ProfileScreen.language,
                                            title: "Languages",
-                                           trailingText: languageManager.appLanguage == "ar" ? "Arbic" : "English"
+                                           trailingText: localizationManager.currentLanguage == "ar" ? "عربي" : "English"
                                        )
                                    }
                                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
@@ -144,10 +139,7 @@ struct userProfile: View {
            
                     
                     // Others Section
-                    Text("Others")
-                        .font(TextStyle.Medium24.font)
-                        .foregroundColor(AppColors.primary)
-                        .bold()
+                    MyMontserratText(text: "Others" ,fontSize:  h * 0.028, color: AppColors.primary, fontWeight: .bold)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, w * 0.04)
                         .padding(.top, 10)
@@ -192,7 +184,7 @@ struct userProfile: View {
                              DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                                  .padding(.horizontal)
                              
-                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.contactus, title: "Contact Us")
+                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.contactus, title: "Contact Us!")
                     }
                     //            .background(Color.white)
                     .cornerRadius(10)
@@ -226,8 +218,9 @@ struct userProfile: View {
                             .frame(height: 0)
                             .background(Color.white)
                     }
-        } // if you want to hide default nav bar
-
+        }
+        .environmentObject(localizationManager)
+        // if you want to hide default nav bar
     }
 }
 
@@ -235,7 +228,7 @@ struct userProfile: View {
 struct SelectLanguageView: View {
     let h = UIScreen.main.bounds.height
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var languageManager: LanguageManager
+    @StateObject var localizationManager = LocalizationManager.shared
     @State private var selectedLanguage: Language = .english
   
     private let w = UIScreen.main.bounds.width
@@ -267,8 +260,8 @@ struct SelectLanguageView: View {
     }
     
     init() {
-        let current = LanguageManager().appLanguage
-        _selectedLanguage = State(initialValue: current == "ar" ? .arabic : .english)
+        let current = LocalizationManager.shared
+        _selectedLanguage = State(initialValue: current.currentLanguage == "ar" ? .arabic : .english)
     }
     
     var body: some View {
@@ -334,9 +327,9 @@ struct SelectLanguageView: View {
             CustomButton(title: "Continue") {
                 print("Selected language: \(selectedLanguage.rawValue)")
                 if selectedLanguage == .english {
-                    languageManager.appLanguage = "en"
+                    localizationManager.changeLanguage(to: "en")
                 } else {
-                    languageManager.appLanguage = "ar"
+                    localizationManager.changeLanguage(to: "ar")
                 }
                 dismiss()
             }
@@ -352,35 +345,6 @@ struct SelectLanguageView: View {
     }
 }
 
-
-class LanguageManager: ObservableObject {
-    @AppStorage("appLanguage") var appLanguage: String = "en" {
-        didSet {
-            Bundle.setLanguage(appLanguage)
-        }
-    }
-}
-
-
-
-extension Bundle {
-    private static var bundleKey: UInt8 = 0
-
-    static func setLanguage(_ language: String) {
-        guard let path = Bundle.main.path(forResource: language, ofType: "lproj"),
-              let langBundle = Bundle(path: path) else { return }
-
-        objc_setAssociatedObject(Bundle.main, &bundleKey, langBundle, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        object_setClass(Bundle.main, PrivateBundle.self)
-    }
-
-    private class PrivateBundle: Bundle {
-        override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
-            let langBundle = objc_getAssociatedObject(self, &Bundle.PrivateBundle.bundleKey) as? Bundle ?? self
-            return langBundle.localizedString(forKey: key, value: value, table: tableName)
-        }
-    }
-}
 
 
 
@@ -514,10 +478,8 @@ struct ProfileMenuItem<TrailingView: View>: View {
                 .foregroundColor(Color.brown)
                 .frame(width: w * 0.07,height: h * 0.03)
             
-            Text(title)
-                .font(TextStyle.small14.font)
-                .fontWeight(TextStyle.small14.weight)
-                .foregroundColor(.black)
+            MyMontserratText(text: title, fontSize: h * 0.017, color: .black, fontWeight: .medium)
+               
             
             Spacer()
             
@@ -582,8 +544,13 @@ struct DottedDivider: View {
             .padding(.vertical,5)
     }
 }
-#Preview
-{
+#Preview("English"){
     userProfile()
+}
+
+#Preview("Arbic"){
+    userProfile().environment(\.locale, Locale(identifier: "ar"))
+                    .environment(\.layoutDirection, .rightToLeft)
+                  
 }
 
