@@ -705,5 +705,5 @@ struct ContentViewRed: View {
 }
 
 #Preview {
-    ContentViewRed()
+    HomeView()
 }

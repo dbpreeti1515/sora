@@ -10,9 +10,6 @@
     " Privacy Policy" : {
 
     },
-    "-" : {
-
-    },
     "(308) 555-0121" : {
 
     },
@@ -31,20 +28,52 @@
     "• %@" : {
 
     },
-    "+" : {
-
-    },
-    "1" : {
-
-    },
     "9am - 11pm Customer Service" : {
 
     },
+    "About Us" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معلومات عنا"
+          }
+        }
+      }
+    },
     "Account" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
     },
     "Account Details" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل الحساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Details"
+          }
+        }
+      }
     },
     "Add Item" : {
 
@@ -53,12 +82,16 @@
 
     },
     "Add to Cart" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف إلى السلة"
+          }
+        }
+      }
     },
     "Amount Paid : KD 5.500" : {
-
-    },
-    "Apply" : {
 
     },
     "Back" : {
@@ -80,7 +113,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عربة التسوق"
+            "value" : "بطاقة"
           }
         },
         "en" : {
@@ -90,9 +123,6 @@
           }
         }
       }
-    },
-    "Cart" : {
-
     },
     "categories" : {
       "comment" : "Categories screen title",
@@ -118,9 +148,6 @@
     "Code (Optional)" : {
 
     },
-    "Congratulations! You’ve saved KD 4.500!" : {
-
-    },
     "Contact Details" : {
 
     },
@@ -128,25 +155,48 @@
 
     },
     "Contact Us!" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصل بنا"
+          }
+        }
+      }
     },
     "Continue" : {
-
-    },
-    "Coupon Code" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يكمل"
+          }
+        }
+      }
     },
     "Delete" : {
 
     },
-    "Delivery Charges" : {
-
-    },
-    "Discount (10%)" : {
-
+    "FAQ’s" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسئلة الشائعة"
+          }
+        }
+      }
     },
     "Favorite" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفضل"
+          }
+        }
+      }
     },
     "favorites" : {
       "extractionState" : "manual",
@@ -198,23 +248,31 @@
     "KD %.3f" : {
 
     },
-    "KD 0.500" : {
-
-    },
-    "KD 3.500" : {
-
-    },
     "KD 5.500" : {
-
-    },
-    "KD 12.000" : {
-
-    },
-    "KD 16.500" : {
 
     },
     "KD6.500" : {
 
+    },
+    "Key" : {
+      "extractionState" : "manual"
+    },
+    "Languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        }
+      }
     },
     "Leslie Alexander" : {
 
@@ -222,17 +280,75 @@
     "Main Content" : {
 
     },
+    "My Addresses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناويني"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Addresses"
+          }
+        }
+      }
+    },
+    "My orders" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوامري"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My orders"
+          }
+        }
+      }
+    },
     "Need Help?" : {
 
     },
     "Notifications" : {
-
-    },
-    "Other Charges" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعارات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
     },
     "Others" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آحرون"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others"
+          }
+        }
+      }
     },
     "Phone number" : {
 
@@ -240,11 +356,19 @@
     "Please enter the verification code sent to your mobile number " : {
 
     },
-    "Price (3 Items)" : {
-
-    },
     "Price:" : {
 
+    },
+    "Privacy policies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسات الخصوصية"
+          }
+        }
+      }
     },
     "Product Details" : {
 
@@ -266,9 +390,6 @@
         }
       }
     },
-    "Profile" : {
-
-    },
     "Qty - 02" : {
 
     },
@@ -284,6 +405,17 @@
     "Select an item" : {
 
     },
+    "Select Language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر اللغة"
+          }
+        }
+      }
+    },
     "Show Less" : {
 
     },
@@ -297,10 +429,20 @@
 
     },
     "Terms & Conditions" : {
-
-    },
-    "Total Amount" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشروط والأحكام"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms & Conditions"
+          }
+        }
+      }
     },
     "Verification" : {
 

@@ -11,6 +11,7 @@ import SwiftUI
 struct CustomButton: View {
     private let screenWidth = UIScreen.main.bounds.width
     private let screenHeight = UIScreen.main.bounds.height
+    @StateObject private var localizationManager = LocalizationManager.shared
 
     var title: String
     var font: Font = .custom("Montserrat-SemiBold", size: 16)
@@ -23,7 +24,7 @@ struct CustomButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(localizationManager.currentLanguage == "en" ? title : Bundle.localizedString(forKey: title))
                 .font(font)
                 .foregroundColor(titleColor)
                 .frame(maxWidth: .infinity)

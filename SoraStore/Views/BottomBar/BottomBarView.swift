@@ -42,7 +42,7 @@ struct BottomNavBar: View {
                                 .frame(width: w * 0.05, height: w * 0.05)
                                 .foregroundColor(selectedTab == i ? .white : .gray)
                             if selectedTab == i {
-                                MyMontserratText(text:tabs[i].title  ,fontSize:w*0.035,color:.white,fontWeight:.bold)
+                                MyMontserratText(text:tabs[i].title   ,fontSize:w*0.035,color:.white,fontWeight:.bold)
                             }
                         }
                         .padding(.vertical, h * 0.012)

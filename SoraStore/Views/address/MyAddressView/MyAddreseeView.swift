@@ -76,6 +76,7 @@ struct MyAddressesView: View {
     private var addNewAddressButton: some View {
         Button(action: {
             print("Add new address tapped")
+         
         }) {
             HStack(alignment: .center, spacing: 8) {
                 Image(systemName: "plus")

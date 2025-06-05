@@ -10,6 +10,7 @@ import SwiftUI
 // TextDecoration enum for underline/strikethrough styles
 
 struct MyMontserratText: View {
+    @StateObject private var localizationManager = LocalizationManager.shared
     var text: String
     var fontSize: CGFloat = 16
     var color: Color = .black
@@ -19,9 +20,10 @@ struct MyMontserratText: View {
     var textAlign: TextAlignment = .leading
     var decoration: TextDecoration = .none
     var isItalic: Bool = false  // New flag for italic font
-
+    var heights: CGFloat? = nil
+    var widths: CGFloat? = nil
     var body: some View {
-        Text(LocalizedStringKey(text))
+        Text(localizationManager.currentLanguage == "en" ? text : Bundle.localizedString(forKey: text))
             .font(.custom(isItalic ? "Montserrat-Italic" : "Montserrat", size: fontSize))
             .fontWeight(fontWeight)
             .foregroundColor(color)
@@ -30,6 +32,7 @@ struct MyMontserratText: View {
             .lineLimit(maxLines)
             .truncationMode(.tail)
             .modifier(TextDecorationModifier(decoration: decoration))
+            .frame(width: widths, height: heights)
     }
     enum TextDecoration {
         case none
