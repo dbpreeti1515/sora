@@ -1,5 +1,3 @@
-
-
 import SwiftUI
 struct CategoryDetailView: View {
     var categoryName: String
@@ -72,9 +70,10 @@ struct CategoryDetailView: View {
                         }
                         
                     }
-                    .padding(.top, safeAreaTop)
+                    .padding(.top, safeAreaTop).padding(.horizontal,w*0.045)
 //                    .frame(height: navBarHeight)
 
+                    Spacer()
                     if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
                         Image(ImageUtils.HomeViewImages.tedy)
                             .resizable()
@@ -83,8 +82,9 @@ struct CategoryDetailView: View {
                             .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                             .transition(.opacity)
                             .zIndex(4)
-                            .scaleEffect(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0.5) // Smooth scaling transition
+                            .scaleEffect(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0.5)// Smooth scaling transition
                     }
+                    Spacer()
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: geo.size.width * 0.03) {
@@ -103,42 +103,43 @@ struct CategoryDetailView: View {
                                 }
                             }
                         }
+                        
                         .padding(.horizontal, geo.size.width * 0.01)
-                        .padding(.top, geo.size.height * 0.01)
                         .padding(.bottom, geo.size.height * 0.02)
                         .background(Color.clear)
                     }
 //                    .frame(height: geo.size.height * 0.065)
-                    .zIndex(2)
-                }.padding()
+                    .zIndex(2).padding(.leading,w*0.045)
+                }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 
-                .background(
-                    ZStack {
-                        // Solid golden background (visible when scrolled down)
-                        AppColors.categoryGold
-                            .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
-                        
-                        // Gradient background (visible when near top)
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                AppColors.categoryGold,
-                                AppColors.categoryGold.opacity(0.8),
-                                AppColors.categoryGold.opacity(0.6),
-                                AppColors.categoryGold.opacity(0.4),
-                                AppColors.categoryGold.opacity(0.3),
-                                AppColors.categoryGold.opacity(0.1),
-                                AppColors.categoryGold.opacity(0.04)
-                            ]),
-                            startPoint: .top,
-            
-                            endPoint: .bottom
-                        )
-                        .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
-                    }
-                    .animation(.easeInOut(duration: 0.25), value: scrollOffset)
-                    .edgesIgnoringSafeArea(.top)
-                )
+                .background(AppColors.categoryGold)
+//                .background(
+//                    ZStack {
+//                        // Solid golden background (visible when scrolled down)
+//                        AppColors.categoryGold
+//                            .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//                        
+//                        // Gradient background (visible when near top)
+//                        LinearGradient(
+//                            gradient: Gradient(colors: [
+//                                AppColors.categoryGold,
+//                                AppColors.categoryGold.opacity(0.8),
+//                                AppColors.categoryGold.opacity(0.6),
+//                                AppColors.categoryGold.opacity(0.4),
+//                                AppColors.categoryGold.opacity(0.3),
+//                                AppColors.categoryGold.opacity(0.1),
+//                                AppColors.categoryGold.opacity(0.04)
+//                            ]),
+//                            startPoint: .top,
+//            
+//                            endPoint: .bottom
+//                        )
+//                        .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//                    }
+//                    .animation(.easeInOut(duration: 0.25), value: scrollOffset)
+//                    .edgesIgnoringSafeArea(.top)
+//                )
 
 
                 
@@ -157,11 +158,11 @@ struct CategoryDetailView: View {
                                                         onCartTap: {
                                                             print(" added to cart")
                                                         }
-                                                    ) .padding(geo.size.width * 0.0082)
+                                ) .padding(.bottom,w*0.012)
                             }
                         }
                        
-                    } .padding(.horizontal, w*0.03)
+                    } .padding(.horizontal, w*0.045).padding(.top,w*0.03)
                     .background(
                         GeometryReader { proxy -> Color in
                             let offset = -proxy.frame(in: .named("scroll")).origin.y
@@ -191,6 +192,7 @@ struct CategoryDetailView_Previews: PreviewProvider {
         CategoryDetailView(categoryName: "Toys & Plushies")
     }
 }
+
 
 
 //struct CategoryDetailView: View {

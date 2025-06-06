@@ -13,6 +13,7 @@ struct ProductCard: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     var body: some View {
+        
         VStack (alignment: .leading){
             ZStack(alignment: .topLeading) {
                 // Inner ZStack centered within the outer ZStack
@@ -62,6 +63,10 @@ struct ProductCard: View {
                     
                     Spacer()
                     Button(action: {
+                        
+                        print(w)
+                        print(h)
+                        
                         onCartTap?()
                     }) {
                         Image(systemName: "plus") // The plus icon
@@ -77,11 +82,7 @@ struct ProductCard: View {
                     }
                 }
                 
-                HStack {
-                    Spacer() // Push the button to the right
             
-
-                }
             }
             
             
@@ -89,10 +90,16 @@ struct ProductCard: View {
       
         }
         .padding(.vertical, h * 0.012) // Vertical padding adjusted based on screen height
-              .padding(.horizontal, w * 0.025) // Horizontal padding adjusted based on screen width
+              .padding(.horizontal, w * 0.025)        .frame(width: w * 0.43	, height: h * 0.3256) // ✅ Fixed width and height
+        
+ // Horizontal padding adjusted based on screen width
+        
+        
               .background(Color.white) // Ensure a white background behind the card
               .cornerRadius(17) // Apply corner radius to the outermost container
-              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
+              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
+
+//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
               .overlay(
                 
                   RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
