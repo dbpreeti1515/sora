@@ -87,6 +87,7 @@ struct HomeView: View {
                             }
                             
                         ).padding(10)
+                        
                         GeometryReader { geometry in
                             TabView {
                                 // Loop through the banners
