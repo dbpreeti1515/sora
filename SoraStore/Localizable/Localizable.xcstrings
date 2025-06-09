@@ -28,6 +28,15 @@
     "• %@" : {
 
     },
+    "🇩🇪 Germany" : {
+
+    },
+    "🇮🇳 India" : {
+
+    },
+    "🇺🇸 USA" : {
+
+    },
     "9am - 11pm Customer Service" : {
 
     },
@@ -60,6 +69,7 @@
       }
     },
     "Account Details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -177,6 +187,9 @@
     "Delete" : {
 
     },
+    "Don't have account?" : {
+
+    },
     "FAQ’s" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -277,6 +290,9 @@
     "Leslie Alexander" : {
 
     },
+    "Login with the following methods" : {
+
+    },
     "Main Content" : {
 
     },
@@ -332,6 +348,9 @@
           }
         }
       }
+    },
+    "OR" : {
+
     },
     "Others" : {
       "extractionState" : "manual",
@@ -396,6 +415,9 @@
     "Read More" : {
 
     },
+    "Register Now" : {
+
+    },
     "Resend" : {
 
     },
@@ -417,6 +439,9 @@
       }
     },
     "Show Less" : {
+
+    },
+    "Sign in" : {
 
     },
     "Skip" : {
@@ -443,6 +468,9 @@
           }
         }
       }
+    },
+    "to your" : {
+
     },
     "Verification" : {
 

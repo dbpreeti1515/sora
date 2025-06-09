@@ -255,11 +255,8 @@ struct CartItemView: View {
                     .background(AppColors.primary)
                     .cornerRadius(25)
             }
-            
             Spacer()
-            
-            // Delete Button
-            
+             // Delete Button
         }
         .padding()
         .background(Color.white)

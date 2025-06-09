@@ -11,10 +11,14 @@ struct AppColors {
     
     // Background color (light gray)
     static let background = Color(#colorLiteral(red: 0.973, green: 0.973, blue: 0.973, alpha: 1)) // #F7F7F7
+    
+    // rgba(181, 131, 83, 0.05)
+    static let textFieldBgColor = Color(.sRGB, red: 181/255, green: 131/255, blue: 83/255, opacity: 0.05)
 
     // New color #F75555
     static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
     static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
+   // static let bgColor = Color(hex: "")
 
 
     // Text color (dark gray)
@@ -34,4 +38,26 @@ struct AppColors {
                                         opacity: 1)
 
 
+}
+
+
+// MARK: - Hex Color Extension
+extension Color {
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let a, r, g, b: UInt64
+        switch hex.count {
+        case 6: // RGB (24-bit)
+            (a, r, g, b) = (255, (int >> 16) & 0xFF, (int >> 8) & 0xFF, int & 0xFF)
+        default:
+            (a, r, g, b) = (255, 0, 0, 0)
+        }
+        self.init(.sRGB,
+                  red: Double(r) / 255,
+                  green: Double(g) / 255,
+                  blue: Double(b) / 255,
+                  opacity: Double(a) / 255)
+    }
 }

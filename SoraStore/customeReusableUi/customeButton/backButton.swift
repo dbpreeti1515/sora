@@ -16,12 +16,10 @@ struct BackButton: View {
         Button(action: {
             dismiss()
         }) {
-            Image(ImageUtils.ProductViewImage.leftArrow)
-                .resizable()
-                .scaledToFit()
-                .frame(width: screenWidth * 0.08, height: screenHeight * 0.04)
-                .padding(5)
-                .background(AppColors.primaryLight)
+            Image("imgbackArrow")
+                .padding(screenWidth * 0.03)
+                .background(AppColors.primary.opacity(0.15))
+                .frame(width: screenWidth * 0.11, height: screenWidth * 0.11)
                 .clipShape(Circle())
         }
   
