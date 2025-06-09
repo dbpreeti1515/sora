@@ -16,34 +16,24 @@ struct Favorite: View {
             ScrollView{
                 VStack{
                     HStack {
-                        Text("Favorite")
-                            .font(TextStyle.black36.font)
-                            .foregroundColor(.black)
+                        
+                        
+                        MyMontserratText(text: "Favorite",fontSize: w*0.1,fontWeight: .bold)
+
                         
                         Spacer()
                         
-                        Button(action: {
-                            // Notification bell action
-                        }) {
-                            Image(systemName: "bell")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.07, height: h * 0.04)
-                                .foregroundColor(.black)
-                                .padding(13)
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
+           
                     }
-    //                .padding(.top, h * 0.02)
                     .padding(.horizontal, w * 0.04)
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                             ForEach(products, id: \.name) { product in
-                                FavoriteItem(product: product, addToCartAction: {
-                                    // Handle add to cart action
-                                    print("\(product.name) added to cart")
-                                })
+                                ProductCard(
+                                    product: product,
+                                    onHeartTap: { print("Added to favorites") },
+                                    onCartTap: { print("Added to cart") }
+                                )
                             }
                         }
                         .padding(.horizontal, w * 0.04)

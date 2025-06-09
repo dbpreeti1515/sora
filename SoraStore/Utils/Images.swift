@@ -59,6 +59,8 @@ struct ImageUtils {
         static let card1 = "cardHome"
         static let card2 = "cardhome2"
         static let card3 = "cardhome3"
+        static let temBannerImage1 = "temBannerImage1"
+        static let tempBannerImage2 = "tempBannerImage2"
     }
     struct ProductViewImage{
         static let leftArrow = "arrowLeft"

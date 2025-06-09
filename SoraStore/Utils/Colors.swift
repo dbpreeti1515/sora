@@ -16,14 +16,16 @@ struct AppColors {
     static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
     static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
 
+    // New yellow color #FACC15
+    static let brightYellow = Color(.sRGB, red: 250/255, green: 204/255, blue: 21/255, opacity: 1.0) // #FACC15
 
     // Text color (dark gray)
     static let text = Color(#colorLiteral(red: 0.192, green: 0.192, blue: 0.192, alpha: 1)) // #
     static let categoryGold = Color(.sRGB, red: 250/255, green: 218/255, blue: 122/255, opacity: 1.0) // #FADA7A
     static let categoryPurple = Color(.sRGB, red: 183/255, green: 177/255, blue: 242/255, opacity: 1.0) // #B7B1F2
-       static let categoryPink = Color(.sRGB, red: 253/255, green: 183/255, blue: 234/255, opacity: 1.0) // #FDB7EA
-       static let categoryGreen = Color(.sRGB, red: 208/255, green: 232/255, blue: 197/255, opacity: 1.0) // #D0E8C5
-       static let categoryLavender = Color(.sRGB, red: 229/255, green: 217/255, blue: 242/255, opacity: 1.0) // #E5D9F2
+    static let categoryPink = Color(.sRGB, red: 253/255, green: 183/255, blue: 234/255, opacity: 1.0) // #FDB7EA
+    static let categoryGreen = Color(.sRGB, red: 208/255, green: 232/255, blue: 197/255, opacity: 1.0) // #D0E8C5
+    static let categoryLavender = Color(.sRGB, red: 229/255, green: 217/255, blue: 242/255, opacity: 1.0) // #E5D9F2
     static let categoryYellow = Color(.sRGB, red: 255/255, green: 175/255, blue: 23/255, opacity: 1.0) // #FFAF17
     static let successColour = Color(.sRGB, red: 7/255, green: 189/255, blue: 116/255, opacity: 1.0) // rgba(7, 189, 116, 1)
     static let lightYelloColour = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 0.1)
@@ -32,6 +34,4 @@ struct AppColors {
                                         green: 131 / 255,
                                         blue: 83 / 255,
                                         opacity: 1)
-
-
 }

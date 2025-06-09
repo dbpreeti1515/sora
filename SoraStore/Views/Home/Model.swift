@@ -174,7 +174,11 @@ let products: [Product] = [
 //        .buttonStyle(PlainButtonStyle()) // Remove the default button style
 //    }
 //}
- 
+let brands: [Brand] = [
+    Brand(brand: "LEGO", iconName: ImageUtils.HomeViewImages.Lego),
+    Brand(brand: "Mattel", iconName: ImageUtils.HomeViewImages.Mattel),
+    Brand(brand: "Hasbro", iconName: ImageUtils.HomeViewImages.Hasburg),
+]
 struct CategoryDetailItem: View {
     let product: Product
     let addToCartAction: () -> Void
@@ -639,57 +643,7 @@ struct Brand: Identifiable {
 }
 
 // Dummy Data
-let brands: [Brand] = [
-    Brand(brand: "LEGO", iconName: ImageUtils.HomeViewImages.Lego),
-    Brand(brand: "Mattel", iconName: ImageUtils.HomeViewImages.Mattel),
-    Brand(brand: "Hasbro", iconName: ImageUtils.HomeViewImages.Hasburg),
-]
 
-// Brand Item View
-struct BrandItem: View {
-    let brand: Brand
-    let action: () -> Void // Action closure
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Button(action: {
-                action() // Execute the action when tapped
-            }) {
-       
-                    // Single background image for all brands
-                    Image(brand.iconName) // Replace with actual icon image names
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: w*0.18, height: h*0.08) // Fixed size for the circle background
-//                        .clipShape(Circle())  // Ensure it's circular
-                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2)) // Border with opacity
-                        .shadow(radius: 7) // Add shadow for better visual
-                
-            }
-            
-            
-            
-            MyMontserratText(text: brand.brand, fontSize: w*0.03,fontWeight: .bold)
-
-
-        }
-        .frame(width: w * 0.26    , height: h * 0.14) // ✅ Fixed width and height
-        
-        
-        
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(15) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-
-//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
-              .overlay(
-                
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
-    }
-}
 
 struct ContentViewRed: View {
     var body: some View {

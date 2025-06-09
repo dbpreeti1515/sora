@@ -38,6 +38,11 @@ struct ProductView: View {
                 rootController.present(activityViewController, animated: true, completion: nil)
             }
         }
+    
+    
+    
+    @State private var currentPage = 0 // To track the current page
+
     var body: some View {
         
         GeometryReader { geometry in
@@ -45,20 +50,10 @@ struct ProductView: View {
                 VStack(alignment: .leading, spacing: 15) {
                     
                     
-                    // Top Buttons
                     HStack(spacing:15) {
-                        Button(action: {
-                            presentationMode.wrappedValue.dismiss()
-                        }) {
-                            Image(ImageUtils.ProductViewImage.leftArrow)
-                                .resizable() // Make image scalable
-                                .scaledToFit() // Maintain aspect ratio
-                                .frame(width: geometry.size.width * 0.07, height: geometry.size.height * 0.04) // Smaller image size
-                                .padding(5) // Padding around the image
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
-                        //
+                        
+                        BackButton()
+
                         
                         Spacer()
                         Button(action: searchAction) {
@@ -86,69 +81,96 @@ struct ProductView: View {
                     
                     
                     // Carousel
-                    TabView {
-                        ForEach(images.indices, id: \.self) { index in
-                            ZStack {
-                                
-                                // Background image only for the first item
-                                if(index == 0){
-                                    Image(categoryBackgroundImage)
+                    
+                    VStack{
+                        TabView(selection: $currentPage){
+                            ForEach(images.indices, id: \.self) { index in
+                                ZStack {
+                                    
+                                    // Background image only for the first item
+                                    if(index == 0){
+                                        Image(categoryBackgroundImage)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: geometry.size.width * 0.8)
+                                    }
+                                    
+                                    // Product image
+                                    Image(images[index])
                                         .resizable()
                                         .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.8)
+                                        .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
+                                        .clipShape(RoundedRectangle(cornerRadius: 20))
                                 }
-                                
-                                // Product image
-                                Image(images[index])
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                                .frame(width: geometry.size.width * 0.8, height: geometry.size.height * 0.5)
                             }
-                            .frame(width: geometry.size.width * 0.8, height: geometry.size.height * 0.5)
                         }
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: geometry.size.height * 0.4)
+                        
+                        
+                        HStack(spacing: 5) {
+                            ForEach(0..<images.count, id: \.self) { index in
+                                Capsule() // Use Capsule for a more elongated shape
+                                    .fill(index == currentPage ? Color.black : Color.gray)
+                                    .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+                            }
+                            
+                        }
+                        .padding(.bottom, 10)
                     }
-                    .tabViewStyle(PageTabViewStyle())
-                    .frame(height: geometry.size.height * 0.4)
+            
                     HStack{
-                        VStack(spacing: 10){
-                            Text("Soft Plush Bear Toy")
-                                .font(TextStyle.Medium20.font)
-                                .foregroundColor(TextStyle.Medium20.color)
+                        VStack(spacing: 10) {
+                            // Product Name
+                            MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.05, fontWeight: .medium)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical,0)
-                            // Price
+                            
+                            // Rating and Stars
+                            HStack(spacing: 4) {
+                                // Star Rating
+                                
+                                
+                                MyMontserratText(text: "4 Star",fontSize: w*0.04,color: AppColors.brightYellow,fontWeight: .bold)
+                         
+                                ForEach(0..<5, id: \.self) { index in
+                                    Image(systemName: index < 4 ? "star.fill" : "star")
+                                        .foregroundColor(AppColors.brightYellow) // Yellow for filled stars, gray for empty
+                                        .font(.system(size: w*0.035))
+                                }
+                                // Rating Text
+                               
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            // Price Section
                             HStack(spacing: 6) {
-                                Text("Price:")
-                                    .font(.custom("Montserrat-SemiBold", size: 16))
-                                    .foregroundColor(.black)
+                                MyMontserratText(text: "Price",fontWeight: .bold)
+                                MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: AppColors.text, fontWeight: .bold) .strikethrough()
+                 
                                 
-                                Text("KD6.500")
-                                    .strikethrough()
-                                    .foregroundColor(.gray)
-                                    .font(.custom("Montserrat-Regular", size: 14))
+                           
                                 
-                                Text("KD 5.500")
-                                    .font(.custom("Montserrat-Bold", size: 16))
-                                    .foregroundColor(.black)
+                                MyMontserratText(text: "KD 5.500",fontWeight: .bold)
+
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
-                        Button(action: {
-                            // Action for sharing
-                            print("Share Product")
-                            shareProduct()
-                        }) {
-                            Image(systemName: "arrowshape.turn.up.right.circle") // Share icon
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: geometry.size.width * 0.09, height: geometry.size.height * 0.04)
-                                .padding(10)
-                                .foregroundColor(Color.black)
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
+//                        Button(action: {
+//                            // Action for sharing
+//                            print("Share Product")
+//                            shareProduct()
+//                        }) {
+//                            Image(systemName: "arrowshape.turn.up.right.circle") // Share icon
+//                                .resizable()
+//                                .scaledToFit()
+//                                .frame(width: geometry.size.width * 0.09, height: geometry.size.height * 0.04)
+//                                .padding(10)
+//                                .foregroundColor(Color.black)
+//                                .background(AppColors.primaryLight)
+//                                .clipShape(Circle())
+//                        }
                     }
                     //                    .padding(.horizontal)
                     
@@ -161,16 +183,17 @@ struct ProductView: View {
                     )
                     Divider()
                         .padding(.horizontal, 40)
-                        .frame( height: 1.1)// Set height for visibility
+                        .frame( height: 1.5)// Set height for visibility
                         .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
                         .padding(10)
                     
                     
-                    Text(TextUtils.ProductViewText.availableColors)
-                        .font(TextStyle.Bold16.font)
-                        .foregroundColor(TextStyle.Bold16.color)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    //                        .padding(.horizontal)
+                    
+                    MyMontserratText(text: TextUtils.ProductViewText.availableColors,fontWeight: .bold)
+//                    Text(TextUtils.ProductViewText.availableColors)
+//                        .font(TextStyle.Bold16.font)
+//                        .foregroundColor(TextStyle.Bold16.color)
+//                        .frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: 12) {
                         ForEach(["teddy1", "teddy2", "teddy3"], id: \.self) { image in
                             Image(image)
