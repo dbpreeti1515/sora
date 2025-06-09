@@ -12,15 +12,15 @@ struct PhoneNumberView: View {
     @State private var searchCountry: String = ""
     @Environment(\.colorScheme) var colorScheme
     @FocusState private var keyIsFocused: Bool
-    
+    let width = UIScreen.main.bounds.width
     let counrties: [CPData] = Bundle.main.decode("CountryNumbers.json")
     
+//    @Binding var phoneNumber: String
+//    @Binding var countryCodes: String
+    
     var body: some View {
-       
-//            let hasHomeIndicator = geo.safeAreaInsets.bottom > 0
         
                 VStack {
-                    
                     
                     HStack {
                         Button(action: {
@@ -30,14 +30,7 @@ struct PhoneNumberView: View {
                             
                             Text("\(countryFlag)")
                                 .padding(.leading, 15)
-                            //                                    .frame(minWidth: 80, minHeight: 47)
-                            
-                            //                                .background(backgroundColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 .foregroundColor(foregroundColor)
-                            
-                            
-                            
-                            
                         }
                         Button {
                             presentSheet = true
@@ -46,9 +39,6 @@ struct PhoneNumberView: View {
                             
                             Image(systemName: "chevron.down")
                                 .foregroundColor(foregroundColor)
-                            
-                            
-                            
                         }
                         
                         Divider()
@@ -65,23 +55,16 @@ struct PhoneNumberView: View {
                             .onReceive(Just(mobPhoneNumber)) { _ in
                                 applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
                             }
-                        //                            .padding(10)
-                            .frame(minWidth: 80, minHeight: 65)
-                        //
+                            .frame(height: width * 0.16)
                     }
                     //                    .padding()
-                    .background(AppColorsDropdown.primaryGray) // Use custom primary gray background color
-                    .cornerRadius(12)
+                    .background(AppColors.textFieldBgColor) // Use custom primary gray background color
+                    .cornerRadius(20)
                     .font(.system(size: 16))
                     //                    .padding(.top, 20)
                 
                  
                 }
-//                .animation(.easeInOut(duration: 0.6), value: keyIsFocused)
-//                .padding(.horizontal)
-                
-               
-                
             
             .onTapGesture {
                 hideKeyboard()

@@ -90,9 +90,7 @@ struct userProfile: View {
                             .padding(.horizontal)
                         
                         NavigationLink(destination: MyAddressesView()){
-                            
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
-
                         }.buttonStyle(PlainButtonStyle())
                
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)

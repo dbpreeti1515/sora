@@ -129,6 +129,8 @@ struct ImageUtils {
         static let contactus = "contactus"
         static let backgroundForInformationPage = "backgroundForInformationPage"
         static let AboutUs = "AboutUs"
+        static let imgbgCreateAccount = "imgbgCreateAccount"
+        static let imgChangeAccount = "imgChangeAccount"
     }
 
     

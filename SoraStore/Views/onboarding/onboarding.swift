@@ -131,6 +131,7 @@ struct OnboardingPageView: View {
                         if currentPage < totalPages - 1 {
                             currentPage += 1
                         } else {
+                         
                             navigateToHome = true
                             appState.currentRoute = .home
                         }
@@ -157,18 +158,33 @@ struct OnboardingPageView: View {
             VStack {
                 HStack {
                     Spacer()
-                    Button {
-                        appState.currentRoute = .home
-                        print("Skip onboarding")
+                    NavigationLink {
+                        //appState.currentRoute = .home
+                        ChangeAccount()
+                        //print("Skip onboarding")
                     } label: {
                         MyMontserratText(text: TextUtils.ButtonText.Skip)
                             .padding(.horizontal, screenWidth * 0.03)
                             .padding(.vertical, screenHeight * 0.005)
                             .background(AppColors.primaryLight)
                             .cornerRadius(screenWidth * 0.05)
-                    }
-                    .padding(.top, screenHeight * 0.075)
-                    .padding(.trailing, screenWidth * 0.03)
+                    }  .padding(.top, screenHeight * 0.075)
+                        .padding(.trailing, screenWidth * 0.03)
+
+                    
+//                    Button {
+//                        appState.currentRoute = .home
+//                        ChangeAccount()
+//                        print("Skip onboarding")
+//                    } label: {
+//                        MyMontserratText(text: TextUtils.ButtonText.Skip)
+//                            .padding(.horizontal, screenWidth * 0.03)
+//                            .padding(.vertical, screenHeight * 0.005)
+//                            .background(AppColors.primaryLight)
+//                            .cornerRadius(screenWidth * 0.05)
+//                    }
+//                    .padding(.top, screenHeight * 0.075)
+//                    .padding(.trailing, screenWidth * 0.03)
                 }
                 Spacer()
             }

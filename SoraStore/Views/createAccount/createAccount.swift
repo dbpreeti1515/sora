@@ -40,138 +40,112 @@ struct createAccount: View {
 
         NavigationView{
 
-            ZStack {
-                Image(ImageUtils.paymentSuccessImages.paymentBackground)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: w, height: h)
+            VStack {
+                HeaderView(title: "Create Account")
+                .padding(.top, h / 15)
+                //.padding(.horizontal, w / 20)
                 
-                VStack {
-                    HStack {
-                        Button(action: {
-                            presentationMode.wrappedValue.dismiss()
-                        }) {
-                            Image(ImageUtils.ProductViewImage.leftArrow)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.07, height: h * 0.04)
-                                .padding(5)
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
-                        
-                        Spacer()
-                        
-                        Text("Account Details")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                            .foregroundColor(.black)
-                        
-                        Spacer()
-                    }
-                    .padding(.top, h / 15)
-                    .padding(.horizontal, w / 20)
-                    
-                    //                    Spacer()
-                    ScrollView {
+               
+                
+                //                    Spacer()
+                ScrollView {
 
-                        VStack{
-                            
-                            ProfileImageView(defaultImageName: ImageUtils.wellcomeImages.dummy, size: 130, image: inputImage) {
-                                showingImagePicker = true
-                                print("Image Picker Clicked")
-                            }
-                            CustomProfileTextField(
-                                icon: Image(ImageUtils.wellcomeImages.profileName),
-                                placeholder: "Leslie Alexander",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,10)
-                            CustomProfileTextField(
-                                icon: Image(ImageUtils.wellcomeImages.sms),
-                                placeholder: "lesliealexandar@mail.com",
-                                text: $email
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            CustomProfileTextField(
-                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                                placeholder: "Phone Number",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            CustomProfileTextField(
-                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                                placeholder: "Address 1",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            CustomProfileTextField(
-                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                                placeholder: "Address 2",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            CustomProfileTextField(
-                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                                placeholder: "Enter Zip Code",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            CustomProfileTextField(
-                                //                        icon: Image(ImageUtils.wellcomeImages.phone),
-                                placeholder: "Enter City",
-                                text: $name
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            
-                            DropdownViewProfile(
-                                selectedOption: $selected,
-                                options: optionList ,
-                                label: "Select State",
-                                optionDisplay: { $0.name }  // example property
-                                //                            icon: Image(systemName: "list.bullet")
-                            )
-                            .padding(.horizontal,10)
-                            .padding(.top,5)
-                            
-                            TermsCheckboxView()
-                            
-                            ReusableButton(label: "Continue", action: {
-                                // Your continue action logic here
-                                showOTPVerification = true
+                    VStack{
+                        
+                        ProfileImageView(defaultImageName: ImageUtils.wellcomeImages.dummy, size: 130, image: inputImage) {
+                            showingImagePicker = true
+                            print("Image Picker Clicked")
+                        }
+                        CustomProfileTextField(
+                            icon: Image(ImageUtils.wellcomeImages.profileName),
+                            placeholder: "Leslie Alexander",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,10)
+                        CustomProfileTextField(
+                            icon: Image(ImageUtils.wellcomeImages.sms),
+                            placeholder: "lesliealexandar@mail.com",
+                            text: $email
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        CustomProfileTextField(
+                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                            placeholder: "Phone Number",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        CustomProfileTextField(
+                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                            placeholder: "Address 1",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        CustomProfileTextField(
+                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                            placeholder: "Address 2",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        CustomProfileTextField(
+                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                            placeholder: "Enter Zip Code",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        CustomProfileTextField(
+                            //                        icon: Image(ImageUtils.wellcomeImages.phone),
+                            placeholder: "Enter City",
+                            text: $name
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        
+                        DropdownViewProfile(
+                            selectedOption: $selected,
+                            options: optionList ,
+                            label: "Select State",
+                            optionDisplay: { $0.name }  // example property
+                            //                            icon: Image(systemName: "list.bullet")
+                        )
+                        .padding(.horizontal,10)
+                        .padding(.top,5)
+                        
+                        TermsCheckboxView()
+                        
+                        ReusableButton(label: "Continue", action: {
+                            // Your continue action logic here
+                            showOTPVerification = true
 //                                print("Login Button Pressed")
-                            },  height: h/25
-                            ) .padding(.horizontal)
-                            
-                                .sheet(isPresented: $showOTPVerification) {
-                                           OTPVerificationView()
-                                               .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
-                                               .presentationDragIndicator(.visible)
-                                       }
+                        },  height: h/25
+                        ) .padding(.horizontal)
+                        
+                            .sheet(isPresented: $showOTPVerification) {
+                                       OTPVerificationView()
+                                           .presentationDetents([.height(UIScreen.main.bounds.height / 2)]) // iOS 16+
+                                           .presentationDragIndicator(.visible)
+                                   }
 
-                            
-                            
-                            Spacer()
-                            
-                        }
+                        
+                        
                         Spacer()
-                            .sheet(isPresented: $showingImagePicker) {
-                                ImagePicker(image: $inputImage)
-                            }
+                        
                     }
+                    Spacer()
+                        .sheet(isPresented: $showingImagePicker) {
+                            ImagePicker(image: $inputImage)
+                        }
                 }
-                .ignoresSafeArea(.all)
-                NavigationLink(destination: LoginScreen(), isActive: $navigateToLogin) {
-                               EmptyView()
-                           }
             }
+            .ignoresSafeArea(.all)
+            NavigationLink(destination: LoginScreen(), isActive: $navigateToLogin) {
+                           EmptyView()
+                       }
         }
      
         .navigationBarHidden(true)
@@ -179,9 +153,124 @@ struct createAccount: View {
     }
 }
 
-    #Preview {
-        createAccount()
+import SwiftUI
+
+struct CreateAccountView: View {
+    @State private var fullName: String = ""
+    @State private var email: String = ""
+    @State private var phoneNumber: String = ""
+    @State private var countryCode: String = "+49" // Default to Germany
+    let width = UIScreen.main.bounds.width
+
+    var body: some View {
+        NavigationStack {
+            VStack {
+                // Header
+                HeaderView(title: "Create account")
+
+                VStack(alignment: .leading, spacing: 16) {
+
+                    // Input Fields
+                    VStack(spacing: 16) {
+                        InputField(icon: "imgUserName", placeholder: "Full Name", text: $fullName)
+                        InputField(icon: "imgEmail", placeholder: "Email", text: $email)
+
+                        PhoneNumberView(countryCode: countryCode, mobPhoneNumber: phoneNumber)
+                    }
+                    .padding(.top, 10)
+
+                    // Continue Button
+                    NavigationLink(destination: OTPVerificationView()) {
+                        CustomButton(
+                            title: "Continue",
+                            height: width * 0.16,
+                            fontWeight: .bold
+                        ) {}
+                    }
+
+                    Spacer()
+                }
+                .padding()
+            }
+        }
     }
+}
+
+
+// MARK: - InputField View
+struct InputField: View {
+    var icon: String
+    var placeholder: String
+    @Binding var text: String
+    var fontSize: CGFloat = 16
+    let width = UIScreen.main.bounds.width
+    
+
+    var body: some View {
+        HStack {
+            TextField(placeholder, text: $text)
+                .font(.custom("Montserrat", size: width  * 0.04))
+                .fontWeight(.medium)
+                .padding()
+            Image(icon)
+                .foregroundColor(AppColors.primary)
+                .scaledToFit()
+                .frame(width: width * 0.054, height: width * 0.054)
+                .padding(.trailing, 12)
+        }
+        .background(AppColors.textFieldBgColor)
+        .frame(height: width * 0.16)
+        .cornerRadius(20)
+    }
+}
+
+struct PhoneNumberField: View {
+    @State private var selectedCountry: String = "🇩🇪" // Germany flag emoji
+    @State private var phoneNumber: String = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            // Country Flag with Dropdown Indicator
+            Menu {
+                Button("🇮🇳 India", action: { selectedCountry = "🇮🇳" })
+                Button("🇺🇸 USA", action: { selectedCountry = "🇺🇸" })
+                Button("🇩🇪 Germany", action: { selectedCountry = "🇩🇪" })
+            } label: {
+                HStack(spacing: 4) {
+                    Text(selectedCountry)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10))
+                        .foregroundColor(.gray)
+                }
+                .padding(.horizontal, 8)
+            }
+
+            Divider()
+                .frame(height: 24)
+                .background(Color.gray.opacity(0.5))
+
+            // Phone Number TextField
+            TextField("(308) 555-0121", text: $phoneNumber)
+                .keyboardType(.phonePad)
+                .padding(.vertical, 12)
+        }
+        .padding(.horizontal)
+        .background(Color(.systemGray6))
+        .cornerRadius(14)
+        .padding(.horizontal)
+    }
+}
+
+
+
+#Preview("NewSCreen") {
+    CreateAccountView()
+}
+
+
+#Preview ("OldScreen") {
+    createAccount()
+}
     
     
   
