@@ -26,48 +26,31 @@ class CreateAccountViewModel: ObservableObject {
   
     
     func createAccount(completion: @escaping (Bool) -> Void) async {
-        guard !fullName.isEmpty else {
+        if fullName.isEmpty {
             errorMessage = TextUtils.validation.messages.kFullName
             return
-        }
-
-        guard !phoneNumber.isEmpty else {
+        } else if phoneNumber.isEmpty {
             errorMessage = TextUtils.validation.messages.kPhoneNumber
             return
-        }
-
-        guard !email.isEmpty else {
+        } else if email.isEmpty {
             errorMessage = TextUtils.validation.messages.kEmailRequired
             return
-        }
-
-        guard ValidationManager.shared.isValidEmail(email) else {
+        } else if !ValidationManager.shared.isValidEmail(email)  {
             errorMessage = TextUtils.validation.messages.kEmailValid
             return
-        }
-
-        guard !password.isEmpty else {
+        } else if password.isEmpty {
             errorMessage = TextUtils.validation.messages.kPasswordRequired
             return
-        }
-
-        guard ValidationManager.shared.isValidPassword(password) else {
+        } else if !ValidationManager.shared.isValidPassword(password) {
             errorMessage = TextUtils.validation.messages.kPasswordValid
             return
-        }
-
-        guard password == confirmPassword else {
+        } else if password != confirmPassword {
             errorMessage = TextUtils.validation.messages.kPasswordNotMatch
             return
-        }
-
-        guard agreed else {  // changed from `agreed == false` to `!agreed`
+        } else if !agreed {
             errorMessage = TextUtils.validation.messages.kAcceptCondition
             return
         }
-
-        
-        
 
         isLoading = true
         errorMessage = ""
@@ -78,15 +61,18 @@ class CreateAccountViewModel: ObservableObject {
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kPassword] = password
         params[APIConstants.bodyParams.kName] = fullName
-        params[APIConstants.bodyParams.kNumber] = "8827904764"
-        params[APIConstants.bodyParams.kDeviceToken] = "dsjgfhsfgksaf"
+        params[APIConstants.bodyParams.kNumber] = phoneNumber.removeSpaces()
+        params[APIConstants.bodyParams.kDeviceToken] = ["dsjgfhsfgksaf"]
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
-        let endpoint = ValidationManager.shared.addLanguageFromQuery(APIConstants.Endpoints.signup)
+        let cartItems = CoreDataManager.shared.getAllCartItems()
+        if !cartItems.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = cartItems
+        }
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
-                endPoint: endpoint,
+                endPoint: APIConstants.Endpoints.signup,
                    method: .post,
                    parameters: params,
                    responseType: LoginResponseModel.self
@@ -107,7 +93,7 @@ class CreateAccountViewModel: ObservableObject {
             }
            } catch {
                print("Login failed: \(error.localizedDescription)")
-               self.errorMessage = "Login Failed: \(error.localizedDescription)"
+               self.errorMessage = error.localizedDescription
               
                self.isLoading = false // Show the alert for any error.
                print("Login Error: \(error.localizedDescription)") // Print detailed error to console.

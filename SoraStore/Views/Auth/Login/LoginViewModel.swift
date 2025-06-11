@@ -42,6 +42,11 @@ class LoginViewModel: ObservableObject {
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kPassword] = password
         
+            let cartItems = CoreDataManager.shared.getAllCartItems()
+            if !cartItems.isEmpty {
+                params[APIConstants.bodyParams.kCartItems] = cartItems
+            }
+        
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.login,
