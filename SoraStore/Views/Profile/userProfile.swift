@@ -8,7 +8,8 @@ struct userProfile: View {
     @StateObject var localizationManager = LocalizationManager.shared
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
-    
+    @EnvironmentObject var router: AppRouter
+
     var body: some View {
         
         NavigationView {
@@ -79,20 +80,38 @@ struct userProfile: View {
                     // Account menu items
                     VStack(spacing: 0) {
                         
-                        NavigationLink(destination: MyOrderView()) {
+                        
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .myOrderView)
+                        }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders")
                         }
-                        .buttonStyle(PlainButtonStyle()) // To remove default button styling if needed
+//                        NavigationLink(destination: MyOrderView()) {
+//                           
+//                        }
+//                        .buttonStyle(PlainButtonStyle()) // To remove default button styling if needed
 
 //                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders")
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         
-                        NavigationLink(destination: MyAddressesView()){
+                        
+                        
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .myAddressView)
+                        }){
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
-                        }.buttonStyle(PlainButtonStyle())
-               
+                        }
+                        
+//                        NavigationLink(destination: MyAddressesView()){
+//                            ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
+//                        }.buttonStyle(PlainButtonStyle())
+//               
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
@@ -145,37 +164,72 @@ struct userProfile: View {
                     VStack(spacing: 0) {
                         
                         
-                        NavigationLink(destination: TermsConditionsView()){
-                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions")
-                        }.buttonStyle(PlainButtonStyle())
                         
-                    
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .termsAndcondationView)
+                        }){
+                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions")
+                        }
+                        
+                        
+//                        NavigationLink(destination: TermsConditionsView()){
+//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions")
+//                        }.buttonStyle(PlainButtonStyle())
+//                        
+//                    
                         
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         
-                        NavigationLink(destination: PrivacyPoliciesView()){
+                        
+                        
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .privacyPolicyView)
+                        }){
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies")
                         }
+//                        NavigationLink(destination: PrivacyPoliciesView()){
+//                            ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies")
+//                        }
                         
                    
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
+                       
                         
-                        NavigationLink(destination: FAQView()){
-                            
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .FAQView)
+                        }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s")
                         }
+//                        NavigationLink(destination: FAQView()){
+//                            
+//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s")
+//                        }
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         
-                        NavigationLink(destination: AboutUsView()){
-                            
+                        
+                        Button(action: {
+//                            router.navigate1(to: .myOrderView, inTab: 4)
+
+                            router.navigate(to: .aboutUsView)
+                        }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us")
                         }
+//                        NavigationLink(destination: AboutUsView()){
+//                            
+//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us")
+//                        }
                         
                         
                         

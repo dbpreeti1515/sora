@@ -12,6 +12,8 @@ struct MyAddressesView: View {
    private let h = UIScreen.main.bounds.height
    private let w = UIScreen.main.bounds.width
     @State private var isActive = false
+
+    @EnvironmentObject var router: AppRouter
    struct Address: Identifiable {
        let id = UUID()
        let name: String
@@ -33,14 +35,17 @@ struct MyAddressesView: View {
                ScrollView {
                             VStack(spacing: 15) {
                                 ForEach(addresses) { address in
-                                   // AddressCard(address: address)
-                                    AddressCardView(address: address)
+                                    AddressCardView(address: address,editAction: {
+                                        router.navigate(to: .addaddressView)
+                                    })
                                 }
                                
                             }
                             .padding(.horizontal, w * 0.04)
-                   NavigationLink {
-                       AddNewAddressView()
+                   Button {
+                       router.navigate(to: .addaddressView)
+
+                       
                    } label: {
                        addNewAddressButton
                    }
@@ -191,76 +196,6 @@ struct AddressCard: View {
 }
 
 
-struct AddressCardView: View {
-   let address: MyAddressesView.Address
-   private let h = UIScreen.main.bounds.height
-   private let w = UIScreen.main.bounds.width
-   var body: some View {
-       VStack(alignment: .leading, spacing: 10) {
-           HStack () {
-              
-               MyMontserratText(
-                   text: address.name,
-                   fontSize: w * 0.042,
-                   fontWeight: .bold
-               )
-               Spacer()
-               NavigationLink {
-                   AddNewAddressView()
-               } label: {
-                   Image("imgEditAddress")
-                       .padding(10)
-                       .background(AppColors.primary.opacity(0.15))
-                       .clipShape(Circle())
-               }
-           }
-
-           HStack(alignment: .top, spacing: 8) {
-               Image("imgLocation")
-                   .scaledToFit()
-                   .aspectRatio(contentMode: .fill)
-                   .frame(width: w * 0.05 , height: w * 0.05)
-               VStack(alignment: .leading, spacing: 2) {
-                   MyMontserratText(
-                       text: "House 12, Street 4, Block 5",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
-                   )
-                   MyMontserratText(
-                       text: "Jabriya, Hawally",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
-                   )
-                   MyMontserratText(
-                       text: "Kuwait",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
-                   )
-               }
-           }
-
-           HStack(spacing: 8) {
-               Image(systemName: "phone")
-                   .scaledToFit()
-                   .aspectRatio(contentMode: .fill)
-                   .frame(width: w * 0.05 , height: w * 0.05)
-                   .foregroundColor(AppColors.primary)
-               MyMontserratText(
-                   text: "+91 88279 04764",
-                   fontSize: w * 0.034,
-                   fontWeight: .medium
-               )
-           }
-       }
-       .padding()
-       .background(Color.white)
-       .cornerRadius(16)
-       .overlay(
-           RoundedRectangle(cornerRadius: 16)
-               .stroke(Color(.systemGray5), lineWidth: 1)
-       )
-   }
-}
 
 #Preview {
    MyAddressesView()

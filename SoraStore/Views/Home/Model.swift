@@ -665,6 +665,7 @@ struct ContentViewRed: View {
     }
 }
 
-#Preview {
-    HomeView()
-}
+
+//#Preview {
+//    HomeView()
+//}

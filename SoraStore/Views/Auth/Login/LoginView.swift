@@ -5,16 +5,15 @@
 //  Created by Developer Bazaar Technologies on 09/06/25.
 //
 
-import SwiftUI
 
 import SwiftUI
 
 struct LoginView: View {
     @State private var phoneNumber: String = ""
     @State private var countryCode: String = "+49" // Example: Germany
-    @EnvironmentObject var appState: AppState
     let width = UIScreen.main.bounds.width
-    
+    @EnvironmentObject var router: AppRouter
+
     var body: some View {
         ZStack {
             Image("imgLoginBg")
@@ -34,7 +33,6 @@ struct LoginView: View {
 
                 // Login Button
                 CustomButton(title: "Login" ,height: width * 0.16, fontWeight: .bold) {
-                    appState.currentRoute = .home
                 }
               
 
@@ -63,7 +61,8 @@ struct LoginView: View {
                 HStack {
                     Text("Don't have account?")
                     Button(action: {
-                      //  appState.currentRoute = .createAccount
+                        router.navigate(to: .signup)
+
                     }) {
                         Text("Register Now")
                             .foregroundColor(.brown)
@@ -76,7 +75,8 @@ struct LoginView: View {
             
             }
             .padding()
-        }
+        } .navigationBarBackButtonHidden(true)
+            .navigationBarHidden(true)
    
     }
 }

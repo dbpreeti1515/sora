@@ -32,7 +32,7 @@ struct FAQView: View {
                             color: AppColors.primary, fontWeight: .regular,
                             textAlign: .leading
                         )
-                        .padding(.bottom, h * 0.01)
+                        .padding(.vertical, h * 0.01)
                         
                         questionAnswer(
                             question: "What is Sora?",
@@ -68,11 +68,11 @@ struct FAQView: View {
                             answer: "Sora supports various payment methods, including credit/debit cards and other secure options."
                         )
                     }
-                    .padding(.horizontal, w * 0.05)
+                  
                 }
                 .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true)
-            }
+            }  .padding(.horizontal, w * 0.05)
         }
     }
     

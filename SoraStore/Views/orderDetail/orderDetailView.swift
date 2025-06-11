@@ -17,8 +17,6 @@ struct OrderDetailView: View {
     var body: some View {
         VStack {
             headerView
-               
-            
             ScrollView {
                 VStack() {
                     OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
@@ -26,7 +24,6 @@ struct OrderDetailView: View {
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                     OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
                     OrderDetailRow(label: "Shipping Method", value: "Standard Delivery (5-7BusinessDays)", fontSize: w * 0.035)
-                    
                     SectionHeader(title: "Contact Details", fontSize: w * 0.04)
                     
                     MyMontserratText(
@@ -79,7 +76,7 @@ struct OrderDetailView: View {
                     
                     Spacer()
                 }
-                .padding(.horizontal, w * 0.05)
+             
                 .padding(.top, h * 0.01)
                 
                 
@@ -101,7 +98,7 @@ struct OrderDetailView: View {
             }
             .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
-        }
+        }.padding(.horizontal, w * 0.05)
     }
     
     private var headerView: some View {

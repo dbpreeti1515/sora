@@ -202,6 +202,7 @@
       }
     },
     "Favorite" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -259,12 +260,6 @@
 
     },
     "KD %.3f" : {
-
-    },
-    "KD 5.500" : {
-
-    },
-    "KD6.500" : {
 
     },
     "Key" : {
@@ -373,9 +368,6 @@
 
     },
     "Please enter the verification code sent to your mobile number " : {
-
-    },
-    "Price:" : {
 
     },
     "Privacy policies" : {

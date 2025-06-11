@@ -13,6 +13,7 @@ struct MyOrderView: View {
 
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @EnvironmentObject var router: AppRouter
 
     var body: some View {
         
@@ -33,21 +34,25 @@ struct MyOrderView: View {
                 ScrollView {
                     LazyVStack(spacing: h*0.015) {
                         ForEach(products, id: \.name) { product in
-                            NavigationLink(destination: OrderDetailView()){
-                                MyOrderCard(product: product) {
-                                    print("\(product.name) added to cart")
-                              
-                                }
-                            }.buttonStyle(PlainButtonStyle())
-                           
+                            
+                            
+                            
+                            Button(action: {
+                                router.navigate(to: .orderDetailView)
+
+                                
+                                
+                            }){                            MyOrderCard(product: product)
+}
                         }
                     }
-                    .padding(.horizontal, w * 0.04)
+                   
                     .padding(.bottom, h * 0.02)
                 }
-            }.navigationBarBackButtonHidden(true)
+            } .padding(.horizontal, w * 0.04).navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
     
+        
     }
 
 

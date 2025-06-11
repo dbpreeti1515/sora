@@ -31,7 +31,7 @@ struct TermsConditionsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: h * 0.015) {
                         SectionHeader1(title: "TERMS & CONDITIONS", fontSize: w * 0.05)
-                            .padding(.bottom, h * 0.01)
+                            .padding(.vertical, h * 0.01)
                         
                         // Introduction
                         MyMontserratText(
@@ -83,10 +83,10 @@ struct TermsConditionsView: View {
                         }
                         .padding(.leading, w * 0.04)
                     }
-                    .padding(.horizontal, w * 0.05)
+                   
                 }
                
-            }            // Important: ignore safe area for VStack content
+            }      .padding(.horizontal, w * 0.05)       // Important: ignore safe area for VStack content
 
         }        .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
@@ -127,5 +127,5 @@ struct SectionHeader1: View {
 
 
 #Preview{
-    userProfile()
+    TermsConditionsView()
 }

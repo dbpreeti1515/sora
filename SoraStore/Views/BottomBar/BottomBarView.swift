@@ -1,8 +1,9 @@
 
 import SwiftUI
 struct BottomNavBar: View {
-    @Binding var selectedTab: Int
-    
+//    @Binding var selectedTab: Int
+    @State private var selectedTab: Int = 0 // Initialize with the default tab (e.g., 0 for Home)
+
     private let w = UIScreen.main.bounds.width
     private let h = UIScreen.main.bounds.height
 
@@ -17,15 +18,31 @@ struct BottomNavBar: View {
     var body: some View {
         VStack(spacing: 0) {
             Group {
-                switch selectedTab {
-                case 0: HomeView()
-                case 1: CategoryView()
-                case 2: CartView()
-                case 3: Favorite()
-                case 4: userProfile()
-                default: HomeView()
-                }
-            }
+                         switch selectedTab {
+                         case 0:
+                             AnyView(HomeView(selectedTab: $selectedTab)) // Wrap in AnyView
+                         case 1:
+                             AnyView(CategoryView())  // Wrap in AnyView
+                         case 2:
+                             AnyView(CartView(fromWare: "bottomBar"))  // Wrap in AnyView
+                         case 3:
+                             AnyView(Favorite())  // Wrap in AnyView
+                         case 4:
+                             AnyView(userProfile())  // Wrap in AnyView
+                         default:
+                             AnyView(HomeView(selectedTab: $selectedTab))  // Wrap in AnyView
+                         }
+                     }
+//            Group {
+//                switch selectedTab {
+//                case 0: HomeView( selectedTab: $selectedTab)
+//                case 1: CategoryView()
+//                case 2: CartView()
+//                case 3: Favorite()
+//                case 4: userProfile()
+//                default: HomeView()
+//                }
+//            }
             Spacer()
 
             HStack {
@@ -62,6 +79,9 @@ struct BottomNavBar: View {
         .animation(.easeInOut, value: selectedTab)
     }
 }
+
+
+
 
 // Bottom Navigation Bar
 //struct BottomNavBar: View {

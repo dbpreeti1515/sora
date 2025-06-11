@@ -33,7 +33,7 @@ struct PrivacyPoliciesView: View {
                             color: Color(red: 138/255, green: 76/255, blue: 61/255), fontWeight: .regular,
                             textAlign: .leading
                         )
-                        .padding(.bottom, h * 0.01)
+                        .padding(.vertical, h * 0.01)
                         
                         // Introduction Section
                         sectionTitle("Introduction")
@@ -60,11 +60,11 @@ By using Sora Store, you consent to the collection and use of your information i
                         sectionText("We collect the following categories of information:")
                         
                     }
-                    .padding(.horizontal, w * 0.05)
+                    
                 }
                 .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true)
-            }
+            }.padding(.horizontal, w * 0.05)
         }
     }
     
