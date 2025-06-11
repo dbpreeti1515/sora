@@ -10,7 +10,7 @@ import SwiftUI
 
 final class ValidationManager {
     static let shared = ValidationManager()
-    @StateObject var localizationManager = LocalizationManager.shared
+   
     private init() {} // Prevent external instantiation
 
     // MARK: - Email Validation
@@ -21,15 +21,24 @@ final class ValidationManager {
         return predicate.evaluate(with: email)
     }
     
+//    func isValidPassword(_ password: String) -> Bool {
+//        // Minimum 6 characters, at least 1 letter and 1 number
+//        let regex = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$"
+//        return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+//    }
     func isValidPassword(_ password: String) -> Bool {
-        // Minimum 6 characters, at least 1 letter and 1 number
-        let regex = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$"
-        return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
+        let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[!@#$%^&*(),.?\":{}|<>])[A-Za-z\\d!@#$%^&*(),.?\":{}|<>]{8,16}$"
+        let predicate = NSPredicate(format: "SELF MATCHES %@", regex)
+        return predicate.evaluate(with: password)
     }
+
     
-    // Method to apply language from query parameter (for one-time access)
-    func addLanguageFromQuery(_ endPoint: String) -> String {
-           // Get the current URL's query string (or any method to retrieve the URL)
-        return "\(endPoint)?lang=\(localizationManager.currentLanguage)"
+
+}
+
+
+extension String {
+    func removeSpaces() -> String {
+        return self.replacingOccurrences(of: " ", with: "")
     }
 }

@@ -158,8 +158,8 @@ struct OnboardingPageView: View {
             VStack {
                 HStack {
                     Spacer()
+                
                     Button {
-                        
                         router.setRoot(.changeAccount)
 //                        ChangeAccount()
                         print("Skip onboarding")

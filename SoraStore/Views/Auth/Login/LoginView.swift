@@ -42,7 +42,7 @@ struct LoginView: View {
                             Task {
                                 await viewModel.login(email: email, password: password) { status in
                                     if status {
-                                       
+                                        router.setRoot(.mainApp)
                                     }
                                 }
                             }

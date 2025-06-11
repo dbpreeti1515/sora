@@ -18,8 +18,8 @@ struct CreateAccountView: View {
     @StateObject private var viewModel = CreateAccountViewModel()
     @State private var showAlert = false
     @State private var countryCode: String = "+1" // Example country code (US)
-       @State private var mobPhoneNumber: String = "" // Phone number bound to PhoneNumberView
-
+    @State private var mobPhoneNumber: String = "" // Phone number bound to PhoneNumberView
+    @EnvironmentObject var router : AppRouter
     
     var body: some View {
         ZStack {
@@ -54,7 +54,9 @@ struct CreateAccountView: View {
                             viewModel.phoneNumber = mobPhoneNumber
                             Task {
                                 await viewModel.createAccount { status in
-                                    
+                                    if status {
+                                        router.setRoot(.mainApp)
+                                    }
                                 }
                             }
                         }
