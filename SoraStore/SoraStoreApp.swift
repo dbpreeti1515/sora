@@ -30,6 +30,7 @@ struct SoraStoreApp: App {
             RootView()                    // 2. Use RootView, not SplashView directly
                 .environmentObject(appState)  // 3. Inject AppState into environment
                 .environmentObject(localizationManager) // 👈 Inject here
+                .environment(\.managedObjectContext, CoreDataManager.shared.context)
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
         }

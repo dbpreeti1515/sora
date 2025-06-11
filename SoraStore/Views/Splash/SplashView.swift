@@ -1,26 +1,17 @@
 import SwiftUI
 struct SplashView: View {
     @EnvironmentObject var appState: AppState
-
+    @State private var isLoggedIn = SessionManager.shared.isLoggedIn
     var body: some View {
-        GeometryReader { geometry in
             ZStack {
                 Image("Splash")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
                     .clipped()
                     .background(Color.white)
+                    
             }
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    // Instead of isActive toggle, update appState's currentRoute
-                    withAnimation {
-                        appState.currentRoute = .onboarding
-                    }
-                }
-            }
-        }
+            .ignoresSafeArea()
     }
 }
 

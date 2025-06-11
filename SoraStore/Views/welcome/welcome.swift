@@ -59,7 +59,7 @@ struct welcome: View {
                                        height: h/25)
                         .padding(.horizontal)
                         .background(
-                            NavigationLink(destination: createAccount(), isActive: $navigateToSignup) {
+                            NavigationLink(destination: CreateAccountView(), isActive: $navigateToSignup) {
                                 EmptyView()
                             }
                                 .hidden()

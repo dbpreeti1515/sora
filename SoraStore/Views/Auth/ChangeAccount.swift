@@ -10,6 +10,8 @@ import SwiftUI
 struct ChangeAccount: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @EnvironmentObject var appState: AppState
+    @StateObject var localizationManager = LocalizationManager.shared
     var body: some View {
         ZStack (alignment: .top) {
             // Background Image
@@ -59,14 +61,14 @@ struct ChangeAccount: View {
                     // Login Button
                     
                     CustomButton(title: "Login", fontWeight: .medium) {
-                        
+                        appState.currentRoute = .login
                     }
                     .padding(.horizontal)
                     
                     // Sign Up Button
                     
                     CustomButton(title: "Sign Up",  backgroundColor: AppColors.secondary, fontWeight: .bold) {
-                        
+                        appState.currentRoute = .createAccount
                     }
                     .padding(.horizontal)
                     .padding(.top, 10)
@@ -75,6 +77,8 @@ struct ChangeAccount: View {
                     // Skip
                     Button("Skip") {
                         // Handle skip
+                        appState.currentRoute = .guestHome
+                        SessionManager.shared.createGuestSession()
                     }
                     .foregroundColor(.gray)
                     .padding(.top, 15)
@@ -83,11 +87,9 @@ struct ChangeAccount: View {
                 }.padding(.horizontal)
             }
             .toolbar(.hidden, for: .navigationBar)
-            
-         
           
         } .background(Color.white.ignoresSafeArea())
-        
+         
       }
 }
 

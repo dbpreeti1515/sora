@@ -10,103 +10,132 @@ import SwiftUI
 import SwiftUI
 
 struct LoginView: View {
-    @State private var phoneNumber: String = ""
-    @State private var countryCode: String = "+49" // Example: Germany
+
     @EnvironmentObject var appState: AppState
     let width = UIScreen.main.bounds.width
+    @StateObject private var viewModel = LoginViewModel()
+    @State private var showAlert = false
+    @State private var email: String = ""
+    @State private var password: String = ""
+    @State private var path: [String] = []
     
     var body: some View {
-        ZStack {
-            Image("imgLoginBg")
-                .resizable()
-                .clipped()
-                .ignoresSafeArea(edges: [.bottom , .top])
-            
-            VStack() {
-                // Back Button
-                 HeaderView(title: "")
-                
-                SignInTitleView()
+        NavigationStack(path: $path) {
+            ZStack {
+                Image("imgLoginBg")
+                    .resizable()
+                    .ignoresSafeArea()
 
-                // Phone Input
-                PhoneNumberView(countryCode: countryCode, mobPhoneNumber: phoneNumber)
-                    .padding(.vertical, 20)
+                VStack(alignment: .leading) {
+                    HeaderView(title: "")
+                    SignInTitleView()
+                    
+                    VStack {
+                        // Phone Input
+//                        PhoneNumberView(countryCode: viewModel.countryCode, mobPhoneNumber: viewModel.phoneNumber)
+//                            .padding(.vertical, 20)
+                        InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email)
+                        
+                        InputField(icon: "", placeholder: TextUtils.AuthKey.kPassword, text: $password,isSecure: true).padding(.bottom ,10)
+                        
 
-                // Login Button
-                CustomButton(title: "Login" ,height: width * 0.16, fontWeight: .bold) {
-                    appState.currentRoute = .home
-                }
-              
+                        // Login Button or Loader
+                        CustomButton(title: TextUtils.AuthKey.kLogin, height: width * 0.16, fontWeight: .bold) {
+                                Task {
+                                    await viewModel.login(email: email, password: password) { status in
+                                        if status {
+                                           
+                                        }
+                                    }
+                                }
+                            }
 
-                // OR Section
-                HStack {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(.gray.opacity(0.3))
-                    Text("OR")
-                        .foregroundColor(.gray)
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(.gray.opacity(0.3))
-                }
-                .padding(.vertical)
+                        // OR Section
+                        HStack {
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                            MyMontserratText(text: "OR", fontSize: width * 0.046, color: .black, fontWeight: .medium)
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                        }
+                        .padding(.vertical)
 
-                // Social Buttons
-                HStack(spacing: width * 0.028) {
-                    Image("imgGo")
-                    Image("imgFb")
-                    Image("imgApp")
-                }
-                .frame(height: width * 0.12)
+                        // Social Icons
+                        HStack(spacing: width * 0.028) {
+                            Image("imgGo")
+                            Image("imgFb")
+                            Image("imgApp")
+                        }
+                        .frame(height: width * 0.12)
 
-                // Register
-                HStack {
-                    Text("Don't have account?")
-                    Button(action: {
-                      //  appState.currentRoute = .createAccount
-                    }) {
-                        Text("Register Now")
-                            .foregroundColor(.brown)
-                            .bold()
+                        // Register Option
+                        HStack {
+                            MyMontserratText(text: TextUtils.AuthKey.kDonthave, fontSize: width * 0.04, color: .black, fontWeight: .regular)
+                            Button(action: {
+                                appState.currentRoute = .createAccount
+                            }) {
+                                MyMontserratText(text: TextUtils.AuthKey.kRegisterNow, fontSize: width * 0.046, color: AppColors.primary, fontWeight: .bold)
+                            }
+                        }
+                        .padding(.top, 16)
                     }
+                    Spacer()
+                }.padding()
+                
+                if viewModel.isLoading {
+                    LoaderView()
                 }
-                .padding(.top, 16)
+             
 
-                Spacer()
-            
+                
+                NavigationLink(destination: RootView(), isActive: $viewModel.isLoggedIn) {
+                    EmptyView()
+                }
+               
             }
-            .padding()
+          
         }
+        .onAppear {
+            email = "pramodb@gmail.com"
+            password  = "Pramod@123"
+        }
+        
+        .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
+            Button("OK", role: .cancel) {
+                viewModel.errorMessage = ""
+                showAlert = false
+            }
+        }, message: {
+            Text(viewModel.errorMessage)
+        })
+        .onChange(of: viewModel.errorMessage) {
+            if !viewModel.errorMessage.isEmpty {
+                showAlert = true
+            }
+        }
+
+      
    
     }
 }
 
 struct SignInTitleView: View {
+    let width = UIScreen.main.bounds.width
     var body: some View {
-        VStack(alignment: .leading,spacing: 2) {
+        VStack(alignment: .leading,spacing: 0) {
             HStack {
-                Text("Sign in")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundColor(.brown)
-                Text("to your")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundColor(.brown)
                 
+                MyMontserratText(text:TextUtils.AuthKey.kSignin, fontSize: width * 0.099, color: AppColors.primary , fontWeight: .bold)
+                
+                MyMontserratText(text:TextUtils.AuthKey.kSignin, fontSize: width * 0.099, color: .black , fontWeight: .regular)
+                   
+       
             }
-
-            Text("Account")
-                .font(.title3)
-                .foregroundColor(.black)
-
-            Text("Login with the following methods")
-                .font(.subheadline)
-                .foregroundColor(.gray)
+            MyMontserratText(text:TextUtils.AuthKey.kAccount, fontSize: width * 0.099, color: .black , fontWeight: .regular)
+            
+            MyMontserratText(text:TextUtils.AuthKey.kLoginWith, fontSize: width * 0.045, color: .gray , fontWeight: .regular)
+                     
         }
         .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20)
+        .padding(.leading,8)
         .padding(.bottom, 24)
     }
 }

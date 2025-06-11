@@ -28,6 +28,7 @@ class LocalizationManager: ObservableObject {
         currentLanguage = language
         Bundle.setLanguage(language)
     }
+    
 }
 
 extension Bundle {

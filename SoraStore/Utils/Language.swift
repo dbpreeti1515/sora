@@ -10,6 +10,8 @@ import Foundation
 // A utility struct to hold static text content
 struct TextUtils {
     // Onboarding text for each page
+    static let kNotice = "Notice"
+    
     struct OnboardingText {
         static let title1 = "A Smart Store for the Family"
         static let Subtitle1 = "SORA STORE"
@@ -67,5 +69,32 @@ struct TextUtils {
     struct welcome {
         static let create = "Create an Account for a Better Experience!"
         static let signup = "Sign up now to easily track your orders, save your favorites, and get exclusive deals. Don't miss out- join us today."
+    }
+    struct AuthKey {
+        static let kemail = "Email"
+        static let kPassword = "Password"
+        static let kLogin = "Login"
+        static let kDonthave = "Don't have account?"
+        static let kRegisterNow = "Register Now"
+        static let kSignin = "Sign in"
+        static let ktoyour = "to your"
+        static let kAccount = "Account"
+        static let kLoginWith = "Login with the following methods"
+        static let kConfirmPassword = "Confirm Password"
+        static let kFullName = "Full Name"
+        static let kCreateAccount = "Create account"
+    }
+    
+    struct validation {
+        struct messages {
+            static let kEmailRequired = Bundle.localizedString(forKey: "msgEmailrequired")
+            static let kPasswordRequired = Bundle.localizedString(forKey: "msgPasswordRed")
+            static let kEmailValid = Bundle.localizedString(forKey: "msgEmailValid")
+            static let kFullName = Bundle.localizedString(forKey: "msgFullName")
+            static let kPhoneNumber = Bundle.localizedString(forKey: "msgPhoneNumber")
+            static let kPasswordValid = Bundle.localizedString(forKey: "msgPasswordValid")
+            static let kPasswordNotMatch = Bundle.localizedString(forKey: "msgPsswordNotMatch")
+            static let kAcceptCondition = Bundle.localizedString(forKey: "msgAcceptCondition")
+        }
     }
 }
