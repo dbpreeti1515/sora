@@ -1,0 +1,478 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    " and " : {
+
+    },
+    " Privacy Policy" : {
+
+    },
+    "(308) 555-0121" : {
+
+    },
+    "(308) 555-0121." : {
+
+    },
+    "%@" : {
+
+    },
+    "%@:" : {
+
+    },
+    "•" : {
+
+    },
+    "• %@" : {
+
+    },
+    "🇩🇪 Germany" : {
+
+    },
+    "🇮🇳 India" : {
+
+    },
+    "🇺🇸 USA" : {
+
+    },
+    "9am - 11pm Customer Service" : {
+
+    },
+    "About Us" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معلومات عنا"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
+    },
+    "Account Details" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل الحساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Details"
+          }
+        }
+      }
+    },
+    "Add Item" : {
+
+    },
+    "Add Rating & Review" : {
+
+    },
+    "Add to Cart" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف إلى السلة"
+          }
+        }
+      }
+    },
+    "Amount Paid : KD 5.500" : {
+
+    },
+    "Back" : {
+
+    },
+    "Bottom Safe Area" : {
+
+    },
+    "Call us on phone 123456" : {
+
+    },
+    "Call us on WhatsApp 123456" : {
+
+    },
+    "cart" : {
+      "comment" : "Cart screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بطاقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cart"
+          }
+        }
+      }
+    },
+    "categories" : {
+      "comment" : "Categories screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفئات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories"
+          }
+        }
+      }
+    },
+    "Categories" : {
+
+    },
+    "Code (Optional)" : {
+
+    },
+    "Contact Details" : {
+
+    },
+    "Contact us on mail abc@.com" : {
+
+    },
+    "Contact Us!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصل بنا"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يكمل"
+          }
+        }
+      }
+    },
+    "Delete" : {
+
+    },
+    "Don't have account?" : {
+
+    },
+    "FAQ’s" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسئلة الشائعة"
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفضل"
+          }
+        }
+      }
+    },
+    "favorites" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "Features" : {
+
+    },
+    "home" : {
+      "comment" : "Home screen title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصفحة الرئيسية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "I agree to the " : {
+
+    },
+    "Item at %@" : {
+
+    },
+    "KD %.2f" : {
+
+    },
+    "KD %.3f" : {
+
+    },
+    "Key" : {
+      "extractionState" : "manual"
+    },
+    "Languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        }
+      }
+    },
+    "Leslie Alexander" : {
+
+    },
+    "Login with the following methods" : {
+
+    },
+    "Main Content" : {
+
+    },
+    "My Addresses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناويني"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Addresses"
+          }
+        }
+      }
+    },
+    "My orders" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوامري"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My orders"
+          }
+        }
+      }
+    },
+    "Need Help?" : {
+
+    },
+    "Notifications" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعارات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "OR" : {
+
+    },
+    "Others" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آحرون"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others"
+          }
+        }
+      }
+    },
+    "Phone number" : {
+
+    },
+    "Please enter the verification code sent to your mobile number " : {
+
+    },
+    "Privacy policies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسات الخصوصية"
+          }
+        }
+      }
+    },
+    "Product Details" : {
+
+    },
+    "profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملف الشخصي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        }
+      }
+    },
+    "Qty - 02" : {
+
+    },
+    "Read More" : {
+
+    },
+    "Register Now" : {
+
+    },
+    "Resend" : {
+
+    },
+    "Search for a country" : {
+
+    },
+    "Select an item" : {
+
+    },
+    "Select Language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر اللغة"
+          }
+        }
+      }
+    },
+    "Show Less" : {
+
+    },
+    "Sign in" : {
+
+    },
+    "Skip" : {
+
+    },
+    "Soft Plush Bear Toy" : {
+
+    },
+    "Submit" : {
+
+    },
+    "Terms & Conditions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشروط والأحكام"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms & Conditions"
+          }
+        }
+      }
+    },
+    "to your" : {
+
+    },
+    "Verification" : {
+
+    },
+    "Your country" : {
+
+    },
+    "Your order has been confirmed, and we're preparing it for shipment." : {
+
+    }
+  },
+  "version" : "1.0"
+}

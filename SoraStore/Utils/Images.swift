@@ -16,6 +16,8 @@ struct ImageUtils {
         static let onbording = "onbording"
         static let multiple = "multiple"
         static let multiple2 = "multiple2"
+        static let firstOnbordingBackGround = "firstOnbordingBackGround"
+        static let secondObbordingBackGround = "secondObbordingBackGround"
         
         
     }
@@ -57,6 +59,8 @@ struct ImageUtils {
         static let card1 = "cardHome"
         static let card2 = "cardhome2"
         static let card3 = "cardhome3"
+        static let temBannerImage1 = "temBannerImage1"
+        static let tempBannerImage2 = "tempBannerImage2"
     }
     struct ProductViewImage{
         static let leftArrow = "arrowLeft"
@@ -123,12 +127,21 @@ struct ImageUtils {
         static let privacypolicy = "privacypolicy"
         static let faq = "faq"
         static let contactus = "contactus"
+        static let backgroundForInformationPage = "backgroundForInformationPage"
+        static let AboutUs = "AboutUs"
+        static let imgbgCreateAccount = "imgbgCreateAccount"
+        static let imgChangeAccount = "imgChangeAccount"
     }
 
     
     struct CountryFlag{
         static let English_flag = "Country_flag_english"
-        static let Kwuait_flag = " Country_flag_kuwait"
+        static let United_Arab_Emirates = "United Arab Emirates"
+        static let Kingdom_of_Saudi_Arabia = "Kingdom of Saudi Arabia"
+        static let Bahrain = "Bahrain"
+        static let Kuwait = "Kuwait"
+        static let Oman = "Oman"
+        static let Qatar = "Qatar"
     }
     struct Notificationscreen {
         static let welc = "welc"
@@ -136,5 +149,24 @@ struct ImageUtils {
         static let saving = "saving"
         static let deleiverd = "deleiverd"
     }
+    
+    struct BottomBarIcons {
+        static let homeSelected = "Select Home"
+        static let homeUnselected = "UnSelect Home"
+        
+        static let categoriesSelected = "Select Category"
+        static let categoriesUnselected = "UnSelect Category"
+        
+        static let cartSelected = "Select Cart"
+        static let cartUnselected = "UnSelect Cart"
+        
+        static let favoritesSelected = "Select Like"
+        static let favoritesUnselected = "UnSelect Like Product"
+        
+        static let profileSelected = "Select Profile"
+        static let profileUnselected = "UnSelect Profile"
+    }
+
+    
 
 }

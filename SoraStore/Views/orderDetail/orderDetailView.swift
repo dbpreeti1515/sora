@@ -17,18 +17,13 @@ struct OrderDetailView: View {
     var body: some View {
         VStack {
             headerView
-                .padding(.horizontal, w * 0.04)
-                .padding(.top, h * 0.02)
-                .padding(.bottom, 10)
-            
             ScrollView {
-                VStack(spacing: 0) {
+                VStack() {
                     OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
                     OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                     OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
                     OrderDetailRow(label: "Shipping Method", value: "Standard Delivery (5-7BusinessDays)", fontSize: w * 0.035)
-                    
                     SectionHeader(title: "Contact Details", fontSize: w * 0.04)
                     
                     MyMontserratText(
@@ -81,7 +76,7 @@ struct OrderDetailView: View {
                     
                     Spacer()
                 }
-                .padding(.horizontal, w * 0.05)
+             
                 .padding(.top, h * 0.01)
                 
                 
@@ -103,7 +98,7 @@ struct OrderDetailView: View {
             }
             .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
-        }
+        }.padding(.horizontal, w * 0.05)
     }
     
     private var headerView: some View {
@@ -116,14 +111,9 @@ struct OrderDetailView: View {
             )
             
             HStack {
-                Button(action: { presentationMode.wrappedValue.dismiss() }) {
-                    Image(systemName: "arrow.left")
-                        .foregroundColor(.black)
-                        .font(.title3)
-                        .padding(w * 0.03)
-                        .background(Color.gray.opacity(0.15))
-                        .clipShape(Circle())
-                }
+                
+                
+                BackButton()
                 Spacer()
             }
         }

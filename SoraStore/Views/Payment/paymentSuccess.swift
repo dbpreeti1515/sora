@@ -87,10 +87,10 @@ struct PaymentSuccessView: View {
                         }
 
                         .background(
-                            NavigationLink(destination: welcome(), isActive: $navigateToChangeAccount) {
-                                EmptyView()
-                            }
-                                .hidden()
+//                            NavigationLink(destination: welcome(), isActive: $navigateToChangeAccount) {
+//                                EmptyView()
+//                            }
+//                                .hidden()
                         )
 
                         .padding(.horizontal, 16) // Add padding to the inner content

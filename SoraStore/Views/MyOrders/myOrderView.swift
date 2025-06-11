@@ -13,58 +13,49 @@ struct MyOrderView: View {
 
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @EnvironmentObject var router: AppRouter
 
     var body: some View {
         
-        NavigationView{
-            VStack(spacing: 0) {
-                headerView
-                    .padding(.horizontal, w * 0.04)
-                    .padding(.top, h * 0.02)
-                    .padding(.bottom, 10)
+    
+            VStack() {
+                ZStack {
+                    
+                    MyMontserratText(text: "My Orders", fontSize: w*0.065, fontWeight: .bold)
+
+
+                    HStack {
+                        BackButton()
+                        
+                        Spacer()
+                    }
+                }
 
                 ScrollView {
-                    LazyVStack(spacing: 10) {
+                    LazyVStack(spacing: h*0.015) {
                         ForEach(products, id: \.name) { product in
-                            NavigationLink(destination: OrderDetailView()){
-                                MyOrderCard(product: product) {
-                                    print("\(product.name) added to cart")
-                              
-                                }
-                            }.buttonStyle(PlainButtonStyle())
-                           
+                            
+                            
+                            
+                            Button(action: {
+                                router.navigate(to: .orderDetailView)
+
+                                
+                                
+                            }){                            MyOrderCard(product: product)
+}
                         }
                     }
-                    .padding(.horizontal, w * 0.04)
+                   
                     .padding(.bottom, h * 0.02)
                 }
-            }  .navigationBarBackButtonHidden(true)
-                .navigationBarHidden(true) // Optional: hides full nav bar if needed
-        }.navigationBarHidden(true)  //
+            } .padding(.horizontal, w * 0.04).navigationBarBackButtonHidden(true)
+            .navigationBarHidden(true)
+    
+        
     }
 
-    // MARK: - Header View
-    private var headerView: some View {
-        ZStack {
-            Text("My Orders")
-                .font(.custom("Montserrat-Bold", size: 24))
-                .foregroundColor(.black)
 
-            HStack {
-                Button(action: {
-                    presentationMode.wrappedValue.dismiss()
-                }) {
-                    Image(systemName: "arrow.left")
-                        .foregroundColor(.black)
-                        .font(.title3)
-                        .padding(w*0.03)
-                        .background(Color.gray.opacity(0.15))
-                        .clipShape(Circle())
-                }
-                Spacer()
-            }
-        }
-    }
 }
 
 #Preview {
