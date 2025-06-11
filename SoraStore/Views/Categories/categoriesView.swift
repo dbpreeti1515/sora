@@ -13,7 +13,7 @@ struct CategoryView: View {
         (name: "Gift Packs", icon: ImageUtils.CategoryViewImages.kidgift, backgroundImage: ImageUtils.CategoryViewImages.GiftsPacks),
         (name: "Special Offers", icon: ImageUtils.CategoryViewImages.kidoffer, backgroundImage: ImageUtils.CategoryViewImages.SpecialOffer)
     ]
-    
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         NavigationView {
           
@@ -22,55 +22,106 @@ struct CategoryView: View {
                     .font(TextStyle.Small18.font)
                     .foregroundColor(.black)
                     .padding(10)
-                
                 VStack(spacing: 15) {
-                    ForEach(categories, id: \.name) { category in
-                        NavigationLink(destination: CategoryDetailView(categoryName: category.name)) {
-                            ZStack {
-                                // Background Image
-                                Image(category.backgroundImage)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .cornerRadius(15)
-                                    .clipped()
-                                
-                                GeometryReader { geometry in
-                                    HStack {
-                                        // Category name on the left (40% width)
-                                        VStack(alignment: .leading) {
-                                            Spacer()
-                                            Text(category.name)
-                                                .font(TextStyle.MediumBobble.font)
-                                                .fontWeight(.bold)
-                                                .foregroundColor(.black)
-                                                .multilineTextAlignment(.leading) // Allow text to break into multiple lines
-                                                .lineLimit(nil) // Allow unlimited lines to break naturally
-                                                .padding(.top, 10)
-                                            Spacer()
-                                        }
-                                        .frame(width: geometry.size.width * 0.40, alignment: .leading) // 40% of the width for name section
-                                        .padding(.leading, 20)
-                                        
-                                        Spacer()
-                                        
-                                        // Icon in a white circle on the right (30% width)
-                                        Circle()
-                                            .fill(Color.white)
-                                            .frame(width: geometry.size.width * 0.25, height: geometry.size.height * 0.6) // 30% of the width for circle
-                                            .overlay(
-                                                Image(category.icon)
-                                                    .resizable()
-                                                    .scaledToFit()
-                                                    .frame(width: geometry.size.width * 0.13, height: geometry.size.width * 0.2) // Icon size inside the circle
-                                            )
-                                            .padding(.trailing, 20)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 15)
-                        }
-                    }
-                }
+                           ForEach(categories, id: \.name) { category in
+                               Button(action: {
+                                   // Navigate to CategoryDetailView using AppRouter
+                                   router.navigate(to: .categoryDetailview(categoryName: category.name))
+                               }) {
+                                   ZStack {
+                                       // Background Image
+                                       Image(category.backgroundImage)
+                                           .resizable()
+                                           .scaledToFill()
+                                           .cornerRadius(15)
+                                           .clipped()
+                                       
+                                       GeometryReader { geometry in
+                                           HStack {
+                                               // Category name on the left (40% width)
+                                               VStack(alignment: .leading) {
+                                                   Spacer()
+                                                   Text(category.name)
+                                                       .font(TextStyle.MediumBobble.font)
+                                                       .fontWeight(.bold)
+                                                       .foregroundColor(.black)
+                                                       .multilineTextAlignment(.leading) // Allow text to break into multiple lines
+                                                       .lineLimit(nil) // Allow unlimited lines to break naturally
+                                                       .padding(.top, 10)
+                                                   Spacer()
+                                               }
+                                               .frame(width: geometry.size.width * 0.40, alignment: .leading) // 40% of the width for name section
+                                               .padding(.leading, 20)
+                                               
+                                               Spacer()
+                                               
+                                               // Icon in a white circle on the right (30% width)
+                                               Circle()
+                                                   .fill(Color.white)
+                                                   .frame(width: geometry.size.width * 0.25, height: geometry.size.height * 0.6) // 30% of the width for circle
+                                                   .overlay(
+                                                       Image(category.icon)
+                                                           .resizable()
+                                                           .scaledToFit()
+                                                           .frame(width: geometry.size.width * 0.13, height: geometry.size.width * 0.2) // Icon size inside the circle
+                                                   )
+                                                   .padding(.trailing, 20)
+                                           }
+                                       }
+                                   }
+                                   .padding(.horizontal, 15)
+                               }
+                           }
+                       }
+                   }
+//                VStack(spacing: 15) {
+//                    ForEach(categories, id: \.name) { category in
+//                        NavigationLink(destination: CategoryDetailView(categoryName: category.name)) {
+//                            ZStack {
+//                                // Background Image
+//                                Image(category.backgroundImage)
+//                                    .resizable()
+//                                    .scaledToFill()
+//                                    .cornerRadius(15)
+//                                    .clipped()
+//                                
+//                                GeometryReader { geometry in
+//                                    HStack {
+//                                        // Category name on the left (40% width)
+//                                        VStack(alignment: .leading) {
+//                                            Spacer()
+//                                            Text(category.name)
+//                                                .font(TextStyle.MediumBobble.font)
+//                                                .fontWeight(.bold)
+//                                                .foregroundColor(.black)
+//                                                .multilineTextAlignment(.leading) // Allow text to break into multiple lines
+//                                                .lineLimit(nil) // Allow unlimited lines to break naturally
+//                                                .padding(.top, 10)
+//                                            Spacer()
+//                                        }
+//                                        .frame(width: geometry.size.width * 0.40, alignment: .leading) // 40% of the width for name section
+//                                        .padding(.leading, 20)
+//                                        
+//                                        Spacer()
+//                                        
+//                                        // Icon in a white circle on the right (30% width)
+//                                        Circle()
+//                                            .fill(Color.white)
+//                                            .frame(width: geometry.size.width * 0.25, height: geometry.size.height * 0.6) // 30% of the width for circle
+//                                            .overlay(
+//                                                Image(category.icon)
+//                                                    .resizable()
+//                                                    .scaledToFit()
+//                                                    .frame(width: geometry.size.width * 0.13, height: geometry.size.width * 0.2) // Icon size inside the circle
+//                                            )
+//                                            .padding(.trailing, 20)
+//                                    }
+//                                }
+//                            }
+//                            .padding(.horizontal, 15)
+//                        }
+//                    }
+//                }
             }
             .background(ignoresSafeAreaEdges: .top)
            // .navigationTitle("Categories")
@@ -82,7 +133,7 @@ struct CategoryView: View {
             .frame(alignment: .center)
         }
     }
-}
+
 
 // New CategoryDetailView
 //struct CategoryDetailView: View {

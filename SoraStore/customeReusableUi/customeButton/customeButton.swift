@@ -6,7 +6,6 @@
 //
 import SwiftUI
 
-import SwiftUI
 
 struct CustomButton: View {
     private let screenWidth = UIScreen.main.bounds.width

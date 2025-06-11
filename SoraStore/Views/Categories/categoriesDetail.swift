@@ -15,6 +15,8 @@ struct CategoryDetailView: View {
 
     @Namespace private var teddyNamespace
 
+    @EnvironmentObject var router: AppRouter
+    
     var body: some View {
         GeometryReader { geo in
             let safeAreaTop = geo.safeAreaInsets.top
@@ -34,7 +36,7 @@ struct CategoryDetailView: View {
                         
                         
                         
-                        BackButton(dismiss: _dismiss)
+                        BackButton()
 
 
                         Spacer()
@@ -58,6 +60,7 @@ struct CategoryDetailView: View {
                         Spacer()
 
                         Button(action: {
+                            router.navigate(to: .cartView(fromWare: "showBackButton"))
                             // Cart action
                         }) {
                             Image(ImageUtils.ProductViewImage.cart)
@@ -149,16 +152,25 @@ struct CategoryDetailView: View {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                             ForEach(products, id: \.name) { product in
                                
-                                ProductCard(
-                                    product: product,
-                                                        onHeartTap: {
-                                                            print(" added csdfsdfto cart")
+                                
+                                Button(action:{
+                                    
+                                    router.navigate(to: .productDetailView)
+                                    
+                                }){
+                                    ProductCard(
+                                        product: product,
+                                                            onHeartTap: {
+                                                                print(" added csdfsdfto cart")
 
-                                                        },
-                                                        onCartTap: {
-                                                            print(" added to cart")
-                                                        }
-                                ) .padding(.bottom,w*0.012)
+                                                            },
+                                                            onCartTap: {
+                                                                print(" added to cart")
+                                                            }
+                                    ) .padding(.bottom,w*0.012)
+                                }
+                                
+                                
                             }
                         }
                        

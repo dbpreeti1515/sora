@@ -2,7 +2,7 @@ import SwiftUI
 struct HomeView: View {
     @ObservedObject var caroselViewModel = CaroselViewModel()
 
-    @State private var selectedTab = 1
+    @Binding var selectedTab: Int // Make selectedTab a Binding
     @State private var isPushed = false
     
 
@@ -11,7 +11,7 @@ struct HomeView: View {
     let screenWidth = UIScreen.main.bounds.width
 
     var body: some View {
-        NavigationView {
+        NavigationView{
             ScrollView {
                 VStack {
                     CustomAppBar(
@@ -24,12 +24,12 @@ struct HomeView: View {
                     
                     BannerView()
                     
-                    CategoriesSection()
-
+                    CategoriesSection(selectedTab: $selectedTab)
+                    
                     ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
                     ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
                     BannerView()
-
+                    
                     ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
                     ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
                     
@@ -38,16 +38,16 @@ struct HomeView: View {
                     ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
                     
                 }
-            
+                
                 .background(Color.white)
             }
             .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
-                  .frame(height: 0)
-                  .background(Color.white)
-              }
-
+                    .frame(height: 0)
+                    .background(Color.white)
+            }
+            
         }
     }
 }
@@ -85,17 +85,29 @@ struct HeadingWithSeeAll: View {
 }
 
 struct CategoriesSection: View {
+    @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
+
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         HeadingWithSeeAll(
             headingText: TextUtils.HomeViewText.categories,
-            seeAllAction: { print("See All tapped!") }
+            seeAllAction: {
+                
+                selectedTab = 1
+                
+ }
         )
 
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 20) {
                 ForEach(categories) { category in
+                    
+                    
                     CategoryItem(category: category) {
-                        print("\(category.name) tapped!")
+                        
+                        
+                        router.navigate(to: .categoryDetailview(categoryName: category.name))
+//                        print("\(category.name) tapped!")
                     }
                 }
             }
@@ -107,22 +119,34 @@ struct CategoriesSection: View {
 struct ProductSection: View {
     var title: String
     var products: [Product]
-
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         VStack {
             HeadingWithSeeAll(
                 headingText: title,
-                seeAllAction: { print("See All tapped!") }
+                seeAllAction: {
+                    router.navigate(to: .categoryDetailview(categoryName: title))
+                    
+                }
             )
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 15) {
                     ForEach(products) { product in
-                        ProductCard(
-                            product: product,
-                            onHeartTap: { print("Added to favorites") },
-                            onCartTap: { print("Added to cart") }
-                        )
+                        
+                        
+                        
+                        Button{
+                            
+                            router.navigate(to: .productDetailView)
+                        }label:{
+                            ProductCard(
+                                product: product,
+                                onHeartTap: { print("Added to favorites") },
+                                onCartTap: { print("Added to cart") }
+                            )
+                        }
+                       
                     }
                 }
                 .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
@@ -429,9 +453,13 @@ struct Banner {
 //    }
 
 
-#Preview {
-    HomeView()
+struct HomeView_Previews: PreviewProvider {
+    static var previews: some View {
+        // Create a state for selectedTab in the preview
+        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+    }
 }
+
 //struct HomeView: View {
 //    // Observed object to observe BannerViewModel
 //    @ObservedObject var viewModel = BannerViewModel()

@@ -1,7 +1,7 @@
 import SwiftUI
 struct SplashView: View {
-    @EnvironmentObject var appState: AppState
 
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -14,9 +14,9 @@ struct SplashView: View {
             }
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    // Instead of isActive toggle, update appState's currentRoute
+                    
+                    router.setRoot(.onboarding) // Or directly to MainApp if auto-login
                     withAnimation {
-                        appState.currentRoute = .onboarding
                     }
                 }
             }

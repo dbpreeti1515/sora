@@ -7,14 +7,15 @@
 import SwiftUI
 
 struct BackButton: View {
-    @Environment(\.dismiss) var dismiss
+//    @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var router: AppRouter
 
     private let screenWidth = UIScreen.main.bounds.width
     private let screenHeight = UIScreen.main.bounds.height
 
     var body: some View {
         Button(action: {
-            dismiss()
+            router.navigateBack()
         }) {
             Image("imgbackArrow")
                 .padding(screenWidth * 0.03)

@@ -10,6 +10,8 @@ import SwiftUI
 struct ChangeAccount: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @EnvironmentObject var router: AppRouter
+
     var body: some View {
         ZStack (alignment: .top) {
             // Background Image
@@ -57,15 +59,19 @@ struct ChangeAccount: View {
                     .padding(.bottom, 24)
                    
                     // Login Button
+         
+                        CustomButton(title: "Login", fontWeight: .medium) {
+                            print("DDdfdfdfDDDDDDDDDDDDDD")
+                            
+                            router.navigate(to: .login)                        }
+                        .padding(.horizontal)
                     
-                    CustomButton(title: "Login", fontWeight: .medium) {
-                        
-                    }
-                    .padding(.horizontal)
                     
                     // Sign Up Button
                     
                     CustomButton(title: "Sign Up",  backgroundColor: AppColors.secondary, fontWeight: .bold) {
+                        
+                        router.navigate(to: .signup)
                         
                     }
                     .padding(.horizontal)
@@ -74,8 +80,7 @@ struct ChangeAccount: View {
                     Spacer()
                     // Skip
                     Button("Skip") {
-                        // Handle skip
-                    }
+                        router.setRoot(.mainApp)                    }
                     .foregroundColor(.gray)
                     .padding(.top, 15)
 

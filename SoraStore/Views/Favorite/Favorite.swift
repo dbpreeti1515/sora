@@ -10,7 +10,7 @@ import SwiftUI
 struct Favorite: View {
     let h = UIScreen.main.bounds.height
     let w = UIScreen.main.bounds.width
-    
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         NavigationView {
             ScrollView{
@@ -29,11 +29,16 @@ struct Favorite: View {
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                             ForEach(products, id: \.name) { product in
-                                ProductCard(
-                                    product: product,
-                                    onHeartTap: { print("Added to favorites") },
-                                    onCartTap: { print("Added to cart") }
-                                )
+                                
+                                
+                                Button(action:{
+                                    router.navigate(to: .productDetailView)
+                                }){
+                                    ProductCard(
+                                        product: product,
+                                        onHeartTap: { print("Added to favorites") },
+                                        onCartTap: { print("Added to cart") }
+                                    )}
                             }
                         }
                         .padding(.horizontal, w * 0.04)

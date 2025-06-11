@@ -28,6 +28,7 @@ struct OnboardingView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
+        
                 TabView(selection: $currentPage) {
                     ForEach(0..<onboardingPages.count, id: \.self) { index in
                         OnboardingPageView(
@@ -68,7 +69,7 @@ struct OnboardingPageView: View {
     let screenWidth: CGFloat
 
     @State private var navigateToHome = false
-    @EnvironmentObject var appState: AppState
+    @EnvironmentObject var router: AppRouter
 
     var body: some View {
         ZStack {
@@ -133,7 +134,7 @@ struct OnboardingPageView: View {
                         } else {
                          
                             navigateToHome = true
-                            appState.currentRoute = .home
+//                            appState.currentRoute = .home
                         }
                     } label: {
                         Image(systemName: "arrow.right")
@@ -158,33 +159,34 @@ struct OnboardingPageView: View {
             VStack {
                 HStack {
                     Spacer()
-                    NavigationLink {
-                        //appState.currentRoute = .home
-                        ChangeAccount()
-                        //print("Skip onboarding")
-                    } label: {
-                        MyMontserratText(text: TextUtils.ButtonText.Skip)
-                            .padding(.horizontal, screenWidth * 0.03)
-                            .padding(.vertical, screenHeight * 0.005)
-                            .background(AppColors.primaryLight)
-                            .cornerRadius(screenWidth * 0.05)
-                    }  .padding(.top, screenHeight * 0.075)
-                        .padding(.trailing, screenWidth * 0.03)
-
-                    
-//                    Button {
-//                        appState.currentRoute = .home
+//                    NavigationLink {
+//                        //appState.currentRoute = .home
 //                        ChangeAccount()
-//                        print("Skip onboarding")
+//                        //print("Skip onboarding")
 //                    } label: {
 //                        MyMontserratText(text: TextUtils.ButtonText.Skip)
 //                            .padding(.horizontal, screenWidth * 0.03)
 //                            .padding(.vertical, screenHeight * 0.005)
 //                            .background(AppColors.primaryLight)
 //                            .cornerRadius(screenWidth * 0.05)
-//                    }
-//                    .padding(.top, screenHeight * 0.075)
-//                    .padding(.trailing, screenWidth * 0.03)
+//                    }  .padding(.top, screenHeight * 0.075)
+//                        .padding(.trailing, screenWidth * 0.03)
+//
+//                    
+                    Button {
+                        
+                        router.setRoot(.changeAccount)
+//                        ChangeAccount()
+                        print("Skip onboarding")
+                    } label: {
+                        MyMontserratText(text: TextUtils.ButtonText.Skip)
+                            .padding(.horizontal, screenWidth * 0.03)
+                            .padding(.vertical, screenHeight * 0.005)
+                            .background(AppColors.primaryLight)
+                            .cornerRadius(screenWidth * 0.05)
+                    }
+                    .padding(.top, screenHeight * 0.075)
+                    .padding(.trailing, screenWidth * 0.03)
                 }
                 Spacer()
             }

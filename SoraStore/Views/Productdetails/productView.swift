@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ProductView: View {
+struct ProductDetailView: View {
     @State private var isFeaturesExpanded = false  // Separate state for Features
        @State private var isProductDetailsExpanded = false  // Separate state for Product Details
           @State private var isSheetPresented = false
@@ -21,8 +21,8 @@ struct ProductView: View {
     let images = [ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy]
     let categoryBackgroundImage = ImageUtils.HomeViewImages.newarrival1 // The yellow abstract shape
     
-    var notificationAction: () -> Void
-    var searchAction: () -> Void
+//    var notificationAction: () -> Void
+//    var searchAction: () -> Void
     let productName = "Soft Plush Bear Toy"
         let productDescription = "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space..."
         let productPrice = "KD 5.500"
@@ -56,7 +56,7 @@ struct ProductView: View {
 
                         
                         Spacer()
-                        Button(action: searchAction) {
+                        Button(action: {}) {
                             Image(ImageUtils.ProductViewImage.heart)
                                 .resizable() // Make image scalable
                                 .scaledToFit() // Maintain aspect ratio
@@ -65,7 +65,7 @@ struct ProductView: View {
                                 .background(AppColors.primaryLight)
                                 .clipShape(Circle())
                         }
-                        Button(action: searchAction) {
+                        Button(action: {} ){
                             Image(ImageUtils.ProductViewImage.cart)
                                 .resizable() // Make image scalable
                                 .scaledToFit() // Maintain aspect ratio
@@ -440,9 +440,9 @@ struct ProductView: View {
 
 
 #Preview {
-    ProductView(
-        notificationAction: { print("Notification icon clicked") },
-        searchAction: { print("Search icon clicked") }
+    ProductDetailView(
+//        notificationAction: { print("Notification icon clicked") },
+//        searchAction: { print("Search icon clicked") }
     )
 }
 struct ExpandableTextView: View {

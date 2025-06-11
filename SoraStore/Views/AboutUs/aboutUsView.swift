@@ -31,7 +31,7 @@ struct AboutUsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: h * 0.015) {
                         SectionHeader1(title: "ABOUT US", fontSize: w * 0.05)
-                            .padding(.bottom, h * 0.01)
+                            .padding(.vertical, h * 0.01)
                         
                         MyMontserratText(
                                                   text: "About Us – Sora",
@@ -73,10 +73,10 @@ struct AboutUsView: View {
                                                }
                                                .padding(.leading, w * 0.04)
                     }
-                    .padding(.horizontal, w * 0.05)
                 }
                
-            }
+            }                    .padding(.horizontal, w * 0.05)
+
 
         }      .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
@@ -109,5 +109,5 @@ struct AboutUsView: View {
 
 
 #Preview{
-    userProfile()
+    AboutUsView()
 }
