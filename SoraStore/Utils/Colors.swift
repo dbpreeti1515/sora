@@ -18,7 +18,7 @@ struct AppColors {
     // New color #F75555
     static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
     static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
-   // static let bgColor = Color(hex: "")
+    static let buttonBgLightColor = Color(hex: "#FFF7F2")
 
     // New yellow color #FACC15
     static let brightYellow = Color(.sRGB, red: 250/255, green: 204/255, blue: 21/255, opacity: 1.0) // #FACC15

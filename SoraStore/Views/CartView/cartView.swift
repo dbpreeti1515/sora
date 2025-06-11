@@ -27,6 +27,7 @@ struct CartView: View {
 
                         }
                         MyMontserratText(text: "Card", fontSize: w * 0.08, color: .black, fontWeight: .medium) // responsive font
+
                         Spacer()
 
                         Button(action: {
@@ -47,16 +48,19 @@ struct CartView: View {
                     // Cart Items List
                     ForEach(products.indices, id: \.self) { index in
                         CartItemView(product: $products[index])
-                            .swipeActions(edge: .trailing) {
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
                                     deleteProduct(at: index) // Pass the index to delete the specific item
                                 } label: {
                                     Label("Delete", systemImage: "trash.fill")
                                 }
-                                .tint(.red)  // Set the swipe action button's color
+                                .tint(Color(hex: "#FFE8E8"))  // Set the swipe action button's color
                                 .cornerRadius(10) // Adjust the corner radius of the button
                             }
                     }
+                    .onDelete(perform: { indexSet in
+                        products.remove(atOffsets: indexSet)
+                    })
                     .listRowSeparator(.hidden)
 
                     MyMontserratText(text: "Coupon Code", fontSize: w * 0.06, color: TextStyle.Medium24.color, fontWeight: .bold)
@@ -434,7 +438,6 @@ struct CartItemView: View {
        
     }
 }
-
 
 
 struct CartView_Previews: PreviewProvider {

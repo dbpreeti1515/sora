@@ -14,8 +14,6 @@ struct LoginScreen: View {
     var body: some View {
         
         ScrollView {
-            
-            
             VStack{
                 
                 Button(action: {

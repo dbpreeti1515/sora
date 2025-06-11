@@ -4,11 +4,12 @@ import Combine
 
 struct PhoneNumberView: View {
     @State var presentSheet = false
-    @State var countryCode : String = "+1"
+    @Binding var countryCode : String
     @State var countryFlag : String = "🇺🇸"
     @State var countryPattern : String = "### ### ####"
     @State var countryLimit : Int = 17
-    @State var mobPhoneNumber = ""
+   // @State var mobPhoneNumber = ""
+    @Binding var mobPhoneNumber: String
     @State private var searchCountry: String = ""
     @Environment(\.colorScheme) var colorScheme
     @FocusState private var keyIsFocused: Bool
@@ -165,8 +166,9 @@ extension View {
     }
 }
 
-struct PhoneNumberView_Previews: PreviewProvider {
-    static var previews: some View {
-        PhoneNumberView(countryCode: "+1", countryFlag: "🇺🇸", countryPattern: "### ### ####", countryLimit: 17)
-    }
-}
+//struct PhoneNumberView_Previews: PreviewProvider {
+//    @State  var phoneNumber: String = ""
+//    static var previews: some View {
+//        PhoneNumberView(countryCode: "+1", countryFlag: "🇺🇸", countryPattern: "### ### ####", countryLimit: 17, mobPhoneNumber: $phoneNumber)
+//    }
+//}

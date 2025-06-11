@@ -18,7 +18,7 @@ struct RoundedTextField: View {
                 .padding()
         }
         .frame(height: width * 0.16)
-        .background(AppColors.secondary.opacity(0.09))
+        .background(AppColors.textFieldBgColor)
         
         .cornerRadius(12)
         .overlay(

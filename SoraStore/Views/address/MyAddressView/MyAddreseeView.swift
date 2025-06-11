@@ -56,8 +56,6 @@ struct MyAddressesView: View {
                Spacer()
              
            }
-      
-        
       // }
       // .background(Color.white.edgesIgnoringSafeArea(.all))
        .toolbar(.hidden, for: .navigationBar) // ✅ Hides nav bar in iOS 16+
@@ -194,7 +192,6 @@ struct AddressCard: View {
        .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 3)
    }
 }
-
 
 
 #Preview {

@@ -8,6 +8,7 @@ struct userProfile: View {
     @StateObject var localizationManager = LocalizationManager.shared
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
+
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
@@ -17,7 +18,7 @@ struct userProfile: View {
                 VStack(spacing: 15) {
                     // Header
                     HStack {
-                        MyMontserratText(text:"profile" , fontSize:  h * 0.05, fontWeight: .medium)
+                        MyMontserratText(text:"Profile" , fontSize:  h * 0.05, fontWeight: .medium)
                         
                         Spacer()
                         
@@ -237,6 +238,21 @@ struct userProfile: View {
                                  .padding(.horizontal)
                              
                         ProfileMenuItem(iconName: ImageUtils.ProfileScreen.contactus, title: "Contact Us!")
+                        
+                        VStack {
+                            if SessionManager.shared.isLoggedIn {
+                                CustomButton(title: "Logout", titleColor: AppColors.primary,backgroundColor:  AppColors.buttonBgLightColor,fontWeight:.bold) {
+                                    SessionManager.shared.logout()
+                                }
+                            } else if SessionManager.shared.isGuest {
+                                CustomButton(title: "Login", titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor,fontWeight:.bold) {
+                                }
+                            }
+                        }.padding(.horizontal, 16)
+                            .padding(.top, 20)
+                        
+                    
+                     
                     }
                     //            .background(Color.white)
                     .cornerRadius(10)

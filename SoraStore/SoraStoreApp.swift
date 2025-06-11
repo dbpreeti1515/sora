@@ -45,37 +45,10 @@ struct SoraStoreApp: App {
                   .fullScreenCover(item: $appRouter.fullScreenCoverRoute) { route in
                       appRouter.view(for: route)
                   }
-                  // Add other global modifiers like .onOpenURL for deep linking here
-              
-//            NavigationStack(path: $router.navPath){
-//                SplashView()
-//                    .navigationDestination(for: NavigationManager.AppRoute.self){
-//                        destination in
-//                        switch destination {
-//                        case .onboarding:
-//                            OnboardingView()
-//                        case .changeAccount:
-//                            ChangeAccount()
-//                        case .login:
-//                            LoginScreen()
-//                        case .signup:
-//                            CreateAccountView()
-//                        case .bottomView:
-//                            BottomSheetView()
-//                        }
-//                    }
-//                    .environmentObject(router)  // 3. Inject AppState into environment
-//                    .environmentObject(localizationManager) // 👈 Inject here
-//                    .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
-//                    .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
-//            }
-            
-            
-//            RootView()                    // 2. Use RootView, not SplashView directly
-//                .environmentObject(appState)  // 3. Inject AppState into environment
-//                .environmentObject(localizationManager) // 👈 Inject here
-//                .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
-//                .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
+                .environmentObject(localizationManager) // 👈 Inject here
+                .environment(\.managedObjectContext, CoreDataManager.shared.context)
+                .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
+                .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
         }
         .modelContainer(sharedModelContainer)
     }

@@ -67,6 +67,7 @@ struct OnboardingPageView: View {
     let totalPages: Int
     let screenHeight: CGFloat
     let screenWidth: CGFloat
+    
 
     @State private var navigateToHome = false
     @EnvironmentObject var router: AppRouter
@@ -132,9 +133,9 @@ struct OnboardingPageView: View {
                         if currentPage < totalPages - 1 {
                             currentPage += 1
                         } else {
-                         
+                           // SessionManager.shared.createGuestSession()
                             navigateToHome = true
-//                            appState.currentRoute = .home
+
                         }
                     } label: {
                         Image(systemName: "arrow.right")
@@ -154,28 +155,13 @@ struct OnboardingPageView: View {
 //            .edgesIgnoringSafeArea(.bottom)
 
 
-
-
             VStack {
                 HStack {
                     Spacer()
-//                    NavigationLink {
-//                        //appState.currentRoute = .home
-//                        ChangeAccount()
-//                        //print("Skip onboarding")
-//                    } label: {
-//                        MyMontserratText(text: TextUtils.ButtonText.Skip)
-//                            .padding(.horizontal, screenWidth * 0.03)
-//                            .padding(.vertical, screenHeight * 0.005)
-//                            .background(AppColors.primaryLight)
-//                            .cornerRadius(screenWidth * 0.05)
-//                    }  .padding(.top, screenHeight * 0.075)
-//                        .padding(.trailing, screenWidth * 0.03)
-//
-//                    
                     Button {
                         
                         router.setRoot(.changeAccount)
+                        SessionManager.shared.createGuestSession()
 //                        ChangeAccount()
                         print("Skip onboarding")
                     } label: {

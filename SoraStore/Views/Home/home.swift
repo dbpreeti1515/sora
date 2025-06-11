@@ -5,7 +5,7 @@ struct HomeView: View {
     @Binding var selectedTab: Int // Make selectedTab a Binding
     @State private var isPushed = false
     
-
+    @StateObject var localizationManager = LocalizationManager.shared
 
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
@@ -41,6 +41,13 @@ struct HomeView: View {
                 
                 .background(Color.white)
             }
+            .onAppear {
+                if localizationManager.currentLanguage == "en" {
+                    localizationManager.changeLanguage(to: "en")
+                } else {
+                    localizationManager.changeLanguage(to: "ar")
+                }
+            }
             .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
@@ -49,6 +56,7 @@ struct HomeView: View {
             }
             
         }
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
 

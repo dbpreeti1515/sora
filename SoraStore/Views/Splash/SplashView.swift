@@ -1,26 +1,32 @@
 import SwiftUI
 struct SplashView: View {
-
+    
+    
     @EnvironmentObject var router: AppRouter
+    
+    @State private var isLoggedIn = SessionManager.shared.isLoggedIn
+    
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Image("Splash")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .background(Color.white)
-            }
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    
-                    router.setRoot(.onboarding) // Or directly to MainApp if auto-login
-                    withAnimation {
-                    }
+        ZStack {
+            Image("Splash")
+                .resizable()
+                .scaledToFill()
+                .clipped()
+                .background(Color.white)
+            
+        }
+        
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                
+                router.setRoot(.onboarding) // Or directly to MainApp if auto-login
+                withAnimation {
                 }
             }
         }
+    
+        .ignoresSafeArea()
+
     }
 }
 

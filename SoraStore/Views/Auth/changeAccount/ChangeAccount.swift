@@ -12,6 +12,8 @@ struct ChangeAccount: View {
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
 
+
+    @StateObject var localizationManager = LocalizationManager.shared
     var body: some View {
         ZStack (alignment: .top) {
             // Background Image
@@ -63,9 +65,11 @@ struct ChangeAccount: View {
                         CustomButton(title: "Login", fontWeight: .medium) {
                             print("DDdfdfdfDDDDDDDDDDDDDD")
                             
-                            router.navigate(to: .login)                        }
+                            router.navigate(to: .login)
+                        }
                         .padding(.horizontal)
                     
+
                     
                     // Sign Up Button
                     
@@ -73,6 +77,7 @@ struct ChangeAccount: View {
                         
                         router.navigate(to: .signup)
                         
+
                     }
                     .padding(.horizontal)
                     .padding(.top, 10)
@@ -80,7 +85,13 @@ struct ChangeAccount: View {
                     Spacer()
                     // Skip
                     Button("Skip") {
-                        router.setRoot(.mainApp)                    }
+                        router.setRoot(.mainApp)
+                        SessionManager.shared.createGuestSession()
+
+                        
+                    
+
+                    }
                     .foregroundColor(.gray)
                     .padding(.top, 15)
 
@@ -88,11 +99,9 @@ struct ChangeAccount: View {
                 }.padding(.horizontal)
             }
             .toolbar(.hidden, for: .navigationBar)
-            
-         
           
         } .background(Color.white.ignoresSafeArea())
-        
+         
       }
 }
 

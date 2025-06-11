@@ -23,7 +23,7 @@ struct DropdownTextField: View {
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))
                 .padding()
-                .background(AppColors.secondary.opacity(0.09))
+                .background(AppColors.textFieldBgColor)
                 .overlay(
                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(
