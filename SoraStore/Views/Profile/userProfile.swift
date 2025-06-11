@@ -242,10 +242,14 @@ struct userProfile: View {
                         VStack {
                             if SessionManager.shared.isLoggedIn {
                                 CustomButton(title: "Logout", titleColor: AppColors.primary,backgroundColor:  AppColors.buttonBgLightColor,fontWeight:.bold) {
-                                    SessionManager.shared.logout()
+                                    
+                                    logoutAndReset()
                                 }
                             } else if SessionManager.shared.isGuest {
                                 CustomButton(title: "Login", titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor,fontWeight:.bold) {
+                                    
+                                    
+                                    router.navigate(to: .login)
                                 }
                             }
                         }.padding(.horizontal, 16)
@@ -289,6 +293,12 @@ struct userProfile: View {
         }
         .environmentObject(localizationManager)
         // if you want to hide default nav bar
+    }
+    
+    
+    func logoutAndReset() {
+        SessionManager.shared.logout()
+        router.setRoot(.changeAccount)
     }
 }
 
@@ -411,6 +421,10 @@ struct SelectLanguageView: View {
         .padding()
 
     }
+    
+    
+    
+   
 }
 
 

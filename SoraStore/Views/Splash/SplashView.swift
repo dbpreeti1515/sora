@@ -19,7 +19,13 @@ struct SplashView: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 
-                router.setRoot(.onboarding) // Or directly to MainApp if auto-login
+                if SessionManager.shared.isLoggedIn {
+                    router.setRoot(.mainApp)
+                } else if SessionManager.shared.isGuest {
+                    router.setRoot(.mainApp)
+                } else {
+                    router.setRoot(.onboarding)
+                }
                 withAnimation {
                 }
             }
@@ -28,7 +34,20 @@ struct SplashView: View {
         .ignoresSafeArea()
 
     }
+
 }
+
+
+//
+//init() {
+//        updateRouteBasedOnSession()
+//    }
+//
+//func updateRouteBasedOnSession() {
+//  
+// }
+
+
 
 //struct SplashView: View {
 //    @State private var isActive = false
