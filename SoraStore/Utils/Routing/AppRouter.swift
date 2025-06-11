@@ -14,6 +14,11 @@ class AppRouter: ObservableObject {
     // For our distinct phases (splash, onboarding, mainApp), we'll update the 'root'
     // This is more flexible for the initial transitions.
     @Published var currentRoot: AppRoute = .splash // The very first state
+  
+
+    
+    
+    
 
     // For programmatic pushes/pops within a flow (e.g., within MainApp)
     @Published var path = NavigationPath()

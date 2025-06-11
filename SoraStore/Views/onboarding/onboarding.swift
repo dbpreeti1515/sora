@@ -133,7 +133,7 @@ struct OnboardingPageView: View {
                         if currentPage < totalPages - 1 {
                             currentPage += 1
                         } else {
-                           // SessionManager.shared.createGuestSession()
+                            router.setRoot(.changeAccount)
                             navigateToHome = true
 
                         }
@@ -161,7 +161,6 @@ struct OnboardingPageView: View {
                     Button {
                         
                         router.setRoot(.changeAccount)
-                        SessionManager.shared.createGuestSession()
 //                        ChangeAccount()
                         print("Skip onboarding")
                     } label: {
