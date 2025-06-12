@@ -1,6 +1,7 @@
 import SwiftUI
 struct HomeView: View {
     @ObservedObject var caroselViewModel = CaroselViewModel()
+    @StateObject private var homeViewModel = HomeViewModel()
 
     @Binding var selectedTab: Int // Make selectedTab a Binding
     @State private var isPushed = false
@@ -10,6 +11,7 @@ struct HomeView: View {
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
 
+ 
     var body: some View {
         NavigationView{
             ScrollView {
@@ -21,15 +23,40 @@ struct HomeView: View {
                     )
                     .padding(.horizontal, screenWidth * 0.045)
                     .padding(.vertical, screenHeight * 0.008)
-                    
-                    BannerView()
-                    
+                    BannerView(viewModel: homeViewModel, bannerType: "Header", screenHeight: screenHeight, screenWidth: screenWidth)
+
+              
+
+//                    if homeViewModel.isLoading {
+//                                         ProgressView()
+//                                             .frame(height: screenHeight * 0.25)
+//                    } else if !homeViewModel.headerBanners.isEmpty {
+//                                         // 3. Pass the fetched banner data to the BannerView
+//                        BannerView(banners: homeViewModel.headerBanners)
+//                                     }
+//                    else if let errorMessage = homeViewModel.errorMessage {
+//                        Text(errorMessage)
+//                            .foregroundColor(.red)
+//                            .multilineTextAlignment(.center)
+//                            .padding()
+//                            .frame(height: screenHeight * 0.25)
+//                    }
+                                     
                     CategoriesSection(selectedTab: $selectedTab)
                     
                     ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
-                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
-                    BannerView()
+                  
                     
+                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
+
+                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
+//                    if homeViewModel.isLoading {
+//                                         ProgressView()
+//                                             .frame(height: screenHeight * 0.25)
+//                    } else if !homeViewModel.middleBanners.isEmpty {
+//                                         // 3. Pass the fetched banner data to the BannerView
+//                        BannerView(banners: homeViewModel.middleBanners)
+//                                     }
                     ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
                     ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
                     
@@ -42,6 +69,9 @@ struct HomeView: View {
                 .background(Color.white)
             }
             .onAppear {
+                Task {
+                    await homeViewModel.getBannerData()
+                }
                 if localizationManager.currentLanguage == "en" {
                     localizationManager.changeLanguage(to: "en")
                 } else {
@@ -60,8 +90,233 @@ struct HomeView: View {
     }
 }
 
+struct BannerView: View {
+    // 1. Accept the HomeViewModel as an ObservedObject
+    @ObservedObject var viewModel: HomeViewModel
+    // 2. Accept a bannerType string to filter internally
+    let bannerType: String
 
+    let screenHeight: CGFloat // Passed from HomeView
+    let screenWidth: CGFloat // Passed from HomeView
+    @State private var currentPage = 0
 
+    // Computed property to get the correct banners based on bannerType
+    private var bannersToShow: [Banner1] {
+        if bannerType == "Header" {
+            return viewModel.headerBanners
+        } else if bannerType == "Middle" {
+            return viewModel.middleBanners
+        }
+        return [] // Should not happen if bannerType is always "Header" or "Middle"
+    }
+
+    var body: some View {
+        VStack {
+            if viewModel.isLoading {
+                ProgressView()
+                    .frame(height: screenHeight * 0.25)
+            } else if let errorMessage = viewModel.errorMessage {
+                // Display error message
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+                    .padding()
+                    .frame(height: screenHeight * 0.25)
+            } else if !bannersToShow.isEmpty {
+                // Display banners if available
+                TabView(selection: $currentPage) {
+                    ForEach(bannersToShow.indices, id: \.self) { index in
+                        let banner = bannersToShow[index]
+                        ZStack(alignment: .leading) {
+                            AsyncImage(url: URL(string: banner.image)) { phase in
+                                switch phase {
+                                case .empty:
+                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
+                                case .success(let image):
+                                    image
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                case .failure:
+                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
+
+                                @unknown default:
+                                    EmptyView()
+                                }
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .cornerRadius(10)
+                            .clipShape(Rectangle())
+
+                            VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                                MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+                                MyMontserratText(text: banner.subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+
+                                Button(action: {
+                                    print("Banner tapped! Navigating to subcategory: \(banner.subcategoriesId)")
+                                    // Add your navigation logic here based on banner.type or subcategoriesId
+                                }) {
+                                    MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                        .padding(.horizontal, 15)
+                                        .padding(.vertical, 8)
+                                        .background(AppColors.primary)
+                                        .cornerRadius(35)
+                                }
+                            }
+                            .frame(width: screenWidth * 0.5)
+                            .padding(.horizontal, screenWidth * 0.05)
+                        }
+                        .tag(index)
+                    }
+                }
+                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                .frame(height: screenHeight * 0.25)
+                .clipped() // Ensures content doesn't spill outside the frame
+
+                // Bottom Indicator (only show if banners are present)
+                HStack(spacing: 5) {
+                    ForEach(0..<bannersToShow.count, id: \.self) { index in
+                        Capsule()
+                            .fill(index == currentPage ? Color.black : Color.gray)
+                            .frame(width: index == currentPage ? 30 : 10, height: 5)
+                            .animation(.easeInOut, value: currentPage)
+                    }
+                }
+                .padding(.bottom, 10)
+            } else {
+                // Empty state: No banners and no error
+                Text("No \(bannerType.lowercased()) banners available.")
+                    .foregroundColor(.gray)
+                    .padding()
+                    .frame(height: screenHeight * 0.25)
+            }
+        }
+    }
+}
+
+//struct BannerView: View {
+//    // 1. Remove the ViewModel and accept a banners array
+//    let banners: [Banner1]
+//
+//    let screenHeight = UIScreen.main.bounds.height
+//    let screenWidth = UIScreen.main.bounds.width
+//    @State private var currentPage = 0
+//
+//    var body: some View {
+//        VStack {
+//            TabView(selection: $currentPage) {
+//                // 2. Loop through the passed-in banners array
+//                ForEach(banners.indices, id: \.self) { index in
+//                    let banner = banners[index]
+//                    ZStack(alignment: .leading) {
+//                        // 3. Use AsyncImage to load the image from the URL
+//                        AsyncImage(url: URL(string: banner.image)) { image in
+//                            image
+//                                .resizable()
+//                                .aspectRatio(contentMode: .fill)
+//                        } placeholder: {
+//                            // Optional: Show a placeholder while the image loads
+//                            Rectangle().fill(Color.gray.opacity(0.3))
+//                        }
+//                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                        .cornerRadius(10)
+//                        .clipShape(Rectangle())
+//
+//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+//                            MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+//                            MyMontserratText(text: banner.subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+//
+//                            // 4. NOTE: Your Banner1 model doesn't have button text or a URL.
+//                            // You will need to add this data to your model or handle the action differently.
+//                            Button(action: {
+//                                // Example action: use the subcategoriesId or type
+//                                print("Banner tapped! Navigating to subcategory: \(banner.subcategoriesId)")
+//                            }) {
+//                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+//                                    .padding(.horizontal, 15)
+//                                    .padding(.vertical, 8)
+//                                    .background(AppColors.primary)
+//                                    .cornerRadius(35)
+//                            }
+//                        }
+//                        .frame(width: screenWidth * 0.5)
+//                        .padding(.horizontal, screenWidth * 0.05)
+//                    }
+//                    .tag(index)
+//                }
+//            }
+//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+//            .frame(height: screenHeight * 0.25)
+//
+//            // Bottom Indicator
+//            HStack(spacing: 5) {
+//                ForEach(0..<banners.count, id: \.self) { index in
+//                    Capsule()
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5)
+//                        .animation(.easeInOut, value: currentPage)
+//                }
+//            }
+//            .padding(.bottom, 10)
+//        }
+//    }
+//}
+//struct BannerView: View {
+//    @ObservedObject var viewModel = BannerViewModel()
+//
+//    let screenHeight = UIScreen.main.bounds.height
+//    let screenWidth = UIScreen.main.bounds.width
+//    @State private var currentPage = 0 // To track the current page
+//
+//    var body: some View {
+//        VStack {
+//            TabView(selection: $currentPage) {
+//                // Loop through the banners
+//                ForEach(viewModel.banners.indices, id: \.self) { index in
+//                    ZStack (alignment: .leading){
+//                        Image(viewModel.banners[index].imageName)
+//                            .resizable()
+//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                            .cornerRadius(10)
+//                            .clipShape(Rectangle())
+//
+//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+//                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+//                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+//
+//                            Button(action: {
+//                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
+//                                    UIApplication.shared.open(url)
+//                                }
+//                            }) {
+//                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+//                                    .padding(.horizontal, 15)
+//                                    .padding(.vertical, 8)
+//                                    .background(AppColors.primary)
+//                                    .cornerRadius(35)
+//                            }
+//                        }
+//                        .frame(width: screenWidth * 0.5)
+//                        .padding(.horizontal, screenWidth * 0.05)
+//                    }
+//                    .tag(index) // Assign the tag based on the index to bind to currentPage
+//                }
+//            }
+//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+//            .frame(height: screenHeight * 0.25)
+//            .edgesIgnoringSafeArea(.top)
+//
+//            // Bottom Indicator
+//            HStack(spacing: 5) {
+//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+//                    Capsule() // Use Capsule for a more elongated shape
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+//                }
+//            }
+//            .padding(.bottom, 10)
+//        }
+//    }
+//}
 
 struct HeadingWithSeeAll: View {
     let headingText: String
@@ -239,63 +494,6 @@ struct BrandItem: View {
                     .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
                   // Apply border to the container
               )
-    }
-}
-struct BannerView: View {
-    @ObservedObject var viewModel = BannerViewModel()
-
-    let screenHeight = UIScreen.main.bounds.height
-    let screenWidth = UIScreen.main.bounds.width
-    @State private var currentPage = 0 // To track the current page
-
-    var body: some View {
-        VStack {
-            TabView(selection: $currentPage) {
-                // Loop through the banners
-                ForEach(viewModel.banners.indices, id: \.self) { index in
-                    ZStack (alignment: .leading){
-                        Image(viewModel.banners[index].imageName)
-                            .resizable()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .cornerRadius(10)
-                            .clipShape(Rectangle())
-
-                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-
-                            Button(action: {
-                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
-                                    UIApplication.shared.open(url)
-                                }
-                            }) {
-                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-                                    .padding(.horizontal, 15)
-                                    .padding(.vertical, 8)
-                                    .background(AppColors.primary)
-                                    .cornerRadius(35)
-                            }
-                        }
-                        .frame(width: screenWidth * 0.5)
-                        .padding(.horizontal, screenWidth * 0.05)
-                    }
-                    .tag(index) // Assign the tag based on the index to bind to currentPage
-                }
-            }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            .frame(height: screenHeight * 0.25)
-            .edgesIgnoringSafeArea(.top)
-
-            // Bottom Indicator
-            HStack(spacing: 5) {
-                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-                    Capsule() // Use Capsule for a more elongated shape
-                        .fill(index == currentPage ? Color.black : Color.gray)
-                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-                }
-            }
-            .padding(.bottom, 10)
-        }
     }
 }
 

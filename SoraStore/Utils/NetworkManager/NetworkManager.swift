@@ -69,9 +69,10 @@ final class NetworkService {
     func performRequest<T: Decodable>(
         endPoint: String,
         method: HTTPMethod,
-        parameters: [String: Any],
+        parameters: [String: Any]? = nil, // Default value is nil, making it optional at call site
         responseType: T.Type
-    ) async throws -> T {
+    ) async throws -> T
+    {
         
         // Step 0: Check internet connection
         guard hasInternetConnection() else {
@@ -90,7 +91,7 @@ final class NetworkService {
         
 
         // Step 2: Convert parameters to JSON
-        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
+//        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
 
         // Step 3: Configure request
         var request = URLRequest(url: url)
@@ -101,8 +102,10 @@ final class NetworkService {
             request.addValue("Bearer \(SessionManager.shared.getToken() ?? "")", forHTTPHeaderField: "Authorization")
         }
         
-        request.httpBody = httpBody
-
+        if let params = parameters {
+          let httpBody = try JSONSerialization.data(withJSONObject: params, options: [])
+          request.httpBody = httpBody
+        }
         // Step 4: Perform request with URLSession
         let (data, response) = try await URLSession.shared.data(for: request)
 
