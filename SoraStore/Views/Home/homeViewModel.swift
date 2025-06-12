@@ -40,8 +40,6 @@ class HomeViewModel: ObservableObject {
           defer {
               self.isLoading = false // Ensure loading state is reset regardless of success or failure
           }
-
-
           do {
               let response: BannerResponse = try await NetworkService.shared.performRequest(
                             endPoint: APIConstants.Endpoints.banner,  // Replace with actual endpoint

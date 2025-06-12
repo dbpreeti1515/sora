@@ -2,24 +2,15 @@ import SwiftUI
 
 
 struct CategoryView: View {
-    @StateObject private var viewModel = CategoryViewModel()
+    @StateObject private var viewModel = CategoriesViewModel()
     @EnvironmentObject var router: AppRouter
     var body: some View {
-        NavigationView {
-          
-            ZStack {
-                
-                
-                
+        
+            VStack {
+                MyMontserratText(text: "Categories",fontSize: 18,color: .black, fontWeight: .black).padding(10)
                 ScrollView {
-                    MyMontserratText(text: "Categories",fontSize: 18,color: .black, fontWeight: .black).padding(10)
-                    
-                    
-                    
-                        
-                        
-                        
-                        VStack {
+                  
+                    VStack {
                         
                         if viewModel.isLoading {
                             VStack(spacing: 16) {
@@ -36,43 +27,39 @@ struct CategoryView: View {
                                 ForEach(viewModel.category?.data ?? [], id: \.name) { category in
                                     CategoryCardView(category: category) {
                                         // Navigate to CategoryDetailView using AppRouter
-                                        router.navigate(to: .categoryDetailview(category:category.name, id: "\(category.id)"))
+                                        router.navigate(to: .categoryDetailview(category:category))
                                     }
                                     
                                 }
                             }
                         }
-                        
-                        
-                 
+                    
                         
                     }
+                    
                 }
-                       
                 .refreshable {
                     Task {
                         await apiCall()
                     }
                 }
-                    .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-                            Color.clear
-                                .frame(height: 0)
-                                .background(Color.white)
-                        }
+              
                 
-               
-                }
-                .background(ignoresSafeAreaEdges: .top)
-                .frame(alignment: .center)
-            
+            }
+            .background(ignoresSafeAreaEdges: .top)
+            .frame(alignment: .center)
         
-            
-          }
-   
+        .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+            Color.clear
+                .frame(height: 0)
+                .background(Color.white)
+        }
+        
         .task {
             await apiCall()
         }
-      }
+    }
+
     func apiCall() async {
         await viewModel.getCategory { status in
             if status {

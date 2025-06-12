@@ -9,7 +9,7 @@ import Combine
 
 
 @MainActor
-class CategoryViewModel: ObservableObject {
+class CategoriesViewModel: ObservableObject {
 
     @Published var errorMessage = ""
     @Published var isLoading = false
