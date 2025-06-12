@@ -8,11 +8,11 @@
 import Foundation
 
 // Top-level response model
+// Top-level response model
 struct CategoryResponseModel: Codable {
     let status: Bool
     let message: String
     let data: [CartCategory]?
-    let source: String
 }
 
 // Individual category item
@@ -29,3 +29,4 @@ struct CartCategory: Codable, Identifiable {
         case backgroundImage = "background_image"
     }
 }
+

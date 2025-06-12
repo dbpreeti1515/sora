@@ -12,7 +12,6 @@ struct BannerResponse: Codable {
     let status: Bool
     let message: String
     let data: [Banner1]
-    let source: String
 }
 
 // Banner model

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-
 struct ImageView: View {
     let urlString: String
 
@@ -14,16 +13,39 @@ struct ImageView: View {
         AsyncImage(url: URL(string: urlString)) { phase in
             switch phase {
             case .empty:
-                Color.random.opacity(0.5)
+                // Show shimmer effect while loading
+                ShimmerView(height: .infinity,width: .infinity)
             case .success(let image):
                 image
                     .resizable()
                     .scaledToFill()
             case .failure:
-                Color.random.opacity(0.5)
+                Color.gray.opacity(0.5)  // Show a gray color if the image fails to load
             @unknown default:
                 EmptyView()
             }
         }
     }
 }
+
+
+//struct ImageView: View {
+//    let urlString: String
+//
+//    var body: some View {
+//        AsyncImage(url: URL(string: urlString)) { phase in
+//            switch phase {
+//            case .empty:
+//                Color.random.opacity(0.5)
+//            case .success(let image):
+//                image
+//                    .resizable()
+//                    .scaledToFill()
+//            case .failure:
+//                Color.random.opacity(0.5)
+//            @unknown default:
+//                EmptyView()
+//            }
+//        }
+//    }
+//}

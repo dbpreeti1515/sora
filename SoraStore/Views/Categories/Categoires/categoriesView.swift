@@ -9,33 +9,46 @@ struct CategoryView: View {
           
             ZStack {
                 
+                
+                
                 ScrollView {
                     MyMontserratText(text: "Categories",fontSize: 18,color: .black, fontWeight: .black).padding(10)
-                    ZStack {
-                        VStack(spacing: 15) {
-                            ForEach(viewModel.category?.data ?? [], id: \.name) { category in
-                                CategoryCardView(category: category) {
-                                    // Navigate to CategoryDetailView using AppRouter
-                                    router.navigate(to: .categoryDetailview(category:category.name, id: "\(category.id)"))
-                                }
-                                    
-                            }
-                         }
+                    
+                    
+                    
+                        
+                        
+                        
+                        VStack {
+                        
                         if viewModel.isLoading {
                             VStack(spacing: 16) {
-                                  ForEach(0..<6, id: \.self) { _ in
-                                      ShimmerView(cornerRadius: 15, height: 120)
-                                          .padding(.horizontal)
-                                  }
-                              }
+                                ForEach(0..<6, id: \.self) { _ in
+                                    ShimmerView(cornerRadius: 15, height: h * 0.15)
+                                        .padding(.horizontal)
+                                }
+                            }
+                        } else if !viewModel.errorMessage.isEmpty {
+                            ErrorMessageView(message: viewModel.errorMessage)
+                        }else if let category = viewModel.category, let data = category.data, !data.isEmpty {
+                            
+                            VStack(spacing: 15) {
+                                ForEach(viewModel.category?.data ?? [], id: \.name) { category in
+                                    CategoryCardView(category: category) {
+                                        // Navigate to CategoryDetailView using AppRouter
+                                        router.navigate(to: .categoryDetailview(category:category.name, id: "\(category.id)"))
+                                    }
+                                    
+                                }
+                            }
                         }
                         
-                        if !viewModel.errorMessage.isEmpty {
-                            ErrorMessageView(message: viewModel.errorMessage)
-                        }
+                        
+                 
+                        
                     }
-                    
-                       }
+                }
+                       
                 .refreshable {
                     Task {
                         await apiCall()
@@ -74,59 +87,6 @@ struct CategoryView: View {
 
 
 
-struct CategoryCardView: View {
-    let category: CartCategory
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            ZStack {
-            
-                ImageView(urlString: category.backgroundImage)
-                  .frame(height: 150)
-                    .cornerRadius(15)
-                    .clipped()
-
-                GeometryReader { geometry in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Spacer()
-                            Text(category.name)
-                                .font(TextStyle.MediumBobble.font)
-                                .fontWeight(.bold)
-                                .foregroundColor(.black)
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(nil)
-                                .padding(.top, 10)
-                            Spacer()
-                        }
-                        .frame(width: geometry.size.width * 0.40, alignment: .leading)
-                        .padding(.leading, 20)
-
-                        Spacer()
-                        
-                   
-
-                        Circle()
-                            .fill(Color.white)
-                            .frame(width: geometry.size.width * 0.25,
-                                   height: geometry.size.height * 0.6)
-                            .overlay(
-                                ImageView(urlString: category.icon)
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.13,
-                                           height: geometry.size.width * 0.2)
-                            
-                            )
-                            .padding(.trailing, 20)
-                    }
-                }
-            }
-            .frame(height: 150)
-            .padding(.horizontal, 15)
-        }
-    }
-}
 
 #Preview {
     CategoryView()
