@@ -10,6 +10,7 @@ import Foundation
 import SwiftUI
 
 enum AppRoute: Hashable, Identifiable {
+ 
     case splash
     case onboarding
     case changeAccount
@@ -25,7 +26,7 @@ enum AppRoute: Hashable, Identifiable {
     case orderDetailView
     case addaddressView
     case productDetailView
-    case categoryDetailview(categoryName: String)
+    case categoryDetailview(category: String, id: String)
     case cartView(fromWare: String)
 
 

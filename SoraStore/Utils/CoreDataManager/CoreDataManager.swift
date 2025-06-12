@@ -30,7 +30,7 @@ class CoreDataManager {
             do {
                 try context.save()
             } catch {
-                print("Error saving context: \(error)")
+                debugPrint("Error saving context: \(error)")
             }
         }
     }
@@ -57,12 +57,12 @@ extension CoreDataManager {
             if let item = try context.fetch(request).first {
                 item.quantity = Int32(quantity)
                 saveContext()
-                print("✅ Quantity updated for \(productId)")
+                debugPrint("✅ Quantity updated for \(productId)")
             } else {
-                print("⚠️ Item not found for \(productId)")
+                debugPrint("⚠️ Item not found for \(productId)")
             }
         } catch {
-            print("❌ Update failed: \(error)")
+            debugPrint("❌ Update failed: \(error)")
         }
     }
 
@@ -82,7 +82,7 @@ extension CoreDataManager {
             }
             saveContext()
         } catch {
-            print("❌ Add/Update failed: \(error)")
+            debugPrint("❌ Add/Update failed: \(error)")
         }
     }
 
@@ -95,7 +95,7 @@ extension CoreDataManager {
             let results = try context.fetch(request)
             return results.first.map { Int($0.quantity) }
         } catch {
-            print("❌ Fetch failed: \(error)")
+            debugPrint("❌ Fetch failed: \(error)")
             return nil
         }
     }
@@ -110,7 +110,7 @@ extension CoreDataManager {
                 CartItem(productId: $0.productId, quantity: Int($0.quantity))
             }
         } catch {
-            print("❌ Fetch all failed: \(error)")
+            debugPrint("❌ Fetch all failed: \(error)")
             return []
         }
     }

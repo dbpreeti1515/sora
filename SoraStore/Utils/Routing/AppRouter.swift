@@ -116,8 +116,8 @@ class AppRouter: ObservableObject {
         case .productDetailView:
             ProductDetailView()
                 .environmentObject(self)
-        case .categoryDetailview(let categoryName):
-            CategoryDetailView(categoryName: categoryName)
+        case .categoryDetailview(let category, let id):
+            CategoryDetailView(categoryName: category, categoryId: id)
                 .environmentObject(self)
         case .cartView(let fromWare):
             CartView(fromWare: fromWare)

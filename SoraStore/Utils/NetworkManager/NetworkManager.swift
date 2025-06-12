@@ -30,7 +30,7 @@ final class NetworkService {
     // Method to apply language from query parameter (for one-time access)
     func addLanguageFromQuery(_ endPoint: String) -> String {
            // Get the current URL's query string (or any method to retrieve the URL)
-        return "\(endPoint)?lang=\(localizationManager.currentLanguage)"
+        return "\(endPoint)?lang=\("en")"
     }
     
     
@@ -69,7 +69,7 @@ final class NetworkService {
     func performRequest<T: Decodable>(
         endPoint: String,
         method: HTTPMethod,
-        parameters: [String: Any],
+        _ parameters: [String: Any]? = nil,
         responseType: T.Type
     ) async throws -> T {
         
@@ -87,12 +87,8 @@ final class NetworkService {
                 NSLocalizedDescriptionKey: "Invalid URL constructed from base and endpoint."
             ])
         }
-        
 
-        // Step 2: Convert parameters to JSON
-        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
-
-        // Step 3: Configure request
+        // Step 2: Configure request
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -101,11 +97,17 @@ final class NetworkService {
             request.addValue("Bearer \(SessionManager.shared.getToken() ?? "")", forHTTPHeaderField: "Authorization")
         }
         
-        request.httpBody = httpBody
+        // Step 3: Convert parameters to JSON
+        if let params = parameters {
+            let httpBody = try JSONSerialization.data(withJSONObject: params, options: [])
+            request.httpBody = httpBody
+        }
+       
 
         // Step 4: Perform request with URLSession
         let (data, response) = try await URLSession.shared.data(for: request)
-
+        let responseString = String(data: data, encoding: .utf8) ?? "Unreadable error response."
+        debugPrint(responseString)
         // Step 5: Validate HTTP status code
         if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
             if let apiError = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {

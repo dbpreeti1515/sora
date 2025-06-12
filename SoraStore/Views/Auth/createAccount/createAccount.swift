@@ -87,7 +87,15 @@ struct CreateAccountView: View {
                 showAlert = true
             }
         }
-            
+//        .onAppear {
+//            viewModel.fullName = "Pramod tomar"
+//            viewModel.phoneNumber = "882 790 4764"
+//            viewModel.email = "pty1@gmail.com"
+//            viewModel.password = "Pramod123@"
+//            viewModel.confirmPassword = "Pramod123@"
+//            viewModel.agreed = true
+//            
+//        }
         .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
