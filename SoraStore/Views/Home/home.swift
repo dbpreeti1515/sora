@@ -113,8 +113,7 @@ struct CategoriesSection: View {
                     
                     CategoryItem(category: category) {
                         
-                        
-                        router.navigate(to: .categoryDetailview(categoryName: category.name))
+                        router.navigate(to: .categoryDetailview(category: category.name ,id: ""))
 //                        print("\(category.name) tapped!")
                     }
                 }
@@ -133,7 +132,7 @@ struct ProductSection: View {
             HeadingWithSeeAll(
                 headingText: title,
                 seeAllAction: {
-                    router.navigate(to: .categoryDetailview(categoryName: title))
+                    router.navigate(to: .categoryDetailview(category: title, id: ""))
                     
                 }
             )

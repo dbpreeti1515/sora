@@ -115,6 +115,9 @@
         }
       }
     },
+    "Alert" : {
+
+    },
     "Amount Paid : KD 5.500" : {
 
     },
@@ -201,6 +204,7 @@
       }
     },
     "Categories" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

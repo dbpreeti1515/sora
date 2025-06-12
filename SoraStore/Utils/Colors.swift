@@ -61,3 +61,13 @@ extension Color {
                   opacity: Double(a) / 255)
     }
 }
+
+extension Color {
+    static var random: Color {
+        return Color(
+            red: Double.random(in: 0.2...1),
+            green: Double.random(in: 0.2...1),
+            blue: Double.random(in: 0.2...1)
+        )
+    }
+}

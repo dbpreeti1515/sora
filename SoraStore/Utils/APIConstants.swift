@@ -14,11 +14,15 @@ struct APIConstants {
     static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api"
 
     struct Endpoints {
+        //Auth
         static let login = "/auth/login"
         static let signup = "/auth/signup"
-        static let fetchUser = "/user/profile"
-        static let addressList = "/user/addresses"
-        static let addAddress = "/user/address/add"
+        
+        //Profile
+        static let profile = "/profile"
+        
+        //Categories
+        static let categories = "/categories"
         static let updateAddress = "/user/address/update"
         static let deleteAddress = "/user/address/delete"
     }
@@ -53,7 +57,7 @@ struct APIConstants {
 
 struct APIErrorResponse: Decodable, Error, LocalizedError {
     let message: String
-    let code: String?
+    let status: Bool?
 
     var errorDescription: String? {
         return message

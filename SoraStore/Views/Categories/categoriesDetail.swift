@@ -1,6 +1,8 @@
 import SwiftUI
 struct CategoryDetailView: View {
     var categoryName: String
+    var categoryId: String
+    
     @State private var selectedTab = "All"
     @Environment(\.dismiss) var dismiss
 
@@ -52,7 +54,7 @@ struct CategoryDetailView: View {
                                     .transition(.scale) // Smooth scaling transition
                             }
 
-                            MyMontserratText(text: categoryName,fontSize: w*0.052,fontWeight: .bold)
+                            MyMontserratText(text: categoryName ,fontSize: w*0.052,fontWeight: .bold)
 //                            MyMontserratText(text: categoryName,fontWeight: .bold).scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.5)
 
                         }
@@ -200,8 +202,9 @@ struct CategoryDetailView: View {
 }
 
 struct CategoryDetailView_Previews: PreviewProvider {
+    
     static var previews: some View {
-        CategoryDetailView(categoryName: "Toys & Plushies")
+        CategoryDetailView(categoryName: "Toys", categoryId: "12")
     }
 }
 

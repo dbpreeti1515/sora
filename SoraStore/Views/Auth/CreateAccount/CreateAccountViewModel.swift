@@ -55,13 +55,13 @@ class CreateAccountViewModel: ObservableObject {
         isLoading = true
         errorMessage = ""
         
-        let phoneNumber = countryCode + phoneNumber
+        let phoneNumber = (countryCode + phoneNumber).removeSpaces()
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kPassword] = password
         params[APIConstants.bodyParams.kName] = fullName
-        params[APIConstants.bodyParams.kNumber] = phoneNumber.removeSpaces()
+        params[APIConstants.bodyParams.kNumber] = phoneNumber
         params[APIConstants.bodyParams.kDeviceToken] = ["dsjgfhsfgksaf"]
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
@@ -71,20 +71,19 @@ class CreateAccountViewModel: ObservableObject {
         }
         
         do {
-               let response: LoginResponseModel = try await NetworkService.shared.performRequest(
+               let response: CreateAccountModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.signup,
                    method: .post,
-                   parameters: params,
-                   responseType: LoginResponseModel.self
+                   params,
+                   responseType: CreateAccountModel.self
                )
-               print("Login Success: \(response)")
             self.isLoading = false
             if response.status {
                     self.isLoggedIn = true
                     SessionManager.shared.isLoggedIn = true
-                    SessionManager.shared.userId = "\(response.data?.id ?? 0)"
+                   SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                     SessionManager.shared.saveToken(response.data?.token ?? "N/A")
-                    print("Login success: \(response.message)")
+                    debugPrint("Login success: \(response.message)")
                     completion(true)
             } else {
                 self.errorMessage = response.message
@@ -92,15 +91,10 @@ class CreateAccountViewModel: ObservableObject {
               
             }
            } catch {
-               print("Login failed: \(error.localizedDescription)")
+               debugPrint("Login failed: \(error.localizedDescription)")
                self.errorMessage = error.localizedDescription
-              
                self.isLoading = false // Show the alert for any error.
-               print("Login Error: \(error.localizedDescription)") // Print detailed error to console.
                completion(false)
            }
     }
-    
-    
-   
 }

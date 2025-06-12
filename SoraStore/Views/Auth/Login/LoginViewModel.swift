@@ -8,7 +8,7 @@
 
 import Foundation
 import SwiftUI
-
+import AuthenticationServices
 
 @MainActor
 class LoginViewModel: ObservableObject {
@@ -51,7 +51,7 @@ class LoginViewModel: ObservableObject {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.login,
                    method: .post,
-                   parameters: params,
+                   params,
                    responseType: LoginResponseModel.self
                )
                print("Login Success: \(response)")
@@ -61,7 +61,7 @@ class LoginViewModel: ObservableObject {
                     SessionManager.shared.isLoggedIn = true
                     SessionManager.shared.userId = "\(response.data?.id ?? 0)"
                     SessionManager.shared.saveToken(response.data?.token ?? "N/A")
-                    print("Login success: \(response.message)")
+                debugPrint("Login success: \(response.message)")
                     completion(true)
             } else {
                 self.errorMessage = response.message
@@ -69,13 +69,43 @@ class LoginViewModel: ObservableObject {
               
             }
            } catch {
-               print("Login failed: \(error.localizedDescription)")
-               self.errorMessage = "Login Failed: \(error.localizedDescription)"
+               debugPrint("Login failed: \(error.localizedDescription)")
+               self.errorMessage = "\(error.localizedDescription)"
                self.isLoading = false // Show the alert for any error.
-               print("Login Error: \(error.localizedDescription)") // Print detailed error to console.
+               debugPrint("Login Error: \(error.localizedDescription)") // Print detailed error to console.
                completion(false)
            }
     }
+    
+    // Step 1: Configure the request
+       func configure(_ request: ASAuthorizationAppleIDRequest) {
+           request.requestedScopes = [.fullName, .email]
+       }
+
+       // Step 2: Handle the response
+       func handle(_ result: Result<ASAuthorization, Error>) {
+           switch result {
+           case .success(let auth):
+               switch auth.credential {
+               case let appleIDCredential as ASAuthorizationAppleIDCredential:
+                   let userId = appleIDCredential.user
+                   let email = appleIDCredential.email
+                   let fullName = appleIDCredential.fullName
+
+                   print("User ID: \(userId)")
+                   print("Email: \(email ?? "Not available")")
+                   print("Full Name: \(fullName?.givenName ?? "N/A")")
+
+                   // ✅ Send this info to your backend for verification or account creation
+
+               default:
+                   break
+               }
+
+           case .failure(let error):
+               print("Apple Sign in failed: \(error.localizedDescription)")
+           }
+       }
    
 }
 

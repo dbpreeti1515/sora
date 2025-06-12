@@ -110,5 +110,5 @@ struct ProductCard: View {
 }
 
 #Preview {
-    CategoryDetailView(categoryName: "dsfdsfs")
+    CategoryDetailView(categoryName: "", categoryId: "")
 }
