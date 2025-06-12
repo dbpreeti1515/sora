@@ -25,10 +25,10 @@ class CategoryViewModel: ObservableObject {
                   method: .get,
                   responseType: CategoryResponseModel.self
               )
+              debugPrint("Category fetch success:!!!!!!!!!!!!!!!!!________________________________- \(response.message)")
 
               if response.status {
                   self.category = response
-                  debugPrint("Category fetch success: \(response.message)")
                   completion(true)
               } else {
                   self.errorMessage = response.message

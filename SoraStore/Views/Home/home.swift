@@ -128,24 +128,33 @@ struct BannerView: View {
                     ForEach(bannersToShow.indices, id: \.self) { index in
                         let banner = bannersToShow[index]
                         ZStack(alignment: .leading) {
-                            AsyncImage(url: URL(string: banner.image)) { phase in
-                                switch phase {
-                                case .empty:
-                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
-                                case .success(let image):
-                                    image
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                case .failure:
-                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
-
-                                @unknown default:
-                                    EmptyView()
-                                }
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .cornerRadius(10)
-                            .clipShape(Rectangle())
+                            
+                            
+                            ImageView(
+                                urlString: banner.image
+                            )    .frame(maxWidth: screenWidth*0.98, maxHeight: .infinity)
+                                .cornerRadius(10)
+                                .clipShape(Rectangle())
+                            
+                            
+//                            AsyncImage(url: URL(string: banner.image)) { phase in
+//                                switch phase {
+//                                case .empty:
+//                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
+//                                case .success(let image):
+//                                    image
+//                                        .resizable()
+//                                        .aspectRatio(contentMode: .fill)
+//                                case .failure:
+//                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
+//
+//                                @unknown default:
+//                                    EmptyView()
+//                                }
+//                            }
+//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                            .cornerRadius(10)
+//                            .clipShape(Rectangle())
 
                             VStack(alignment: .leading, spacing: screenHeight * 0.01) {
                                 MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)

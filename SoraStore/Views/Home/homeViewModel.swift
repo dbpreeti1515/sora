@@ -69,7 +69,49 @@ class HomeViewModel: ObservableObject {
 
               self.didLoadSuccessfullyOnce = false // Reset flag if fetch fails, so it tries again on next appear/retry
           }
-      }  }
+      }
+    
+    
+    
+    
+    
+    @Published var categoryErrorMessage = ""
+
+    @Published var category: CategoryResponseModel?
+    
+    func getCategory(completion: @escaping (Bool) -> Void) async {
+          isLoading = true
+        categoryErrorMessage = ""
+
+          do {
+              let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+                  endPoint: APIConstants.Endpoints.categories,
+                  method: .get,
+                  responseType: CategoryResponseModel.self
+              )
+
+              if response.status {
+                  self.category = response
+                  debugPrint("Category fetch success: \(response.message)")
+                  completion(true)
+              } else {
+                  self.categoryErrorMessage = response.message
+                  completion(false)
+              }
+
+          } catch {
+              self.categoryErrorMessage = error.localizedDescription
+              debugPrint("Category fetch error: \(error.localizedDescription)")
+              completion(false)
+          }
+
+          isLoading = false
+      }
+}
+
+
+
+
 
 //    @MainActor
 //    func getBannerData(completion: @escaping (Bool) -> Void) async {
