@@ -729,6 +729,9 @@
         }
       }
     },
+    "No %@ banners available." : {
+
+    },
     "Notice" : {
       "extractionState" : "manual",
       "localizations" : {

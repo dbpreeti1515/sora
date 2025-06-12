@@ -25,6 +25,7 @@ struct APIConstants {
         static let categories = "/categories"
         static let updateAddress = "/user/address/update"
         static let deleteAddress = "/user/address/delete"
+        static let banner = "/home/banners"
     }
 
     struct Headers {

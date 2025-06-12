@@ -1,7 +1,6 @@
 
 import SwiftUI
 struct BottomNavBar: View {
-//    @Binding var selectedTab: Int
     @State private var selectedTab: Int = 0 // Initialize with the default tab (e.g., 0 for Home)
 
     private let w = UIScreen.main.bounds.width
@@ -16,42 +15,39 @@ struct BottomNavBar: View {
     ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            Group {
-                         switch selectedTab {
-                         case 0:
-                             AnyView(HomeView(selectedTab: $selectedTab)) // Wrap in AnyView
-                         case 1:
-                             AnyView(CategoryView())  // Wrap in AnyView
-                         case 2:
-                             AnyView(CartView(fromWare: "bottomBar"))  // Wrap in AnyView
-                         case 3:
-                             AnyView(Favorite())  // Wrap in AnyView
-                         case 4:
-                             AnyView(userProfile())  // Wrap in AnyView
-                         default:
-                             AnyView(HomeView(selectedTab: $selectedTab))  // Wrap in AnyView
-                         }
-                     }
-//            Group {
-//                switch selectedTab {
-//                case 0: HomeView( selectedTab: $selectedTab)
-//                case 1: CategoryView()
-//                case 2: CartView()
-//                case 3: Favorite()
-//                case 4: userProfile()
-//                default: HomeView()
-//                }
-//            }
-            Spacer()
+        // Use TabView as the main container for your tab content
+        TabView(selection: $selectedTab) {
+            // Each content view for a tab
+            HomeView(selectedTab: $selectedTab)
+                .tabItem { /* This is where the standard TabView items go, but we're making a custom one */ }
+                .tag(0) // Assign a tag matching your selectedTab index
 
+            CategoryView()
+                .tabItem { }
+                .tag(1)
+
+            CartView(fromWare: "bottomBar")
+                .tabItem { }
+                .tag(2)
+
+            Favorite()
+                .tabItem { }
+                .tag(3)
+
+            userProfile()
+                .tabItem { }
+                .tag(4)
+        }
+        // Overlay your custom tab bar on top of the TabView content
+        .overlay(alignment: .bottom) {
             HStack {
                 ForEach(0..<tabs.count, id: \.self) { i in
                     Spacer()
                     Button {
-                        selectedTab = i
+                        selectedTab = i // This will change the TabView's selection
                     } label: {
                         HStack(spacing: w * 0.015) {
+                            // Ensure your image assets are available in your project
                             Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
                                 .renderingMode(.template)
                                 .resizable()
@@ -59,7 +55,7 @@ struct BottomNavBar: View {
                                 .frame(width: w * 0.05, height: w * 0.05)
                                 .foregroundColor(selectedTab == i ? .white : .gray)
                             if selectedTab == i {
-                                MyMontserratText(text:tabs[i].title   ,fontSize:w*0.035,color:.white,fontWeight:.bold)
+                                MyMontserratText(text:tabs[i].title, fontSize:w*0.035, color:.white, fontWeight:.bold)
                             }
                         }
                         .padding(.vertical, h * 0.012)
@@ -74,11 +70,93 @@ struct BottomNavBar: View {
             }
             .frame(height: h * 0.1)
             .background(Color(UIColor.systemBackground).shadow(radius: 1))
+            .edgesIgnoringSafeArea(.bottom) // Only ignore safe area for the custom bar itself
         }
-        .edgesIgnoringSafeArea([.bottom, .top])
-        .animation(.easeInOut, value: selectedTab)
+        // TabView's own tab bar is hidden
+        .toolbar(.hidden, for: .tabBar)
+        .animation(.easeInOut, value: selectedTab).edgesIgnoringSafeArea([.bottom])
+ // Animate tab changes
     }
 }
+//struct BottomNavBar: View {
+////    @Binding var selectedTab: Int
+//    @State private var selectedTab: Int = 0 // Initialize with the default tab (e.g., 0 for Home)
+//
+//    private let w = UIScreen.main.bounds.width
+//    private let h = UIScreen.main.bounds.height
+//
+//    let tabs = [
+//        (selectedIcon: ImageUtils.BottomBarIcons.homeSelected, unselectedIcon: ImageUtils.BottomBarIcons.homeUnselected, title: "Home"),
+//        (selectedIcon: ImageUtils.BottomBarIcons.categoriesSelected, unselectedIcon: ImageUtils.BottomBarIcons.categoriesUnselected, title: "Categories"),
+//        (selectedIcon: ImageUtils.BottomBarIcons.cartSelected, unselectedIcon: ImageUtils.BottomBarIcons.cartUnselected, title: "Cart"),
+//        (selectedIcon: ImageUtils.BottomBarIcons.favoritesSelected, unselectedIcon: ImageUtils.BottomBarIcons.favoritesUnselected, title: "Favorites"),
+//        (selectedIcon: ImageUtils.BottomBarIcons.profileSelected, unselectedIcon: ImageUtils.BottomBarIcons.profileUnselected, title: "Profile"),
+//    ]
+//
+//    var body: some View {
+//        VStack(spacing: 0) {
+//            Group {
+//                         switch selectedTab {
+//                         case 0:
+//                             AnyView(HomeView(selectedTab: $selectedTab)) // Wrap in AnyView
+//                         case 1:
+//                             AnyView(CategoryView())  // Wrap in AnyView
+//                         case 2:
+//                             AnyView(CartView(fromWare: "bottomBar"))  // Wrap in AnyView
+//                         case 3:
+//                             AnyView(Favorite())  // Wrap in AnyView
+//                         case 4:
+//                             AnyView(userProfile())  // Wrap in AnyView
+//                         default:
+//                             AnyView(HomeView(selectedTab: $selectedTab))  // Wrap in AnyView
+//                         }
+//                     }
+////            Group {
+////                switch selectedTab {
+////                case 0: HomeView( selectedTab: $selectedTab)
+////                case 1: CategoryView()
+////                case 2: CartView()
+////                case 3: Favorite()
+////                case 4: userProfile()
+////                default: HomeView()
+////                }
+////            }
+//            Spacer()
+//
+//            HStack {
+//                ForEach(0..<tabs.count, id: \.self) { i in
+//                    Spacer()
+//                    Button {
+//                        selectedTab = i
+//                    } label: {
+//                        HStack(spacing: w * 0.015) {
+//                            Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
+//                                .renderingMode(.template)
+//                                .resizable()
+//                                .aspectRatio(contentMode: .fit)
+//                                .frame(width: w * 0.05, height: w * 0.05)
+//                                .foregroundColor(selectedTab == i ? .white : .gray)
+//                            if selectedTab == i {
+//                                MyMontserratText(text:tabs[i].title   ,fontSize:w*0.035,color:.white,fontWeight:.bold)
+//                            }
+//                        }
+//                        .padding(.vertical, h * 0.012)
+//                        .padding(.horizontal, w * 0.025)
+//                        .background(
+//                            RoundedRectangle(cornerRadius: h * 0.02)
+//                                .fill(selectedTab == i ? AppColors.primary : Color.clear)
+//                        )
+//                    }
+//                    Spacer()
+//                }
+//            }
+//            .frame(height: h * 0.1)
+//            .background(Color(UIColor.systemBackground).shadow(radius: 1))
+//        }
+//        .edgesIgnoringSafeArea([.bottom, .top])
+//        .animation(.easeInOut, value: selectedTab)
+//    }
+//}
 
 
 

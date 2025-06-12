@@ -9,54 +9,101 @@ import Foundation
 import Combine
 
 class HomeViewModel: ObservableObject {
-    @Published var banners: [Banner1] = []
-    @Published var isLoading = false
+    @Published var headerBanners: [Banner1] = [] // New list for header banners
+    @Published var middleBanners: [Banner1] = [] // New list for middle banners    @Published var isLoading = false
     @Published var errorMessage: String?
-    
+    @Published var isLoading = false
+    @Published private var didLoadSuccessfullyOnce = false // Renamed and re-purposed flag
+
     // Method to fetch the banner data from the API
-    func fetchBanners() {
-        self.isLoading = true
-        let urlString = "https://your-api-endpoint.com" // Replace with your actual API URL
-        guard let url = URL(string: urlString) else {
-            errorMessage = "Invalid URL"
-            isLoading = false
-            return
-        }
-        
-        // Start a network request to fetch banner data
-        URLSession.shared.dataTask(with: url) { data, response, error in
-            // Handle any error that occurs during the request
-            if let error = error {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorMessage = error.localizedDescription
-                }
-                return
-            }
-            
-            // Ensure the response contains data
-            guard let data = data else {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorMessage = "No data available"
-                }
-                return
-            }
-            
-            // Decode the JSON data into the BannerResponse object
-            do {
-                let decoder = JSONDecoder()
-                let bannerResponse = try decoder.decode(BannerResponse.self, from: data)
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.banners = bannerResponse.data
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorMessage = "Failed to decode data"
-                }
-            }
-        }.resume() // Don't forget to start the task
-    }
-}
+    @MainActor
+      func getBannerData(forceRefresh: Bool = false) async { // Added forceRefresh parameter
+          // 1. Prevent concurrent fetches if one is already in progress
+          guard !isLoading else {
+              print("Banner data is already loading. Skipping new fetch.")
+              return
+          }
+          print("DEBUG: forceRefresh: \(forceRefresh)")
+                     print("DEBUG: didLoadSuccessfullyOnce: \(didLoadSuccessfullyOnce)")
+                     print("DEBUG: headerBanners.isEmpty: \(headerBanners.isEmpty)")
+                     print("DEBUG: middleBanners.isEmpty: \(middleBanners.isEmpty)")
+                     print("DEBUG: errorMessage: \(errorMessage ?? "nil")")
+  
+          if !forceRefresh && didLoadSuccessfullyOnce && (!headerBanners.isEmpty || !middleBanners.isEmpty) && errorMessage == nil {
+              print("Banners already loaded and present. Skipping API call (not forced refresh).")
+              return
+          }
+
+          isLoading = true
+          errorMessage = nil // Clear previous error messages when starting a new fetch
+          
+          defer {
+              self.isLoading = false // Ensure loading state is reset regardless of success or failure
+          }
+
+
+          do {
+              let response: BannerResponse = try await NetworkService.shared.performRequest(
+                            endPoint: APIConstants.Endpoints.banner,  // Replace with actual endpoint
+                            method: .get,  // Assuming GET request for banners
+                            responseType: BannerResponse.self
+                        )
+                        
+
+              print("Banner Fetch Success: \(response.data.count) banners received.")
+
+              if response.status {
+                  // Populate the two new lists directly
+                  self.headerBanners = response.data.filter { $0.type == "Header" }
+                  self.middleBanners = response.data.filter { $0.type == "Middle" }
+                  self.didLoadSuccessfullyOnce = true // Mark as loaded on successful fetch
+              } else {
+                  // If API status is false, display the message from the API
+                  self.errorMessage = response.message
+                  print("API reported success:false with message: \(response.message)")
+                  self.didLoadSuccessfullyOnce = false // If API reports false status, data is not considered truly loaded
+              }
+          } catch {
+              self.errorMessage = error.localizedDescription
+              print("Banner Fetch Failed with NetworkError: \(error.localizedDescription) (Underlying: \(error))")
+
+              self.didLoadSuccessfullyOnce = false // Reset flag if fetch fails, so it tries again on next appear/retry
+          }
+      }  }
+
+//    @MainActor
+//    func getBannerData(completion: @escaping (Bool) -> Void) async {
+//        isLoading = true
+//        errorMessage = ""
+//        
+//        do {
+//            // API request parameters
+//            let params: [String: Any] = [:]  // Add any required parameters for the API if needed
+//            
+//            // Make network request
+//            let response: BannerResponse = try await NetworkService.shared.performRequest(
+//                endPoint: APIConstants.Endpoints.banner,  // Replace with actual endpoint
+//                method: .get,  // Assuming GET request for banners
+//                responseType: BannerResponse.self
+//            )
+//            
+//            print("Banner Fetch Success: \(response)")
+//            self.isLoading = false
+//            
+//            if response.status {
+//                // Store banner data
+//                self.banners = response.data
+//                completion(true)
+//            } else {
+//                self.errorMessage = response.message
+//                completion(false)
+//            }
+//            
+//        } catch {
+//            print("Banner Fetch Failed: \(error.localizedDescription)")
+//            self.errorMessage = "Banner Fetch Failed: \(error.localizedDescription)"
+//            self.isLoading = false
+//            completion(false)
+//        }
+//    }
+
