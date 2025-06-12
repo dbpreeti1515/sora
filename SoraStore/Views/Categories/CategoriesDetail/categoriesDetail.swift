@@ -1,12 +1,12 @@
 import SwiftUI
 struct CategoryDetailView: View {
-    var categoryName: String
-    var categoryId: String
+    var category: CartCategory?
+    @StateObject private var viewModel = CategoriesDetailViewModel()
     
     @State private var selectedTab = "All"
     @Environment(\.dismiss) var dismiss
 
-    let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
+    //let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
     let maxNavBarHeightFactor: CGFloat = 0.08  // Relative to screen height
     let minNavBarHeightFactor: CGFloat = 0.065
 
@@ -36,8 +36,6 @@ struct CategoryDetailView: View {
                 VStack {
                     HStack() {
                         
-                        
-                        
                         BackButton()
 
 
@@ -46,16 +44,46 @@ struct CategoryDetailView: View {
                         HStack(spacing: geo.size.width * 0.02) {
                             let iconSize = (navBarHeight - safeAreaTop) / maxNavBarHeight * (geo.size.width * 0.12)
                             if scrollOffset >= (maxNavBarHeight - minNavBarHeight) {
-                                Image(ImageUtils.HomeViewImages.tedy)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: iconSize, height: iconSize)
-                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                    .transition(.scale) // Smooth scaling transition
+                                
+                                AsyncImage(url: URL(string: category?.icon ?? "")) { phase in
+                                                   switch phase {
+                                                   case .empty:
+                                                       // Placeholder while loading
+                                                       ShimmerView(height: iconSize, width: iconSize)
+                                                      
+                                                   case .success(let image):
+                                                       // Image loaded successfully
+                                                       image
+                                                           .resizable()
+                                                           .scaledToFill()
+                                                           .frame(maxWidth: iconSize, maxHeight: iconSize) // Larger frame for detail
+                                                           .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                                                           .transition(.scale) // Smooth scaling transition
+                                                           .cornerRadius(10)
+                                                           .shadow(radius: 5)
+                                                   case .failure:
+                                                       // Error placeholder if image fails to load
+                                                
+                                                       Image(ImageUtils.HomeViewImages.tedy)
+                                                                        .resizable()
+                                                                        .scaledToFit()
+                                                                        .frame(width: iconSize, height: iconSize)
+                                                                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                                                      //                                    .transition(.scale) // Smooth scaling transition
+                                                   @unknown default:
+                                                       EmptyView()
+                                                   }
+                                               }
+//                                AsyncImage(url: URL(string: category?.icon ?? ""))
+//                                    .resizable()
+//                                    .scaledToFit()
+//                                    .frame(width: iconSize, height: iconSize)
+//                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+//                                    .transition(.scale) // Smooth scaling transition
                             }
 
-                            MyMontserratText(text: categoryName ,fontSize: w*0.052,fontWeight: .bold)
-//                            MyMontserratText(text: categoryName,fontWeight: .bold).scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.5)
+                            MyMontserratText(text: category?.name ?? "Demo" ,fontSize: w*0.052,fontWeight: .bold)
+//                            MyMontserratText(text: category?.name ?? "Demo",fontWeight: .bold).scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.5)
 
                         }
 
@@ -80,28 +108,50 @@ struct CategoryDetailView: View {
 
                     Spacer()
                     if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
-                        Image(ImageUtils.HomeViewImages.tedy)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
-                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                            .transition(.opacity)
-                            .zIndex(4)
-                            .scaleEffect(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0.5)// Smooth scaling transition
-                    }
+                        
+                        AsyncImage(url: URL(string: category?.icon ?? "")) { phase in
+                                           switch phase {
+                                           case .empty:
+                                               // Placeholder while loading
+                                               ShimmerView(height: geo.size.width * 0.18, width: geo.size.width * 0.18)
+                                           case .success(let image):
+                                               // Image loaded successfully
+                                               image
+                                                   .resizable()
+                                                   .scaledToFit()
+                                                   .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
+                                                   .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                                                   .transition(.opacity)
+                                                   .zIndex(4)
+                                                   .scaleEffect(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0.5)// Smooth scaling
+                                           case .failure:
+                                               // Error placeholder if image fails to load
+                                               Image(ImageUtils.HomeViewImages.tedy)
+                                                   .resizable()
+                                                   .scaledToFit()
+                                                   .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
+                                                   .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                                                   .transition(.opacity)
+                                                   .zIndex(4)
+                                                   .scaleEffect(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0.5)// Smooth scaling transition
+                                           @unknown default:
+                                               EmptyView()
+                                           }
+                                       }
+                                }
                     Spacer()
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: geo.size.width * 0.03) {
-                            ForEach(categories, id: \.self) { category in
-                                Button(action: { selectedTab = category }) {
+                            ForEach(viewModel.subCategoryResponse?.data ?? [], id: \.name) { category in
+                                Button(action:
+                                        { selectedTab = category.name }
+                                ) {
                                     
-                                    
-                                    
-                                    MyMontserratText(text: category,fontSize: w*0.028,fontWeight: .medium)
+                                    MyMontserratText(text: category.name,fontSize: w*0.028,fontWeight: .medium)
                                         .padding(.vertical, geo.size.height * 0.01)
                                         .padding(.horizontal, geo.size.width * 0.03)
-                                        .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
+                                        .background(selectedTab == category.name ? Color.white : AppColors.lightYelloColour)
                                         .cornerRadius(geo.size.height * 0.020)
                                     
 
@@ -118,36 +168,8 @@ struct CategoryDetailView: View {
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 
-                .background(AppColors.categoryGold)
-//                .background(
-//                    ZStack {
-//                        // Solid golden background (visible when scrolled down)
-//                        AppColors.categoryGold
-//                            .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
-//                        
-//                        // Gradient background (visible when near top)
-//                        LinearGradient(
-//                            gradient: Gradient(colors: [
-//                                AppColors.categoryGold,
-//                                AppColors.categoryGold.opacity(0.8),
-//                                AppColors.categoryGold.opacity(0.6),
-//                                AppColors.categoryGold.opacity(0.4),
-//                                AppColors.categoryGold.opacity(0.3),
-//                                AppColors.categoryGold.opacity(0.1),
-//                                AppColors.categoryGold.opacity(0.04)
-//                            ]),
-//                            startPoint: .top,
-//            
-//                            endPoint: .bottom
-//                        )
-//                        .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
-//                    }
-//                    .animation(.easeInOut(duration: 0.25), value: scrollOffset)
-//                    .edgesIgnoringSafeArea(.top)
-//                )
+                .background(Color(hex: category?.colorCode ?? "#FF5733"))
 
-
-                
                 
                 ScrollView {
                     VStack() {
@@ -194,9 +216,24 @@ struct CategoryDetailView: View {
                 }
                 .coordinateSpace(name: "scroll")
             }
+            .onAppear {
+                Task {
+                    await getSubCategoryApi()
+                }
+            }
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
             .navigationBarBackButtonHidden(true)
+        }
+    }
+    
+    func getSubCategoryApi() async {
+        await viewModel.getSubCategory(category_id: "\(category?.id ?? 0)") { status in
+            if status {
+                debugPrint("Category details fetch Success:")
+            } else {
+                debugPrint("Category details fetch Failer:")
+            }
         }
     }
 }
@@ -204,7 +241,7 @@ struct CategoryDetailView: View {
 struct CategoryDetailView_Previews: PreviewProvider {
     
     static var previews: some View {
-        CategoryDetailView(categoryName: "Toys", categoryId: "12")
+        CategoryDetailView(category: nil)
     }
 }
 
@@ -676,3 +713,32 @@ struct CategoryDetailView_Previews: PreviewProvider {
 //    } 
 
 
+//                .background(
+//                    ZStack {
+//                        // Solid golden background (visible when scrolled down)
+//                        AppColors.categoryGold
+//                            .opacity(scrollOffset >= (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//
+//                        // Gradient background (visible when near top)
+//                        LinearGradient(
+//                            gradient: Gradient(colors: [
+//                                AppColors.categoryGold,
+//                                AppColors.categoryGold.opacity(0.8),
+//                                AppColors.categoryGold.opacity(0.6),
+//                                AppColors.categoryGold.opacity(0.4),
+//                                AppColors.categoryGold.opacity(0.3),
+//                                AppColors.categoryGold.opacity(0.1),
+//                                AppColors.categoryGold.opacity(0.04)
+//                            ]),
+//                            startPoint: .top,
+//
+//                            endPoint: .bottom
+//                        )
+//                        .opacity(scrollOffset < (maxNavBarHeight - minNavBarHeight) ? 1 : 0)
+//                    }
+//                    .animation(.easeInOut(duration: 0.25), value: scrollOffset)
+//                    .edgesIgnoringSafeArea(.top)
+//                )
+
+
+                

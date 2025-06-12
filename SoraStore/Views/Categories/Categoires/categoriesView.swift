@@ -2,7 +2,7 @@ import SwiftUI
 
 
 struct CategoryView: View {
-    @StateObject private var viewModel = CategoryViewModel()
+    @StateObject private var viewModel = CategoriesViewModel()
     @EnvironmentObject var router: AppRouter
     var body: some View {
         NavigationView {
@@ -16,7 +16,7 @@ struct CategoryView: View {
                             ForEach(viewModel.category?.data ?? [], id: \.name) { category in
                                 CategoryCardView(category: category) {
                                     // Navigate to CategoryDetailView using AppRouter
-                                    router.navigate(to: .categoryDetailview(category:category.name, id: "\(category.id)"))
+                                    router.navigate(to: .categoryDetailview(category: category))
                                 }
                                     
                             }
@@ -29,13 +29,11 @@ struct CategoryView: View {
                                   }
                               }
                         }
-                        
-                        if !viewModel.errorMessage.isEmpty {
-                            ErrorMessageView(message: viewModel.errorMessage)
-                        }
+                     
                     }
                     
                        }
+                
                 .refreshable {
                     Task {
                         await apiCall()
@@ -47,12 +45,13 @@ struct CategoryView: View {
                                 .background(Color.white)
                         }
                 
+                    if !viewModel.errorMessage.isEmpty {
+                        ErrorMessageView(message: viewModel.errorMessage)
+                    }
                
                 }
                 .background(ignoresSafeAreaEdges: .top)
                 .frame(alignment: .center)
-            
-        
             
           }
    
