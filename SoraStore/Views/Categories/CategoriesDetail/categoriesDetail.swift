@@ -74,17 +74,10 @@ struct CategoryDetailView: View {
                                                        EmptyView()
                                                    }
                                                }
-//                                AsyncImage(url: URL(string: category?.icon ?? ""))
-//                                    .resizable()
-//                                    .scaledToFit()
-//                                    .frame(width: iconSize, height: iconSize)
-//                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-//                                    .transition(.scale) // Smooth scaling transition
+
                             }
 
                             MyMontserratText(text: category?.name ?? "Demo" ,fontSize: w*0.052,fontWeight: .bold)
-//                            MyMontserratText(text: category?.name ?? "Demo",fontWeight: .bold).scaleEffect((navBarHeight - safeAreaTop) / maxNavBarHeight * 1.5)
-
                         }
 
                         Spacer()
@@ -139,32 +132,41 @@ struct CategoryDetailView: View {
                                            }
                                        }
                                 }
+                    
                     Spacer()
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: geo.size.width * 0.03) {
-                            ForEach(viewModel.subCategoryResponse?.data ?? [], id: \.name) { category in
-                                Button(action:
-                                        { selectedTab = category.name }
-                                ) {
-                                    
-                                    MyMontserratText(text: category.name,fontSize: w*0.028,fontWeight: .medium)
-                                        .padding(.vertical, geo.size.height * 0.01)
-                                        .padding(.horizontal, geo.size.width * 0.03)
-                                        .background(selectedTab == category.name ? Color.white : AppColors.lightYelloColour)
-                                        .cornerRadius(geo.size.height * 0.020)
-                                    
-
-                                }
+                     if viewModel.isLoading {
+                        HStack(spacing: 16) {
+                            ForEach(0..<6, id: \.self) { _ in
+                                ShimmerView(cornerRadius: 15, height: geo.size.height * 0.08 , width: geo.size.width * 0.16 )
+                                   
                             }
                         }
-                        
-                        .padding(.horizontal, geo.size.width * 0.01)
-                        .padding(.bottom, geo.size.height * 0.02)
-                        .background(Color.clear)
+                    } else if !viewModel.errorMessage.isEmpty {
+                        ErrorMessageView(message: viewModel.errorMessage)
+                    } else if let category = viewModel.subCategoryResponse, let data = category.data, !data.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: geo.size.width * 0.03) {
+                                ForEach(data, id: \.name) { category in
+                                    Button(action:
+                                            { selectedTab = category.name }
+                                    ) {
+                                        
+                                        MyMontserratText(text: category.name,fontSize: w*0.028,color: selectedTab == category.name ? Color.black : Color.white,fontWeight: .medium)
+                                            .padding(.vertical, geo.size.height * 0.01)
+                                            .padding(.horizontal, geo.size.width * 0.03)
+                                            .background(selectedTab == category.name ? Color.white : AppColors.lightYelloColour)
+                                            .cornerRadius(geo.size.height * 0.020)
+                                    }
+                                }
+                            }
+                            
+                            .padding(.horizontal, geo.size.width * 0.01)
+                            .padding(.bottom, geo.size.height * 0.02)
+                            .background(Color.clear)
+                        }
+                        .zIndex(2).padding(.leading,w*0.045)
                     }
-//                    .frame(height: geo.size.height * 0.065)
-                    .zIndex(2).padding(.leading,w*0.045)
+                 
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 
@@ -228,7 +230,8 @@ struct CategoryDetailView: View {
     }
     
     func getSubCategoryApi() async {
-        await viewModel.getSubCategory(category_id: "\(category?.id ?? 0)") { status in
+        //category?.id ?? 0
+        await viewModel.getSubCategory(category_id: "\(1)") { status in
             if status {
                 debugPrint("Category details fetch Success:")
             } else {

@@ -5,14 +5,22 @@
 //  Created by Developer Bazaar Technologies on 12/06/25.
 //
 
-
-struct SubCategoryResponseModel: Codable {
-    var status: Bool
-    var message: String
-    var data: [SubCategoryModel]?
+// MARK: - Top-level Response
+struct SubCategoryResponseModel: Decodable {
+    let status: Bool
+    let message: String
+    let data: [SubCategoryModel]?
 }
-struct SubCategoryModel: Codable, Identifiable {
-    var id: Int
-    var categoryId: Int
-    var name: String
+
+// MARK: - Subcategory Data Model
+struct SubCategoryModel: Identifiable, Decodable {
+    let id: Int
+    let categoryID: Int // Mapped from "category_id"
+    let name: String
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case categoryID = "category_id" // Custom mapping for snake_case to camelCase
+        case name
+    }
 }
