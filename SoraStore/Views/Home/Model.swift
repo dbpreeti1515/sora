@@ -30,47 +30,7 @@ let categories: [Category] = [
 
 
 // MARK: - Category Item View
-struct CategoryItem: View {
-    let category: Category
-    let action: () -> Void // Action closure
-    let w = UIScreen.main.bounds.width
-    var body: some View {
-     
-        
-        VStack(spacing: 0) {
-            Button(action: {
-                action() // Execute the action when tapped
-                print(w * 0.152)
-            }) {
-                ZStack {
-                    // Circle with fixed height of 70px
-                    Circle()
-                        .fill(category.backgroundColor)
-                        .frame(width: w * 0.152, height: w * 0.152) // Fixed size for the circle
 
-                    Image(category.iconName)
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundColor(.white)
-                        .frame(width: w * 0.08, height: w * 0.08) // Fixed size for the icon
-                }
-            }
-
-            // Text below the circle, with fixed height of 30px
-            MyMontserratText(
-                text: category.name,
-                fontSize: w * 0.025,
-                textAlign: .center
-            ).frame(maxWidth: .infinity,alignment: .center)
-                .foregroundColor(Color.secondary)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-        }
-        .frame(width: w * 0.152, height: w * 0.26)
-    }
-
-}
 struct Product: Identifiable {
     let id = UUID()
     let name: String
@@ -665,7 +625,14 @@ struct ContentViewRed: View {
     }
 }
 
+struct HomeView_Previews1: PreviewProvider {
+    static var previews: some View {
+        // Create a state for selectedTab in the preview
+        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+    }
+}
 
 //#Preview {
 //    HomeView()
 //}
+

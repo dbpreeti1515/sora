@@ -27,22 +27,8 @@ struct HomeView: View {
 
               
 
-//                    if homeViewModel.isLoading {
-//                                         ProgressView()
-//                                             .frame(height: screenHeight * 0.25)
-//                    } else if !homeViewModel.headerBanners.isEmpty {
-//                                         // 3. Pass the fetched banner data to the BannerView
-//                        BannerView(banners: homeViewModel.headerBanners)
-//                                     }
-//                    else if let errorMessage = homeViewModel.errorMessage {
-//                        Text(errorMessage)
-//                            .foregroundColor(.red)
-//                            .multilineTextAlignment(.center)
-//                            .padding()
-//                            .frame(height: screenHeight * 0.25)
-//                    }
                                      
-                    CategoriesSection(selectedTab: $selectedTab)
+                    CategoriesSection(selectedTab: $selectedTab, homeViewModel: homeViewModel)
                     
                     ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
                   
@@ -50,13 +36,6 @@ struct HomeView: View {
                     ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
 
                     BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
-//                    if homeViewModel.isLoading {
-//                                         ProgressView()
-//                                             .frame(height: screenHeight * 0.25)
-//                    } else if !homeViewModel.middleBanners.isEmpty {
-//                                         // 3. Pass the fetched banner data to the BannerView
-//                        BannerView(banners: homeViewModel.middleBanners)
-//                                     }
                     ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
                     ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
                     
@@ -70,7 +49,9 @@ struct HomeView: View {
             }
             .onAppear {
                 Task {
-                    await homeViewModel.getBannerData()
+                    await homeViewModel.fetchAllData()
+
+                    
                 }
                 if localizationManager.currentLanguage == "en" {
                     localizationManager.changeLanguage(to: "en")
@@ -86,7 +67,11 @@ struct HomeView: View {
             }
             
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar).refreshable {
+            Task{
+                await homeViewModel.fetchAllData(forceRefresh: true)
+            }
+        }
     }
 }
 
@@ -113,8 +98,29 @@ struct BannerView: View {
     var body: some View {
         VStack {
             if viewModel.isLoading {
-                ProgressView()
-                    .frame(height: screenHeight * 0.25)
+                TabView(selection: $currentPage) {
+                                   ForEach(0..<1) { _ in // Show one shimmer card, or more if desired
+                                       BannerShimmerView(height: screenHeight, width: screenWidth)
+                                   }
+                               }
+                               .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never)) // Hide indicators for shimmer
+                               .frame(height: screenHeight * 0.25)
+                               .clipped().padding(.bottom,h*0.0254)
+                
+                
+                
+
+    
+                
+                
+                
+        
+                
+                
+            
+            
+        
+            
             } else if let errorMessage = viewModel.errorMessage {
                 // Display error message
                 Text(errorMessage)
@@ -137,24 +143,7 @@ struct BannerView: View {
                                 .clipShape(Rectangle())
                             
                             
-//                            AsyncImage(url: URL(string: banner.image)) { phase in
-//                                switch phase {
-//                                case .empty:
-//                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
-//                                case .success(let image):
-//                                    image
-//                                        .resizable()
-//                                        .aspectRatio(contentMode: .fill)
-//                                case .failure:
-//                                    Rectangle().fill(Color.gray.opacity(0.3)) // Placeholder
-//
-//                                @unknown default:
-//                                    EmptyView()
-//                                }
-//                            }
-//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-//                            .cornerRadius(10)
-//                            .clipShape(Rectangle())
+
 
                             VStack(alignment: .leading, spacing: screenHeight * 0.01) {
                                 MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
@@ -355,37 +344,120 @@ struct HeadingWithSeeAll: View {
         .padding(.horizontal, UIScreen.main.bounds.width * 0.045) // Horizontal padding based on screen width
     }
 }
+// Inside your CategoriesSection
 
 struct CategoriesSection: View {
-    @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
+    @Binding var selectedTab: Int
+    @ObservedObject var homeViewModel: HomeViewModel // Accept the ViewModel directly
 
     @EnvironmentObject var router: AppRouter
-    var body: some View {
-        HeadingWithSeeAll(
-            headingText: TextUtils.HomeViewText.categories,
-            seeAllAction: {
-                
-                selectedTab = 1
-                
- }
-        )
 
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 20) {
-                ForEach(categories) { category in
-                    
-                    
-                    CategoryItem(category: category) {
-                        
-                        router.navigate(to: .categoryDetailview(category: nil))
-//                        print("\(category.name) tapped!")
-                    }
+    var body: some View {
+        
+        
+        
+            
+         
+             
+
+        // Use if/else if/else with AnyView to manage the states
+        if homeViewModel.isLoadingCategoryData {
+            HeadingWithSeeAll(
+                headingText: TextUtils.HomeViewText.categories,
+                seeAllAction: {
+                    selectedTab = 1
                 }
-            }
-            .padding(.horizontal, 15)
+            )
+            AnyView(
+                           ScrollView(.horizontal, showsIndicators: false) {
+                               HStack(spacing: UIScreen.main.bounds.width * 0.025) { // Match spacing from loaded state
+                                   // Display multiple shimmer cards during loading
+                                   ForEach(0..<5) { _ in // Display 5 shimmer cards as placeholders
+                                       HomeCategoryCardShimmerView()
+                                   }
+                               }
+                               .padding(.horizontal, 15) // Match padding from loaded state
+                           }
+                       )
+            
+        } else if !homeViewModel.categoryErrorMessage.isEmpty {
+            
+//            AnyView( // Wrap in AnyView for consistent type
+//                VStack {
+//                    Image(systemName: "exclamationmark.triangle.fill")
+//                        .foregroundColor(.red)
+//                        .font(.largeTitle)
+//                    Text("Error: \(homeViewModel.categoryErrorMessage)")
+//                        .foregroundColor(.red)
+//                        .multilineTextAlignment(.center)
+//                        .padding(.horizontal)
+//                }
+//                .padding()
+//            )
+        } else if  homeViewModel.categories.isEmpty {
+//            AnyView( 
+//                VStack {
+//                    Image(systemName: "tray.fill")
+//                        .foregroundColor(.gray)
+//                        .font(.largeTitle)
+//                    Text("No categories available yet.")
+//                        .foregroundColor(.gray)
+//                        .padding(.horizontal)
+//                }
+//                .padding()
+//            )
+        } else {
+            
+            HeadingWithSeeAll(
+                headingText: TextUtils.HomeViewText.categories,
+                seeAllAction: {
+                    selectedTab = 1
+                }
+            )
+            // This is the implicit else for the loaded state
+            AnyView( // Wrap in AnyView for consistent type
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: w*0.025) {
+                        ForEach(homeViewModel.categories) { category in
+                            HomeCategoryCardView(category: category) {
+                                router.navigate(to: .categoryDetailview(category: nil))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 15)
+                }
+            )
         }
     }
-}
+}//    @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
+//
+//    @EnvironmentObject var router: AppRouter
+//    var body: some View {
+//        HeadingWithSeeAll(
+//            headingText: TextUtils.HomeViewText.categories,
+//            seeAllAction: {
+//                
+//                selectedTab = 1
+//                
+// }
+//        )
+//
+//        ScrollView(.horizontal, showsIndicators: false) {
+//            HStack(spacing: 20) {
+//                ForEach(categories) { category in
+//                    
+//                    
+//                    CategoryItem(category: category) {
+//                        
+//                        router.navigate(to: .categoryDetailview(category: nil))
+////                        print("\(category.name) tapped!")
+//                    }
+//                }
+//            }
+//            .padding(.horizontal, 15)
+//        }
+//    }
+//}
 
 struct ProductSection: View {
     var title: String
@@ -393,6 +465,8 @@ struct ProductSection: View {
     @EnvironmentObject var router: AppRouter
     var body: some View {
         VStack {
+            
+            
             HeadingWithSeeAll(
                 headingText: title,
                 seeAllAction: {
