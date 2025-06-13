@@ -4,108 +4,305 @@
 //
 //  Created by Trilok Shivhare on 11/06/25.
 //
-
 import Foundation
-import Combine
+import Combine // Don't forget to import Combine for ObservableObject
 
+// Assuming these are defined elsewhere in your project
+// struct Banner1: Identifiable, Decodable { ... }
+// struct BannerResponse: Decodable { ... }
+// struct Category: Identifiable, Decodable { ... }
+// struct CategoryResponseModel: Decodable { ... }
+// enum APIConstants { ... }
+// class NetworkService { ... }
+@MainActor
 class HomeViewModel: ObservableObject {
-    @Published var headerBanners: [Banner1] = [] // New list for header banners
-    @Published var middleBanners: [Banner1] = [] // New list for middle banners    @Published var isLoading = false
-    @Published var errorMessage: String?
-    @Published var isLoading = false
-    @Published private var didLoadSuccessfullyOnce = false // Renamed and re-purposed flag
 
-    // Method to fetch the banner data from the API
-    @MainActor
-      func getBannerData(forceRefresh: Bool = false) async { // Added forceRefresh parameter
-          // 1. Prevent concurrent fetches if one is already in progress
-          guard !isLoading else {
-              print("Banner data is already loading. Skipping new fetch.")
-              return
-          }
-          print("DEBUG: forceRefresh: \(forceRefresh)")
-                     print("DEBUG: didLoadSuccessfullyOnce: \(didLoadSuccessfullyOnce)")
-                     print("DEBUG: headerBanners.isEmpty: \(headerBanners.isEmpty)")
-                     print("DEBUG: middleBanners.isEmpty: \(middleBanners.isEmpty)")
-                     print("DEBUG: errorMessage: \(errorMessage ?? "nil")")
-  
-          if !forceRefresh && didLoadSuccessfullyOnce && (!headerBanners.isEmpty || !middleBanners.isEmpty) && errorMessage == nil {
-              print("Banners already loaded and present. Skipping API call (not forced refresh).")
-              return
-          }
+    // MARK: - Data Properties
+    @Published var headerBanners: [Banner1] = []
+    @Published var middleBanners: [Banner1] = []
+    @Published var categories: [CartCategory] = []
 
-          isLoading = true
-          errorMessage = nil // Clear previous error messages when starting a new fetch
-          
-          defer {
-              self.isLoading = false // Ensure loading state is reset regardless of success or failure
-          }
-          do {
-              let response: BannerResponse = try await NetworkService.shared.performRequest(
-                            endPoint: APIConstants.Endpoints.banner,  // Replace with actual endpoint
-                            method: .get,  // Assuming GET request for banners
-                            responseType: BannerResponse.self
-                        )
-                        
+    // MARK: - Loading States
+    @Published var isLoading: Bool = false // Parent/Global loading state
+    @Published var isLoadingBannerData: Bool = false // Sub-loading for banners
+    @Published var isLoadingCategoryData: Bool = false // Sub-loading for categories
 
-              print("Banner Fetch Success: \(response.data.count) banners received.")
+    // MARK: - Error Messages
+    @Published var errorMessage: String? // Error specific to banner fetches
+    @Published var categoryErrorMessage: String = "" // Error specific to category fetches
 
-              if response.status {
-                  // Populate the two new lists directly
-                  self.headerBanners = response.data.filter { $0.type == "Header" }
-                  self.middleBanners = response.data.filter { $0.type == "Middle" }
-                  self.didLoadSuccessfullyOnce = true // Mark as loaded on successful fetch
-              } else {
-                  // If API status is false, display the message from the API
-                  self.errorMessage = response.message
-                  print("API reported success:false with message: \(response.message)")
-                  self.didLoadSuccessfullyOnce = false // If API reports false status, data is not considered truly loaded
-              }
-          } catch {
-              self.errorMessage = error.localizedDescription
-              print("Banner Fetch Failed with NetworkError: \(error.localizedDescription) (Underlying: \(error))")
+    // MARK: - State Flags
+    @Published private var didLoadSuccessfullyOnce: Bool = false // Tracks if ALL essential data loaded successfully at least once
 
-              self.didLoadSuccessfullyOnce = false // Reset flag if fetch fails, so it tries again on next appear/retry
-          }
-      }
-    
-    
-    
-    
-    
-    @Published var categoryErrorMessage = ""
+    // MARK: - Public Fetch Method (Orchestrator)
 
-    @Published var category: CategoryResponseModel?
-    
-    func getCategory(completion: @escaping (Bool) -> Void) async {
-          isLoading = true
-        categoryErrorMessage = ""
+    /// Fetches all essential data (banners and categories) for the home screen.
+    /// - Parameter forceRefresh: If true, data will be fetched regardless of previous successful loads.
+    func fetchAllData(forceRefresh: Bool = false) async {
+        // 1. Prevent concurrent *overall* fetches if one is already in progress
+        guard !isLoading else {
+            print("Already fetching all home data. Skipping new overall fetch.")
+            return
+        }
 
-          do {
-              let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
-                  endPoint: APIConstants.Endpoints.categories,
-                  method: .get,
-                  responseType: CategoryResponseModel.self
-              )
+        // 2. If not forcing a refresh and data was previously loaded successfully, skip API calls
+        if !forceRefresh && didLoadSuccessfullyOnce &&
+           (!headerBanners.isEmpty || !middleBanners.isEmpty) && // Check if banners are present
+           !categories.isEmpty && // Check if categories are present
+           errorMessage == nil && categoryErrorMessage.isEmpty { // Check if no existing errors
+            print("All home data already loaded successfully. Skipping API calls (not forced refresh).")
+            return
+        }
 
-              if response.status {
-                  self.category = response
-                  debugPrint("Category fetch success: \(response.message)")
-                  completion(true)
-              } else {
-                  self.categoryErrorMessage = response.message
-                  completion(false)
-              }
+        // 3. Set global loading state and clear previous errors
+        isLoading = true
+        errorMessage = nil // Clear general error for banner fetches
+        categoryErrorMessage = "" // Clear specific error for category fetches
 
-          } catch {
-              self.categoryErrorMessage = error.localizedDescription
-              debugPrint("Category fetch error: \(error.localizedDescription)")
-              completion(false)
-          }
+        // 4. Ensure global loading is reset and `didLoadSuccessfullyOnce` is updated
+        //    after all concurrent tasks complete.
+        defer {
+            self.isLoading = false
+            // Mark as loaded successfully only if both banner and category data are available
+            // and there are no current errors for either section.
+            self.didLoadSuccessfullyOnce = !self.headerBanners.isEmpty &&
+                                           !self.categories.isEmpty &&
+                                           self.errorMessage == nil && self.categoryErrorMessage.isEmpty
+        }
 
-          isLoading = false
-      }
+        // 5. Fetch banners and categories concurrently using a TaskGroup for efficiency
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await self.getBannerData() }
+            group.addTask { await self.getCategory() }
+        }
+    }
+
+    // MARK: - Individual Fetch Methods (Called by fetchAllData)
+
+    /// Fetches banner data from the API.
+    private func getBannerData() async {
+        // Set sub-loading state for banners
+        isLoadingBannerData = true
+        errorMessage = nil // Clear previous banner error
+
+        defer {
+            self.isLoadingBannerData = false // Ensure sub-loading state is reset
+        }
+
+        do {
+            let response: BannerResponse = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.banner,
+                method: .get,
+                responseType: BannerResponse.self
+            )
+
+            print("Banner Fetch Success: \(response.data.count) banners received.")
+
+            if response.status {
+                self.headerBanners = response.data.filter { $0.type == "Header" }
+                self.middleBanners = response.data.filter { $0.type == "Middle" }
+            } else {
+                self.errorMessage = response.message // Set banner-specific error
+                print("API reported success:false for banners with message: \(response.message)")
+            }
+        } catch {
+            self.errorMessage = error.localizedDescription // Set banner-specific error
+            print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
+        }
+    }
+
+    /// Fetches category data from the API.
+    func getCategory() async {
+        // Set sub-loading state for categories
+        isLoadingCategoryData = true
+        categoryErrorMessage = "" // Clear previous category error
+
+        defer {
+            self.isLoadingCategoryData = false // Ensure sub-loading state is reset
+        }
+
+        do {
+            let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.categories,
+                method: .get,
+                responseType: CategoryResponseModel.self
+            )
+
+            if response.status {
+
+                self.categories = response.data ?? [] // Populate the categories array
+                debugPrint("Category fetch success: \(response.message)")
+            } else {
+                self.categoryErrorMessage = response.message // Set category-specific error
+                debugPrint("API reported success:false for categories with message: \(response.message)")
+            }
+        } catch {
+            self.categoryErrorMessage = error.localizedDescription // Set category-specific error
+            debugPrint("Category fetch error: \(error.localizedDescription)")
+        }
+    }
 }
+//import Foundation
+//import Combine
+//@MainActor
+//class HomeViewModel: ObservableObject {
+//    
+//    
+//
+//    
+////    
+////    
+////    func fetchAllData(forceRefresh: Bool = false) async{
+////        
+////        isLoading = true;
+////        isLoadingCategory = true;
+////        
+////        await getBannerData(forceRefresh: forceRefresh)
+////        await getCategory()
+////    }
+////    
+////    
+////    
+//    
+//    
+//    @Published var headerBanners: [Banner1] = [] // New list for header banners
+//    @Published var middleBanners: [Banner1] = [] // New list for middle banners    @Published var isLoading = false
+//    @Published var errorMessage: String?
+//    @Published var isLoading = false
+//    @Published private var didLoadSuccessfullyOnce = false // Renamed and re-purposed flag
+//    @Published var categoryErrorMessage = ""
+//    @Published var category: CategoryResponseModel?
+//    @Published var isLoadingCategory = false
+//    // Method to fetch the banner data from the API
+//
+//      func getBannerData(forceRefresh: Bool = false) async { // Added forceRefresh parameter
+//          // 1. Prevent concurrent fetches if one is already in progress
+//          guard !isLoading else {
+//              print("Banner data is already loading. Skipping new fetch.")
+//              return
+//          }
+//          print("DEBUG: forceRefresh: \(forceRefresh)")
+//                     print("DEBUG: didLoadSuccessfullyOnce: \(didLoadSuccessfullyOnce)")
+//                     print("DEBUG: headerBanners.isEmpty: \(headerBanners.isEmpty)")
+//                     print("DEBUG: middleBanners.isEmpty: \(middleBanners.isEmpty)")
+//                     print("DEBUG: errorMessage: \(errorMessage ?? "nil")")
+//  
+//          if !forceRefresh && didLoadSuccessfullyOnce && (!headerBanners.isEmpty || !middleBanners.isEmpty) && errorMessage == nil {
+//              print("Banners already loaded and present. Skipping API call (not forced refresh).")
+//              return
+//          }
+//
+//          isLoading = true
+//          errorMessage = nil // Clear previous error messages when starting a new fetch
+//          
+//          defer {
+//              self.isLoading = false // Ensure loading state is reset regardless of success or failure
+//          }
+//          do {
+//              let response: BannerResponse = try await NetworkService.shared.performRequest(
+//                            endPoint: APIConstants.Endpoints.banner,  // Replace with actual endpoint
+//                            method: .get,  // Assuming GET request for banners
+//                            responseType: BannerResponse.self
+//                        )
+//                        
+//
+//              print("Banner Fetch Success: \(response.data.count) banners received.")
+//
+//              if response.status {
+//                  // Populate the two new lists directly
+//                  self.headerBanners = response.data.filter { $0.type == "Header" }
+//                  self.middleBanners = response.data.filter { $0.type == "Middle" }
+//                  self.didLoadSuccessfullyOnce = true // Mark as loaded on successful fetch
+//              } else {
+//                  // If API status is false, display the message from the API
+//                  self.errorMessage = response.message
+//                  print("API reported success:false with message: \(response.message)")
+//                  self.didLoadSuccessfullyOnce = false // If API reports false status, data is not considered truly loaded
+//              }
+//          } catch {
+//              self.errorMessage = error.localizedDescription
+//              print("Banner Fetch Failed with NetworkError: \(error.localizedDescription) (Underlying: \(error))")
+//
+//              self.didLoadSuccessfullyOnce = false // Reset flag if fetch fails, so it tries again on next appear/retry
+//          }
+//      }
+//    
+//    
+//    
+//    
+////    @Published var categories: [CartCategory] = []
+//
+//
+//    // ... (rest of your HomeViewModel code)
+//
+//    func getCategory() async {
+//        isLoadingCategory = true // Set loading to true at the start
+//        categoryErrorMessage = "" // Clear any previous error
+//
+//        do {
+//            let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+//                endPoint: APIConstants.Endpoints.categories,
+//                method: .get,
+//                responseType: CategoryResponseModel.self
+//            )
+//
+//            if response.status {
+//                self.category = response
+////                self.categories = response.data ?? []
+//                debugPrint("Category fetch success: \(response.message)")
+////                completion(true)
+//            } else {
+//                self.categoryErrorMessage = response.message
+////                completion(false)
+//            }
+//
+//        } catch {
+//            self.categoryErrorMessage = error.localizedDescription
+//            debugPrint("Category fetch error: \(error.localizedDescription)")
+////            completion(false)
+//        }
+//
+//        isLoadingCategory = false // Set loading to false at the end, regardless of success or failure
+//    }
+//    
+//    
+//    
+//    
+//    
+//    func fetchAllData(forceRefresh: Bool = false) async {
+//           // Prevent concurrent fetches if already loading
+//           guard !isLoading else {
+//               print("Already fetching all data. Skipping new fetch.")
+//               return
+//           }
+//
+//           // If not forcing refresh and data was loaded successfully once, skip API calls
+//           if !forceRefresh && didLoadSuccessfullyOnce {
+//               print("All data already loaded successfully. Skipping API calls (not forced refresh).")
+//               return
+//           }
+//
+//           isLoading = true // Start global loading indicator
+//           errorMessage = nil // Clear previous general errors
+//           categoryErrorMessage = "" // Clear previous category errors
+//
+//           // Using a `defer` block to ensure `isLoading` is reset,
+//           // and `didLoadSuccessfullyOnce` is updated based on overall success.
+//           defer {
+//               self.isLoading = false
+//               // Update didLoadSuccessfullyOnce based on whether both data sets are available and no errors
+//               self.didLoadSuccessfullyOnce = !self.headerBanners.isEmpty && !self.middleBanners.isEmpty &&
+//               ((self.category?.data ?? []).isEmpty ) &&
+//                                              self.errorMessage == nil && self.categoryErrorMessage.isEmpty
+//           }
+//
+//           // Fetch banners and categories concurrently for efficiency
+//           await withTaskGroup(of: Void.self) { group in
+//               group.addTask { await self.getBannerData() }
+//               group.addTask { await self.getCategory() }
+//           }
+//       }
+//}
 
 
 

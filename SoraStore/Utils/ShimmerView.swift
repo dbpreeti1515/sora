@@ -43,3 +43,66 @@ struct ShimmerView: View {
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+struct HomeCategoryCardShimmerView: View {
+    let w = UIScreen.main.bounds.width
+    let h = UIScreen.main.bounds.height // Needed for consistent height calculation
+
+    var body: some View {
+        VStack(spacing: 5) { // Matches the spacing in CategoryItem
+            // Shimmering Circle placeholder for the image
+            Circle()
+                .fill(Color.gray.opacity(0.3)) // Placeholder color
+                .frame(width: w * 0.17, height: w * 0.17)
+                .shimmer() // Apply the shimmer effect
+
+            // Shimmering Rectangle placeholder for the text
+            Rectangle()
+                .fill(Color.gray.opacity(0.3)) // Placeholder color
+                .frame(width: w * 0.1, height: w * 0.0242) // Approximate size of one line of text
+                .cornerRadius(4) // Slightly rounded corners for text placeholder
+                .shimmer() // Apply the shimmer effect
+
+            // Another rectangle for a potential second line of text
+            Rectangle()
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: w * 0.15, height: w * 0.022) // Longer to imply more text
+                .cornerRadius(4)
+                .shimmer() // Apply the shimmer effect
+
+            Spacer() // Pushes content to the top, matching HomeCategoryCardView
+        }
+        .frame(width: w * 0.17) // Consistent overall card size
+    }
+}
+
+
+struct BannerShimmerView: View {
+    let height: CGFloat
+    let width: CGFloat
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.3)) // Placeholder color
+            .frame(width: width * 0.98, height: height * 0.25) // Match your banner frame
+            .cornerRadius(10)
+            .redacted(reason: .placeholder) // Apply the shimmer effect
+            .shimmer() // Assuming you have a .shimmering() modifier (e.g., from a library or custom)
+    }
+}
+struct HomeView_Previews2: PreviewProvider {
+    static var previews: some View {
+        // Create a state for selectedTab in the preview
+        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+    }
+}

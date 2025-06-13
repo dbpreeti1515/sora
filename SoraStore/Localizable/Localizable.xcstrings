@@ -220,9 +220,6 @@
         }
       }
     },
-    "Close" : {
-
-    },
     "Clothings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -385,12 +382,6 @@
           }
         }
       }
-    },
-    "Expand Card" : {
-
-    },
-    "Expanded Card Title" : {
-
     },
     "FAQ’s" : {
       "extractionState" : "manual",
@@ -965,9 +956,6 @@
     "Skip" : {
 
     },
-    "Small Card" : {
-
-    },
     "Soft Plush Bear Toy" : {
 
     },
@@ -1006,9 +994,6 @@
           }
         }
       }
-    },
-    "This is the detailed content of the card, showing more information." : {
-
     },
     "to your" : {
       "extractionState" : "manual",
