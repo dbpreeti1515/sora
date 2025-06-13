@@ -405,8 +405,6 @@ struct ProductSection: View {
                 HStack(spacing: 15) {
                     ForEach(products) { product in
                         
-                        
-                        
                         Button{
                             
                             router.navigate(to: .productDetailView)

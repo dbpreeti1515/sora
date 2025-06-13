@@ -3,7 +3,7 @@ struct CategoryDetailView: View {
     var category: CartCategory?
     @StateObject private var viewModel = CategoriesDetailViewModel()
     
-    @State private var selectedTab = "All"
+    @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
 
     //let categories = ["All", "Soft & Cuddly", "Action & Adventure", "Educational"]
@@ -37,7 +37,6 @@ struct CategoryDetailView: View {
                     HStack() {
                         
                         BackButton()
-
 
                         Spacer()
 
@@ -134,111 +133,174 @@ struct CategoryDetailView: View {
                                 }
                     
                     Spacer()
-                     if viewModel.isLoading {
-                        HStack(spacing: 16) {
-                            ForEach(0..<6, id: \.self) { _ in
-                                ShimmerView(cornerRadius: 15, height: geo.size.height * 0.08 , width: geo.size.width * 0.16 )
-                                   
-                            }
-                        }
-                    } else if !viewModel.errorMessage.isEmpty {
-                        ErrorMessageView(message: viewModel.errorMessage)
-                    } else if let category = viewModel.subCategoryResponse, let data = category.data, !data.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: geo.size.width * 0.03) {
-                                ForEach(data, id: \.name) { category in
-                                    Button(action:
-                                            { selectedTab = category.name }
-                                    ) {
-                                        
-                                        MyMontserratText(text: category.name,fontSize: w*0.028,color: selectedTab == category.name ? Color.black : Color.white,fontWeight: .medium)
-                                            .padding(.vertical, geo.size.height * 0.01)
-                                            .padding(.horizontal, geo.size.width * 0.03)
-                                            .background(selectedTab == category.name ? Color.white : AppColors.lightYelloColour)
-                                            .cornerRadius(geo.size.height * 0.020)
-                                    }
-                                }
-                            }
-                            
-                            .padding(.horizontal, geo.size.width * 0.01)
-                            .padding(.bottom, geo.size.height * 0.02)
-                            .background(Color.clear)
-                        }
-                        .zIndex(2).padding(.leading,w*0.045)
+                    
+                    // SubCategory List
+                    VStack {
+                        if viewModel.isLoading {
+                           HStack(spacing: 16) {
+                               ForEach(0..<6, id: \.self) { _ in
+                                   ShimmerView(cornerRadius: 15, height: geo.size.height * 0.08 , width: geo.size.width * 0.16 )
+                                      
+                               }
+                           }
+                       } else if !viewModel.errorMessage.isEmpty {
+                           ErrorMessageView(message: viewModel.errorMessage)
+                       } else if let category = viewModel.subCategoryResponse, let data = category.data, !data.isEmpty {
+                           ScrollView(.horizontal, showsIndicators: false) {
+                               HStack(spacing: geo.size.width * 0.03) {
+                                   ForEach(data, id: \.name) { category in
+                                       Button(action:  {
+                                           selectedTab = category
+                                           Task {
+                                               await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                           }
+                                          
+                                       }
+                                       ) {
+                                           
+                                           MyMontserratText(text: category.name,fontSize: w*0.028,color: selectedTab?.name == category.name ? Color.black : Color.white,fontWeight: .medium)
+                                               .padding(.vertical, geo.size.height * 0.01)
+                                               .padding(.horizontal, geo.size.width * 0.03)
+                                               .background(selectedTab?.name == category.name ? Color.white : AppColors.lightYelloColour)
+                                               .cornerRadius(geo.size.height * 0.020)
+                                       }
+                                   }
+                               }
+                               
+                               .padding(.horizontal, geo.size.width * 0.01)
+                               .padding(.bottom, geo.size.height * 0.02)
+                               .background(Color.clear)
+                           }
+                           .zIndex(2).padding(.leading,w*0.045)
+                       }
                     }
-                 
+                    .onAppear {
+                        Task {
+                            await getSubCategoryApi()
+                        }
+                    }
+                    
+                
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 
                 .background(Color(hex: category?.colorCode ?? "#FF5733"))
-
                 
-                ScrollView {
-                    VStack() {
+                VStack  {
+                    if viewModel.isLoadingProduct {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                            ForEach(products, id: \.name) { product in
-                               
-                                
-                                Button(action:{
-                                    
-                                    router.navigate(to: .productDetailView)
-                                    
-                                }){
-                                    ProductCard(
-                                        product: product,
-                                                            onHeartTap: {
-                                                                print(" added csdfsdfto cart")
+                            ForEach(0..<4, id: \.self) { _ in
+                                ShimmerView(cornerRadius: 15, height: geo.size.height / 3.1  , width: geo.size.width / 2.2)
+                                   
+                            }
+                        }.padding(.horizontal, 12)
+                    } else if !viewModel.errorMessage.isEmpty {
+                        ErrorMessageView(message: viewModel.errorMessage)
+                    } else if let product = viewModel.productResponse, let productList = product.data, productList.isEmpty  {
+                     
+                        ErrorMessageView(message: viewModel.productResponse?.message ?? "")
+                    }  else if let product = viewModel.productResponse, let productList = product.data, !productList.isEmpty  {
+                        ScrollView {
+                            VStack() {
+                              
+                                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                                    // FIXED: Changed 'id: \.name' to 'id: \.id'
+                                    ForEach(productList, id: \.id) { productDetail in
 
-                                                            },
-                                                            onCartTap: {
-                                                                print(" added to cart")
-                                                            }
-                                    ) .padding(.bottom,w*0.012)
-                                }
-                                
-                                
-                            }
-                        }
-                       
-                    } .padding(.horizontal, w*0.045).padding(.top,w*0.03)
-                    .background(
-                        GeometryReader { proxy -> Color in
-                            let offset = -proxy.frame(in: .named("scroll")).origin.y
-                            DispatchQueue.main.async {
-                                if abs(offset - lastScrollOffset) > 5 {
-                                    withAnimation(.easeInOut(duration: 0.25)) {
-                                        scrollOffset = offset
+                                        Button(action: {
+                                            // Navigate to product detail view
+                                            router.navigate(to: .productDetailView)
+                                        }) {
+                                            ProductCard1(
+                                                product: productDetail,
+                                                onHeartTap: {
+                                                    // Action when heart icon is tapped (e.g., add to wishlist)
+                                                    print("Product added to wishlist") // Cleaned up print message
+                                                },
+                                                onCartTap: {
+                                                    // Action when cart icon is tapped
+                                                    debugPrint("Adding product with ID: \(productDetail.id) to cart")
+                                                    // Uncomment the Task block when you are ready to make the API call
+                                                     Task {
+                                                         await addtoCardApiCall(product_id: productDetail.id)
+                                                     }
+                                                }
+                                            )
+                                            .padding(.bottom, w * 0.012) // Apply padding to the bottom of the card
+                                        }
                                     }
-                                    lastScrollOffset = offset
                                 }
-                            }
-                            return Color.clear
+                               
+                            } .padding(.horizontal, w*0.045).padding(.top,w*0.03)
+                             .background(
+                                GeometryReader { proxy -> Color in
+                                    let offset = -proxy.frame(in: .named("scroll")).origin.y
+                                    DispatchQueue.main.async {
+                                        if abs(offset - lastScrollOffset) > 5 {
+                                            withAnimation(.easeInOut(duration: 0.25)) {
+                                                scrollOffset = offset
+                                            }
+                                            lastScrollOffset = offset
+                                        }
+                                    }
+                                    return Color.clear
+                                }
+                            )
                         }
-                    )
+                        .coordinateSpace(name: "scroll")
+                    }
                 }
-                .coordinateSpace(name: "scroll")
+
             }
-            .onAppear {
-                Task {
-                    await getSubCategoryApi()
-                }
-            }
+            .toast(
+               message: viewModel.addCardResponse?.message ?? "Add card successfully!",
+               image: Image(systemName: "checkmark.circle.fill"),
+               backgroundColor: .green,
+               isShowing: $viewModel.showSuccessToast
+            )
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
             .navigationBarBackButtonHidden(true)
         }
     }
     
+    // get sub category List
     func getSubCategoryApi() async {
         //category?.id ?? 0
-        await viewModel.getSubCategory(category_id: "\(1)") { status in
+        await viewModel.getSubCategory(category_id: category?.id.description ?? 1.description) { status in
             if status {
                 debugPrint("Category details fetch Success:")
+                selectedTab = viewModel.subCategoryResponse?.data?.first
+              
             } else {
                 debugPrint("Category details fetch Failer:")
             }
         }
+        await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
     }
+    
+    // get product list
+    func getSubCategoryAccodingProductList(subCategoryId:Int) async {
+        await viewModel.getSubCategoryAccordingProductList(subCategory_id: subCategoryId.description) { status in
+            if status {
+                debugPrint("Product list fetch Success:")
+            } else {
+                debugPrint("Product list fetch Failer:")
+            }
+        }
+    }
+    
+    // Add to Card api Call
+    func addtoCardApiCall(product_id:Int) async {
+        await viewModel.addToCard(product_id: product_id.description) { status in
+            if status {
+                debugPrint("add to card added Success:")
+            } else {
+                debugPrint("add to card Failer:")
+            }
+        }
+    }
+    
 }
 
 struct CategoryDetailView_Previews: PreviewProvider {
