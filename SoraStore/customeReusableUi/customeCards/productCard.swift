@@ -14,7 +14,7 @@ struct ProductCard: View {
     private let w = UIScreen.main.bounds.width
     var body: some View {
         
-        VStack (alignment: .leading){
+        VStack (alignment: .leading) {
             ZStack(alignment: .topLeading) {
                 // Inner ZStack centered within the outer ZStack
                 ZStack(alignment: .center) {
@@ -90,18 +90,11 @@ struct ProductCard: View {
       
         }
         .padding(.vertical, h * 0.012) // Vertical padding adjusted based on screen height
-              .padding(.horizontal, w * 0.025)        .frame(width: w * 0.43	, height: h * 0.3256) // ✅ Fixed width and height
-        
- // Horizontal padding adjusted based on screen width
-        
-        
+              .padding(.horizontal, w * 0.025)        .frame(width: w * 0.43	, height: h * 0.3256) // ✅
               .background(Color.white) // Ensure a white background behind the card
               .cornerRadius(17) // Apply corner radius to the outermost container
               .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-
-//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
               .overlay(
-                
                   RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
                     .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
                   // Apply border to the container

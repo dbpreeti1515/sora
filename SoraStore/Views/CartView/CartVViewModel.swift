@@ -1,6 +1,6 @@
 
 //
-//  Card_ViewModel.swift
+//  CartVViewModel.swift
 //  SoraStore
 //
 //  Created by Developer Bazaar Technologies on 13/06/25.
@@ -9,7 +9,7 @@
 import Combine
 
 @MainActor
-class CardVViewModel: ObservableObject {
+class CartVViewModel: ObservableObject {
 
     // MARK: - Published Properties
     @Published var errorMessage: String = "" // Holds error messages for UI display
@@ -27,7 +27,7 @@ class CardVViewModel: ObservableObject {
         errorMessage = ""
 
         // Define the API endpoint for fetching the cart
-        let endUrl = APIConstants.Endpoints.addAndGetToCard // Assuming this constant holds the correct endpoint
+        let endUrl = APIConstants.Endpoints.getToCart // Assuming this constant holds the correct endpoint
 
         do {
             // Perform the network request to get cart details

@@ -1,5 +1,5 @@
 //
-//  CardPriceView.swift
+//  CartPriceView.swift
 //  SoraStore
 //
 //  Created by Developer Bazaar Technologies on 05/06/25.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct CardPriceView: View {
+struct CartPriceView: View {
     var text: String?
     let w = UIScreen.main.bounds.width
     var body: some View {
@@ -17,5 +17,5 @@ struct CardPriceView: View {
 }
 
 #Preview {
-    CardPriceView()
+    CartPriceView()
 }

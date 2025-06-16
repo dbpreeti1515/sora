@@ -18,10 +18,10 @@ struct LoginResponseModel: Codable {
 struct UserDataModel: Codable {
     let id: Int
     let name: String
-    let role: Int
+  //  let role: Int
     let token: String
     let email: String
-    let cartItems: [CartItemModel]?
+   // let cartItems: [CartItemModel]?
 }
 
 // MARK: - CartItem

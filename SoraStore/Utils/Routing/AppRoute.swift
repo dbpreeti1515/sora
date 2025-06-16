@@ -26,7 +26,7 @@ enum AppRoute:Hashable, Identifiable {
     case addaddressView
     case productDetailView
     case categoryDetailview(category: CartCategory?)
-    case cartView(fromWare: String)
+    case cartView(fromWare: String, index: Int?)
 
 
     var id: String {

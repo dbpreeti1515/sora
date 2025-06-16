@@ -82,7 +82,7 @@ struct CategoryDetailView: View {
                         Spacer()
 
                         Button(action: {
-                            router.navigate(to: .cartView(fromWare: "showBackButton"))
+                            router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
                             // Cart action
                         }) {
                             Image(ImageUtils.ProductViewImage.cart)

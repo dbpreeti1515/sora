@@ -21,6 +21,7 @@ class CategoriesDetailViewModel: ObservableObject {
     // Add Card
     @Published var showSuccessToast: Bool = false
     @Published var addCardResponse: AddToCartResponse?
+    @Published var addTocarterrorMessage = ""
     
     func getSubCategory(category_id:String,completion: @escaping (Bool) -> Void) async {
           isLoading = true
@@ -82,8 +83,8 @@ class CategoriesDetailViewModel: ObservableObject {
     
     func addToCard(product_id:String ,completion: @escaping (Bool) -> Void) async {
         
-          errorMessage = ""
-            let endUrl = APIConstants.Endpoints.addAndGetToCard + product_id
+        addTocarterrorMessage = ""
+        let endUrl = APIConstants.Endpoints.addToCart + product_id
         
           do {
               let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -99,12 +100,12 @@ class CategoriesDetailViewModel: ObservableObject {
                   completion(true)
               } else {
                   debugPrint("add to card error: \(response.message)")
-                  self.errorMessage = response.message
+                  self.addTocarterrorMessage = response.message
                   completion(false)
               }
 
           } catch {
-              self.errorMessage = error.localizedDescription
+              self.addTocarterrorMessage = error.localizedDescription
               debugPrint("get subcategory details fetch error: \(error.localizedDescription)")
               completion(false)
           }
