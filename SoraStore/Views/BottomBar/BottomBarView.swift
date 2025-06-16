@@ -26,7 +26,7 @@ struct BottomNavBar: View {
                 .tabItem { }
                 .tag(1)
 
-            CartView(fromWare: "bottomBar")
+            CartView(fromWare: "bottomBar", selectedTab: $selectedTab)
                 .tabItem { }
                 .tag(2)
 
