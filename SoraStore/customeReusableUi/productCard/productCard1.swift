@@ -122,6 +122,12 @@ struct ProductCard1: View {
     }
 }
 
-#Preview {
-    CategoryDetailView(category: nil)
+//#Preview {
+//    CategoryDetailView(category: nil)
+//}
+struct HomeView_Previews2: PreviewProvider {
+    static var previews: some View {
+        // Create a state for selectedTab in the preview
+        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+    }
 }

@@ -29,6 +29,10 @@ struct ChangeAccount: View {
                     // Top Illustration
                     Image(ImageUtils.ProfileScreen.imgChangeAccount) // Replace with your asset name
                         .resizable()
+                    
+                    
+                    
+                    
                         .scaledToFit()
                         .frame(width: w, height: w)
 

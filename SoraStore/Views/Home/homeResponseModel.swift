@@ -35,3 +35,32 @@ struct Banner1: Codable {
         case status
     }
 }
+
+
+
+// ProductList model
+
+
+
+
+// MARK: - Top-level response
+// MARK: - HomeCategoryModel
+struct HomeCategoryModel: Identifiable, Decodable {
+    let id: Int
+    let type: String
+    let products: [ProductModel]
+
+    enum CodingKeys: String, CodingKey {
+        case id = "Homecategoryid"
+        case type
+        case products
+    }
+}
+
+// MARK: - HomeCategoriesResponse
+struct HomeCategoriesResponse: Decodable {
+    let status: Bool
+    let message: String
+    let data: [HomeCategoryModel]
+}
+
