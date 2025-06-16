@@ -19,17 +19,21 @@ struct ProductModel: Identifiable, Decodable {
     let id: Int
     let name: String
     let price: String
-    let discountedPrice: String // Mapped from "discounted_price"
+    let discountedPrice: String
     let image: String
-    let backgroundImage: String // Mapped from "background_image"
+    let backgroundImage: String
 
     enum CodingKeys: String, CodingKey {
         case id
         case name
         case price
-        case discountedPrice = "discounted_price" // Map snake_case to camelCase
+        case discountedPrice = "discounted_price"
         case image
-        case backgroundImage = "background_image" // Map snake_case to camelCase
+        case backgroundImage = "background_image"
     }
 }
+
+
+
+
 

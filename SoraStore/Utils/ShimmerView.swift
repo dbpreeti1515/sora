@@ -100,9 +100,57 @@ struct BannerShimmerView: View {
             .shimmer() // Assuming you have a .shimmering() modifier (e.g., from a library or custom)
     }
 }
-struct HomeView_Previews2: PreviewProvider {
-    static var previews: some View {
-        // Create a state for selectedTab in the preview
-        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+
+
+
+
+
+struct ProductSectionShimmerView: View {
+    let screenWidth: CGFloat
+    let screenHeight: CGFloat // If needed for height calculation
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            // Placeholder for HeadingWithSeeAll title
+            Rectangle()
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: screenWidth * 0.4, height: 20)
+                .cornerRadius(4)
+                .padding(.horizontal, screenWidth * 0.05)
+                .padding(.bottom, 8)
+                .shimmer() // Apply shimmer effect
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 15) {
+                    ForEach(0..<3) { _ in // Show a few shimmer product cards
+                        VStack(alignment: .leading) {
+                            Rectangle() // Image placeholder
+                                .fill(Color.gray.opacity(0.3))
+                                .frame(width: screenWidth * 0.35, height: screenWidth * 0.35)
+                                .cornerRadius(8)
+                                .shimmer()
+
+                            Rectangle() // Title placeholder
+                                .fill(Color.gray.opacity(0.3))
+                                .frame(width: screenWidth * 0.25, height: 15)
+                                .cornerRadius(4)
+                                .shimmer()
+
+                            Rectangle() // Price placeholder
+                                .fill(Color.gray.opacity(0.3))
+                                .frame(width: screenWidth * 0.15, height: 12)
+                                .cornerRadius(4)
+                                .shimmer()
+                        }
+                        .frame(width: screenWidth * 0.35) // Approximate card width
+                    }
+                }
+                .padding(.horizontal, screenWidth * 0.05)
+            }
+        }
+        .padding(.vertical, 10) // Add some vertical padding for separation
     }
 }
+
+// Ensure you have a .shimmering() ViewModifier,
+// e.g., from a library or a custom implementation like the one provided previously.

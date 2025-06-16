@@ -1,19 +1,30 @@
 import SwiftUI
+
+
+
+import SwiftUI
+
+// Assuming all other necessary views and models are defined.
+
 struct HomeView: View {
-    @ObservedObject var caroselViewModel = CaroselViewModel()
+    @ObservedObject var caroselViewModel = CaroselViewModel() // Keep if still used
     @StateObject private var homeViewModel = HomeViewModel()
 
-    @Binding var selectedTab: Int // Make selectedTab a Binding
+    @Binding var selectedTab: Int
     @State private var isPushed = false
-    
+
     @StateObject var localizationManager = LocalizationManager.shared
 
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
 
- 
+    // Assuming 'brands' is a static array for BrandSection.
+    // If fetched, move it to HomeViewModel.
+//    let brands: [String] = ["Brand A", "Brand B", "Brand C", "Brand D", "Brand E"] // Example brands
+
+
     var body: some View {
-        NavigationView{
+        NavigationView {
             ScrollView {
                 VStack {
                     CustomAppBar(
@@ -23,35 +34,70 @@ struct HomeView: View {
                     )
                     .padding(.horizontal, screenWidth * 0.045)
                     .padding(.vertical, screenHeight * 0.008)
+
                     BannerView(viewModel: homeViewModel, bannerType: "Header", screenHeight: screenHeight, screenWidth: screenWidth)
 
-              
-
-                                     
                     CategoriesSection(selectedTab: $selectedTab, homeViewModel: homeViewModel)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
-                  
-                    
-                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
 
-                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
-                    ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
-                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
-                    
-                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
-                    ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
-                    ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
-                    
-                }
-                
+                    // --- Dynamic Product Sections Area ---
+                    // Use a VStack here to ensure all dynamic sections and injected views are arranged vertically
+                    VStack {
+                        if homeViewModel.isLoadingHomeCategoryProductsData {
+                            // Show multiple shimmer sections while loading
+                            ForEach(0..<3, id: \.self) { _ in // Display a fixed number of shimmer sections
+                                ProductSectionShimmerView(screenWidth: screenWidth, screenHeight: screenHeight)
+                            }
+                        } else if let errorMessage = homeViewModel.homeCategoryProductsErrorMessage, !errorMessage.isEmpty {
+                            // Show error for product categories
+                            Text("Error loading products: \(errorMessage)")
+                                .foregroundColor(.red)
+                                .multilineTextAlignment(.center)
+                                .padding()
+                        } else if homeViewModel.homeCategoryProducts.isEmpty {
+                            // Show empty message for product categories
+                            Text("No product categories available.")
+                                .foregroundColor(.gray)
+                                .padding()
+                        } else {
+                            // Loop through dynamically fetched product categories
+                            ForEach(homeViewModel.homeCategoryProducts.indices, id: \.self) { index in
+                                let homeCategory = homeViewModel.homeCategoryProducts[index]
+
+                                ProductSection(
+                                    title: homeCategory.type, // Use dynamic title from HomeCategoryModel
+                                    products: homeCategory.products // Use dynamic products from HomeCategoryModel
+                                )
+
+                                // Insert Middle Banner after the second product category (index 1)
+                                if index == 1 {
+                                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
+                                }
+
+                                // Insert Brand Section after the fourth product category (index 3)
+                                if index == 3 {
+                                                        BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+                                }
+                            }
+                        }
+                    } // End of Dynamic Product Sections Area
+                    .background(Color.white) // Apply background if you want this section to have its own background
+
+                    // You no longer need these hardcoded sections here as they are now dynamic
+                    // ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
+                    // ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
+                    // BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
+                    // ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
+                    // ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
+                    // BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+                    // ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
+                    // ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
+
+                } // End of main VStack within ScrollView
                 .background(Color.white)
-            }
+            } // End of ScrollView
             .onAppear {
                 Task {
-                    await homeViewModel.fetchAllData()
-
-                    
+                    await homeViewModel.fetchAllData() // Fetch all data on appear
                 }
                 if localizationManager.currentLanguage == "en" {
                     localizationManager.changeLanguage(to: "en")
@@ -60,16 +106,130 @@ struct HomeView: View {
                 }
             }
             .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+            .navigationBarHidden(true)
+            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
                     .frame(height: 0)
                     .background(Color.white)
             }
-            
+        } // End of NavigationView
+        .toolbar(.hidden, for: .navigationBar)
+        .refreshable {
+            Task {
+                await homeViewModel.fetchAllData(forceRefresh: true) // Force refresh on pull-to-refresh
+            }
         }
-        .toolbar(.hidden, for: .navigationBar).refreshable {
-            Task{
-                await homeViewModel.fetchAllData(forceRefresh: true)
+    }
+}
+//struct HomeView: View {
+//    @ObservedObject var caroselViewModel = CaroselViewModel()
+//    @StateObject private var homeViewModel = HomeViewModel()
+//
+//    @Binding var selectedTab: Int // Make selectedTab a Binding
+//    @State private var isPushed = false
+//    
+//    @StateObject var localizationManager = LocalizationManager.shared
+//
+//    let screenHeight = UIScreen.main.bounds.height
+//    let screenWidth = UIScreen.main.bounds.width
+//
+// 
+//    var body: some View {
+//        NavigationView{
+//            ScrollView {
+//                VStack {
+//                    CustomAppBar(
+//                        logoImage: "AppLogo",
+//                        notificationAction: { print("Notification clicked") },
+//                        searchAction: { print("Search clicked") }
+//                    )
+//                    .padding(.horizontal, screenWidth * 0.045)
+//                    .padding(.vertical, screenHeight * 0.008)
+//                    BannerView(viewModel: homeViewModel, bannerType: "Header", screenHeight: screenHeight, screenWidth: screenWidth)
+//
+//              
+//
+//                                     
+//                    CategoriesSection(selectedTab: $selectedTab, homeViewModel: homeViewModel)
+//                    
+//                    ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
+//                  
+//                    
+//                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
+//
+//                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
+//                    ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
+//                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
+//                    
+//                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+//                    ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
+//                    ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
+//                    
+//                }
+//                
+//                .background(Color.white)
+//            }
+//            .onAppear {
+//                Task {
+//                    await homeViewModel.fetchAllData()
+//
+//                    
+//                }
+//                if localizationManager.currentLanguage == "en" {
+//                    localizationManager.changeLanguage(to: "en")
+//                } else {
+//                    localizationManager.changeLanguage(to: "ar")
+//                }
+//            }
+//            .navigationBarBackButtonHidden(true)
+//            .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+//                Color.clear
+//                    .frame(height: 0)
+//                    .background(Color.white)
+//            }
+//            
+//        }
+//        .toolbar(.hidden, for: .navigationBar).refreshable {
+//            Task{
+//                await homeViewModel.fetchAllData(forceRefresh: true)
+//            }
+//        }
+//    }
+//}
+struct ProductSection: View {
+    var title: String
+    var products: [ProductModel]
+    @EnvironmentObject var router: AppRouter
+    var body: some View {
+        VStack {
+            
+            
+            HeadingWithSeeAll(
+                headingText: title,
+                seeAllAction: {
+                    router.navigate(to: .categoryDetailview(category: nil))
+                    
+                }
+            )
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 15) {
+                    ForEach(products) { product in
+                        
+                        Button{
+                            
+                            router.navigate(to: .productDetailView)
+                        }label:{
+                            ProductCard1(
+                                product: product,
+                                onHeartTap: { print("Added to favorites") },
+                                onCartTap: { print("Added to cart") }
+                            )
+                        }
+                       
+                    }
+                }
+                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
             }
         }
     }
@@ -191,130 +351,6 @@ struct BannerView: View {
     }
 }
 
-//struct BannerView: View {
-//    // 1. Remove the ViewModel and accept a banners array
-//    let banners: [Banner1]
-//
-//    let screenHeight = UIScreen.main.bounds.height
-//    let screenWidth = UIScreen.main.bounds.width
-//    @State private var currentPage = 0
-//
-//    var body: some View {
-//        VStack {
-//            TabView(selection: $currentPage) {
-//                // 2. Loop through the passed-in banners array
-//                ForEach(banners.indices, id: \.self) { index in
-//                    let banner = banners[index]
-//                    ZStack(alignment: .leading) {
-//                        // 3. Use AsyncImage to load the image from the URL
-//                        AsyncImage(url: URL(string: banner.image)) { image in
-//                            image
-//                                .resizable()
-//                                .aspectRatio(contentMode: .fill)
-//                        } placeholder: {
-//                            // Optional: Show a placeholder while the image loads
-//                            Rectangle().fill(Color.gray.opacity(0.3))
-//                        }
-//                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-//                        .cornerRadius(10)
-//                        .clipShape(Rectangle())
-//
-//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-//                            MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-//                            MyMontserratText(text: banner.subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-//
-//                            // 4. NOTE: Your Banner1 model doesn't have button text or a URL.
-//                            // You will need to add this data to your model or handle the action differently.
-//                            Button(action: {
-//                                // Example action: use the subcategoriesId or type
-//                                print("Banner tapped! Navigating to subcategory: \(banner.subcategoriesId)")
-//                            }) {
-//                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-//                                    .padding(.horizontal, 15)
-//                                    .padding(.vertical, 8)
-//                                    .background(AppColors.primary)
-//                                    .cornerRadius(35)
-//                            }
-//                        }
-//                        .frame(width: screenWidth * 0.5)
-//                        .padding(.horizontal, screenWidth * 0.05)
-//                    }
-//                    .tag(index)
-//                }
-//            }
-//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//            .frame(height: screenHeight * 0.25)
-//
-//            // Bottom Indicator
-//            HStack(spacing: 5) {
-//                ForEach(0..<banners.count, id: \.self) { index in
-//                    Capsule()
-//                        .fill(index == currentPage ? Color.black : Color.gray)
-//                        .frame(width: index == currentPage ? 30 : 10, height: 5)
-//                        .animation(.easeInOut, value: currentPage)
-//                }
-//            }
-//            .padding(.bottom, 10)
-//        }
-//    }
-//}
-//struct BannerView: View {
-//    @ObservedObject var viewModel = BannerViewModel()
-//
-//    let screenHeight = UIScreen.main.bounds.height
-//    let screenWidth = UIScreen.main.bounds.width
-//    @State private var currentPage = 0 // To track the current page
-//
-//    var body: some View {
-//        VStack {
-//            TabView(selection: $currentPage) {
-//                // Loop through the banners
-//                ForEach(viewModel.banners.indices, id: \.self) { index in
-//                    ZStack (alignment: .leading){
-//                        Image(viewModel.banners[index].imageName)
-//                            .resizable()
-//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-//                            .cornerRadius(10)
-//                            .clipShape(Rectangle())
-//
-//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-//                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-//                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-//
-//                            Button(action: {
-//                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
-//                                    UIApplication.shared.open(url)
-//                                }
-//                            }) {
-//                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-//                                    .padding(.horizontal, 15)
-//                                    .padding(.vertical, 8)
-//                                    .background(AppColors.primary)
-//                                    .cornerRadius(35)
-//                            }
-//                        }
-//                        .frame(width: screenWidth * 0.5)
-//                        .padding(.horizontal, screenWidth * 0.05)
-//                    }
-//                    .tag(index) // Assign the tag based on the index to bind to currentPage
-//                }
-//            }
-//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//            .frame(height: screenHeight * 0.25)
-//            .edgesIgnoringSafeArea(.top)
-//
-//            // Bottom Indicator
-//            HStack(spacing: 5) {
-//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-//                    Capsule() // Use Capsule for a more elongated shape
-//                        .fill(index == currentPage ? Color.black : Color.gray)
-//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-//                }
-//            }
-//            .padding(.bottom, 10)
-//        }
-//    }
-//}
 
 struct HeadingWithSeeAll: View {
     let headingText: String
@@ -430,73 +466,7 @@ struct CategoriesSection: View {
         }
     }
 }//    @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
-//
-//    @EnvironmentObject var router: AppRouter
-//    var body: some View {
-//        HeadingWithSeeAll(
-//            headingText: TextUtils.HomeViewText.categories,
-//            seeAllAction: {
-//                
-//                selectedTab = 1
-//                
-// }
-//        )
-//
-//        ScrollView(.horizontal, showsIndicators: false) {
-//            HStack(spacing: 20) {
-//                ForEach(categories) { category in
-//                    
-//                    
-//                    CategoryItem(category: category) {
-//                        
-//                        router.navigate(to: .categoryDetailview(category: nil))
-////                        print("\(category.name) tapped!")
-//                    }
-//                }
-//            }
-//            .padding(.horizontal, 15)
-//        }
-//    }
-//}
 
-struct ProductSection: View {
-    var title: String
-    var products: [Product]
-    @EnvironmentObject var router: AppRouter
-    var body: some View {
-        VStack {
-            
-            
-            HeadingWithSeeAll(
-                headingText: title,
-                seeAllAction: {
-                    router.navigate(to: .categoryDetailview(category: nil))
-                    
-                }
-            )
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 15) {
-                    ForEach(products) { product in
-                        
-                        Button{
-                            
-                            router.navigate(to: .productDetailView)
-                        }label:{
-                            ProductCard(
-                                product: product,
-                                onHeartTap: { print("Added to favorites") },
-                                onCartTap: { print("Added to cart") }
-                            )
-                        }
-                       
-                    }
-                }
-                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
-            }
-        }
-    }
-}
 
 
 
@@ -1414,6 +1384,158 @@ struct HomeView_Previews: PreviewProvider {
 //            }
 //            .padding(.bottom, 10)
 //
+//        }
+//    }
+//}
+//struct BannerView: View {
+//    // 1. Remove the ViewModel and accept a banners array
+//    let banners: [Banner1]
+//
+//    let screenHeight = UIScreen.main.bounds.height
+//    let screenWidth = UIScreen.main.bounds.width
+//    @State private var currentPage = 0
+//
+//    var body: some View {
+//        VStack {
+//            TabView(selection: $currentPage) {
+//                // 2. Loop through the passed-in banners array
+//                ForEach(banners.indices, id: \.self) { index in
+//                    let banner = banners[index]
+//                    ZStack(alignment: .leading) {
+//                        // 3. Use AsyncImage to load the image from the URL
+//                        AsyncImage(url: URL(string: banner.image)) { image in
+//                            image
+//                                .resizable()
+//                                .aspectRatio(contentMode: .fill)
+//                        } placeholder: {
+//                            // Optional: Show a placeholder while the image loads
+//                            Rectangle().fill(Color.gray.opacity(0.3))
+//                        }
+//                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                        .cornerRadius(10)
+//                        .clipShape(Rectangle())
+//
+//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+//                            MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+//                            MyMontserratText(text: banner.subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+//
+//                            // 4. NOTE: Your Banner1 model doesn't have button text or a URL.
+//                            // You will need to add this data to your model or handle the action differently.
+//                            Button(action: {
+//                                // Example action: use the subcategoriesId or type
+//                                print("Banner tapped! Navigating to subcategory: \(banner.subcategoriesId)")
+//                            }) {
+//                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+//                                    .padding(.horizontal, 15)
+//                                    .padding(.vertical, 8)
+//                                    .background(AppColors.primary)
+//                                    .cornerRadius(35)
+//                            }
+//                        }
+//                        .frame(width: screenWidth * 0.5)
+//                        .padding(.horizontal, screenWidth * 0.05)
+//                    }
+//                    .tag(index)
+//                }
+//            }
+//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+//            .frame(height: screenHeight * 0.25)
+//
+//            // Bottom Indicator
+//            HStack(spacing: 5) {
+//                ForEach(0..<banners.count, id: \.self) { index in
+//                    Capsule()
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5)
+//                        .animation(.easeInOut, value: currentPage)
+//                }
+//            }
+//            .padding(.bottom, 10)
+//        }
+//    }
+//}
+//struct BannerView: View {
+//    @ObservedObject var viewModel = BannerViewModel()
+//
+//    let screenHeight = UIScreen.main.bounds.height
+//    let screenWidth = UIScreen.main.bounds.width
+//    @State private var currentPage = 0 // To track the current page
+//
+//    var body: some View {
+//        VStack {
+//            TabView(selection: $currentPage) {
+//                // Loop through the banners
+//                ForEach(viewModel.banners.indices, id: \.self) { index in
+//                    ZStack (alignment: .leading){
+//                        Image(viewModel.banners[index].imageName)
+//                            .resizable()
+//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+//                            .cornerRadius(10)
+//                            .clipShape(Rectangle())
+//
+//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+//                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+//                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+//
+//                            Button(action: {
+//                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
+//                                    UIApplication.shared.open(url)
+//                                }
+//                            }) {
+//                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+//                                    .padding(.horizontal, 15)
+//                                    .padding(.vertical, 8)
+//                                    .background(AppColors.primary)
+//                                    .cornerRadius(35)
+//                            }
+//                        }
+//                        .frame(width: screenWidth * 0.5)
+//                        .padding(.horizontal, screenWidth * 0.05)
+//                    }
+//                    .tag(index) // Assign the tag based on the index to bind to currentPage
+//                }
+//            }
+//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+//            .frame(height: screenHeight * 0.25)
+//            .edgesIgnoringSafeArea(.top)
+//
+//            // Bottom Indicator
+//            HStack(spacing: 5) {
+//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+//                    Capsule() // Use Capsule for a more elongated shape
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+//                }
+//            }
+//            .padding(.bottom, 10)
+//        }
+//    }
+//}
+//
+//    @EnvironmentObject var router: AppRouter
+//    var body: some View {
+//        HeadingWithSeeAll(
+//            headingText: TextUtils.HomeViewText.categories,
+//            seeAllAction: {
+//
+//                selectedTab = 1
+//
+// }
+//        )
+//
+//        ScrollView(.horizontal, showsIndicators: false) {
+//            HStack(spacing: 20) {
+//                ForEach(categories) { category in
+//
+//
+//                    CategoryItem(category: category) {
+//
+//                        router.navigate(to: .categoryDetailview(category: nil))
+////                        print("\(category.name) tapped!")
+//                    }
+//                }
+//            }
+//            .padding(.horizontal, 15)
 //        }
 //    }
 //}

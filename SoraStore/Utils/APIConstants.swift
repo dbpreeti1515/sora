@@ -28,11 +28,13 @@ struct APIConstants {
         static let addToCart = "/cart/add/"
         static let getToCart = "/cart/"
         
-        
+        //Home
+        static let banner = "/home/banners"
+        static let homeCategoriesProducts = "/home/home-categories"
+
         
         static let updateAddress = "/user/address/update"
         static let deleteAddress = "/user/address/delete"
-        static let banner = "/home/banners"
     }
 
     struct Headers {
