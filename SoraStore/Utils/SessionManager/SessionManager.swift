@@ -21,6 +21,7 @@ final class SessionManager {
     private let userIdKey = "userId"
     private let isGuestKey = "isGuestLogin"
     private let guestUserIdKey = "guestUserId"
+    private let deviceTokenKey = "deviceTokenID"
 
     private init() {}
 
@@ -28,6 +29,11 @@ final class SessionManager {
     var isLoggedIn: Bool {
         get { userDefaults.bool(forKey: loginKey) }
         set { userDefaults.set(newValue, forKey: loginKey) }
+    }
+    
+    var deviceToken: String? {
+        get { userDefaults.string(forKey: deviceTokenKey) }
+        set { userDefaults.set(newValue, forKey: deviceTokenKey) }
     }
 
     var userId: String? {

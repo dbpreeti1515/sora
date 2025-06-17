@@ -16,7 +16,7 @@ struct LoginResponseModel: Codable {
 
 // MARK: - UserData
 struct UserDataModel: Codable {
-    let id: Int
+    let userId: Int
     let name: String
   //  let role: Int
     let token: String

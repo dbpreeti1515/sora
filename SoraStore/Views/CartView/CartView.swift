@@ -16,6 +16,8 @@ struct CartView: View {
     private let w = UIScreen.main.bounds.width
     @Binding var selectedTab: Int
     @EnvironmentObject var router:AppRouter
+    @State var isAddProductStatus: Bool = false
+    @State var errorMessage: String = ""
     
     fileprivate func CardEmptyView() -> EmptyCartView {
         return EmptyCartView {
@@ -33,7 +35,6 @@ struct CartView: View {
     }
     
     var body: some View {
-            
         VStack () {
             HStack {
                 if fromWare == "showBackButton" {
@@ -63,7 +64,7 @@ struct CartView: View {
             Spacer()
             if viewModel.isLoading {
                 ForEach(0..<4, id: \.self) { index in
-                    CartItemView { _, _ in } onDelete: { _, _ in}
+                    CartItemView { _, _ in }
                 }
             } else if !viewModel.errorMessage.isEmpty {
                 CardEmptyView()
@@ -83,16 +84,25 @@ struct CartView: View {
                                         if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
                                             viewModel.cartResponseModel?.data?.products?[index].quantity = String(newQuantity)
                                             print("Product \(productId): New quantity \(newQuantity)")
-                                        }
-                                    },
-                                    onDelete: { productId, newQuantity in
-                                        if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                            viewModel.cartResponseModel?.data?.products?[index].quantity = String(newQuantity)
+                                            let quantity = viewModel.cartResponseModel?.data?.products?[index].quantity
+                                           
                                             print("Product \(productId): New quantity \(newQuantity)")
+                                            Task {
+                                                await updateQuantity(quantity: quantity?.description ?? "0", productId: productId.description,index: index)
+                                            }
                                         }
                                     }
+                                 
                                 )
-                                
+                                .swipeActions {
+                                          Button(role: .destructive) {
+                                              if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == product.id }) {
+                                                  viewModel.cartResponseModel?.data?.products?.remove(at: index)
+                                              }
+                                          } label: {
+                                              Label("Delete", systemImage: "trash")
+                                          }
+                                }
                             }
                             .onDelete(perform: { indexSet in
                                 viewModel.cartResponseModel?.data?.products?.remove(atOffsets: indexSet)
@@ -188,6 +198,7 @@ struct CartView: View {
                     Spacer()
                     
                 }
+                .scrollIndicators(.hidden)
               
                 
             }
@@ -207,9 +218,29 @@ struct CartView: View {
                     .background(Color.white)
                     .padding(.horizontal, h * 0.02)
             }
-        
-          
+            .toast(
+               message: errorMessage,
+               image: nil,
+               backgroundColor: .black,
+               isShowing: $isAddProductStatus
+            )
+            
  
+    }
+    
+    func updateQuantity(quantity: String, productId: String, index:Int) async {
+         isAddProductStatus = false
+        errorMessage = ""
+        let cardID = viewModel.cartResponseModel?.data?.cartId ?? 0
+        
+        await self.viewModel.updateQuantity(cardId: cardID.description ,quantity: quantity, productId: productId) { response, error in
+             isAddProductStatus = true
+            if response?.status ?? false {
+                errorMessage = response?.message ?? ""
+            } else {
+                errorMessage = error ?? ""
+            }
+        }
     }
 
     // Delete product action
@@ -223,7 +254,7 @@ struct CartView: View {
 struct CartItemView: View {
     var product: CartProductModel? // Product is now optional
     let onQuantityChange: ((_ productId: Int, _ newQuantity: Int) -> Void)?
-    let onDelete: ((_ productId: Int, _ newQuantity: Int) -> Void)?
+   // let onDelete: ((_ productId: Int, _ newQuantity: Int) -> Void)?
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     
@@ -358,29 +389,15 @@ struct CartItemView: View {
                     .cornerRadius(25)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-
-//                // MARK: - Delete Button
-//                Button(action: {
-//                    if let currentQuantity = Int(product.quantity) {
-//                        onDelete?(product.id, currentQuantity - 1)
-//                    }
-//                }) {
-//                    Image(systemName: "trash.fill")
-//                        .foregroundColor(.red)
-//                        .font(.title2)
-//                        .padding(5)
-//                }
             }
-            .padding(.vertical, h * 0.012) // Vertical padding adjusted based on screen height
-                  .padding(.horizontal, w * 0.025)
-                  .background(Color.white) // Ensure a white background behind the card
-                  .cornerRadius(17) // Apply corner radius to the outermost container
-                  .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-                  .overlay(
-                      RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                      // Apply border to the container
-                  )
+            .padding()
+                   .background(Color.white)
+                   .cornerRadius(12)
+                   .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+                   .overlay(
+                       RoundedRectangle(cornerRadius: 12)
+                           .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                   )
         } else {
             // Placeholder for when product is nil, showing a full shimmer
             ShimmerPlaceholderView()

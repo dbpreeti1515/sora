@@ -39,38 +39,7 @@ struct userProfile: View {
                     .padding(.horizontal, w * 0.04)
                     
                     // Profile Card
-                    HStack(spacing: w * 0.05) {
-                        Image(ImageUtils.wellcomeImages.dummy) // Replace with your image asset
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: w * 0.18, height: w * 0.18)
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(AppColors.primary, lineWidth: 2))
-                        
-                        VStack(alignment: .leading, spacing: h * 0.005) {
-                            Text("Leslie Alexander")
-                                .font(TextStyle.Small18.font)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.black)
-                            
-                            Text("(308) 555-0121")
-                                .font(.body)
-                                .foregroundColor(.black)
-                        }
-                        
-                        Spacer()
-                        
-                        Button(action: {
-                            // Edit profile action
-                        }) {
-                            Image(ImageUtils.ProfileScreen.pensil)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.08, height: h * 0.07)
-                                .foregroundColor(AppColors.primary)
-                        }
-                    }
-                    .padding(.horizontal, w * 0.04)
+                    ProfileHeaderView()
                     
                     // Section Title
                     MyMontserratText(text: "Account" ,fontSize:  h * 0.028, color: AppColors.primary, fontWeight: .bold)
@@ -89,12 +58,6 @@ struct userProfile: View {
                         }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders")
                         }
-//                        NavigationLink(destination: MyOrderView()) {
-//                           
-//                        }
-//                        .buttonStyle(PlainButtonStyle()) // To remove default button styling if needed
-
-//                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders")
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
@@ -102,17 +65,10 @@ struct userProfile: View {
                         
                         
                         Button(action: {
-//                            router.navigate1(to: .myOrderView, inTab: 4)
-
                             router.navigate(to: .myAddressView)
                         }){
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
                         }
-                        
-//                        NavigationLink(destination: MyAddressesView()){
-//                            ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
-//                        }.buttonStyle(PlainButtonStyle())
-//               
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
@@ -134,19 +90,9 @@ struct userProfile: View {
                                        )
                                    }
                                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
-//                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.language, title: "Languages", trailingText: "English")
                                    .sheet(isPresented: $showLanguageSheet) {
                                        SelectLanguageView()
                                     }
-                        
-//                        DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
-//                            .padding(.horizontal)
-//                        Button(action:{
-//                            showCountrySheet = true
-//                        }){
-//                    
-//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.country, title: "Country", trailingText: "Kuwait")
-//                        }
                         
                         .sheet(isPresented: $showCountrySheet) {
                             SelectCountryView()
@@ -167,20 +113,10 @@ struct userProfile: View {
                         
                         
                         Button(action: {
-//                            router.navigate1(to: .myOrderView, inTab: 4)
-
                             router.navigate(to: .termsAndcondationView)
                         }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions")
                         }
-                        
-                        
-//                        NavigationLink(destination: TermsConditionsView()){
-//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions")
-//                        }.buttonStyle(PlainButtonStyle())
-//                        
-//                    
-                        
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
@@ -188,33 +124,21 @@ struct userProfile: View {
                         
                         
                         Button(action: {
-//                            router.navigate1(to: .myOrderView, inTab: 4)
-
                             router.navigate(to: .privacyPolicyView)
                         }){
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies")
                         }
-//                        NavigationLink(destination: PrivacyPoliciesView()){
-//                            ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies")
-//                        }
-                        
-                   
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                        
                         
                         Button(action: {
-//                            router.navigate1(to: .myOrderView, inTab: 4)
-
                             router.navigate(to: .FAQView)
                         }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s")
                         }
-//                        NavigationLink(destination: FAQView()){
-//                            
-//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s")
-//                        }
+
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
@@ -222,16 +146,11 @@ struct userProfile: View {
                         
                         Button(action: {
 //                            router.navigate1(to: .myOrderView, inTab: 4)
-
                             router.navigate(to: .aboutUsView)
                         }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us")
                         }
-//                        NavigationLink(destination: AboutUsView()){
-//                            
-//                            ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us")
-//                        }
-                        
+
                         
                         
                              DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
@@ -635,4 +554,5 @@ struct DottedDivider: View {
                     .environment(\.layoutDirection, .rightToLeft)
                   
 }
+
 

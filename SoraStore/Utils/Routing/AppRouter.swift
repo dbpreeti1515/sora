@@ -16,10 +16,6 @@ class AppRouter: ObservableObject {
     @Published var currentRoot: AppRoute = .splash // The very first state
   
 
-    
-    
-    
-
     // For programmatic pushes/pops within a flow (e.g., within MainApp)
     @Published var path = NavigationPath()
 
@@ -123,6 +119,9 @@ class AppRouter: ObservableObject {
             CartView(fromWare: fromWare,  selectedTab: .constant(index ?? 0))
                 .environmentObject(self)
         
+        case .editProfile(let profiles):
+            EditProfileView(profile: profiles)
+                .environmentObject(self)
         }
     }
 }
