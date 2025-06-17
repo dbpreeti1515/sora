@@ -30,13 +30,20 @@ struct LoginView: View {
                 SignInTitleView()
                 
                 VStack {
-                    // Phone Input
-//                        PhoneNumberView(countryCode: viewModel.countryCode, mobPhoneNumber: viewModel.phoneNumber)
-//                            .padding(.vertical, 20)
+
                     InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email)
                     
                     InputField(icon: "", placeholder: TextUtils.AuthKey.kPassword, text: $password,isSecure: true).padding(.bottom ,10)
+                    
+                    HStack {
+                        Spacer()
+                        Button {
+                            router.navigate(to: .forgetPassword)
+                        } label: {
+                            MyMontserratText(text: "Forget Password?", fontSize: width * 0.04, color: .black, fontWeight: .regular)
+                        }
 
+                    }.padding(.bottom , 8)
 
                     // Login Button or Loader
                     CustomButton(title: TextUtils.AuthKey.kLogin, height: width * 0.16, fontWeight: .bold) {
@@ -151,7 +158,7 @@ struct SignInTitleView: View {
                 
                 MyMontserratText(text:TextUtils.AuthKey.kSignin, fontSize: width * 0.099, color: AppColors.primary , fontWeight: .bold)
                 
-                MyMontserratText(text:TextUtils.AuthKey.kSignin, fontSize: width * 0.099, color: .black , fontWeight: .regular)
+                MyMontserratText(text:TextUtils.AuthKey.ktoyour, fontSize: width * 0.099, color: .black , fontWeight: .regular)
                    
        
             }

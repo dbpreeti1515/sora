@@ -7,89 +7,63 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B"
+            uuid = "38FC3C95-3754-4EE0-BEA4-270471822CE6"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "SoraStore/Views/CartView/CartVViewModel.swift"
+            filePath = "SoraStore/Utils/NetworkManager/NetworkManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "78"
-            endingLineNumber = "78"
-            landmarkName = "updateQuantity(cardId:quantity:productId:complationHandle:)"
+            startingLineNumber = "213"
+            endingLineNumber = "213"
+            landmarkName = "uploadImage(endPoint:parameters:imageData:fileName:responseType:completion:)"
             landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - 53f308a2dce28f43"
+                  uuid = "38FC3C95-3754-4EE0-BEA4-270471822CE6 - 72346f29e487a44b"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(1) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  symbolName = "closure #2 @Sendable (Alamofire.DataResponse&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; () in SoraStore.NetworkService.uploadImage&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(endPoint: Swift.String, parameters: Swift.Optional&lt;Swift.Dictionary&lt;Swift.String, Any&gt;&gt;, imageData: Swift.Optional&lt;Foundation.Data&gt;, fileName: Swift.String, responseType: &#x3c4;_0_0.Type, completion: (Swift.Result&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; ()) -&gt; ()"
                   moduleName = "SoraStore.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Utils/NetworkManager/NetworkManager.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "80"
-                  endingLineNumber = "80">
+                  startingLineNumber = "213"
+                  endingLineNumber = "213">
                </Location>
                <Location
-                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - 2e0aa19ab6c6c4ac"
+                  uuid = "38FC3C95-3754-4EE0-BEA4-270471822CE6 - 72346f29e487a44b"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(2) await resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  symbolName = "closure #2 @Sendable (Alamofire.DataResponse&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; () in SoraStore.NetworkService.uploadImage&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(endPoint: Swift.String, parameters: Swift.Optional&lt;Swift.Dictionary&lt;Swift.String, Any&gt;&gt;, imageData: Swift.Optional&lt;Foundation.Data&gt;, fileName: Swift.String, responseType: &#x3c4;_0_0.Type, completion: (Swift.Result&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; ()) -&gt; ()"
                   moduleName = "SoraStore.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Utils/NetworkManager/NetworkManager.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "80"
-                  endingLineNumber = "80">
-               </Location>
-               <Location
-                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - bc0693436642bd"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
-                  moduleName = "SoraStore.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "80"
-                  endingLineNumber = "80">
-               </Location>
-               <Location
-                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - ded89c6bb8a5e37a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
-                  moduleName = "SoraStore.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "82"
-                  endingLineNumber = "82">
-               </Location>
-               <Location
-                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - ded89c6bb8a5e33c"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
-                  moduleName = "SoraStore.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "80"
-                  endingLineNumber = "80">
+                  startingLineNumber = "213"
+                  endingLineNumber = "213">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "C408E039-730D-4D87-9C4A-949C0F264DBE"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "SoraStore/Views/Auth/ForgotPassword/ForgetPasswordViewModel.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "45"
+            endingLineNumber = "45"
+            landmarkName = "forgetPassword()"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

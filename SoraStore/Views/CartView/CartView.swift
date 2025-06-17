@@ -223,9 +223,7 @@ struct CartView: View {
                image: nil,
                backgroundColor: .black,
                isShowing: $isAddProductStatus
-            )
-            
- 
+        )
     }
     
     func updateQuantity(quantity: String, productId: String, index:Int) async {

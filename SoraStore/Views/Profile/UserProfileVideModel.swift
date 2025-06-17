@@ -11,8 +11,8 @@ import Foundation
 class UserProfileVideModel : ObservableObject {
     @Published  var errorMessage = ""
     @Published  var isLoading = false
-    @Published  var isLoggedIn = false
     @Published var profile:ProfileResponseModel?
+    @Published var logoutErrorMessage = false
     
     func getUserProfile(completion:@escaping (Bool) -> Void) async {
          do {
@@ -39,6 +39,8 @@ class UserProfileVideModel : ObservableObject {
     }
     
     func logoutUser(completion:@escaping (Bool) -> Void) async {
+        logoutErrorMessage = false
+        errorMessage = ""
         var params = [String:Any]()
         params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
         
@@ -55,11 +57,13 @@ class UserProfileVideModel : ObservableObject {
                     //self.isLoggedIn = true
                     completion(true)
             } else {
+                logoutErrorMessage = true
                 self.errorMessage = response.message
                 completion(false)
             }
            } catch {
-               debugPrint("Login failed: \(error.localizedDescription)")
+               logoutErrorMessage = true
+               debugPrint("logout failed: \(error.localizedDescription)")
                self.errorMessage = error.localizedDescription
                self.isLoading = false // Show the alert for any error.
                completion(false)
@@ -68,47 +72,54 @@ class UserProfileVideModel : ObservableObject {
     
     func deleteAccount(completion:@escaping (Bool) -> Void) async {
          do {
-               let response: CreateAccountModel = try await NetworkService.shared.performRequest(
-                  endPoint: APIConstants.Endpoints.profile,
+               let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                  endPoint: APIConstants.Endpoints.deleteAccount,
                   method: .delete,
-                  responseType: CreateAccountModel.self
+                  responseType: AddToCartResponse.self
                )
             self.isLoading = false
             if response.status {
-                    self.isLoggedIn = true
-                    completion(true)
+                 completion(true)
             } else {
                 self.errorMessage = response.message
                 completion(false)
             }
            } catch {
-               debugPrint("Login failed: \(error.localizedDescription)")
+               debugPrint("delete failed: \(error.localizedDescription)")
                self.errorMessage = error.localizedDescription
                self.isLoading = false // Show the alert for any error.
                completion(false)
            }
     }
     
-    func editProfile(completion:@escaping (Bool) -> Void) async {
-         do {
-               let response: CreateAccountModel = try await NetworkService.shared.performRequest(
-                  endPoint: APIConstants.Endpoints.profile,
-                  method: .put,
-                  responseType: CreateAccountModel.self
-               )
-            self.isLoading = false
-            if response.status {
-                    self.isLoggedIn = true
-                    completion(true)
-            } else {
-                self.errorMessage = response.message
-                completion(false)
-            }
-           } catch {
-               debugPrint("Login failed: \(error.localizedDescription)")
-               self.errorMessage = error.localizedDescription
-               self.isLoading = false // Show the alert for any error.
-               completion(false)
+    func uploadProfile(email:String?, name:String?, mobile:String?,countryCode:String?,profileData:Data? ,completionHandle:@escaping (Bool)-> Void) {
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kEmail] = email ?? ""
+        params[APIConstants.bodyParams.kName] = name ?? ""
+        params[APIConstants.bodyParams.kPhoneNumber] = mobile?.removeSpaces() ?? ""
+        params[APIConstants.bodyParams.kCountryCode] = countryCode ?? ""
+     
+        self.isLoading = true
+        self.errorMessage = ""
+
+          NetworkService.shared.uploadImage(
+               endPoint: APIConstants.Endpoints.updateProfile,
+               parameters: params,
+               imageData: profileData,
+               fileName: APIConstants.bodyParams.kProfilePicture,
+              responseType: ProfileResponseModel.self
+         ) { [self] result in
+             self.isLoading = false
+               switch result {
+               case .success(let response):
+                   print("Image upload successful!")
+                   print("Response: Success=\(response.status), Message=\(response.message)")
+                   completionHandle(true)
+               case .failure(let error):
+                   print("Image upload failed with error: \(error.localizedDescription)")
+                   errorMessage = error.localizedDescription
+                   completionHandle(false)
+               }
            }
     }
 }

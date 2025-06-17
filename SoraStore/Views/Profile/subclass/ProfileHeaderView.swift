@@ -28,10 +28,12 @@ struct ProfileHeaderView: View {
                                 .scaledToFill()
                         case .failure:
                             // Fallback image on failure (e.g., broken URL, no internet)
-                            Image("imgProfileImage") // Using SF Symbol as a default fallback
+                            Image("imgUserName") // Using SF Symbol as a default fallback
                                 .resizable()
+                                .frame(width: w * 0.18, height: w * 0.18)
+                                .background(AppColors.buttonBgLightColor)
                                 .scaledToFill()
-                               
+                            
                         @unknown default:
                             EmptyView()
                         }

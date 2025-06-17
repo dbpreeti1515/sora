@@ -64,7 +64,7 @@ class CartVViewModel: ObservableObject {
         isLoading = false
     }
     
-    func updateQuantity(cardId:String,quantity:String, productId:String, complationHandle:@escaping (_ response:AddToCartResponse?, _ error:String?) -> Void) async {
+    func updateQuantity(cardId:String,quantity:String, productId:String, complationHandle:@escaping (_ response:CartResponseModel?, _ error:String?) -> Void) async {
       
         var params = [String:Any]()
         params[APIConstants.bodyParams.kProductId] = productId
@@ -77,11 +77,11 @@ class CartVViewModel: ObservableObject {
 
         do {
             // Perform the network request to get cart details
-            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+            let response: CartResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .put,
                 params,
-                responseType: AddToCartResponse.self // Ensure this matches your model struct name
+                responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
 
             // Check the status from the API response
@@ -98,7 +98,6 @@ class CartVViewModel: ObservableObject {
       
         var params = [String:Any]()
         params[APIConstants.bodyParams.kProductId] = couponCode
-        
         
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.updateCard + cardId

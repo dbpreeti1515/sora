@@ -8,8 +8,10 @@ struct userProfile: View {
     @StateObject var localizationManager = LocalizationManager.shared
     // Sample toggle state for Notifications
     @State private var notificationsEnabled = true
-
+    @StateObject private var viewModel = UserProfileVideModel()
     @EnvironmentObject var router: AppRouter
+    @State var showModal = false // logout
+ 
 
     var body: some View {
         
@@ -161,8 +163,15 @@ struct userProfile: View {
                         VStack {
                             if SessionManager.shared.isLoggedIn {
                                 CustomButton(title: "Logout", titleColor: AppColors.primary,backgroundColor:  AppColors.buttonBgLightColor,fontWeight:.bold) {
-                                    
-                                    logoutAndReset()
+                                    showModal = true
+                                }
+                                .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
+                                .sheet(isPresented: $showModal) {
+                                    LogoutView(isShowingDeleteConfirmation: $showModal) {
+                                        Task {
+                                            await logoutApiCall()
+                                        }
+                                    }
                                 }
                             } else if SessionManager.shared.isGuest {
                                 CustomButton(title: "Login", titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor,fontWeight:.bold) {
@@ -209,11 +218,29 @@ struct userProfile: View {
                             .frame(height: 0)
                             .background(Color.white)
                     }
+            .alert(isPresented: $viewModel.logoutErrorMessage) {
+                return  Alert(
+                    title: Text(TextUtils.kNotice),
+                    message: Text(viewModel.errorMessage),
+                    dismissButton: .default(Text("OK")) {
+                        print("Success message dismissed.")
+                    })
+            }
         }
+        
         .environmentObject(localizationManager)
         // if you want to hide default nav bar
     }
     
+    func logoutApiCall() async {
+        Task {
+            await viewModel.logoutUser { status in
+                if status {
+                    logoutAndReset()
+                }
+            }
+        }
+    }
     
     func logoutAndReset() {
         SessionManager.shared.logout()
