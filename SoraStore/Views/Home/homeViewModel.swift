@@ -15,80 +15,75 @@ class HomeViewModel: ObservableObject {
     // MARK: - Data Properties
     @Published var headerBanners: [Banner1] = []
     @Published var middleBanners: [Banner1] = []
-    @Published var categories: [CartCategory] = [] // Existing category list
-
-    // New property for home category products
+    @Published var categories: [CartCategory] = []
     @Published var homeCategoryProducts: [HomeCategoryModel] = []
-
+    @Published var brands: [Brand1] = []
 
     // MARK: - Loading States
-    @Published var isLoading: Bool = false // Parent/Global loading state
-    @Published var isLoadingBannerData: Bool = false // Sub-loading for banners
-    @Published var isLoadingCategoryData: Bool = false // Sub-loading for categories
-    // New sub-loading for home category products
+    @Published var isLoading: Bool = false
+    @Published var isLoadingBannerData: Bool = false
+    @Published var isLoadingCategoryData: Bool = false
     @Published var isLoadingHomeCategoryProductsData: Bool = false
-
+    @Published var isLoadingBrandData: Bool = false
 
     // MARK: - Error Messages
-    @Published var errorMessage: String? // Error specific to banner fetches
-    @Published var categoryErrorMessage: String = "" // Error specific to category fetches
-    // New error message for home category products
+    @Published var errorMessage: String?
+    @Published var categoryErrorMessage: String = ""
     @Published var homeCategoryProductsErrorMessage: String?
+    @Published var brandErrorMessage: String?
 
     // MARK: - State Flags
-    @Published private var didLoadSuccessfullyOnce: Bool = false // Tracks if ALL essential data loaded successfully at least once
+    @Published private var didLoadSuccessfullyOnce: Bool = false
 
     // MARK: - Public Fetch Method (Orchestrator)
-
-    /// Fetches all essential data (banners, categories, and home category products) for the home screen.
-    /// - Parameter forceRefresh: If true, data will be fetched regardless of previous successful loads.
     func fetchAllData(forceRefresh: Bool = false) async {
-        // 1. Prevent concurrent *overall* fetches if one is already in progress
         guard !isLoading else {
             print("Already fetching all home data. Skipping new overall fetch.")
             return
         }
 
-        // 2. If not forcing a refresh and data was previously loaded successfully, skip API calls
         if !forceRefresh && didLoadSuccessfullyOnce &&
-            (!headerBanners.isEmpty || !middleBanners.isEmpty) && // Check if banners are present
-            !categories.isEmpty && // Check if categories are present
-            !homeCategoryProducts.isEmpty && // Check if home category products are present
-            errorMessage == nil && categoryErrorMessage.isEmpty && homeCategoryProductsErrorMessage == nil { // Check if no existing errors
+            (!headerBanners.isEmpty || !middleBanners.isEmpty) &&
+            !categories.isEmpty &&
+            !homeCategoryProducts.isEmpty &&
+            !brands.isEmpty &&
+            errorMessage == nil &&
+            categoryErrorMessage.isEmpty &&
+            homeCategoryProductsErrorMessage == nil &&
+            brandErrorMessage == nil {
             print("All home data already loaded successfully. Skipping API calls (not forced refresh).")
             return
         }
 
-        // 3. Set global loading state and clear previous errors
         isLoading = true
-        errorMessage = nil // Clear general error for banner fetches
-        categoryErrorMessage = "" // Clear specific error for category fetches
-        homeCategoryProductsErrorMessage = nil // Clear specific error for home category products
+        errorMessage = nil
+        categoryErrorMessage = ""
+        homeCategoryProductsErrorMessage = nil
+        brandErrorMessage = nil
 
-        // 4. Ensure global loading is reset and `didLoadSuccessfullyOnce` is updated
-        //    after all concurrent tasks complete.
         defer {
             self.isLoading = false
-            // Mark as loaded successfully only if all data sets are available
-            // and there are no current errors for any section.
-            self.didLoadSuccessfullyOnce = !self.headerBanners.isEmpty &&
-                                           !self.categories.isEmpty &&
-                                           !self.homeCategoryProducts.isEmpty &&
-                                           self.errorMessage == nil && self.categoryErrorMessage.isEmpty &&
-                                           self.homeCategoryProductsErrorMessage == nil
+            self.didLoadSuccessfullyOnce =
+                !self.headerBanners.isEmpty &&
+                !self.categories.isEmpty &&
+                !self.homeCategoryProducts.isEmpty &&
+                !self.brands.isEmpty &&
+                self.errorMessage == nil &&
+                self.categoryErrorMessage.isEmpty &&
+                self.homeCategoryProductsErrorMessage == nil &&
+                self.brandErrorMessage == nil
         }
 
-        // 5. Fetch all data concurrently using a TaskGroup for efficiency
         await withTaskGroup(of: Void.self) { group in
             group.addTask { await self.getBannerData() }
             group.addTask { await self.getCategory() }
-            group.addTask { await self.getHomeCategoryProducts() } // Add the new method
+            group.addTask { await self.getHomeCategoryProducts() }
+            group.addTask { await self.getBrands() }
         }
     }
 
-    // MARK: - Individual Fetch Methods (Called by fetchAllData)
+    // MARK: - Individual Fetch Methods
 
-    /// Fetches banner data from the API.
     private func getBannerData() async {
         isLoadingBannerData = true
         errorMessage = nil
@@ -117,12 +112,11 @@ class HomeViewModel: ObservableObject {
         }
     }
 
-    /// Fetches main category data from the API.
     func getCategory() async {
         isLoadingCategoryData = true
         categoryErrorMessage = ""
 
-        defer { self.isLoadingCategoryData = false }
+        defer { isLoadingCategoryData = false }
 
         do {
             let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
@@ -143,20 +137,15 @@ class HomeViewModel: ObservableObject {
         }
     }
 
-    /// New method: Fetches product listings grouped by home categories from the API.
     func getHomeCategoryProducts() async {
-        print("Category fetch success______________________________________________________________: ")
-
         isLoadingHomeCategoryProductsData = true
-        homeCategoryProductsErrorMessage = nil // Clear previous error
+        homeCategoryProductsErrorMessage = nil
 
-        defer {
-            self.isLoadingHomeCategoryProductsData = false // Ensure loading state is reset
-        }
+        defer { self.isLoadingHomeCategoryProductsData = false }
 
         do {
             let response: HomeCategoriesResponse = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.homeCategoriesProducts, // You'll need to define this endpoint
+                endPoint: APIConstants.Endpoints.homeCategoriesProducts,
                 method: .get,
                 responseType: HomeCategoriesResponse.self
             )
@@ -174,7 +163,229 @@ class HomeViewModel: ObservableObject {
             print("Home Category Products Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
+
+    // MARK: - New Method for Brands
+    func getBrands() async {
+        isLoadingBrandData = true
+        brandErrorMessage = nil
+
+        defer { self.isLoadingBrandData = false }
+
+        do {
+            let response: BrandsResponse = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.brands, // Ensure this is defined correctly
+                method: .get,
+                responseType: BrandsResponse.self
+            )
+
+            print("Brands Fetch Success: \(response.data.count) brands received.")
+
+            if response.status {
+                self.brands = response.data
+            } else {
+                self.brandErrorMessage = response.message
+                print("API reported success:false for brands with message: \(response.message)")
+            }
+        } catch {
+            self.brandErrorMessage = error.localizedDescription
+            print("Brands Fetch Failed with NetworkError: \(error.localizedDescription)")
+        }
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+//class HomeViewModel: ObservableObject {
+//
+//    // MARK: - Data Properties
+//    @Published var headerBanners: [Banner1] = []
+//    @Published var middleBanners: [Banner1] = []
+//    @Published var categories: [CartCategory] = [] // Existing category list
+//
+//    // New property for home category products
+//    @Published var homeCategoryProducts: [HomeCategoryModel] = []
+//
+//
+//    // MARK: - Loading States
+//    @Published var isLoading: Bool = false // Parent/Global loading state
+//    @Published var isLoadingBannerData: Bool = false // Sub-loading for banners
+//    @Published var isLoadingCategoryData: Bool = false // Sub-loading for categories
+//    // New sub-loading for home category products
+//    @Published var isLoadingHomeCategoryProductsData: Bool = false
+//
+//
+//    // MARK: - Error Messages
+//    @Published var errorMessage: String? // Error specific to banner fetches
+//    @Published var categoryErrorMessage: String = "" // Error specific to category fetches
+//    // New error message for home category products
+//    @Published var homeCategoryProductsErrorMessage: String?
+//
+//    // MARK: - State Flags
+//    @Published private var didLoadSuccessfullyOnce: Bool = false // Tracks if ALL essential data loaded successfully at least once
+//
+//    // MARK: - Public Fetch Method (Orchestrator)
+//
+//    /// Fetches all essential data (banners, categories, and home category products) for the home screen.
+//    /// - Parameter forceRefresh: If true, data will be fetched regardless of previous successful loads.
+//    func fetchAllData(forceRefresh: Bool = false) async {
+//        // 1. Prevent concurrent *overall* fetches if one is already in progress
+//        guard !isLoading else {
+//            print("Already fetching all home data. Skipping new overall fetch.")
+//            return
+//        }
+//
+//        // 2. If not forcing a refresh and data was previously loaded successfully, skip API calls
+//        if !forceRefresh && didLoadSuccessfullyOnce &&
+//            (!headerBanners.isEmpty || !middleBanners.isEmpty) && // Check if banners are present
+//            !categories.isEmpty && // Check if categories are present
+//            !homeCategoryProducts.isEmpty && // Check if home category products are present
+//            errorMessage == nil && categoryErrorMessage.isEmpty && homeCategoryProductsErrorMessage == nil { // Check if no existing errors
+//            print("All home data already loaded successfully. Skipping API calls (not forced refresh).")
+//            return
+//        }
+//
+//        // 3. Set global loading state and clear previous errors
+//        isLoading = true
+//        errorMessage = nil // Clear general error for banner fetches
+//        categoryErrorMessage = "" // Clear specific error for category fetches
+//        homeCategoryProductsErrorMessage = nil // Clear specific error for home category products
+//
+//        // 4. Ensure global loading is reset and `didLoadSuccessfullyOnce` is updated
+//        //    after all concurrent tasks complete.
+//        defer {
+//            self.isLoading = false
+//            // Mark as loaded successfully only if all data sets are available
+//            // and there are no current errors for any section.
+//            self.didLoadSuccessfullyOnce = !self.headerBanners.isEmpty &&
+//                                           !self.categories.isEmpty &&
+//                                           !self.homeCategoryProducts.isEmpty &&
+//                                           self.errorMessage == nil && self.categoryErrorMessage.isEmpty &&
+//                                           self.homeCategoryProductsErrorMessage == nil
+//        }
+//
+//        // 5. Fetch all data concurrently using a TaskGroup for efficiency
+//        await withTaskGroup(of: Void.self) { group in
+//            group.addTask { await self.getBannerData() }
+//            group.addTask { await self.getCategory() }
+//            group.addTask { await self.getHomeCategoryProducts() } // Add the new method
+//        }
+//    }
+//
+//    // MARK: - Individual Fetch Methods (Called by fetchAllData)
+//
+//    /// Fetches banner data from the API.
+//    private func getBannerData() async {
+//        isLoadingBannerData = true
+//        errorMessage = nil
+//
+//        defer { self.isLoadingBannerData = false }
+//
+//        do {
+//            let response: BannerResponse = try await NetworkService.shared.performRequest(
+//                endPoint: APIConstants.Endpoints.banner,
+//                method: .get,
+//                responseType: BannerResponse.self
+//            )
+//
+//            print("Banner Fetch Success: \(response.data.count) banners received.")
+//
+//            if response.status {
+//                self.headerBanners = response.data.filter { $0.type == "Header" }
+//                self.middleBanners = response.data.filter { $0.type == "Middle" }
+//            } else {
+//                self.errorMessage = response.message
+//                print("API reported success:false for banners with message: \(response.message)")
+//            }
+//        } catch {
+//            self.errorMessage = error.localizedDescription
+//            print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
+//        }
+//    }
+//
+//    /// Fetches main category data from the API.
+//    func getCategory() async {
+//        isLoadingCategoryData = true
+//        categoryErrorMessage = ""
+//
+//        defer { self.isLoadingCategoryData = false }
+//
+//        do {
+//            let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+//                endPoint: APIConstants.Endpoints.categories,
+//                method: .get,
+//                responseType: CategoryResponseModel.self
+//            )
+//
+//            if response.status {
+//                self.categories = response.data ?? []
+//            } else {
+//                self.categoryErrorMessage = response.message
+//                debugPrint("API reported success:false for categories with message: \(response.message)")
+//            }
+//        } catch {
+//            self.categoryErrorMessage = error.localizedDescription
+//            debugPrint("Category fetch error: \(error.localizedDescription)")
+//        }
+//    }
+//
+//    /// New method: Fetches product listings grouped by home categories from the API.
+//    func getHomeCategoryProducts() async {
+//        print("Category fetch success______________________________________________________________: ")
+//
+//        isLoadingHomeCategoryProductsData = true
+//        homeCategoryProductsErrorMessage = nil // Clear previous error
+//
+//        defer {
+//            self.isLoadingHomeCategoryProductsData = false // Ensure loading state is reset
+//        }
+//
+//        do {
+//            let response: HomeCategoriesResponse = try await NetworkService.shared.performRequest(
+//                endPoint: APIConstants.Endpoints.homeCategoriesProducts, // You'll need to define this endpoint
+//                method: .get,
+//                responseType: HomeCategoriesResponse.self
+//            )
+//
+//            print("Home Category Products Fetch Success: \(response.data.count) home categories received.")
+//
+//            if response.status {
+//                self.homeCategoryProducts = response.data
+//            } else {
+//                self.homeCategoryProductsErrorMessage = response.message
+//                print("API reported success:false for home category products with message: \(response.message)")
+//            }
+//        } catch {
+//            self.homeCategoryProductsErrorMessage = error.localizedDescription
+//            print("Home Category Products Fetch Failed with NetworkError: \(error.localizedDescription)")
+//        }
+//    }
+//}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //class HomeViewModel: ObservableObject {
 //
 //    // MARK: - Data Properties

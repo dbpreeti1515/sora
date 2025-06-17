@@ -31,6 +31,7 @@ struct APIConstants {
         //Home
         static let banner = "/home/banners"
         static let homeCategoriesProducts = "/home/home-categories"
+        static let brands = "/home/brands"
 
         
         static let updateAddress = "/user/address/update"

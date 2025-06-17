@@ -36,9 +36,6 @@
     "%@:" : {
 
     },
-    "%lld" : {
-
-    },
     "•" : {
 
     },
@@ -383,7 +380,7 @@
         }
       }
     },
-    "Error loading products: %@" : {
+    "Error" : {
 
     },
     "FAQ’s" : {
@@ -480,12 +477,6 @@
 
     },
     "KD %.3f" : {
-
-    },
-    "KD 0.000" : {
-
-    },
-    "KD 20.000" : {
 
     },
     "Key" : {
@@ -744,9 +735,6 @@
     "No %@ banners available." : {
 
     },
-    "No product categories available." : {
-
-    },
     "Notice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -869,9 +857,6 @@
       }
     },
     "Product Details" : {
-
-    },
-    "Product Name Placeholder" : {
 
     },
     "Profile" : {
