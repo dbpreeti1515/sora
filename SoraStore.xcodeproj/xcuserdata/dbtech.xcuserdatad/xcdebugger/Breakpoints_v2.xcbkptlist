@@ -3,4 +3,94 @@
    uuid = "3C2A0433-0D0D-4E41-B57D-A7038E325C97"
    type = "1"
    version = "2.0">
+   <Breakpoints>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "SoraStore/Views/CartView/CartVViewModel.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "78"
+            endingLineNumber = "78"
+            landmarkName = "updateQuantity(cardId:quantity:productId:complationHandle:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - 53f308a2dce28f43"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "80"
+                  endingLineNumber = "80">
+               </Location>
+               <Location
+                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - 2e0aa19ab6c6c4ac"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(2) await resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "80"
+                  endingLineNumber = "80">
+               </Location>
+               <Location
+                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - bc0693436642bd"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(3) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "80"
+                  endingLineNumber = "80">
+               </Location>
+               <Location
+                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - ded89c6bb8a5e37a"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(4) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "82"
+                  endingLineNumber = "82">
+               </Location>
+               <Location
+                  uuid = "FC464FFF-28CD-4AAE-820A-A4E1E80D900B - ded89c6bb8a5e33c"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(4) suspend resume partial function for SoraStore.CartVViewModel.updateQuantity(cardId: Swift.String, quantity: Swift.String, productId: Swift.String, complationHandle: (Swift.Optional&lt;SoraStore.AddToCartResponse&gt;, Swift.Optional&lt;Swift.String&gt;) -&gt; ()) async -&gt; ()"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/nasir-sir-IOS-app/SoraStore/Views/CartView/CartVViewModel.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "80"
+                  endingLineNumber = "80">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+   </Breakpoints>
 </Bucket>

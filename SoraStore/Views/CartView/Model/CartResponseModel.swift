@@ -39,6 +39,7 @@ struct CartProductModel: Identifiable, Decodable {
     let discountedPrice: String // Mapped from "discounted_price"
     let images: String // Assuming 'images' is a single URL string
     var quantity: String
+    var backgroundImage: String
 
     enum CodingKeys: String, CodingKey {
         case id = "productId" // Map "productId" from JSON to "id" for Identifiable
@@ -47,6 +48,7 @@ struct CartProductModel: Identifiable, Decodable {
         case discountedPrice = "discounted_price" // Map snake_case to camelCase
         case images
         case quantity
+        case backgroundImage = "background_image"
     }
 }
 

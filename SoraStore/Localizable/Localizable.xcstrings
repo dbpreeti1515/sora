@@ -167,6 +167,9 @@
     "Call us on WhatsApp 123456" : {
 
     },
+    "Camera" : {
+
+    },
     "Card" : {
       "comment" : "Cart screen title",
       "extractionState" : "manual",
@@ -219,6 +222,9 @@
           }
         }
       }
+    },
+    "Choose your profile picture" : {
+
     },
     "Clothings" : {
       "extractionState" : "manual",
@@ -334,6 +340,9 @@
           }
         }
       }
+    },
+    "Delete" : {
+
     },
     "Discount Products" : {
       "extractionState" : "manual",
@@ -498,9 +507,6 @@
           }
         }
       }
-    },
-    "Leslie Alexander" : {
-
     },
     "Login" : {
       "extractionState" : "manual",
@@ -825,6 +831,9 @@
     "Phone number" : {
 
     },
+    "Photo Library" : {
+
+    },
     "Please enter the verification code sent to your mobile number " : {
 
     },
@@ -935,6 +944,9 @@
           }
         }
       }
+    },
+    "Select Photo" : {
+
     },
     "Show Less" : {
 

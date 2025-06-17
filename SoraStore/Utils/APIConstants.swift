@@ -17,9 +17,11 @@ struct APIConstants {
         //Auth
         static let login = "/auth/login"
         static let signup = "/auth/signup"
+        static let logout = "/auth/logout"
         
         //Profile
         static let profile = "/profile"
+        
         
         //Categories
         static let categories = "/categories"
@@ -27,6 +29,7 @@ struct APIConstants {
         static let categoryAccordingProduct = "/products?subcategoryId="
         static let addToCart = "/cart/add/"
         static let getToCart = "/cart/"
+        static let updateCard = "/cart/update/"
         
         //Home
         static let banner = "/home/banners"
@@ -63,6 +66,8 @@ struct APIConstants {
         static let kPrivacyPolicyAccepted = "privacyPolicyAccepted"
         static let kDeviceToken = "deviceToken"
         static let kCartItems = "cartItems"
+        static let kProductId = "productId"
+        static let kquantity = "quantity"
     }
 }
 

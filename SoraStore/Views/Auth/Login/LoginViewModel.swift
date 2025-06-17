@@ -59,7 +59,7 @@ class LoginViewModel: ObservableObject {
             if response.status {
                     self.isLoggedIn = true
                     SessionManager.shared.isLoggedIn = true
-                    SessionManager.shared.userId = "\(response.data?.id ?? 0)"
+                    SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                     SessionManager.shared.saveToken(response.data?.token ?? "N/A")
                 debugPrint("Login success: \(response.message)")
                     completion(true)

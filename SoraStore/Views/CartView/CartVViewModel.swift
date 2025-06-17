@@ -63,5 +63,64 @@ class CartVViewModel: ObservableObject {
         // Reset loading state after the request completes (success or failure)
         isLoading = false
     }
+    
+    func updateQuantity(cardId:String,quantity:String, productId:String, complationHandle:@escaping (_ response:AddToCartResponse?, _ error:String?) -> Void) async {
+      
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kProductId] = productId
+        params[APIConstants.bodyParams.kquantity] = quantity
+        
+        
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.updateCard + cardId
+        // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
+            )
+
+            // Check the status from the API response
+            complationHandle(response, nil)
+
+        } catch {
+            // Catch and handle any network or decoding errors
+            debugPrint("update quantity error: \(error.localizedDescription)")
+            complationHandle(nil, error.localizedDescription)
+        }
+    }
+    
+    func applyCouponCode(cardId:String, couponCode:String, complationHandle:@escaping (_ response:AddToCartResponse?, _ error:String?) -> Void) async {
+      
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kProductId] = couponCode
+        
+        
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.updateCard + cardId
+        // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
+            )
+
+            // Check the status from the API response
+            complationHandle(response, nil)
+
+        } catch {
+            // Catch and handle any network or decoding errors
+            debugPrint("update quantity error: \(error.localizedDescription)")
+            complationHandle(nil, error.localizedDescription)
+        }
+    }
 }
 
