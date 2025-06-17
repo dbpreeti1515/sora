@@ -48,8 +48,13 @@ struct HomeView: View {
                                 ProductSectionShimmerView(screenWidth: screenWidth, screenHeight: screenHeight)
                             }
                         } else if let errorMessage = homeViewModel.homeCategoryProductsErrorMessage, !errorMessage.isEmpty {
+                            
+                            BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth).padding(.horizontal, w*0.0).padding(.top, h*0.02)
+                                  BrandSection(headingText: TextUtils.HomeViewText.brands, brands: homeViewModel.brands)
 //
                         } else if homeViewModel.homeCategoryProducts.isEmpty {
+                            BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth).padding(.horizontal, w*0.0).padding(.top, h*0.02)
+                                  BrandSection(headingText: TextUtils.HomeViewText.brands, brands: homeViewModel.brands)
                         
                         } else {
                             // Loop through dynamically fetched product categories

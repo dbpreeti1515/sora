@@ -39,6 +39,10 @@ struct APIConstants {
         
         static let updateAddress = "/user/address/update"
         static let deleteAddress = "/user/address/delete"
+        
+        
+        //favourate
+        static let favoriteProducts = "/wishlists"
     }
 
     struct Headers {
