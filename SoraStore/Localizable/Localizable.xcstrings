@@ -741,6 +741,9 @@
     "No %@ banners available." : {
 
     },
+    "No Favorites Yet" : {
+
+    },
     "Notice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -990,6 +993,9 @@
           }
         }
       }
+    },
+    "Start adding products to your wishlist!" : {
+
     },
     "Start Shopping" : {
 
