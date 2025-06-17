@@ -48,16 +48,9 @@ struct HomeView: View {
                                 ProductSectionShimmerView(screenWidth: screenWidth, screenHeight: screenHeight)
                             }
                         } else if let errorMessage = homeViewModel.homeCategoryProductsErrorMessage, !errorMessage.isEmpty {
-                            // Show error for product categories
-                            Text("Error loading products: \(errorMessage)")
-                                .foregroundColor(.red)
-                                .multilineTextAlignment(.center)
-                                .padding()
+//
                         } else if homeViewModel.homeCategoryProducts.isEmpty {
-                            // Show empty message for product categories
-                            Text("No product categories available.")
-                                .foregroundColor(.gray)
-                                .padding()
+                        
                         } else {
                             // Loop through dynamically fetched product categories
                             ForEach(homeViewModel.homeCategoryProducts.indices, id: \.self) { index in
@@ -70,12 +63,15 @@ struct HomeView: View {
 
                                 // Insert Middle Banner after the second product category (index 1)
                                 if index == 1 {
-                                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth)
+                                    BannerView(viewModel: homeViewModel, bannerType: "Middle", screenHeight: screenHeight, screenWidth: screenWidth).padding(.horizontal, w*0.0).padding(.top, h*0.02)
                                 }
 
                                 // Insert Brand Section after the fourth product category (index 3)
                                 if index == 3 {
-                                                        BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+                                    
+                                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: homeViewModel.brands)
+
+//                                                        BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
                                 }
                             }
                         }
@@ -92,6 +88,9 @@ struct HomeView: View {
                     // ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
                     // ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
 
+                    
+                    
+                    Spacer()
                 } // End of main VStack within ScrollView
                 .background(Color.white)
             } // End of ScrollView
@@ -210,10 +209,10 @@ struct ProductSection: View {
                     router.navigate(to: .categoryDetailview(category: nil))
                     
                 }
-            )
-
+            ).padding(.top,h*0.015)
+                
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 15) {
+                HStack(spacing: w*0.025) {
                     ForEach(products) { product in
                         
                         Button{
@@ -229,7 +228,7 @@ struct ProductSection: View {
                        
                     }
                 }
-                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
+                .padding(.horizontal, w * 0.04)
             }
         }
     }
@@ -298,7 +297,7 @@ struct BannerView: View {
                             
                             ImageView(
                                 urlString: banner.image
-                            )    .frame(maxWidth: screenWidth*0.98, maxHeight: .infinity)
+                            )    .frame(maxWidth: screenWidth*0.995, maxHeight: .infinity)
                                 .cornerRadius(10)
                                 .clipShape(Rectangle())
                             
@@ -418,30 +417,9 @@ struct CategoriesSection: View {
             
         } else if !homeViewModel.categoryErrorMessage.isEmpty {
             
-//            AnyView( // Wrap in AnyView for consistent type
-//                VStack {
-//                    Image(systemName: "exclamationmark.triangle.fill")
-//                        .foregroundColor(.red)
-//                        .font(.largeTitle)
-//                    Text("Error: \(homeViewModel.categoryErrorMessage)")
-//                        .foregroundColor(.red)
-//                        .multilineTextAlignment(.center)
-//                        .padding(.horizontal)
-//                }
-//                .padding()
-//            )
+
         } else if  homeViewModel.categories.isEmpty {
-//            AnyView( 
-//                VStack {
-//                    Image(systemName: "tray.fill")
-//                        .foregroundColor(.gray)
-//                        .font(.largeTitle)
-//                    Text("No categories available yet.")
-//                        .foregroundColor(.gray)
-//                        .padding(.horizontal)
-//                }
-//                .padding()
-//            )
+
         } else {
             
             HeadingWithSeeAll(
@@ -460,7 +438,7 @@ struct CategoriesSection: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 15)
+                    .padding(.horizontal, w*0.04)
                 }
             )
         }
@@ -469,83 +447,154 @@ struct CategoriesSection: View {
 
 
 
-
-
 struct BrandSection: View {
     let headingText: String
-    let brands: [Brand]
-    
+    let brands: [Brand1]  // Use Brand1 from your API model
+
     var body: some View {
         VStack {
             HeadingWithSeeAll(
                 headingText: headingText,
                 seeAllAction: {
-                    // Action when 'See All' is tapped
                     print("See All tapped!")
                 }
-            )
-            
-            // Horizontal ScrollView for brands
+            ).padding(.top,h*0.015)
+
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
+                HStack(spacing: w*0.025) {
                     ForEach(brands) { brand in
                         BrandItem(brand: brand) {
-                            // Handle brand item tap
-                            print("\(brand.brand) tapped!")
+                            print("\(brand.name) tapped!")  // brand.brand -> brand.name
                         }
                     }
                 }
-                .padding(.horizontal, 15)
+                .padding(.horizontal, w * 0.04)
             }
         }
     }
 }
-
 
 struct BrandItem: View {
-    let brand: Brand
-    let action: () -> Void // Action closure
+    let brand: Brand1
+    let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack() {
             Button(action: {
-                action() // Execute the action when tapped
+                action()
             }) {
-       
-                    // Single background image for all brands
-                    Image(brand.iconName) // Replace with actual icon image names
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: w*0.18, height: h*0.08) // Fixed size for the circle background
-//                        .clipShape(Circle())  // Ensure it's circular
-                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2)) // Border with opacity
-                        .shadow(radius: 7) // Add shadow for better visual
-                
+                AsyncImage(url: URL(string: brand.logo)) { phase in
+                    if let image = phase.image {
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } else if phase.error != nil {
+                        Color.gray
+                            .overlay(Text("Error").foregroundColor(.white))
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .frame(width: w * 0.18, height: h * 0.08)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2))
+                .shadow(radius: 7)
             }
-            
-            
-            
-            MyMontserratText(text: brand.brand, fontSize: w*0.03,fontWeight: .bold)
 
-
+            MyMontserratText(
+                text: brand.name,
+                fontSize: w * 0.03,
+                fontWeight: .bold
+            )  .frame(width: w * 0.2)
         }
-        .frame(width: w * 0.26    , height: h * 0.14) // ✅ Fixed width and height
-        
-        
-        
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(15) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-
-//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
-              .overlay(
-                
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
+       
+        .background(Color.white)
+        .cornerRadius(15)
+        .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5) .frame(width: w * 0.26, height: h * 0.14)
+        .overlay(
+            RoundedRectangle(cornerRadius: 17)
+                .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
+        )
     }
 }
+
+
+
+//struct BrandSection: View {
+//    let headingText: String
+//    let brands: [Brand]
+//    
+//    var body: some View {
+//        VStack {
+//            HeadingWithSeeAll(
+//                headingText: headingText,
+//                seeAllAction: {
+//                    // Action when 'See All' is tapped
+//                    print("See All tapped!")
+//                }
+//            )
+//            
+//            // Horizontal ScrollView for brands
+//            ScrollView(.horizontal, showsIndicators: false) {
+//                HStack(spacing: 16) {
+//                    ForEach(brands) { brand in
+//                        BrandItem(brand: brand) {
+//                            // Handle brand item tap
+//                            print("\(brand.brand) tapped!")
+//                        }
+//                    }
+//                }
+//                .padding(.horizontal, 15)
+//            }
+//        }
+//    }
+//}
+//
+//
+//struct BrandItem: View {
+//    let brand: Brand
+//    let action: () -> Void // Action closure
+//
+//    var body: some View {
+//        VStack(spacing: 10) {
+//            Button(action: {
+//                action() // Execute the action when tapped
+//            }) {
+//       
+//                    // Single background image for all brands
+//                    Image(brand.iconName) // Replace with actual icon image names
+//                        .resizable()
+//                        .scaledToFill()
+//                        .frame(width: w*0.18, height: h*0.08) // Fixed size for the circle background
+////                        .clipShape(Circle())  // Ensure it's circular
+//                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2)) // Border with opacity
+//                        .shadow(radius: 7) // Add shadow for better visual
+//                
+//            }
+//            
+//            
+//            
+//            MyMontserratText(text: brand.brand, fontSize: w*0.03,fontWeight: .bold)
+//
+//
+//        }
+//        .frame(width: w * 0.26    , height: h * 0.14) // ✅ Fixed width and height
+//        
+//        
+//        
+//              .background(Color.white) // Ensure a white background behind the card
+//              .cornerRadius(15) // Apply corner radius to the outermost container
+//              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
+//
+////              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
+//              .overlay(
+//                
+//                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
+//                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
+//                  // Apply border to the container
+//              )
+//    }
+//}
 
 
 

@@ -40,7 +40,7 @@ struct CategoryView: View {
                 }
                 .refreshable {
                     Task {
-                        await apiCall()
+                        await apiCall(forceRefresh: true)
                     }
                 }
               
@@ -60,8 +60,8 @@ struct CategoryView: View {
         }
     }
 
-    func apiCall() async {
-        await viewModel.getCategory { status in
+    func apiCall(forceRefresh: Bool = false) async {
+        await viewModel.getCategory(forceRefresh: forceRefresh){ status in
             if status {
                 debugPrint("Category fetch Success:")
             } else {
