@@ -16,7 +16,6 @@ struct CreateAccountModel: Codable {
 struct SignupUserData: Codable {
     let userId: Int
     let name: String
-    let role: Int
     let token: String
     let email: String
 }

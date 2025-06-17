@@ -20,7 +20,7 @@ struct HeaderView: View {
             )
 
             HStack {
-                BackButton().padding(.leading, 12)
+                BackButton().padding(.leading, 10)
                 Spacer()
             }
         }

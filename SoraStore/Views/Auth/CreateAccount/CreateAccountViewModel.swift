@@ -55,12 +55,13 @@ class CreateAccountViewModel: ObservableObject {
         isLoading = true
         errorMessage = ""
         
-        let phoneNumber = (countryCode + phoneNumber).removeSpaces()
+        let phoneNumber = phoneNumber.removeSpaces()
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kPassword] = password
         params[APIConstants.bodyParams.kName] = fullName
+        params[APIConstants.bodyParams.kCountryCode] = countryCode
         params[APIConstants.bodyParams.kNumber] = phoneNumber
         params[APIConstants.bodyParams.kDeviceToken] = ["dsjgfhsfgksaf"]
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"

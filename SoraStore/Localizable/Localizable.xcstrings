@@ -27,9 +27,6 @@
     "(308) 555-0121" : {
 
     },
-    "(308) 555-0121." : {
-
-    },
     "%@" : {
 
     },
@@ -99,6 +96,9 @@
         }
       }
     },
+    "Account Email" : {
+
+    },
     "Add Item" : {
 
     },
@@ -114,9 +114,6 @@
           }
         }
       }
-    },
-    "Alert" : {
-
     },
     "Amount Paid : KD 5.500" : {
 
@@ -137,9 +134,6 @@
           }
         }
       }
-    },
-    "Back" : {
-
     },
     "Bottom Safe Area" : {
 
@@ -388,6 +382,9 @@
           }
         }
       }
+    },
+    "Enter the 6-digit code sent to your registered email." : {
+
     },
     "Error" : {
 
@@ -738,6 +735,9 @@
         }
       }
     },
+    "New Password" : {
+
+    },
     "No %@ banners available." : {
 
     },
@@ -834,7 +834,7 @@
     "Photo Library" : {
 
     },
-    "Please enter the verification code sent to your mobile number " : {
+    "Please enter and confirm your new password for your account." : {
 
     },
     "Price (%@ Items)" : {
@@ -908,7 +908,10 @@
         }
       }
     },
-    "Resend" : {
+    "Resend Code" : {
+
+    },
+    "Resend code in %llds" : {
 
     },
     "Search for a country" : {
@@ -946,6 +949,9 @@
       }
     },
     "Select Photo" : {
+
+    },
+    "Set New Password" : {
 
     },
     "Show Less" : {
@@ -1046,9 +1052,6 @@
           }
         }
       }
-    },
-    "Verification" : {
-
     },
     "Your Cart is Empty!" : {
 

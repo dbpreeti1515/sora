@@ -18,9 +18,14 @@ struct APIConstants {
         static let login = "/auth/login"
         static let signup = "/auth/signup"
         static let logout = "/auth/logout"
+        static let forgetPassword = "/auth/forgot-password"
+        static let forgotVerifyOtp = "/auth/forgot-verify-otp"
+        static let resetPassword = "/auth/reset-password"
         
         //Profile
         static let profile = "/profile"
+        static let updateProfile = "/profile/edit-profile"
+        static let deleteAccount = "profile/delete-account"
         
         
         //Categories
@@ -63,11 +68,16 @@ struct APIConstants {
         static let kPassword = "password"
         static let kName = "name"
         static let kNumber = "number"
+        static let kPhoneNumber = "phoneNumber"
+        static let kCountryCode = "countryCode"
+        static let kProfilePicture = "profilePicture"
         static let kPrivacyPolicyAccepted = "privacyPolicyAccepted"
         static let kDeviceToken = "deviceToken"
         static let kCartItems = "cartItems"
         static let kProductId = "productId"
         static let kquantity = "quantity"
+        static let kotp = "otp"
+        static let knewPassword = "newPassword"
     }
 }
 

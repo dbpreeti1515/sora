@@ -1,129 +1,110 @@
 import SwiftUI
-import SwiftUI
-import SwiftUI
-
-struct OTPVerificationView: View {
-    @State private var otpFields: [String] = ["", "", "", ""]
-    @FocusState private var focusedIndex: Int?
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Text("Verification")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundColor(Color(red: 0.54, green: 0.31, blue: 0.27)) // brown color
-            
-            Text("Please enter the verification code sent to your mobile number ")
-                + Text("(308) 555-0121.")
-                .bold()
-            
-            HStack(spacing: 15) {
-                ForEach(0..<4) { index in
-                    OTPDigitView(digit: $otpFields[index])
-                        .frame(width: 55, height: 55)
-                        .background(otpFields[index].isEmpty ? Color(.systemGray6) : Color(red: 0.85, green: 0.60, blue: 0.55)) // salmon color for filled box
-                        .cornerRadius(12)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                        )
-                        .focused($focusedIndex, equals: index)
-                        .onChange(of: otpFields[index]) { newValue in
-                            // Allow digits only
-                            let filtered = newValue.filter { $0.isNumber }
-                            if filtered != newValue {
-                                otpFields[index] = filtered
-                                return
-                            }
-                            // Limit to 1 digit max
-                            if filtered.count > 1 {
-                                otpFields[index] = String(filtered.last!)
-                            }
-                            // Move focus forward if current filled and not last
-                            if !otpFields[index].isEmpty && index < 3 {
-                                focusedIndex = index + 1
-                            }
-                            // Move focus backward if current empty and not first
-                            if otpFields[index].isEmpty && index > 0 {
-                                focusedIndex = index - 1
-                            }
-                        }
-                        .onTapGesture {
-                            focusedIndex = index
-                        }
-                }
-            }
-            .padding(.vertical)
-            
-            
-            
-            CustomButton(title: "Verify") {
-                        print("OTP entered: \(otpFields.joined())")
-            }
-            
+//
+//struct OTPVerificationView: View {
+//    @State private var otpFields: [String] = ["", "", "", ""]
+//    @FocusState private var focusedIndex: Int?
+//
+//    var body: some View {
+//        VStack(spacing: 20) {
+//            Text("Verification")
+//                .font(.system(size: 28, weight: .bold))
+//                .foregroundColor(Color(red: 0.54, green: 0.31, blue: 0.27)) // brown color
+//            
+//            Text("Please enter the verification code sent to your mobile number ")
+//                + Text("(308) 555-0121.")
+//                .bold()
+//            
+//            HStack(spacing: 15) {
+//                ForEach(0..<4) { index in
+//                    OTPDigitView(digit: $otpFields[index])
+//                        .frame(width: 55, height: 55)
+//                        .background(otpFields[index].isEmpty ? Color(.systemGray6) : Color(red: 0.85, green: 0.60, blue: 0.55)) // salmon color for filled box
+//                        .cornerRadius(12)
+//                        .overlay(
+//                            RoundedRectangle(cornerRadius: 12)
+//                                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+//                        )
+//                        .focused($focusedIndex, equals: index)
+//                        .onChange(of: otpFields[index]) { newValue in
+//                            // Allow digits only
+//                            let filtered = newValue.filter { $0.isNumber }
+//                            if filtered != newValue {
+//                                otpFields[index] = filtered
+//                                return
+//                            }
+//                            // Limit to 1 digit max
+//                            if filtered.count > 1 {
+//                                otpFields[index] = String(filtered.last!)
+//                            }
+//                            // Move focus forward if current filled and not last
+//                            if !otpFields[index].isEmpty && index < 3 {
+//                                focusedIndex = index + 1
+//                            }
+//                            // Move focus backward if current empty and not first
+//                            if otpFields[index].isEmpty && index > 0 {
+//                                focusedIndex = index - 1
+//                            }
+//                        }
+//                        .onTapGesture {
+//                            focusedIndex = index
+//                        }
+//                }
+//            }
+//            .padding(.vertical)
+//            
+//            
+//            
+//            CustomButton(title: "Verify") {
+//                        print("OTP entered: \(otpFields.joined())")
+//            }
 //            
 //            Button(action: {
-//                // Verify OTP action here
-//                print("OTP entered: \(otpFields.joined())")
+//                // Back action here
 //            }) {
-//                Text("Verify")
-//                    .foregroundColor(.white)
-//                    .fontWeight(.semibold)
-//                    .frame(maxWidth: .infinity)
-//                    .padding()
-//                    .background(Color(red: 0.54, green: 0.31, blue: 0.27))
-//                    .cornerRadius(30)
+//                Text("Back")
+//                    .fontWeight(.medium)
+//                    .foregroundColor(.black)
 //            }
-            
-            Button(action: {
-                // Back action here
-            }) {
-                Text("Back")
-                    .fontWeight(.medium)
-                    .foregroundColor(.black)
-            }
-            
-            HStack {
-                Spacer()
-                
-                
-                
-                
-                Button(action: {
-                    // Resend OTP action here
-                }) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "arrow.clockwise")
-                        Text("Resend")
-                            .fontWeight(.medium)
-                    }
-                    .foregroundColor(Color.gray)
-                }
-            }
-            .padding(.top, 10)
-        }
-        .padding(30)
-        .background(Color.white)
-        .cornerRadius(30)
-        .padding()
-        .onAppear {
-            focusedIndex = 0
-        }
-    }
-}
-
-struct OTPDigitView: View {
-    @Binding var digit: String
-
-    var body: some View {
-        TextField("", text: $digit)
-            .keyboardType(.numberPad)
-            .multilineTextAlignment(.center)
-            .font(.system(size: 26, weight: .bold))
-            .foregroundColor(.black)
-            .disableAutocorrection(true)
-            .textContentType(.oneTimeCode)
-    }
-}
+//            
+//            HStack {
+//                Spacer()
+//                
+//                Button(action: {
+//                    // Resend OTP action here
+//                }) {
+//                    HStack(spacing: 5) {
+//                        Image(systemName: "arrow.clockwise")
+//                        Text("Resend")
+//                            .fontWeight(.medium)
+//                    }
+//                    .foregroundColor(Color.gray)
+//                }
+//            }
+//            .padding(.top, 10)
+//        }
+//        .padding(30)
+//        .background(Color.white)
+//        .cornerRadius(30)
+//        .padding()
+//        .onAppear {
+//            focusedIndex = 0
+//        }
+//    }
+//}
+//
+//struct OTPDigitView: View {
+//    @Binding var digit: String
+//
+//    var body: some View {
+//        TextField("", text: $digit)
+//            .keyboardType(.numberPad)
+//            .multilineTextAlignment(.center)
+//            .font(.system(size: 26, weight: .bold))
+//            .foregroundColor(.black)
+//            .disableAutocorrection(true)
+//            .textContentType(.oneTimeCode)
+//    }
+//}
 
 
 //struct OTPVerificationView: View {

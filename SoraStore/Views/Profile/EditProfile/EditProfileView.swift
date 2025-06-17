@@ -27,9 +27,17 @@ struct EditProfileView: View {
     @State private var showingActionSheet: Bool = false // For older iOS (pre-iOS 15)
     @State private var showingConfirmationDialog: Bool = false // For iOS 15+
     
+    @State private var errorMessageShow: Bool = false // error message
+    
+    @EnvironmentObject var router: AppRouter
+    
+    @State var showModal = false // delete account
+    
     var body: some View {
         VStack {
-         
+            if viewModel.isLoading {
+                LoaderView()
+            }else {
                 VStack {
                     HeaderView(title: "Edit Profile")
                     VStack(spacing:24) {
@@ -39,59 +47,69 @@ struct EditProfileView: View {
                                 Image(uiImage: profile) // Replace with actual image name or URL
                                     .resizable()
                                     .scaledToFill()
-                                    .frame(width: w * 0.352, height: w * 0.352)
+                                    .frame(width: w * 0.235, height: w * 0.235)
+                                    .background(AppColors.buttonBgLightColor)
                                     .clipShape(Circle())
-                                    .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                                    .shadow(radius: 10)
+                                    .shadow(radius: 2)
                             } else if let imageUrl = profile?.data.profilePicture, !imageUrl.isEmpty {
                                 ImageView(urlString: imageUrl)
+                                
                                     .scaledToFill()
-                                    .frame(width: w * 0.352, height: w * 0.352)
+                                    .frame(width: w * 0.235, height: w * 0.235)
+                                    .background(AppColors.buttonBgLightColor)
                                     .clipShape(Circle())
-                                    .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                                    .shadow(radius: 10)
+                                    .shadow(radius: 2)
                             } else {
-                                Image("imgUserName") // Replace with actual image name or URL
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: w * 0.352, height: w * 0.352)
-                                    .clipShape(Circle())
-                                    .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                                    .shadow(radius: 10)
+                                ZStack {
+                                    Circle()
+                                        .fill(AppColors.buttonBgLightColor) // Light brown/beige color
+                                        .frame(width: w * 0.235, height: w * 0.235) // Adjust size as needed
+                                    Image("imgUserName") // Replace with actual image name or URL
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: w * 0.135, height: w * 0.135)
+                                        .background(AppColors.buttonBgLightColor)
+                                        .clipShape(Circle())
+                                    
+                                }
                             }
-                          
-                            
                             
                             // Edit Button (for changing profile picture)
-                                       Button(action: {
-                                           if #available(iOS 15.0, *) {
-                                                    showingConfirmationDialog = true
-                                                } else {
-                                                    showingActionSheet = true
-                                                }
-                                       }) {
-                                           Image(systemName: "camera.fill")
-                                               .resizable()
-                                               .scaledToFit()
-                                               .frame(width: w * 0.06, height:  w * 0.06)
-                                               .foregroundColor(.white)
-                                               .padding(10)
-                                               .background(Circle().fill(AppColors.primary))
-                                       }
-                                       .offset(x: w * 0.352 / 3, y: w * 0.352 / 3) // Fine-tune position if needed
+                            Button(action: {
+                                if #available(iOS 15.0, *) {
+                                    showingConfirmationDialog = true
+                                } else {
+                                    showingActionSheet = true
+                                }
+                            }) {
+                                Image(systemName: "camera.fill")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: w * 0.03, height: w * 0.03)
+                                    .foregroundColor(.white)
+                                    .padding(10)
+                                    .background(Circle().fill(AppColors.primary))  // Solid background color
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color.white, lineWidth: 2) // White border around the circle
+                                    )
+                                    .shadow(radius: 2)
+                            }
+                            .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
                         }
                         
                         // User info fields
                         VStack(alignment: .center, spacing: 12) {
                             // Name field
-                        
+                            
                             InputFieldImageFirst(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $name,isEdittable: false)
+                            // Phone number with flag
+                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
                             
                             // Email field
                             InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email,isEdittable: true).keyboardType(.emailAddress)
                             
-                            // Phone number with flag
-                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
+                            
                         }
                     }
                     .padding(.horizontal)
@@ -99,21 +117,42 @@ struct EditProfileView: View {
                     // Update Button
                     VStack (spacing: 16) {
                         CustomButton(title: "Update" , height: w * 0.18 , fontWeight: .bold) {
-                            
+                            Task {
+                                 uploadImage()
+                            }
                         }
-                        
-                       // Delete account
+                        // Delete account
                         
                         CustomButton(title: "Delete account?"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
-                            
+                            showModal = true
                         }
-                       
+                        .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
+                        .sheet(isPresented: $showModal) {
+                            DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
+                                print("Delete account action performed!")
+                                Task {
+                                    await viewModel.deleteAccount { status in
+                                        if status {
+                                            SessionManager.shared.logout()
+                                            router.setRoot(.changeAccount)
+                                        }
+                                    }
+                                }
+                                // You would put your actual account deletion logic here
+                            }
+                         }
                     }
                     .padding(.horizontal , 25)
                 }
-         
-           
+            }
         }
+        .toast(
+           message: viewModel.errorMessage,
+           image: nil,
+           backgroundColor: .black,
+           isShowing: $errorMessageShow
+        )
+ 
         .background(Color.white.edgesIgnoringSafeArea(.all))
           // MARK: Sheet for ImagePicker
           .sheet(isPresented: $showingImagePicker) {
@@ -168,10 +207,16 @@ struct EditProfileView: View {
                 }
             }
         }
-        
-     
     }
     
+    func uploadImage() {
+        errorMessageShow = false
+        let imageData = profileImage?.pngData()
+         viewModel.uploadProfile(email: email, name: name, mobile: phoneNumber, countryCode: countryCode, profileData: imageData) { status in
+            debugPrint(status)
+            errorMessageShow = true
+        }
+    }
 }
 
 // MARK: - UIImagePickerController Bridge for SwiftUI

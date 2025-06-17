@@ -28,6 +28,9 @@ enum AppRoute:Hashable, Identifiable {
     case editProfile(profile:ProfileResponseModel?)
     case categoryDetailview(category: CartCategory?)
     case cartView(fromWare: String, index: Int?)
+    case forgetPassword
+    case otpVerification(email:String?)
+    case resetPasswordView(email:String?)
 
 
     var id: String {
@@ -51,6 +54,12 @@ enum AppRoute:Hashable, Identifiable {
         case .cartView: return "cartView"
         case .editProfile: return "editProfile"
         
+        case .forgetPassword:
+            return "forgetPassword"
+        case .otpVerification:
+            return "oTPVerification"
+        case .resetPasswordView:
+            return "resetPasswordView"
         }
     }
 }

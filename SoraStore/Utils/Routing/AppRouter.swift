@@ -122,6 +122,14 @@ class AppRouter: ObservableObject {
         case .editProfile(let profiles):
             EditProfileView(profile: profiles)
                 .environmentObject(self)
+        case .forgetPassword:
+            ForgotPasswordView() .environmentObject(self)
+        case .otpVerification(let email):
+            OTPVerificationView(email: email)
+                .environmentObject(self)
+        case .resetPasswordView(email: let email):
+            ResetPasswordView(email: email)
+                .environmentObject(self)
         }
     }
 }
