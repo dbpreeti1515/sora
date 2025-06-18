@@ -24,7 +24,13 @@ struct userProfile: View {
                         
                         Spacer()
                         
-                        NavigationLink(destination: notificationView()) {
+                        Button {
+                            if SessionManager.shared.isLoggedIn {
+                                router.navigate(to: .signup)
+                            } else if SessionManager.shared.isGuest {
+                                router.navigate(to: .login)
+                            }
+                        } label: {
                             Image(systemName: "bell")
                                 .resizable()
                                 .scaledToFit()
@@ -34,7 +40,6 @@ struct userProfile: View {
                                 .background(AppColors.primaryLight)
                                 .clipShape(Circle())
                         }
-                    
 
                     }
                     .padding(.top, h * 0.02)
@@ -55,8 +60,12 @@ struct userProfile: View {
                         
                         Button(action: {
 //                            router.navigate1(to: .myOrderView, inTab: 4)
+                            if SessionManager.shared.isLoggedIn {
+                                router.navigate(to: .myOrderView)
+                            } else if SessionManager.shared.isGuest {
+                                router.navigate(to: .login)
+                            }
 
-                            router.navigate(to: .myOrderView)
                         }){
                             ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders")
                         }
@@ -67,7 +76,11 @@ struct userProfile: View {
                         
                         
                         Button(action: {
-                            router.navigate(to: .myAddressView)
+                            if SessionManager.shared.isLoggedIn {
+                                router.navigate(to: .myAddressView)
+                            } else if SessionManager.shared.isGuest {
+                                router.navigate(to: .login)
+                            }
                         }){
                             ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses")
                         }
@@ -77,6 +90,7 @@ struct userProfile: View {
                             Toggle("", isOn: $notificationsEnabled)
                                 .toggleStyle(CustomToggleStyle(onColor: Color.brown, offColor: Color.gray.opacity(0.3), knobSize: 28))
                                 .labelsHidden()
+                            
                         }
                         
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)

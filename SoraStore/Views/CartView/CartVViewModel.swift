@@ -38,17 +38,17 @@ class CartVViewModel: ObservableObject {
             )
 
             // Check the status from the API response
-            if response.status {
+            if response.status ?? false {
                 // If successful, update the published cartResponseModel
                 self.cartResponseModel = response
                 // Log a success message
-                debugPrint("Cart list fetched successfully: \(response.message)")
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
-                debugPrint("Cart list fetch failed: \(response.message)")
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
 

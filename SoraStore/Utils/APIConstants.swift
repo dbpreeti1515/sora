@@ -25,7 +25,7 @@ struct APIConstants {
         //Profile
         static let profile = "/profile"
         static let updateProfile = "/profile/edit-profile"
-        static let deleteAccount = "profile/delete-account"
+        static let deleteAccount = "/profile/delete-account"
         
         
         //Categories

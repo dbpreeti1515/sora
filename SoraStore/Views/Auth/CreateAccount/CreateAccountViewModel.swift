@@ -63,12 +63,17 @@ class CreateAccountViewModel: ObservableObject {
         params[APIConstants.bodyParams.kName] = fullName
         params[APIConstants.bodyParams.kCountryCode] = countryCode
         params[APIConstants.bodyParams.kNumber] = phoneNumber
-        params[APIConstants.bodyParams.kDeviceToken] = ["dsjgfhsfgksaf"]
+        if SessionManager.shared.deviceToken != nil {
+            params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
+        } else {
+            params[APIConstants.bodyParams.kDeviceToken] = "123456"
+        }
+       
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
         let cartItems = CoreDataManager.shared.getAllCartItems()
         if !cartItems.isEmpty {
-            params[APIConstants.bodyParams.kCartItems] = cartItems
+            params[APIConstants.bodyParams.kCartItems] = cartItems.toJSON()
         }
         
         do {
