@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		43E34BCB2E01480C00D980EC /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 43E34BCA2E01480C00D980EC /* Alamofire */; };
+		73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 73C78A102E01A1CE005C3712 /* Alamofire */; };
 		82A4DAE02DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
 		82A4DAE12DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
 		82A4DAE22DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
@@ -91,7 +91,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				43E34BCB2E01480C00D980EC /* Alamofire in Frameworks */,
+				73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -161,7 +161,7 @@
 			);
 			name = SoraStore;
 			packageProductDependencies = (
-				43E34BCA2E01480C00D980EC /* Alamofire */,
+				73C78A102E01A1CE005C3712 /* Alamofire */,
 			);
 			productName = SoraStore;
 			productReference = 8204128B2DB6707900BB99B8 /* SoraStore.app */;
@@ -246,7 +246,7 @@
 			mainGroup = 820412822DB6707900BB99B8;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				43E34BC92E0147BE00D980EC /* XCRemoteSwiftPackageReference "Alamofire" */,
+				73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8204128C2DB6707900BB99B8 /* Products */;
@@ -620,7 +620,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		43E34BC92E0147BE00D980EC /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+		73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
 			requirement = {
@@ -631,9 +631,9 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		43E34BCA2E01480C00D980EC /* Alamofire */ = {
+		73C78A102E01A1CE005C3712 /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 43E34BC92E0147BE00D980EC /* XCRemoteSwiftPackageReference "Alamofire" */;
+			package = 73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */;
 			productName = Alamofire;
 		};
 /* End XCSwiftPackageProductDependency section */
