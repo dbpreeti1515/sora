@@ -42,3 +42,18 @@ extension String {
         return self.replacingOccurrences(of: " ", with: "")
     }
 }
+
+
+extension Encodable {
+    func toJSON() -> String? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .prettyPrinted // Optional: for formatted JSON output
+        do {
+            let jsonData = try encoder.encode(self)
+            return String(data: jsonData, encoding: .utf8)
+        } catch {
+            print("Error encoding to JSON: \(error)")
+            return nil
+        }
+    }
+}

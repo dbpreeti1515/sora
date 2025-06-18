@@ -42,10 +42,16 @@ class LoginViewModel: ObservableObject {
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kPassword] = password
         
-            let cartItems = CoreDataManager.shared.getAllCartItems()
-            if !cartItems.isEmpty {
-                params[APIConstants.bodyParams.kCartItems] = cartItems
-            }
+        if SessionManager.shared.deviceToken != nil {
+            params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
+        } else {
+            params[APIConstants.bodyParams.kDeviceToken] = "123456"
+        }
+        
+        let cartItems = CoreDataManager.shared.getAllCartItems()
+         if !cartItems.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = cartItems.toJSON()
+         }
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(

@@ -31,10 +31,9 @@ struct Favorite: View {
                     if viewModel.isLoading {
                         // Show loading indicator (e.g., Shimmer or ProgressView)
                         VStack(spacing: 10) {
-                            ForEach(0..<4, id: \.self) { _ in // Display a few shimmer cards
+                            ForEach(0..<6, id: \.self) { _ in // Display a few shimmer cards
                                 // You would replace this with your actual product card shimmer
-                                ShimmerView(cornerRadius: 10, height: h * 0.25)
-                                    .frame(width: (w * 0.92) / 2 - 5) // Adjust width to match ProductCard layout
+                                ShimmerView(cornerRadius: 15, height: h / 3.1  , width: w / 2.2)
                             }
                         }
                         .padding(.horizontal, w * 0.04)
@@ -66,12 +65,17 @@ struct Favorite: View {
                 }
             }
             // 2. Call `getFavoriteProducts` when the view appears or app becomes active
-            .task {
-                await fetchFavoriteProducts()
-            }
+            .onAppear(perform: {
+                Task {
+                    await fetchFavoriteProducts()
+                }
+             
+            })
             // 3. Add pull-to-refresh functionality
             .refreshable {
-                await fetchFavoriteProducts(forceRefresh: true)
+                Task {
+                    await fetchFavoriteProducts(forceRefresh: true)
+                }
             }
             .navigationBarBackButtonHidden(true) // Hide the back button
             .navigationBarHidden(true)

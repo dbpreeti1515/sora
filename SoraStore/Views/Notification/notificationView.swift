@@ -49,28 +49,7 @@ struct notificationView: View {
     {
         ScrollView {
             VStack() {
-                HStack {
-                    Button(action: {
-                        presentationMode.wrappedValue.dismiss()
-                    }) {
-                        Image(ImageUtils.ProductViewImage.leftArrow)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: w * 0.07, height: h * 0.04)
-//                            .padding(5)
-                            .background(AppColors.primaryLight)
-                            .clipShape(Circle())
-                    }
-                    
-                    Spacer()
-                    
-                    Text("Notifications")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.black)
-                    
-                    Spacer()
-                }
+                HeaderView(title: "Notifications")
                 ForEach(notifications) { item in
                     NotificationCard(item: item)
                 }
