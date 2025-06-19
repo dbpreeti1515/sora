@@ -34,116 +34,115 @@ struct EditProfileView: View {
     @State var showModal = false // delete account
     
     var body: some View {
-        VStack {
-            if viewModel.isLoading {
-                LoaderView()
-            }else {
-                VStack {
-                    HeaderView(title: "Edit Profile")
-                    VStack(spacing:24) {
-                        ZStack {
-                            // Profile image
-                            if let profile = profileImage {
-                                Image(uiImage: profile) // Replace with actual image name or URL
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: w * 0.235, height: w * 0.235)
-                                    .background(AppColors.buttonBgLightColor)
-                                    .clipShape(Circle())
-                                    .shadow(radius: 2)
-                            } else if let imageUrl = profile?.data.profilePicture, !imageUrl.isEmpty {
-                                ImageView(urlString: imageUrl)
-                                
-                                    .scaledToFill()
-                                    .frame(width: w * 0.235, height: w * 0.235)
-                                    .background(AppColors.buttonBgLightColor)
-                                    .clipShape(Circle())
-                                    .shadow(radius: 2)
-                            } else {
-                                ZStack {
-                                    Circle()
-                                        .fill(AppColors.buttonBgLightColor) // Light brown/beige color
-                                        .frame(width: w * 0.235, height: w * 0.235) // Adjust size as needed
-                                    Image("imgUserName") // Replace with actual image name or URL
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: w * 0.135, height: w * 0.135)
-                                        .background(AppColors.buttonBgLightColor)
-                                        .clipShape(Circle())
-                                    
-                                }
-                            }
-                            
-                            // Edit Button (for changing profile picture)
-                            Button(action: {
-                                if #available(iOS 15.0, *) {
-                                    showingConfirmationDialog = true
-                                } else {
-                                    showingActionSheet = true
-                                }
-                            }) {
-                                Image(systemName: "camera.fill")
+        ZStack {
+           
+            VStack {
+                HeaderView(title: "Edit Profile")
+                VStack(spacing:24) {
+                    ZStack {
+                        // Profile image
+                        if let profile = profileImage {
+                            Image(uiImage: profile) // Replace with actual image name or URL
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: w * 0.235, height: w * 0.235)
+                                .background(AppColors.buttonBgLightColor)
+                                .clipShape(Circle())
+                                .shadow(radius: 2)
+                        } else if let imageUrl = profile?.data.profilePicture, !imageUrl.isEmpty {
+                            ImageView(urlString: imageUrl).scaledToFill()
+                                .frame(width: w * 0.235, height: w * 0.235)
+                                .background(AppColors.buttonBgLightColor)
+                                .clipShape(Circle())
+                                .shadow(radius: 2)
+                        } else {
+                            ZStack {
+                                Circle()
+                                    .fill(AppColors.buttonBgLightColor) // Light brown/beige color
+                                    .frame(width: w * 0.235, height: w * 0.235) // Adjust size as needed
+                                Image("imgUserName") // Replace with actual image name or URL
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: w * 0.03, height: w * 0.03)
-                                    .foregroundColor(.white)
-                                    .padding(10)
-                                    .background(Circle().fill(AppColors.primary))  // Solid background color
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color.white, lineWidth: 2) // White border around the circle
-                                    )
-                                    .shadow(radius: 2)
+                                    .frame(width: w * 0.135, height: w * 0.135)
+                                    .background(AppColors.buttonBgLightColor)
+                                    .clipShape(Circle())
+                                
                             }
-                            .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
                         }
                         
-                        // User info fields
-                        VStack(alignment: .center, spacing: 12) {
-                            // Name field
-                            
-                            InputFieldImageFirst(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $name,isEdittable: false)
-                            // Phone number with flag
-                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
-                            
-                            // Email field
-                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email,isEdittable: true).keyboardType(.emailAddress)
-                            
-                            
+                        // Edit Button (for changing profile picture)
+                        Button(action: {
+                            if #available(iOS 15.0, *) {
+                                showingConfirmationDialog = true
+                            } else {
+                                showingActionSheet = true
+                            }
+                        }) {
+                            Image(systemName: "camera.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: w * 0.03, height: w * 0.03)
+                                .foregroundColor(.white)
+                                .padding(10)
+                                .background(Circle().fill(AppColors.primary))  // Solid background color
+                                .overlay(
+                                    Circle()
+                                        .stroke(Color.white, lineWidth: 2) // White border around the circle
+                                )
+                                .shadow(radius: 2)
+                        }
+                        .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
+                    }
+                    
+                    // User info fields
+                    VStack(alignment: .center, spacing: 12) {
+                        // Name field
+                        
+                        InputFieldImageFirst(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $name,isEdittable: false)
+                        // Phone number with flag
+                        PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
+                        
+                        // Email field
+                        InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email,isEdittable: true).keyboardType(.emailAddress)
+                        
+                        
+                    }
+                }
+                .padding(.horizontal)
+                Spacer()
+                // Update Button
+                VStack (spacing: 16) {
+                    CustomButton(title: "Update" , height: w * 0.18 , fontWeight: .bold) {
+                        Task {
+                                uploadImage()
                         }
                     }
-                    .padding(.horizontal)
-                    Spacer()
-                    // Update Button
-                    VStack (spacing: 16) {
-                        CustomButton(title: "Update" , height: w * 0.18 , fontWeight: .bold) {
+                    // Delete account
+                    
+                    CustomButton(title: "Delete account?"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
+                        showModal = true
+                    }
+                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
+                    .sheet(isPresented: $showModal) {
+                        DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
+                            print("Delete account action performed!")
                             Task {
-                                 uploadImage()
-                            }
-                        }
-                        // Delete account
-                        
-                        CustomButton(title: "Delete account?"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
-                            showModal = true
-                        }
-                        .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
-                        .sheet(isPresented: $showModal) {
-                            DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
-                                print("Delete account action performed!")
-                                Task {
-                                    await viewModel.deleteAccount { status in
-                                        if status {
-                                            SessionManager.shared.logout()
-                                            router.setRoot(.changeAccount)
-                                        }
+                                await viewModel.deleteAccount { status in
+                                    if status {
+                                        SessionManager.shared.logout()
+                                        router.setRoot(.changeAccount)
                                     }
                                 }
-                                // You would put your actual account deletion logic here
                             }
-                         }
-                    }
-                    .padding(.horizontal , 25)
+                            // You would put your actual account deletion logic here
+                        }
+                        }
                 }
+                .padding(.horizontal , 25)
+            }
+            
+            if viewModel.isLoading {
+                LoaderView()
             }
         }
         .toast(
@@ -195,6 +194,7 @@ struct EditProfileView: View {
                 name = profile.name
                 email = profile.email
                 phoneNumber = profile.phoneNumber
+                countryCode = profile.countryCode
             }
             Task {
                 await viewModel.getUserProfile { status in
@@ -203,6 +203,7 @@ struct EditProfileView: View {
                         name = profile.name
                         email = profile.email
                         phoneNumber = profile.phoneNumber
+                        countryCode = profile.countryCode
                     }
                 }
             }

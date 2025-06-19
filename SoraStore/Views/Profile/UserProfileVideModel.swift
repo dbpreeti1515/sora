@@ -42,23 +42,28 @@ class UserProfileVideModel : ObservableObject {
         logoutErrorMessage = false
         errorMessage = ""
         var params = [String:Any]()
-        params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
+        if SessionManager.shared.deviceToken != nil {
+            params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
+        } else {
+            params[APIConstants.bodyParams.kDeviceToken] = "123456"
+        }
+       
         
          do {
-               let response: ProfileResponseModel = try await NetworkService.shared.performRequest(
+               let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.logout,
                   method: .post,
                   params,
-                  responseType: ProfileResponseModel.self
+                  responseType: AddToCartResponse.self
                )
             self.isLoading = false
             if response.status {
-                  profile = response
+                 // profile = response
                     //self.isLoggedIn = true
                     completion(true)
             } else {
                 logoutErrorMessage = true
-                self.errorMessage = response.message
+               // self.errorMessage = response.message
                 completion(false)
             }
            } catch {
@@ -112,7 +117,9 @@ class UserProfileVideModel : ObservableObject {
              self.isLoading = false
                switch result {
                case .success(let response):
+                   ImageCacheManager.shared.removeImage(forKey: response.data.profilePicture)
                    print("Image upload successful!")
+                   errorMessage = response.message
                    print("Response: Success=\(response.status), Message=\(response.message)")
                    completionHandle(true)
                case .failure(let error):

@@ -21,4 +21,5 @@ struct ProfileDataModel: Codable, Hashable {
     let profilePicture: String
     let phoneNumber: String
     let email: String
+    let countryCode:String
 }

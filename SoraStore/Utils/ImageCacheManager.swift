@@ -45,7 +45,7 @@ class ImageCacheManager {
     private init() {
         // Optional: Configure cache limits
         // cache.totalCostLimit = 1024 * 1024 * 100 // 100 MB
-        // cache.countLimit = 50 // Max 50 images
+          cache.countLimit = 50 // Max 50 images
     }
 
     /// Stores an image in the cache.
@@ -72,6 +72,10 @@ class ImageCacheManager {
             // print("Image not found in cache for URL: \(url)") // Uncomment for debugging
         }
         return cachedImage
+    }
+    
+    func removeImage(forKey url: String) {
+       cache.removeObject(forKey:  CacheKey(key: url))
     }
 
     /// Clears the entire image cache.

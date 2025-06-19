@@ -15,7 +15,7 @@ struct CategoryView: View {
                         if viewModel.isLoading {
                             VStack(spacing: 16) {
                                 ForEach(0..<6, id: \.self) { _ in
-                                    ShimmerView(cornerRadius: 15, height: h * 0.15)
+                                    ShimmerView().frame(height: h * 0.15)
                                         .padding(.horizontal)
                                 }
                             }

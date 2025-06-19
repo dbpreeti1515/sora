@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-/// and displays a shimmer effect while loading.
+///// and displays a shimmer effect while loading.
 struct ImageView: View {
     let urlString: String
 
@@ -30,10 +30,7 @@ struct ImageView: View {
             } else {
                 // Show shimmer effect while loading.
                 // ShimmerView will inherit the frame from its parent (e.g., Circle().overlay).
-                ShimmerView(
-                    height: shimmerHeight ?? .infinity,
-                    width: shimmerWidth ?? .infinity
-                )
+                ShimmerView().frame(width: shimmerWidth ?? .infinity, height: shimmerHeight ?? .infinity)
             }
         }
         // .task(id:) is ideal for asynchronous operations tied to view lifecycle
@@ -78,10 +75,10 @@ struct ImageView: View {
             }
 
             // Convert raw data to UIImage
-            if let uiImage = UIImage(data: data) {
-                loadedImage = uiImage
+            if let uiImage = UIImage(data: data)?.jpegData(compressionQuality: 0.5) {
+                loadedImage = UIImage(data: uiImage)
                 // Store the UIImage in the cache
-                ImageCacheManager.shared.setImage(uiImage, forKey: urlString)
+                ImageCacheManager.shared.setImage(loadedImage, forKey: urlString)
             } else {
                 hasError = true
                 print("ImageView Error: Failed to convert data to UIImage for URL: \(urlString)")
@@ -94,6 +91,55 @@ struct ImageView: View {
         isLoading = false // Loading process is complete (success or failure)
     }
 }
+
+//
+//struct ImageView: View {
+//    let urlString: String
+//    @State private var image: UIImage?
+//    var shimmerWidth: CGFloat? = nil
+//    var shimmerHeight: CGFloat? = nil
+//
+//    var body: some View {
+//        Group {
+//            if let image = image {
+//                Image(uiImage: image)
+//                    .resizable()
+//                    .scaledToFill()
+//            } else {
+//                ShimmerView(
+//                    height: shimmerHeight ?? .infinity,
+//                    width: shimmerWidth ?? .infinity
+//                )
+//                    .onAppear {
+//                        loadImage()
+//                    }
+//            }
+//        }
+//    }
+//
+//    func loadImage() {
+//        // 1. Check Core Data
+//        if let saved = ImageManager.shared.loadImage(for: urlString) {
+//            self.image = saved
+//            return
+//        }
+//
+//        // 2. Download from network
+//        guard let url = URL(string: urlString) else { return }
+//        URLSession.shared.dataTask(with: url) { data, _, _ in
+//            guard let data = data,
+//                  let downloaded = UIImage(data: data) else { return }
+//
+//            DispatchQueue.main.async {
+//                self.image = downloaded
+//                ImageManager.shared.save(image: downloaded, for: urlString)
+//            }
+//        }.resume()
+//    }
+//}
+
+
+
 
 // MARK: - ImageView with Caching
 //struct ImageView: View {

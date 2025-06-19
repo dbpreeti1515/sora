@@ -14,32 +14,12 @@ struct ProfileHeaderView: View {
         VStack {
             if let profileData = viewModel.profile?.data {
                 HStack(spacing: w * 0.05) {
-                    AsyncImage(url: URL(string: profileData.profilePicture)) { phase in
-                        switch phase {
-                        case .empty:
-                            // Shimmer effect when image is loading
-                            Circle()
-                                .fill(Color.gray.opacity(0.3)) // Placeholder background for shimmer
-                                .frame(width: w * 0.18, height: w * 0.18)
-                                .shimmer() // Apply the shimmer effect
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        case .failure:
-                            // Fallback image on failure (e.g., broken URL, no internet)
-                            Image("imgUserName") // Using SF Symbol as a default fallback
-                                .resizable()
-                                .frame(width: w * 0.18, height: w * 0.18)
-                                .background(AppColors.buttonBgLightColor)
-                                .scaledToFill()
-                            
-                        @unknown default:
-                            EmptyView()
-                        }
-                    }
-                    .frame(width: w * 0.18, height: w * 0.18)
-                    .clipShape(Circle())
+                  
+                    ImageView(urlString: profileData.profilePicture).scaledToFill()
+                        .frame(width: w * 0.18, height: w * 0.18)
+                        .background(AppColors.buttonBgLightColor)
+                        .clipShape(Circle())
+                        .shadow(radius: 2)
                    // .overlay(Circle().stroke(AppColors.primary, lineWidth: 2)) // Apply border always
          
                     

@@ -19,6 +19,13 @@ struct CartView: View {
     @State var isAddProductStatus: Bool = false
     @State var errorMessage: String = ""
     
+    @State private var showDeleteAlert = false
+    @State private var selectedProductId: Int? = nil
+    @State private var selectedIndex: Int? = nil
+    @State private var showPayment = false
+    @State private var gotoPaymentScreen = false
+    
+    
     fileprivate func CardEmptyView() -> EmptyCartView {
         return EmptyCartView {
             if fromWare == "showBackButton" {
@@ -31,6 +38,16 @@ struct CartView: View {
                 selectedTab = 0
             }
             
+        }
+    }
+    
+    func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
+        return Task {
+            await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: Double(viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "") ?? 1, address_id: "1") { status in
+               // gotoPaymentScreen = true
+                let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
+                router.navigate(to: .paymentSuccess(payment: payment))
+            }
         }
     }
     
@@ -63,9 +80,11 @@ struct CartView: View {
             .padding(.top, 10)
             Spacer()
             if viewModel.isLoading {
-                ForEach(0..<4, id: \.self) { index in
-                    CartItemView { _, _ in }
+                ForEach(0..<8, id: \.self) { index in
+                    CartItemView { _, _ in } onDelete: {_ in}
                 }
+                Spacer()
+
             } else if !viewModel.errorMessage.isEmpty {
                 CardEmptyView()
                 Spacer()
@@ -82,17 +101,25 @@ struct CartView: View {
                                     product: product,
                                     onQuantityChange: { productId, newQuantity in
                                         if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                            viewModel.cartResponseModel?.data?.products?[index].quantity = String(newQuantity)
-                                            print("Product \(productId): New quantity \(newQuantity)")
-                                            let quantity = viewModel.cartResponseModel?.data?.products?[index].quantity
-                                           
-                                            print("Product \(productId): New quantity \(newQuantity)")
-                                            Task {
-                                                await updateQuantity(quantity: quantity?.description ?? "0", productId: productId.description,index: index)
+                                            if SessionManager.shared.isGuest {
+                                                Task {
+                                                    updateGuestCard(productId: productId.description, index: index, newQuantity: newQuantity)
+                                                }
+                                            } else if SessionManager.shared.isLoggedIn {
+                                                print("Product \(productId): New quantity \(newQuantity)")
+                                                Task {
+                                                    await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
+                                                }
                                             }
                                         }
+                                    },
+                                    onDelete: { productId in
+                                        if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
+                                            showDeleteAlert = true
+                                            selectedIndex = index
+                                            selectedProductId = productId
+                                        }
                                     }
-                                 
                                 )
                                 .swipeActions {
                                           Button(role: .destructive) {
@@ -121,6 +148,10 @@ struct CartView: View {
                             HStack {
                                 // Coupon Code Text Field
                                 TextField("Code (Optional)", text: $couponCode)
+                                    .onChange(of: couponCode) { oldvalue ,newValue in
+                                       // Convert the input text to uppercase
+                                       couponCode = newValue.uppercased()
+                                    }
                                     .padding(15)
                                     .cornerRadius(10)
                                     .font(.system(size: 16, weight: .regular))
@@ -131,6 +162,10 @@ struct CartView: View {
                                 Button(action: {
                                     // Apply coupon code action here
                                     print("Applying coupon code: \(couponCode)")
+                                    Task {
+                                        await applyCouponCode(couponCode: couponCode)
+                                    }
+                                    
                                 }) {
                                     MyMontserratText(text: "Apply", fontSize: w * 0.04, color: .white, fontWeight: .bold, heights: 60, widths: w * 0.25)
                                         .padding(.horizontal, 20)
@@ -142,12 +177,13 @@ struct CartView: View {
                             .background(Color.gray.opacity(0.2))
                             .cornerRadius(25)
                             
+                            
                             if let cardInfo = viewModel.cartResponseModel?.data?.calculations, !cardInfo.totalItems.isEmpty {
                                 VStack(spacing: 15) {
                                     HStack {
                                         CartPriceView(text: "Price (\(cardInfo.totalItems) Items)")
                                         Spacer()
-                                        CartPriceView(text: cardInfo.totalAmount)
+                                        CartPriceView(text: cardInfo.subTotal)
                                     }
 
                                     HStack {
@@ -173,7 +209,7 @@ struct CartView: View {
                                     HStack {
                                         MyMontserratText(text: "Total Amount", color: .black, fontWeight: .bold)
                                         Spacer()
-                                        MyMontserratText(text: cardInfo.subTotal, color: .black, fontWeight: .bold)
+                                        MyMontserratText(text: cardInfo.totalAmount, color: .black, fontWeight: .bold)
                                     }
                                     Divider()
 
@@ -184,14 +220,50 @@ struct CartView: View {
                                         Spacer()
                                     }
                                 }
-                                .listRowSeparator(.hidden)
+                                .padding(.top , 8)
+                               
                             }
-
-                         
-
+                            
+                            //Payment success and failed
                             CustomButton(title: "Continue", height: w * 0.16) {
                                 // Add navigation action if needed
+                                showPayment = true
                             }
+                            .sheet(isPresented: $showPayment) {
+                                          MyFatoorahPaymentView(
+                                              amount: 25.0,
+                                              onSuccess: { invoiceID, transactionID in
+                                                  print("🎉 Payment Completed Successfully")
+                                                  showPayment = false
+                                                  Task {
+                                                      paymentSuccessAndFailed(paynebtStatus: "success", transactionId: transactionID ?? "")
+                                                  }
+                                                 
+                                              },
+                                              onFailure: { errorMessage, invoiceID, transactionID in
+                                                     print("Payment failed with error: \(errorMessage)")
+                                                         if let invoiceID = invoiceID {
+                                                             print("Invoice ID: \(invoiceID)")
+                                                             Task {
+                                                                  paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: invoiceID)
+                                                             }
+                                                         }
+                                                         if let transactionID = transactionID {
+                                                             print("Transaction ID from failure: \(transactionID)")
+                                                             Task {
+                                                                  paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: transactionID )
+                                                             }
+                                                         } else {
+                                                             print("No transaction ID available.")
+                                                             Task {
+                                                                  paymentSuccessAndFailed(paynebtStatus: "failed", transactionId:"")
+                                                             }
+                                                         }
+                                                  showPayment = false
+                                                 
+                                              }
+                                          )
+                                      }
                             .listRowSeparator(.hidden)
                         }
                     }
@@ -202,13 +274,15 @@ struct CartView: View {
               
                 
             }
-            
-          
-           
+ 
          }.padding(.horizontal, h * 0.02)
             .onAppear {
                 Task {
-                    await viewModel.getCartList()
+                    if SessionManager.shared.isGuest {
+                        await viewModel.getGuestCartList()
+                    } else if SessionManager.shared.isLoggedIn {
+                        await viewModel.getCartList()
+                    }
                 }
             }
             .navigationBarBackButtonHidden()
@@ -223,36 +297,105 @@ struct CartView: View {
                image: nil,
                backgroundColor: .black,
                isShowing: $isAddProductStatus
-        )
+         )
+            .alert(isPresented: $showDeleteAlert) {
+             Alert(
+                 title: Text("Delete Product"),
+                 message: Text("Are you sure you want to remove this product from your cart?"),
+                 primaryButton: .destructive(Text("Delete")) {
+                     if let id = selectedProductId {
+                         
+                         
+                         if SessionManager.shared.isGuest {
+                             Task {
+                                 let isDeleted = CoreDataManager.shared.deleteCardProduct(productId: id.description)
+                                 
+                                 if isDeleted {
+                                     print("Product deleted successfully.")
+                                     viewModel.cartResponseModel?.data?.products?.remove(at: selectedIndex ?? 0)
+                                 } else {
+                                     print("Failed to delete the product.")
+                                 }
+                             }
+                          
+                         } else if SessionManager.shared.isLoggedIn {
+                             Task {
+                                 await deleteProduct(id: id, index: selectedIndex ?? 0)
+                             }
+                         }
+                       
+                     }
+                 },
+                 secondaryButton: .cancel()
+             )
+         }
+          
+    }
+    
+    func updateGuestCard(productId:String, index:Int, newQuantity:Int) {
+        if let quantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) {
+            print("Already in cart: quantity = \(quantity)")
+            CoreDataManager.shared.updateCartItemQuantity(productId: productId.description, quantity: quantity + 1)
+        } else {
+            print("First time adding")
+            CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1)
+        }
+        viewModel.cartResponseModel?.data?.products?[index].quantity = newQuantity.description
     }
     
     func updateQuantity(quantity: String, productId: String, index:Int) async {
          isAddProductStatus = false
         errorMessage = ""
-        let cardID = viewModel.cartResponseModel?.data?.cartId ?? 0
         
-        await self.viewModel.updateQuantity(cardId: cardID.description ,quantity: quantity, productId: productId) { response, error in
+        await self.viewModel.updateQuantity(quantity: quantity, productId: productId) { response, error in
+            
+            if response?.status ?? false {
+                errorMessage = response?.message ?? ""
+                viewModel.cartResponseModel?.data?.products?[index].quantity = quantity
+            } else {
+                isAddProductStatus = true
+                errorMessage = error ?? ""
+            }
+        }
+    }
+    
+    func applyCouponCode(couponCode: String) async {
+         isAddProductStatus = false
+        errorMessage = ""
+        await self.viewModel.applyCouponCode(couponCode: couponCode) { response, error in
              isAddProductStatus = true
             if response?.status ?? false {
                 errorMessage = response?.message ?? ""
             } else {
+                isAddProductStatus = true
                 errorMessage = error ?? ""
             }
         }
     }
 
     // Delete product action
-    private func deleteProduct(at index: Int) {
-        withAnimation {
-            //products.remove(at: index) // Remove the specific product using its index
+    func deleteProduct(id productId: Int , index: Int) async {
+        isAddProductStatus = false
+        errorMessage = ""
+       
+        await self.viewModel.deleteProduct(productId: productId.description) { response, error in
+            isAddProductStatus = true
+           if response?.status ?? false {
+               errorMessage = response?.message ?? ""
+                viewModel.cartResponseModel?.data?.products?.remove(at: index)
+           } else {
+               isAddProductStatus = true
+               errorMessage = error ?? ""
+           }
         }
     }
+
 }
 
 struct CartItemView: View {
     var product: CartProductModel? // Product is now optional
     let onQuantityChange: ((_ productId: Int, _ newQuantity: Int) -> Void)?
-   // let onDelete: ((_ productId: Int, _ newQuantity: Int) -> Void)?
+    let onDelete: ((_ productId: Int) -> Void)?
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     
@@ -290,22 +433,34 @@ struct CartItemView: View {
 
                 // MARK: - Product Details Section
                 VStack(alignment: .leading, spacing: 5) {
-                    MyMontserratText(text: product.name,
-                                     fontSize: 16,
-                                     color: .primary, fontWeight: .medium)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(
-                            Group {
-                                // Now, we check product.name.isEmpty directly
-                                if product.name.isEmpty {
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(Color.gray.opacity(0.2))
-                                        .frame(height: 16)
-                                        .shimmer()
+                    HStack {
+                        MyMontserratText(text: product.name,
+                                         fontSize: 16,
+                                         color: .primary, fontWeight: .medium)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(
+                                Group {
+                                    // Now, we check product.name.isEmpty directly
+                                    if product.name.isEmpty {
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(Color.gray.opacity(0.2))
+                                            .frame(height: 16)
+                                            .shimmer()
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        Spacer()
+                        Button {
+                            onDelete?(product.id)
+                        } label: {
+                            Image("imgDelete")
+                                .resizable()
+                                .frame(width: 24, height: 24)
+                                .foregroundColor(.primary)
+                        }
+
+                    }
 
                     HStack(spacing: 6) {
                         MyMontserratText(text: product.discountedPrice,

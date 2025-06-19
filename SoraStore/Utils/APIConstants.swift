@@ -32,9 +32,14 @@ struct APIConstants {
         static let categories = "/categories"
         static let subCategory = "/subcategories/"
         static let categoryAccordingProduct = "/products?subcategoryId="
-        static let addToCart = "/cart/add/"
+        
+        //Cart
         static let getToCart = "/cart/"
+        static let addToCart = "/cart/add/"
         static let updateCard = "/cart/update/"
+        static let applyCoupon = "/cart/coupon-code/"
+        static let removeProduct = "/cart/remove-product/"
+        static let guestCart =      "/cart/guest/get-cart"
         
         //Home
         static let banner = "/home/banners"
@@ -42,12 +47,22 @@ struct APIConstants {
         static let brands = "/home/brands"
 
         
-        static let updateAddress = "/user/address/update"
-        static let deleteAddress = "/user/address/delete"
+//        static let updateAddress = "/user/address/update"
+//        static let deleteAddress = "/user/address/delete"
         
         
         //favourate
         static let favoriteProducts = "/wishlists"
+        
+        //Notification
+        static let notificationsOff = "notifications/toggle"
+        static let notificationsList = "/notifications"
+        
+        // Address List
+        static let addressList = "/address"
+        static let addAddress = "/address"
+        static let updateAddress = "/address/"
+        
     }
 
     struct Headers {
@@ -82,6 +97,13 @@ struct APIConstants {
         static let kquantity = "quantity"
         static let kotp = "otp"
         static let knewPassword = "newPassword"
+        static let kcouponCode = "couponCode"
+        static let kPaymentStatus = "paymentStatus"
+        static let kTransactionId = "transactionId"
+        static let kAmount = "amount"
+        static let kaddressId = "addressId"
+        static let kCartGuestItems = "cartItems"
+        static let kEnabled = "enabled"
     }
 }
 

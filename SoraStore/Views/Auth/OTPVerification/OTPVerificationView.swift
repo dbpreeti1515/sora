@@ -66,26 +66,7 @@ struct OTPInputView: View {
                             focusedField = index - 1 // Move focus to the previous field
                         }
                     })
-//                    // Observe changes to the current digit's text
-//                    .onChange(of: otpCode[index]) { newValue in
-//                        // Ensure only one character is kept if user pastes or types too quickly
-//                        if newValue.count > 1 {
-//                            otpCode[index] = String(newValue.last ?? Character("")) // Take only the last character
-//                        }
-//
-//                        // Auto-advance logic: If a character is entered and it's not the last field
-//                        if !newValue.isEmpty {
-//                            if index < numberOfFields - 1 {
-//                                focusedField = index + 1 // Move focus to the next field
-//                            } else {
-//                                focusedField = nil // All fields filled, dismiss keyboard
-//                            }
-//                        }
-//                        // Auto-backspace logic: If the field becomes empty (due to backspace) and it's not the first field
-//                        else if newValue.isEmpty && index > 0 {
-//                            focusedField = index - 1 // Move focus to the previous field
-//                        }
-//                    }
+
                     // Handle paste events to distribute OTP across fields
                     .onReceive(Just(otpCode[index])) { _ in
                         if otpCode[index].count > 1 {
@@ -239,6 +220,8 @@ struct OTPVerificationView: View {
                 
              
             }
+            
+        
             
             .alert(isPresented: $viewModel.showAlert) {
                 Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))

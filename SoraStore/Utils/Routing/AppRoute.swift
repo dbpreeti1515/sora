@@ -31,7 +31,8 @@ enum AppRoute:Hashable, Identifiable {
     case forgetPassword
     case otpVerification(email:String?)
     case resetPasswordView(email:String?)
-
+    case paymentSuccess(payment:PaymentResponseModel?)
+    case notificationView
 
     var id: String {
         switch self {
@@ -60,6 +61,10 @@ enum AppRoute:Hashable, Identifiable {
             return "oTPVerification"
         case .resetPasswordView:
             return "resetPasswordView"
+        case .paymentSuccess:
+            return "paymentSuccess"
+        case .notificationView:
+            return "notificationView"
         }
     }
 }
