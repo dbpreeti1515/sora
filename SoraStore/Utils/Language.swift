@@ -68,4 +68,8 @@ struct TextUtils {
         static let create = "Create an Account for a Better Experience!"
         static let signup = "Sign up now to easily track your orders, save your favorites, and get exclusive deals. Don't miss out- join us today."
     }
+    struct userProfile{
+        static let issue = "Have an issue? Contact us" 
+        static let logout = "Log out"
+    }
 }

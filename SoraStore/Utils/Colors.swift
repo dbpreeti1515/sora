@@ -38,6 +38,25 @@ struct AppColors {
                                         green: 131 / 255,
                                         blue: 83 / 255,
                                         opacity: 1)
+    static let lightblue = Color(.sRGB,
+                                 red: 0 / 255,
+                                 green: 111 / 255,
+                                 blue: 238 / 255,
+                                 opacity: 1)
+    static let extralightBlue = Color(.sRGB,
+                                   red: 0 / 255,
+                                   green: 111 / 255,
+                                   blue: 238 / 255,
+                                   opacity: 26 / 255) // Alpha = 26/255
+    
+    static let lightgreen = Color(.sRGB,
+                                   red: 7 / 255,
+                                   green: 189 / 255,
+                                   blue: 116 / 255,
+                                   opacity: 13 / 255) // Alpha = 13/255
+
+
+
 }
 
 

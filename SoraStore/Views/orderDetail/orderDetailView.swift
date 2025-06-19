@@ -19,11 +19,44 @@ struct OrderDetailView: View {
             headerView
             ScrollView {
                 VStack() {
+                    HStack{
+                        MyMontserratText(text: "Order Detail",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
+                        Spacer()
+                    }
+                    Spacer()
+                    HStack{
+                        MyMontserratText(text: "Order Status", fontSize: w * 0.035, color: .black, fontWeight: .regular)
+                        Spacer()
+                        MyMontserratText(text: "Processing", fontSize: w * 0.035, color: AppColors.primary, fontWeight: .regular)
+                            .padding(.horizontal, w * 0.04)
+                            .padding(.vertical, h * 0.008)
+                            .background( AppColors.primaryLight)
+                            .cornerRadius(w * 0.4)
+                        
+                        
+                    }
+                    Spacer()
                     OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
                     OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                     OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
                     OrderDetailRow(label: "Shipping Method", value: "Standard Delivery (5-7BusinessDays)", fontSize: w * 0.035)
+                    
+                    
+                    DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
+                    
+                    SectionHeader(title: "Items", fontSize: w * 0.04)
+                    
+                    LazyVStack(spacing: 10) {
+                        ForEach(products, id: \.name) { product in
+                            OrderDetailItemCard(product: product) {
+                                print("\(product.name) added to cart")
+                            }
+                        }
+                    }
+                    Spacer(minLength: h * 0.03)
+                    
+                    
                     SectionHeader(title: "Contact Details", fontSize: w * 0.04)
                     
                     MyMontserratText(
@@ -42,32 +75,6 @@ struct OrderDetailView: View {
                         textAlign: .leading,
                         isItalic: true
                     ).frame(maxWidth: .infinity,alignment: .leading)
-                    
-                    DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
-                    
-                    SectionHeader(title: "Items", fontSize: w * 0.04)
-                    
-                    LazyVStack(spacing: 10) {
-                        ForEach(products, id: \.name) { product in
-                            OrderDetailItemCard(product: product) {
-                                print("\(product.name) added to cart")
-                            }
-                        }
-                    }
-                    
-                    CustomButton(
-                        title: "Cancel Order",
-                        backgroundColor: AppColors.customRed,
-                        action: {
-                            showCancelOrderSheet = true
-
-                            print("Cancel Order")
-                            
-                            
-                        }
-                    )
-                    .padding(.top, h * 0.02)
-                    
                     Divider()
                         .padding(.horizontal, 40)
                         .frame(height: 1.1)
@@ -75,6 +82,42 @@ struct OrderDetailView: View {
                         .padding(10)
                     
                     Spacer()
+                    
+                    HStack {
+                        Image(ImageUtils.ProfileScreen.whatsapp) // WhatsApp icon
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w * 0.06, height: w * 0.06)
+                            .foregroundColor(Color.green) // Icon color
+                        
+                        Text("Have an issue? Contact us")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(AppColors.successColour) // Text color
+                    }
+                    .padding(.horizontal, w * 0.14)
+                    .frame(height: h * 0.08)
+                    .background(Color.green.opacity(0.1)) // Background color with opacity
+                    .cornerRadius(20)
+                    .frame(maxWidth: .infinity) // Makes the HStack take full width
+                    
+                    MyMontserratText(text: TextUtils.userProfile.logout,
+                                     fontSize: 16,
+                                     
+                                     color:  AppColors.primary, fontWeight: .semibold) .padding(.horizontal,w * 0.37   )
+                        .frame(height: h * 0.075
+                        )
+                        .background(AppColors.primaryLight)
+                        .cornerRadius(20)
+                    
+                    //                    .padding(.top, h * 0.02)
+                    
+                    Text("Cancel Order?")
+                        .font(TextStyle.Medium16.font)
+                        .padding(.horizontal, w * 0.16)  // Reduced padding
+                        .frame(height: h * 0.085)
+                        .background(AppColors.primaryLight)
+                        .cornerRadius(20)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
              
                 .padding(.top, h * 0.01)
@@ -137,11 +180,12 @@ struct OrderDetailRow: View {
                 Spacer()
                 MyMontserratText(text: value, fontSize: fontSize, color: .black, fontWeight: .medium)
             }
-            Rectangle()
-                .fill(Color.gray)
-                .frame(height: 1)
-                .padding(.horizontal, w * 0.013)
-                .padding(.vertical, h * 0.016)
+            Spacer()
+//            Rectangle()
+////                .fill(Color.gray)
+//                .frame(height: 1)
+//                .padding(.horizontal, w * 0.013)
+//                .padding(.vertical, h * 0.016)
         }
     }
 }

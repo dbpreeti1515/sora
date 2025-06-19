@@ -74,18 +74,35 @@ struct CategoryItem: View {
 struct Product: Identifiable {
     let id = UUID()
     let name: String
-    let image: String // Product image name
-    let backgroundImage: String // Background image name
+    let image: String
+    let backgroundImage: String
     let price: Double
     var quantity: Int?
+    let status: String?
+    let statusTextColour: Color?
+    var statusColour: Color?
+
+    // Initializer
+    init(name: String, image: String, backgroundImage: String, price: Double, quantity: Int? = nil, status: String? = nil, statusColour: Color? = nil,statusTextColour: Color?) {
+        self.name = name
+        self.image = image
+        self.backgroundImage = backgroundImage
+        self.price = price
+        self.quantity = quantity
+        self.status = status
+        self.statusColour = statusColour
+        self.statusTextColour = statusTextColour
+    }
 }
 
+
 let products: [Product] = [
-    Product(name: "Soft Plush Bear Toy", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50,quantity: nil),
-    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.bottle, backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50,quantity: nil),
-    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil),
-    Product(name: "Cloth", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil),
-    Product(name: "Cloth Shopping", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil)
+    Product(name: "Soft Plush Bear Toy", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
+            statusTextColour: AppColors.primary),
+    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.bottle, backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue,  statusTextColour: AppColors.lightblue), // Example color for "Shipped"
+    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen,  statusTextColour: AppColors.successColour), // Example color for "Delivered"
+    Product(name: "Cloth", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Returned", statusColour: Color.gray.opacity(0.5),  statusTextColour: Color.black), // Example color for "Returned"
+    Product(name: "Cloth Shopping", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,  statusTextColour: AppColors.primary) // Using primaryLight for Processing
 ]
 //struct NewArrivalItem: View {
 //    let product: Product
@@ -343,9 +360,9 @@ struct FavoriteItem: View {
 
 
 let cloth: [Product] = [
-    Product(name: "Brown Men Full T-shirt", image: ImageUtils.HomeViewImages.tshirt, backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 1.50,quantity: nil),
-    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg2, price: 2.50,quantity: nil),
-    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg3, price: 3.00,quantity: nil)
+    Product(name: "Brown Men Full T-shirt", image: ImageUtils.HomeViewImages.tshirt, backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary),
+    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red,  statusTextColour: AppColors.primary),
+    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary)
 ]
 struct ClothItem: View {
     let cloth: Product
@@ -440,10 +457,11 @@ struct ClothItem: View {
         }
     }
 let towel: [Product] = [
-    Product(name: "Basket of clean towels", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50,quantity: nil),
-    Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50,quantity: nil),
-    Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00,quantity: nil)
+    Product(name: "Basket of clean towels", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary),
+    Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red,  statusTextColour: AppColors.primary),
+    Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary)
 ]
+
 
 
 
@@ -540,9 +558,9 @@ struct TowelItem: View {
         }
     }
 let cup: [Product] = [
-    Product(name: "Elegant Mug A Black Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg2, price: 1.50,quantity: nil),
-    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp2, backgroundImage: ImageUtils.HomeViewImages.cupbg3, price: 2.50,quantity: nil),
-    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg, price: 3.00,quantity: nil)
+    Product(name: "Elegant Mug A Black Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg2, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary),
+    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp2, backgroundImage: ImageUtils.HomeViewImages.cupbg3, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red,  statusTextColour: AppColors.primary),
+    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green,  statusTextColour: AppColors.primary)
 ]
 struct CupItem: View {
     let cup: Product

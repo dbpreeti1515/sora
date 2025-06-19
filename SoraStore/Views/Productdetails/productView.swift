@@ -1,11 +1,24 @@
 import SwiftUI
 
+
+struct Review {
+    var name: String
+    var rating: Int
+    var reviewText: String
+}
+
 struct ProductDetailView: View {
     @State private var isFeaturesExpanded = false  // Separate state for Features
-       @State private var isProductDetailsExpanded = false  // Separate state for Product Details
-          @State private var isSheetPresented = false
+    @State private var isProductDetailsExpanded = false  // Separate state for Product Details
+    @State private var isSheetPresented = false
     @State private var sheetOffset: CGFloat = UIScreen.main.bounds.height // Initial position off-screen
-
+    @State private var isReviewsExpanded = false
+    var reviews: [Review] = [
+        Review(name: "Eleanor Pena", rating: 4, reviewText: "Soft, cute, and perfect for my daughter! She sleeps with it every night, and it still looks brand new after multiple washes."),
+        Review(name: "Esther Howard", rating: 3, reviewText: "Great quality, my niece loves it! The fabric is super soft, and the stitching is well done—definitely worth it."),
+        Review(name: "Arlene McCoy", rating: 4, reviewText: "So comfy, I got one for myself too! It adds a nice touch to my sofa and is perfect for lounging.")
+    ]
+    
     let features: [String] = [
         "Ultra-soft plush fabric with premium cotton filling",
         "Adorable unicorn design with embroidered details",
@@ -21,28 +34,28 @@ struct ProductDetailView: View {
     let images = [ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy]
     let categoryBackgroundImage = ImageUtils.HomeViewImages.newarrival1 // The yellow abstract shape
     
-//    var notificationAction: () -> Void
-//    var searchAction: () -> Void
+    //    var notificationAction: () -> Void
+    //    var searchAction: () -> Void
     let productName = "Soft Plush Bear Toy"
-        let productDescription = "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space..."
-        let productPrice = "KD 5.500"
-        let productImage = "product_image.jpg" // Your image path
+    let productDescription = "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space..."
+    let productPrice = "KD 5.500"
+    let productImage = "product_image.jpg" // Your image path
     @Environment(\.presentationMode) var presentationMode // To control the navigation stack and back action
-
+    
     func shareProduct() {
-            let productInfo = "\(productName)\n\(productDescription)\nPrice: \(productPrice)"
-            let activityViewController = UIActivityViewController(activityItems: [productInfo], applicationActivities: nil)
-
-            // Make sure you present this on the main UI thread
-            if let rootController = UIApplication.shared.windows.first?.rootViewController {
-                rootController.present(activityViewController, animated: true, completion: nil)
-            }
+        let productInfo = "\(productName)\n\(productDescription)\nPrice: \(productPrice)"
+        let activityViewController = UIActivityViewController(activityItems: [productInfo], applicationActivities: nil)
+        
+        // Make sure you present this on the main UI thread
+        if let rootController = UIApplication.shared.windows.first?.rootViewController {
+            rootController.present(activityViewController, animated: true, completion: nil)
         }
+    }
     
     
     
     @State private var currentPage = 0 // To track the current page
-
+    
     var body: some View {
         
         GeometryReader { geometry in
@@ -53,7 +66,7 @@ struct ProductDetailView: View {
                     HStack(spacing:15) {
                         
                         BackButton()
-
+                        
                         
                         Spacer()
                         Button(action: {}) {
@@ -74,7 +87,7 @@ struct ProductDetailView: View {
                                 .background(AppColors.primaryLight)
                                 .clipShape(Circle())
                         }
-                       
+                        
                         
                     } .navigationBarHidden(true)
                     
@@ -119,7 +132,7 @@ struct ProductDetailView: View {
                         }
                         .padding(.bottom, 10)
                     }
-            
+                    
                     HStack{
                         VStack(spacing: 10) {
                             // Product Name
@@ -132,45 +145,45 @@ struct ProductDetailView: View {
                                 
                                 
                                 MyMontserratText(text: "4 Star",fontSize: w*0.04,color: AppColors.brightYellow,fontWeight: .bold)
-                         
+                                
                                 ForEach(0..<5, id: \.self) { index in
                                     Image(systemName: index < 4 ? "star.fill" : "star")
                                         .foregroundColor(AppColors.brightYellow) // Yellow for filled stars, gray for empty
                                         .font(.system(size: w*0.035))
                                 }
                                 // Rating Text
-                               
+                                
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-
+                            
                             // Price Section
                             HStack(spacing: 6) {
                                 MyMontserratText(text: "Price",fontWeight: .bold)
                                 MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: AppColors.text, fontWeight: .bold) .strikethrough()
-                 
                                 
-                           
+                                
+                                
                                 
                                 MyMontserratText(text: "KD 5.500",fontWeight: .bold)
-
+                                
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
-//                        Button(action: {
-//                            // Action for sharing
-//                            print("Share Product")
-//                            shareProduct()
-//                        }) {
-//                            Image(systemName: "arrowshape.turn.up.right.circle") // Share icon
-//                                .resizable()
-//                                .scaledToFit()
-//                                .frame(width: geometry.size.width * 0.09, height: geometry.size.height * 0.04)
-//                                .padding(10)
-//                                .foregroundColor(Color.black)
-//                                .background(AppColors.primaryLight)
-//                                .clipShape(Circle())
-//                        }
+                        //                        Button(action: {
+                        //                            // Action for sharing
+                        //                            print("Share Product")
+                        //                            shareProduct()
+                        //                        }) {
+                        //                            Image(systemName: "arrowshape.turn.up.right.circle") // Share icon
+                        //                                .resizable()
+                        //                                .scaledToFit()
+                        //                                .frame(width: geometry.size.width * 0.09, height: geometry.size.height * 0.04)
+                        //                                .padding(10)
+                        //                                .foregroundColor(Color.black)
+                        //                                .background(AppColors.primaryLight)
+                        //                                .clipShape(Circle())
+                        //                        }
                     }
                     //                    .padding(.horizontal)
                     
@@ -184,16 +197,16 @@ struct ProductDetailView: View {
                     Divider()
                         .padding(.horizontal, 40)
                         .frame( height: 1.5)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
+                        .background(Color.black) // Use background instead of foregroundColor
                         .padding(10)
                     
                     
                     
                     MyMontserratText(text: TextUtils.ProductViewText.availableColors,fontWeight: .bold)
-//                    Text(TextUtils.ProductViewText.availableColors)
-//                        .font(TextStyle.Bold16.font)
-//                        .foregroundColor(TextStyle.Bold16.color)
-//                        .frame(maxWidth: .infinity, alignment: .leading)
+                    //                    Text(TextUtils.ProductViewText.availableColors)
+                    //                        .font(TextStyle.Bold16.font)
+                    //                        .foregroundColor(TextStyle.Bold16.color)
+                    //                        .frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: 12) {
                         ForEach(["teddy1", "teddy2", "teddy3"], id: \.self) { image in
                             Image(image)
@@ -212,7 +225,7 @@ struct ProductDetailView: View {
                     Divider()
                         .padding(.horizontal, 40)
                         .frame( height: 1.1)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
+                        .background(Color.black) // Use background instead of foregroundColor
                         .padding(10)
                     
                     
@@ -231,7 +244,7 @@ struct ProductDetailView: View {
                     Divider()
                         .padding(.horizontal, 40)
                         .frame( height: 1.1)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
+                        .background(Color.black) // Use background instead of foregroundColor
                         .padding(10)
                     
                     Text(TextUtils.ProductViewText.availableSize)
@@ -239,7 +252,7 @@ struct ProductDetailView: View {
                         .foregroundColor(TextStyle.Bold16.color)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     //                        .padding(.horizontal)
-                    					
+                    
                     HStack(spacing: 12) {
                         ForEach(["12 inches", "18 inches", "24 inches"], id: \.self) { size in
                             Text(size)
@@ -264,6 +277,7 @@ struct ProductDetailView: View {
                             
                             Spacer()
                             
+                            
                             Image(systemName: isFeaturesExpanded ? "chevron.up" : "chevron.down")
                                 .foregroundColor(.gray)
                                 .rotationEffect(.degrees(isFeaturesExpanded ? 180 : 270))
@@ -280,7 +294,9 @@ struct ProductDetailView: View {
                         if isFeaturesExpanded {
                             VStack(alignment: .leading, spacing: 10) {
                                 Divider() // Divider below the heading
-                                    .padding(.horizontal)
+                                    .padding(.horizontal,20)
+                                    .background(Color.black)
+                                
                                 ForEach(features, id: \.self) { feature in
                                     HStack {
                                         Image(ImageUtils.ProductViewImage.check)
@@ -328,6 +344,8 @@ struct ProductDetailView: View {
                             VStack(alignment: .leading, spacing: 10) {
                                 Divider() // Divider below the heading
                                     .padding(.horizontal)
+                                    .background(Color.black)
+                                
                                 ForEach(productDetails.keys.sorted(), id: \.self) { key in
                                     VStack {
                                         HStack {
@@ -344,12 +362,12 @@ struct ProductDetailView: View {
                                         .padding(.horizontal)
                                         .padding(.bottom, 10)
                                         if key != productDetails.keys.sorted().last {
-                                                           Divider() // Divider below each key-description pair
-                                                               .background(Color.gray.opacity(0.3))
-                                                               .padding(.horizontal) // Divider color
-                                                       }
+                                            Divider() // Divider below each key-description pair
+                                                .background(Color.black)
+                                                .padding(.horizontal) // Divider color
+                                        }
                                     }
-                                   
+                                    
                                 }
                             }
                             
@@ -362,6 +380,91 @@ struct ProductDetailView: View {
                     .border(Color.black.opacity(0.1))
                     .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
                     
+                    //Rating Review
+                    
+                    
+                    VStack {
+                        HStack {
+                            Text("Rating and Review")
+                                .font(TextStyle.Bold16.font)
+                                .foregroundColor(TextStyle.Bold16.color)
+                            
+                            Spacer()
+                            
+                            Image(systemName: isReviewsExpanded ? "chevron.up" : "chevron.down")
+                                .foregroundColor(.gray)
+                                .rotationEffect(.degrees(isReviewsExpanded ? 180 : 270))
+                                .onTapGesture {
+                                    withAnimation {
+                                        isReviewsExpanded.toggle()
+                                    }
+                                }
+                        }
+                        .padding(.horizontal)
+                        .padding(.vertical, 10)
+                        
+                        
+                        
+                        if (isReviewsExpanded) {
+                            VStack(alignment: .leading, spacing: 20) {
+                                Divider()
+                                    .padding(.horizontal)
+                                    .background(Color.black)
+                                
+                                ForEach(reviews, id: \.name) { review in
+                                    VStack(alignment: .leading, spacing: 10) {
+                                        Text(review.reviewText) // Review text
+                                            .font(.body)
+                                            .foregroundColor(.black)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .padding(.horizontal, 25)
+                                        
+                                        // Star Rating System with Count
+                                        HStack {
+                                            MyMontserratText(text: "\(review.rating) Star")
+                                                                                            .font(.headline)
+                                                                                            .foregroundColor(.yellow)
+//                                            MyMontserratText(text: "\(review.rating) Star"
+//                                                             ,
+//                                            )
+//                                                                                            .font(.headline)
+//                                                                                            .is
+//                                                                                            .foregroundColor(.yellow)
+                                            
+                                            ForEach(0..<5, id: \.self) { index in
+                                                Image(systemName: index < review.rating ? "star.fill" : "star")
+                                                    .foregroundColor(.yellow)
+                                                    .font(.body)
+                                            }
+                                            // Rating count
+                                            
+                                        }
+                                        .padding(.horizontal, 25)
+                                        
+                                        Text(review.name) // Reviewer name
+                                            .font(.subheadline)
+                                            .foregroundColor(.gray)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .padding(.horizontal, 25)
+                                        
+                                        Divider()
+                                            .background(Color.black)
+                                            .padding(.horizontal)
+                                    }
+                                }
+                            }
+                        }
+                        
+                        
+                    }
+                    
+                    
+                    .foregroundColor(.black)
+                    .padding(.vertical, 10)
+                    .background(Color.white)
+                    .cornerRadius(12)
+                    .border(Color.black.opacity(0.1))
+                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
                     
                     HStack {
                         Text(TextUtils.HomeViewText.discountProduct)
@@ -376,64 +479,56 @@ struct ProductDetailView: View {
                             .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
                             .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
                     }
-//                    .padding(.horizontal, 15)
-//                    Spacer(minLength: 20)
+                    //                    .padding(.horizontal, 15)
+                    //                    Spacer(minLength: 20)
                     
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 15) {
-                            ForEach(cloth) { clothItem in // Corrected this part
-                                ClothItem(cloth: clothItem) { // Corrected this part
-                                    // Handle "Add to Cart" action here
-                                    print("\(clothItem.name) added to cart")
-                                }
-                            }
-                        }
-//                        .padding(.horizontal, 15)
-                    }
-                    HStack {
-                                           Text("Need Help?")
-                            .font(TextStyle.Medium20.font)
-
-                                           Text("Contact Us!")
-                            .font(TextStyle.Small15.font)
-
-                                           Spacer()
-
-                                           Image(systemName: "chevron.right")
-                                               .foregroundColor(.gray)
-                                       }
-                                       .padding(15)
-                                       .background(Color.white)
-                                       .cornerRadius(12)
-                                       .border(Color.black.opacity(0.1))
-                                       .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
-                                       .onTapGesture {
-                                           isSheetPresented.toggle()
-                                          
-                                       }
-                                     
-
-                                       // Bottom Sheet with half-height
-                                       .sheet(isPresented: $isSheetPresented) {
-                                                       BottomSheetView()
-                                               .presentationDetents([.medium, .large])
-                                           // Show the custom BottomSheetView when the button is tapped
-                                                   }
-                   
-                                      Divider()
-                                          .padding(.horizontal, 40)
-                                          .frame(height: 1.1)
-                                          .background(Color.gray.opacity(0.3))
-                                          .padding(10)
-                                  }
-                                  .padding(.top)
-                              
+                    DiscountProductSection(products: cloth)
+                    
+                    //Need Help
+//                    HStack {
+//                        Text("Need Help?")
+//                            .font(TextStyle.Medium20.font)
+//                        
+//                        Text("Contact Us!")
+//                            .font(TextStyle.Small15.font)
+//                        
+//                        Spacer()
+//                        
+//                        Image(systemName: "chevron.right")
+//                            .foregroundColor(.gray)
+//                    }
+//                    .padding(15)
+//                    .background(Color.white)
+//                    .cornerRadius(12)
+//                    .border(Color.black.opacity(0.1))
+//                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
+//                    .onTapGesture {
+//                        isSheetPresented.toggle()
+//                        
+//                    }
+//                    
+//                    
+//                    // Bottom Sheet with half-height
+//                    .sheet(isPresented: $isSheetPresented) {
+//                        BottomSheetView()
+//                            .presentationDetents([.medium, .large])
+//                        // Show the custom BottomSheetView when the button is tapped
+//                    }
+                    
+                    Divider()
+                        .padding(.horizontal, 40)
+                        .frame(height: 1.1)
+                        .background(Color.gray.opacity(0.3))
+                        .padding(10)
+                }
+                .padding(.top)
+                
                 
             }
         }
-            .padding(.horizontal)
-            
-           
+        .padding(.horizontal)
+        
+        
     }
     
 }
@@ -441,8 +536,8 @@ struct ProductDetailView: View {
 
 #Preview {
     ProductDetailView(
-//        notificationAction: { print("Notification icon clicked") },
-//        searchAction: { print("Search icon clicked") }
+        //        notificationAction: { print("Notification icon clicked") },
+        //        searchAction: { print("Search icon clicked") }
     )
 }
 struct ExpandableTextView: View {
@@ -540,10 +635,42 @@ struct BottomSheetView: View {
                 Spacer()
             }
             .padding()
-//            .frame(height: geometry.size.height * 0.4) // Set the sheet height to 40% of the screen height
+            //            .frame(height: geometry.size.height * 0.4) // Set the sheet height to 40% of the screen height
             .background(Color.white)
-           
+            
         }
     }
 }
 
+struct DiscountProductSection: View {
+    
+    var products: [Product]
+    @EnvironmentObject var router: AppRouter
+    var body: some View {
+        VStack {
+            
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 15) {
+                    ForEach(products) { product in
+                        
+                        
+                        
+                        Button{
+                            
+                            router.navigate(to: .productDetailView)
+                        }label:{
+                            ProductCard(
+                                product: product,
+                                onHeartTap: { print("Added to favorites") },
+                                onCartTap: { print("Added to cart") }
+                            )
+                        }
+                        
+                    }
+                }
+                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
+            }
+        }
+    }
+}

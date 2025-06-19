@@ -131,6 +131,8 @@ struct ImageUtils {
         static let AboutUs = "AboutUs"
         static let imgbgCreateAccount = "imgbgCreateAccount"
         static let imgChangeAccount = "imgChangeAccount"
+        static let userAvtar = "Avatar"
+        static let whatsapp = "whatsapp"
     }
 
     

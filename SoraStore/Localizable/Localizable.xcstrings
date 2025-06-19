@@ -28,6 +28,9 @@
     "• %@" : {
 
     },
+    "+965 9876 5432" : {
+
+    },
     "🇩🇪 Germany" : {
 
     },
@@ -101,9 +104,6 @@
         }
       }
     },
-    "Amount Paid : KD 5.500" : {
-
-    },
     "Back" : {
 
     },
@@ -165,6 +165,7 @@
 
     },
     "Contact Us!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -188,6 +189,9 @@
 
     },
     "Don't have account?" : {
+
+    },
+    "Fahad Alajmi" : {
 
     },
     "FAQ’s" : {
@@ -232,6 +236,9 @@
     "Features" : {
 
     },
+    "Have an issue? Contact us" : {
+
+    },
     "home" : {
       "comment" : "Home screen title",
       "extractionState" : "manual",
@@ -256,12 +263,6 @@
     "Item at %@" : {
 
     },
-    "KD %.2f" : {
-
-    },
-    "KD %.3f" : {
-
-    },
     "Key" : {
       "extractionState" : "manual"
     },
@@ -281,9 +282,6 @@
           }
         }
       }
-    },
-    "Leslie Alexander" : {
-
     },
     "Login with the following methods" : {
 
@@ -324,9 +322,6 @@
           }
         }
       }
-    },
-    "Need Help?" : {
-
     },
     "Notifications" : {
       "localizations" : {
@@ -401,7 +396,7 @@
         }
       }
     },
-    "Qty - 02" : {
+    "Rating and Review" : {
 
     },
     "Read More" : {
