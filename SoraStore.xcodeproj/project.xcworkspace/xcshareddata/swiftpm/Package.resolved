@@ -1,5 +1,5 @@
 {
-  "originHash" : "e8f130fe30ac6cdc940ef06ee1e8535e9f46ffee6aeead1722b9525562f6ce08",
+  "originHash" : "826472a998d5e661c65dbeff57a58e17a87bb96f1126285c4a78797217159a70",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "513364f870f6bfc468f9d2ff0a95caccc10044c5",
         "version" : "5.10.2"
+      }
+    },
+    {
+      "identity" : "sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK",
+      "state" : {
+        "revision" : "a12c98c69fe2050275c6768b80370a6c51ea596d",
+        "version" : "2.0.161"
       }
     }
   ],

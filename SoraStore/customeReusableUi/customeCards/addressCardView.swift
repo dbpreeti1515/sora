@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct AddressCardView: View {
-   let address: MyAddressesView.Address
+    var address: AddressModel?
    private let h = UIScreen.main.bounds.height
    private let w = UIScreen.main.bounds.width
     var editAction: () -> Void
@@ -17,7 +17,7 @@ struct AddressCardView: View {
            HStack () {
               
                MyMontserratText(
-                   text: address.name,
+                text: address?.address1 ?? "",
                    fontSize: w * 0.042,
                    fontWeight: .bold
                )
@@ -78,4 +78,33 @@ struct AddressCardView: View {
                .stroke(Color(.systemGray5), lineWidth: 1)
        )
    }
+}
+
+
+struct AddressShimmerView: View {
+    private let h = UIScreen.main.bounds.height
+    private let w = UIScreen.main.bounds.width
+    
+    var body: some View {
+        VStack {
+            // Shimmer Effect for Name
+            HStack {
+                ShimmerView().frame(width:  w * 0.5, height: 20)
+                Spacer()
+                ShimmerView().frame(width:  30, height: 30)
+                    .clipShape(Circle())
+            }
+            
+            // Shimmer Effect for Address and Phone Number
+            VStack(spacing: 8) {
+                ShimmerView().frame(width: w * 0.7, height: 15)
+                ShimmerView().frame(width: w * 0.7, height: 15)
+                ShimmerView().frame(width: w * 0.5, height: 15)
+            }
+            
+            ShimmerView().frame(width: w * 0.5, height: 15)
+                .padding(.top, 8)
+        }
+        .padding()
+    }
 }

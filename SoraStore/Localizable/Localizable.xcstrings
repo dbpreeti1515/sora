@@ -135,6 +135,9 @@
         }
       }
     },
+    "Are you sure you want to remove this product from your cart?" : {
+
+    },
     "Bottom Safe Area" : {
 
     },
@@ -338,6 +341,9 @@
     "Delete" : {
 
     },
+    "Delete Product" : {
+
+    },
     "Discount Products" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -387,6 +393,9 @@
 
     },
     "Error" : {
+
+    },
+    "Faild Payment" : {
 
     },
     "FAQ’s" : {
@@ -741,6 +750,9 @@
     "No %@ banners available." : {
 
     },
+    "No Address Added" : {
+
+    },
     "No Favorites Yet" : {
 
     },
@@ -836,6 +848,9 @@
 
     },
     "Photo Library" : {
+
+    },
+    "Please add your address to proceed." : {
 
     },
     "Please enter and confirm your new password for your account." : {

@@ -48,7 +48,7 @@ struct CategoryDetailView: View {
                                                    switch phase {
                                                    case .empty:
                                                        // Placeholder while loading
-                                                       ShimmerView(height: iconSize, width: iconSize)
+                                                       ShimmerView().frame(width: iconSize, height: iconSize)
                                                       
                                                    case .success(let image):
                                                        // Image loaded successfully
@@ -105,7 +105,8 @@ struct CategoryDetailView: View {
                                            switch phase {
                                            case .empty:
                                                // Placeholder while loading
-                                               ShimmerView(height: geo.size.width * 0.18, width: geo.size.width * 0.18)
+                                            
+                                               ShimmerView().frame(width:  geo.size.width * 0.18, height:  geo.size.width * 0.18)
                                            case .success(let image):
                                                // Image loaded successfully
                                                image
@@ -139,7 +140,8 @@ struct CategoryDetailView: View {
                         if viewModel.isLoading {
                            HStack(spacing: 16) {
                                ForEach(0..<6, id: \.self) { _ in
-                                   ShimmerView(cornerRadius: 15, height: geo.size.height * 0.08 , width: geo.size.width * 0.16 )
+                                   //ShimmerView(cornerRadius: 15, height: geo.size.height * 0.08 , width: geo.size.width * 0.16 )
+                                   ShimmerView().frame(width:  geo.size.width *  0.08, height:  geo.size.width * 0.08)
                                       
                                }
                            }
@@ -189,9 +191,8 @@ struct CategoryDetailView: View {
                 VStack  {
                     if viewModel.isLoadingProduct {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                            ForEach(0..<4, id: \.self) { _ in
-                                ShimmerView(cornerRadius: 15, height: geo.size.height / 3.1  , width: geo.size.width / 2.2)
-                                   
+                            ForEach(0..<6, id: \.self) { _ in
+                                ProductCardShimmer()
                             }
                         }.padding(.horizontal, 12)
                     } else if !viewModel.errorMessage.isEmpty {

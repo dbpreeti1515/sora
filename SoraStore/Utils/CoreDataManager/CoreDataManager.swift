@@ -13,7 +13,7 @@ class CoreDataManager {
     let container: NSPersistentContainer
 
     private init() {
-        container = NSPersistentContainer(name: "SoraStore") // ⚠️ Replace with your .xcdatamodeld filename
+        container = NSPersistentContainer(name: "Model") // ⚠️ Replace with your .xcdatamodeld filename
         container.loadPersistentStores { desc, error in
             if let error = error {
                 fatalError("Failed to load store: \(error)")
@@ -47,6 +47,8 @@ extension CoreDataManager {
         item.quantity = Int32(quantity)
         saveContext()
     }
+    
+
 
     // Update quantity for existing item
     func updateCartItemQuantity(productId: String, quantity: Int) {
@@ -97,6 +99,28 @@ extension CoreDataManager {
         } catch {
             debugPrint("❌ Fetch failed: \(error)")
             return nil
+        }
+    }
+    
+    func deleteCardProduct(productId: String) -> Bool {
+        let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
+        request.predicate = NSPredicate(format: "productId == %@", productId)
+        
+        do {
+            let results = try context.fetch(request)
+            
+            if let itemToDelete = results.first {
+                context.delete(itemToDelete) // Delete the fetched item
+                saveContext() // Save the context to persist the deletion
+                debugPrint("✅ Product deleted: \(productId)")
+                return true
+            } else {
+                debugPrint("⚠️ Product not found: \(productId)")
+                return false
+            }
+        } catch {
+            debugPrint("❌ Delete failed: \(error)")
+            return false
         }
     }
 

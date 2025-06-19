@@ -17,7 +17,7 @@ struct CartResponseModel: Decodable {
 
 // MARK: - Cart Data Container
 struct CartDataModel: Decodable {
-    let cartId: Int // Mapped from "cartId"
+    let cartId: String // Mapped from "cartId"
     var products: [CartProductModel]? // Array of products in the cart
     var calculations: CartCalculationsModel? // Summary of calculations
 
@@ -40,6 +40,8 @@ struct CartProductModel: Identifiable, Decodable {
     let images: String // Assuming 'images' is a single URL string
     var quantity: String
     var backgroundImage: String
+    let discountPercentage:String?
+    
 
     enum CodingKeys: String, CodingKey {
         case id = "productId" // Map "productId" from JSON to "id" for Identifiable
@@ -49,6 +51,7 @@ struct CartProductModel: Identifiable, Decodable {
         case images
         case quantity
         case backgroundImage = "background_image"
+        case discountPercentage = "discount_percentage"
     }
 }
 
@@ -61,6 +64,8 @@ struct CartCalculationsModel: Decodable {
     let totalAmount: String // Mapped from "totalAmount"
     let couponCode: String? // Optional as it might not always be present
     let discountMessage: String? // Optional as it might not always be present
+    let averageDiscountPercent :String?
+    let averageProductDiscount:String?
 
     enum CodingKeys: String, CodingKey {
         case subTotal
@@ -70,5 +75,7 @@ struct CartCalculationsModel: Decodable {
         case totalAmount
         case couponCode
         case discountMessage
+        case averageDiscountPercent
+        case averageProductDiscount
     }
 }

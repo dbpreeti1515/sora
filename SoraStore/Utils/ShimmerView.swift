@@ -9,8 +9,8 @@ import SwiftUI
 
 struct ShimmerView: View {
     var cornerRadius: CGFloat = 12
-    var height: CGFloat = 100
-    var width: CGFloat? = nil
+//    var height: CGFloat = 100
+//    var width: CGFloat? = nil
 
     @State private var isAnimating = false
 
@@ -34,7 +34,7 @@ struct ShimmerView: View {
                 .rotationEffect(.degrees(20))
                 .offset(x: isAnimating ? 300 : -300)
         }
-        .frame(width: width, height: height)
+       // .frame(width: width, height: height)
         .clipped()
         .onAppear {
             withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {

@@ -26,7 +26,7 @@ struct userProfile: View {
                         
                         Button {
                             if SessionManager.shared.isLoggedIn {
-                                router.navigate(to: .signup)
+                                router.navigate(to: .notificationView)
                             } else if SessionManager.shared.isGuest {
                                 router.navigate(to: .login)
                             }

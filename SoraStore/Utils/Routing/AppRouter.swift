@@ -130,6 +130,10 @@ class AppRouter: ObservableObject {
         case .resetPasswordView(email: let email):
             ResetPasswordView(email: email)
                 .environmentObject(self)
+        case .paymentSuccess(payment: let payment):
+            PaymentSuccessView(payment: payment).environmentObject(self)
+        case .notificationView:
+            notificationView().environmentObject(self)
         }
     }
 }

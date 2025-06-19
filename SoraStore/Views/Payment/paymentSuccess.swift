@@ -1,15 +1,24 @@
 import SwiftUI
 
+struct PaymentResponseModel: Hashable {
+    let orderId:String?
+    let transaction:String?
+    let amount:String?
+    let totalProduct:String?
+    let paymentStatus:String?
+}
+
 struct PaymentSuccessView: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
+    var payment:PaymentResponseModel?
+    @EnvironmentObject var router:AppRouter
+    
 
     @State private var navigateToChangeAccount = false
     var body: some View {
         NavigationView{
             ScrollView {
-                
-
                 VStack {
                     ZStack {
                         // Background image
@@ -49,7 +58,7 @@ struct PaymentSuccessView: View {
                                 .padding(.top, h / 100)
                             
                             // "Your order has been confirmed" text
-                            Text("Your order has been confirmed, and we're preparing it for shipment.")
+                            Text( (payment?.paymentStatus ?? "") == "success" ? "Your order has been confirmed, and we're preparing it for shipment." : "Faild Payment")
                                 .font(.system(size: 16))
                                 .fontWeight(.medium)
                                 .multilineTextAlignment(.center) // Center the text
@@ -58,19 +67,16 @@ struct PaymentSuccessView: View {
                             
                             // Order details
                             VStack(spacing: 15) {
-                                PriceDetailRow(label: "Order No.", value: "OR12345NRM", isBold: true)
+                                PriceDetailRow(label: "Order No.", value: payment?.orderId ?? "", isBold: true)
                                 
                                 
-                                PriceDetailRow(label: "Transaction Id.", value: "TR12345LMR", isBold: true)
+                                PriceDetailRow(label: "Transaction Id.", value: payment?.transaction ?? "", isBold: true)
                                 
                                 // Delivery Charges
-                                PriceDetailRow(label: "Amount", value: "KD 0.500", isBold: true)
+                                PriceDetailRow(label: "Amount", value: payment?.amount ?? "", isBold: true)
                                 
                                 // Other Charges
-                                PriceDetailRow(label: "Product", value: "Bear Toy and 4 more product", isBold: true)
-                                
-                                
-                                
+                                PriceDetailRow(label: "Product", value: "Bear Toy and \(payment?.totalProduct ?? "") more product", isBold: true)
                             }
                             .padding()
                             
@@ -79,7 +85,7 @@ struct PaymentSuccessView: View {
                             ReusableButton(label: "Continue", action: {
 
                                 navigateToChangeAccount = true
-
+                                router.setRoot(.mainApp)
                                 // Your continue action logic here
                                 print("Continue Button Pressed")
                             })

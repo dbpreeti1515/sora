@@ -10,6 +10,7 @@ import SwiftData
 @main
 struct SoraStoreApp: App {  
     @StateObject var localizationManager = LocalizationManager.shared
+  
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([Item.self])
@@ -49,6 +50,7 @@ struct SoraStoreApp: App {
                 .environment(\.managedObjectContext, CoreDataManager.shared.context)
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
+         
         }
         .modelContainer(sharedModelContainer)
     }

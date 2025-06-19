@@ -31,9 +31,11 @@ struct Favorite: View {
                     if viewModel.isLoading {
                         // Show loading indicator (e.g., Shimmer or ProgressView)
                         VStack(spacing: 10) {
-                            ForEach(0..<6, id: \.self) { _ in // Display a few shimmer cards
-                                // You would replace this with your actual product card shimmer
-                                ShimmerView(cornerRadius: 15, height: h / 3.1  , width: w / 2.2)
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                                ForEach(0..<8, id: \.self) { _ in
+                                    ProductCardShimmer()
+                                       
+                                }
                             }
                         }
                         .padding(.horizontal, w * 0.04)
@@ -41,7 +43,7 @@ struct Favorite: View {
                         // Show error message
 //                        ErrorMessageView(message: viewModel.errorMessage)
 //                            .padding()
-                    } else if let products = viewModel.favoriteProducts, !products.isEmpty{
+                    } else if let products = viewModel.favoriteProducts, !products.isEmpty {
                         // Display favorite products in a grid
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                             ForEach(products) { product in // Use product.id for identifiable ForEach
