@@ -12,7 +12,7 @@ struct LoaderView: View {
 
     var body: some View {
         ZStack {
-            Color(.black).opacity(0.2)
+            Color(.clear).opacity(0.2)
                 .edgesIgnoringSafeArea(.all)
 
             VStack(spacing: 20) {

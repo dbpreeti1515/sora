@@ -222,7 +222,7 @@ struct ProductSection: View {
                         
                         Button{
                             
-                            router.navigate(to: .productDetailView)
+                            router.navigate(to: .productDetailView(productId: product.id))
                         }label:{
                             ProductCard1(
                                 product: product,

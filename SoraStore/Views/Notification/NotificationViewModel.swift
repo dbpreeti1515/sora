@@ -1,81 +1,74 @@
-//
-//  NotificationViewModel.swift
-//  SoraStore
-//
-//  Created by Developer Bazaar Technologies on 19/06/25.
-//
-
-
 import Foundation
 
-@MainActor // Ensures all UI updates happen on the main thread
+@MainActor
 class NotificationViewModel: ObservableObject {
-
-    // MARK: - Published Properties (State for the View)
-    @Published var errorMessage: String = "" // To display any error messages
-    @Published var isLoading: Bool = false    // To indicate if data is currently being fetched
-    @Published var notificationResponse: NotificationResponseModel?
     
-    func notificationOnAndOff(status:Bool,completion: @escaping (Bool) -> Void) async {
+    // MARK: - Published Properties
+    @Published var notificationResponse: NotificationResponseModel?
+    @Published var errorMessage: String = ""
+    @Published var isLoading: Bool = false
+
+    // MARK: - Toggle Notification ON/OFF
+    func notificationOnAndOff(status: Bool, completion: @escaping (Bool) -> Void) async {
         errorMessage = ""
         isLoading = true
-        var params = [String:Any]()
-        params[APIConstants.bodyParams.kEnabled] = status
- 
+        
+        let params: [String: Any] = [
+            APIConstants.bodyParams.kEnabled: status
+        ]
+
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.notificationsOff,
-                method: .post, // Or .post, depending on your API
+                method: .post,
                 params,
                 responseType: AddToCartResponse.self
             )
-            debugPrint("get Notification fetch success: \(response.message)")
-            isLoading = false
-            // 6. Process the API response.
-            if response.status {
-              
-                completion(true) // Signal success
-            } else {
-                self.errorMessage = response.message // Set error message from API
-                completion(false) // Signal failure
-            }
 
+            debugPrint("✅ Notification toggle success:", response.message)
+            
+            if response.status {
+                completion(true)
+            } else {
+                errorMessage = response.message
+                completion(false)
+            }
         } catch {
-            isLoading = false
-            // 7. Handle any network or decoding errors.
-            self.errorMessage = error.localizedDescription
-            debugPrint("Notification fetch error: \(error.localizedDescription)")
-            completion(false) // Signal failure
+            errorMessage = error.localizedDescription
+            debugPrint("❌ Notification toggle error:", error.localizedDescription)
+            completion(false)
         }
+
+        isLoading = false
     }
-    
+
+    // MARK: - Fetch Notification List
     func fetchNotification(completion: @escaping (Bool) -> Void) async {
         errorMessage = ""
         isLoading = true
- 
+
         do {
             let response: NotificationResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.notificationsList,
-                method: .get, // Or .post, depending on your API
+                method: .get,
                 responseType: NotificationResponseModel.self
             )
-            debugPrint("get Notification fetch success: \(response.message ?? "")")
-            isLoading = false
-            // 6. Process the API response.
+
+            debugPrint("✅ Notification fetch success:", response.message ?? "")
+
             if response.status ?? false {
                 notificationResponse = response
-                completion(true) // Signal success
+                completion(true)
             } else {
-                self.errorMessage = response.message ?? "" // Set error message from API
-                completion(false) // Signal failure
+                errorMessage = response.message ?? "Failed to load notifications."
+                completion(false)
             }
-
         } catch {
-            isLoading = false
-            // 7. Handle any network or decoding errors.
-            self.errorMessage = error.localizedDescription
-            debugPrint("Notification fetch error: \(error.localizedDescription)")
-            completion(false) // Signal failure
+            errorMessage = error.localizedDescription
+            debugPrint("❌ Notification fetch error:", error.localizedDescription)
+            completion(false)
         }
+
+        isLoading = false
     }
 }

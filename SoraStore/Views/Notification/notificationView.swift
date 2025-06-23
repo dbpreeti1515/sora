@@ -49,16 +49,20 @@ struct NotificationCard: View {
     var body: some View {
        
         HStack(alignment: .top, spacing: 12) {
-//            ZStack {
-//                RoundedRectangle(cornerRadius: 12)
-//                    .fill(item.iconBackgroundColor)
-//                    .frame(width: w/8, height: h/18)
-//                Image(item.icon)
-//                    .resizable()
-//                    .scaledToFit()
-////                    .background(AppColors.categoryGold)
-//                    .frame(width: w/8,height: h/25)
-//            }
+    //            ZStack {
+    //                RoundedRectangle(cornerRadius: 12)
+    //                    .fill(item.iconBackgroundColor)
+    //                    .frame(width: w/8, height: h/18)
+    //                Image(item.icon)
+    //                    .resizable()
+    //                    .scaledToFit()
+    ////                    .background(AppColors.categoryGold)
+    //                    .frame(width: w/8,height: h/25)
+    //            }
+            ImageView(urlString: item?.image ?? "")
+                                .scaledToFit()
+                                .background(AppColors.categoryGold)
+                                .frame(width: w/8,height: h/25)
             
             VStack(alignment: .leading, spacing: 6) {
                 Text(item?.title ?? "")
@@ -69,16 +73,23 @@ struct NotificationCard: View {
                     .font(.subheadline)
                     .foregroundColor(.black.opacity(0.75))
                 
-                Text(item?.created_at ?? "")
+                Text(item?.timeAgo ?? "")
                     .font(.caption)
                     .foregroundColor(.gray)
             }
             Spacer()
         }
-        .padding([.vertical , .horizontal])
-        .background(Color.white)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+            .padding(.vertical, h * 0.012)
+              .padding(.horizontal, w * 0.025)
+              //.frame(width: w * 0.43    , height: h * 0.3256) // ✅ Fixed width and height
+              .background(Color.white) // Ensure a white background behind the card
+              .cornerRadius(17) // Apply corner radius to the outermost container
+              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
+              .overlay(
+                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
+                  // Apply border to the container
+              )
     }
 }
 

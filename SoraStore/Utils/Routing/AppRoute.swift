@@ -18,13 +18,11 @@ enum AppRoute:Hashable, Identifiable {
     case mainApp
     case myOrderView
     case myAddressView
-    case termsAndcondationView
-    case privacyPolicyView
+    case termsAndcondationView(endPoints:String?)
     case FAQView
-    case aboutUsView
-    case orderDetailView
+    case orderDetailView(orderId: String?)
     case addaddressView
-    case productDetailView
+    case productDetailView(productId:Int?)
     case editProfile(profile:ProfileResponseModel?)
     case categoryDetailview(category: CartCategory?)
     case cartView(fromWare: String, index: Int?)
@@ -45,9 +43,7 @@ enum AppRoute:Hashable, Identifiable {
         case .myOrderView: return "myOrderView"
         case .myAddressView: return "myAddressView"
         case .termsAndcondationView: return "termsAndcondationView"
-        case .privacyPolicyView: return "privacyPolicyView"
         case .FAQView: return "FAQView"
-        case .aboutUsView: return "aboutUsView"
         case .orderDetailView: return "orderDetailView"
         case .addaddressView: return "addaddressView"
         case .productDetailView: return "productDetailView"

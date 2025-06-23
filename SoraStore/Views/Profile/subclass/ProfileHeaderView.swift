@@ -53,7 +53,6 @@ struct ProfileHeaderView: View {
             }
         }
         
-        
         .onAppear {
             Task {
                 await viewModel.getUserProfile { staus in

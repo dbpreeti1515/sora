@@ -80,7 +80,8 @@ class CartVViewModel: ObservableObject {
             // Perform the network request to get cart details
             let response: CartResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
-                method: .get,
+                method: .put,
+                params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
 
