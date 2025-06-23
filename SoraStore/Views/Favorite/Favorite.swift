@@ -48,12 +48,12 @@ struct Favorite: View {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                             ForEach(products) { product in // Use product.id for identifiable ForEach
                                 Button(action: {
-                                    router.navigate(to: .productDetailView) // Or .productDetailView(product: product)
+                                    router.navigate(to: .productDetailView(productId: product.id)) // Or .productDetailView(product: product)
                                 }) {
                                     ProductCard1(
                                         product: product,
-                                        onHeartTap: { print("Heart tapped for \(product.name)") },
-                                        onCartTap: { print("Cart tapped for \(product.name)") }
+                                        onHeartTap: { print("Heart tapped for \(String(describing: product.name))") },
+                                        onCartTap: { print("Cart tapped for \(product.name ?? "")") }
                                     )
                                 }
                             }

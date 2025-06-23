@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OrderDetailItemCard: View {
-    let product: Product
+    let itemsDetails: ProductModel?
     let addToCartAction: () -> Void
     
     // Screen width and height for responsive sizing
@@ -23,27 +23,16 @@ struct OrderDetailItemCard: View {
 
             HStack(alignment: .center, spacing: w * 0.04) {
                 // Product Image with background shape
-                ZStack {
-                    Image(product.backgroundImage)
-                        .resizable()
-                        .frame(width: w * 0.25, height: w * 0.25)
-                    Image(product.image)
-                        .resizable()
+ 
+                ImageView(urlString: itemsDetails?.images ?? "")
                         .scaledToFit()
-                        .frame(width: w * 0.25, height: w * 0.3)
-                }
-                
+                        .frame(width: w * 0.25, height: w * 0.25)
+               
                 VStack(alignment: .leading, spacing: h * 0.007) {
-                    Text("Soft Plush Bear Toy")
-                        .font(.system(size: w * 0.05, weight: .bold))
-                        .foregroundColor(.black)
-                        .lineLimit(2)
+                    MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w * 0.05,color: .black,fontWeight: .medium, maxLines: 2)
+                    MyMontserratText(text: "Amount Paid : \(itemsDetails?.price ?? "")" ,fontSize: w * 0.04,color: .black,fontWeight: .regular, maxLines: 2)
                     
-                    Text("Amount Paid : KD 5.500")
-                        .font(.system(size: w * 0.04))
-                        .foregroundColor(.gray)
-                    
-                    Text("Qty - 02")
+                    Text("Qty - \(itemsDetails?.quantity ?? 0)")
                         .font(.system(size: w * 0.03, weight: .medium))
                         .foregroundColor(.black)
                         .padding(.horizontal, w * 0.04)

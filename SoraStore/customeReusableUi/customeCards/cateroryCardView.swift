@@ -18,8 +18,10 @@ struct CategoryCardView: View {
                 // Image background with dynamic height
                 ImageView(urlString: category.backgroundImage)
                     .frame(height: h * 0.15)  // Use dynamic height for background
+                   // .scaleEffect(x: -1, y: 1) // Flip horizontally
                     .cornerRadius(15)
                     .clipped()
+                    
 
                 HStack {
                     // Left-side category name with dynamic width

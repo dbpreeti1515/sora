@@ -33,6 +33,10 @@ struct NotificationModel : Codable {
     let title : String?
     let message : String?
     let created_at : String?
+    let image:String?
+    let timeAgo:String?
+    
+    
 
     enum CodingKeys: String, CodingKey {
 
@@ -40,6 +44,8 @@ struct NotificationModel : Codable {
         case title = "title"
         case message = "message"
         case created_at = "created_at"
+        case image = "image"
+        case timeAgo = "timeAgo"
     }
 
     init(from decoder: Decoder) throws {
@@ -48,6 +54,8 @@ struct NotificationModel : Codable {
         title = try values.decodeIfPresent(String.self, forKey: .title)
         message = try values.decodeIfPresent(String.self, forKey: .message)
         created_at = try values.decodeIfPresent(String.self, forKey: .created_at)
+        image = try values.decodeIfPresent(String.self, forKey: .image)
+        timeAgo = try values.decodeIfPresent(String.self, forKey: .timeAgo)
     }
 
 }

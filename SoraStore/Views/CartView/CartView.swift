@@ -187,7 +187,7 @@ struct CartView: View {
                                     }
 
                                     HStack {
-                                        CartPriceView(text: "Discount (10%)")
+                                        CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))")
                                         Spacer()
                                         CartPriceView(text: cardInfo.discount)
                                     }

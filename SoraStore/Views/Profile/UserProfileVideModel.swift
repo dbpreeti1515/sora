@@ -15,6 +15,8 @@ class UserProfileVideModel : ObservableObject {
     @Published var logoutErrorMessage = false
     
     func getUserProfile(completion:@escaping (Bool) -> Void) async {
+        errorMessage = ""
+        isLoading = true
          do {
                let response: ProfileResponseModel = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.profile,
@@ -76,6 +78,8 @@ class UserProfileVideModel : ObservableObject {
     }
     
     func deleteAccount(completion:@escaping (Bool) -> Void) async {
+        errorMessage = ""
+        isLoading = true
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.deleteAccount,
@@ -129,4 +133,84 @@ class UserProfileVideModel : ObservableObject {
                }
            }
     }
+    
+    func notificationOnAndOff(status:Bool,completion: @escaping (Bool) -> Void) async {
+        errorMessage = ""
+        isLoading = true
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kEnabled] = status
+ 
+        do {
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.notificationsOff,
+                method: .put, // Or .post, depending on your API
+                params,
+                responseType: AddToCartResponse.self
+            )
+            debugPrint("get Notification fetch success: \(response.message)")
+            isLoading = false
+            // 6. Process the API response.
+            if response.status {
+                self.errorMessage = response.message
+                completion(true) // Signal success
+            } else {
+                self.errorMessage = response.message // Set error message from API
+                completion(true) // Signal failure
+            }
+
+        } catch {
+            isLoading = false
+            // 7. Handle any network or decoding errors.
+            self.errorMessage = error.localizedDescription
+            debugPrint("Notification fetch error: \(error.localizedDescription)")
+            completion(false) // Signal failure
+        }
+    }
+    
+    func fetchNotificationStatus(completion: @escaping (Bool) -> Void) async {
+        errorMessage = ""
+        isLoading = true
+
+        do {
+            let response: NotificationStatusResponse = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.notificationStatus,
+                method: .get,
+                responseType: NotificationStatusResponse.self
+            )
+
+            debugPrint("✅ Notification status fetch success:", response.message ?? "")
+
+            if response.status, let isOn = response.data?.notificationStatus {
+                // You can use this `isOn` to update UI or state
+                completion(isOn)
+            } else {
+                errorMessage = response.message ?? "Failed to fetch notification status."
+                completion(false)
+            }
+
+        } catch {
+            errorMessage = error.localizedDescription
+            debugPrint("❌ Notification status fetch error:", error.localizedDescription)
+            completion(false)
+        }
+
+        isLoading = false
+    }
+    
+    func updateLanguage(to languageCode: String, completion: @escaping (Bool, String) -> Void) async {
+        let params = [APIConstants.bodyParams.kPreferredLanguage: languageCode]
+
+        do {
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.updateLanguage,
+                method: .put,
+                params,
+                responseType: AddToCartResponse.self
+            )
+            completion(response.status, response.message)
+        } catch {
+            completion(false, error.localizedDescription)
+        }
+    }
+    
 }

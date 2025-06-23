@@ -64,8 +64,8 @@ struct CartCalculationsModel: Decodable {
     let totalAmount: String // Mapped from "totalAmount"
     let couponCode: String? // Optional as it might not always be present
     let discountMessage: String? // Optional as it might not always be present
-    let averageDiscountPercent :String?
-    let averageProductDiscount:String?
+    let couponDiscountPercent :String?
+   // let averageProductDiscount:String?
 
     enum CodingKeys: String, CodingKey {
         case subTotal
@@ -75,7 +75,7 @@ struct CartCalculationsModel: Decodable {
         case totalAmount
         case couponCode
         case discountMessage
-        case averageDiscountPercent
-        case averageProductDiscount
+        case couponDiscountPercent
+      //  case averageProductDiscount
     }
 }

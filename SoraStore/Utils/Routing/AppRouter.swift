@@ -91,26 +91,20 @@ class AppRouter: ObservableObject {
         case .myAddressView:
             MyAddressesView()
                 .environmentObject(self)
-        case .termsAndcondationView:
-            TermsConditionsView()
-                .environmentObject(self)
-        case .privacyPolicyView:
-            PrivacyPoliciesView()
+        case .termsAndcondationView(endPoints: let endPoints):
+            TermsConditionsView(endpoints: endPoints)
                 .environmentObject(self)
         case .FAQView:
             FAQView()
                 .environmentObject(self)
-        case .aboutUsView:
-            AboutUsView()
-                .environmentObject(self)
-        case .orderDetailView:
-            OrderDetailView()
+        case .orderDetailView(orderId: let orderId):
+            OrderDetailView(orderId: orderId)
                 .environmentObject(self)
         case .addaddressView:
             AddNewAddressView()
                 .environmentObject(self)
-        case .productDetailView:
-            ProductDetailView()
+        case .productDetailView(productId: let productID):
+            ProductDetailView(productID: productID ?? 0)
                 .environmentObject(self)
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)

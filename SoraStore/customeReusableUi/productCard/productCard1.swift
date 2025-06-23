@@ -19,11 +19,11 @@ struct ProductCard1: View {
             ZStack(alignment: .topLeading) {
                 // Inner ZStack centered within the outer ZStack
                 ZStack(alignment: .center) {
-                    ImageView(urlString: product?.backgroundImage ?? "")
+                    ImageView(urlString: product?.background_image ?? "")
                         .frame(width: w*0.32, height: h*0.125)
                     // Product Image (centered within the background)
                     
-                    AsyncImage(url: URL(string: product?.image ?? "")) { phase in
+                    AsyncImage(url: URL(string: product?.images ?? "")) { phase in
                         switch phase {
                         case .empty:
                             // Show shimmer effect while loading

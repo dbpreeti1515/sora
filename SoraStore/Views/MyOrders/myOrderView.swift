@@ -14,42 +14,50 @@ struct MyOrderView: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
-
+    @StateObject private var viewModel = MyOrderViewModel()
+    
     var body: some View {
         
     
             VStack() {
-                ZStack {
-                    
-                    MyMontserratText(text: "My Orders", fontSize: w*0.065, fontWeight: .bold)
-
-
-                    HStack {
-                        BackButton()
-                        
-                        Spacer()
-                    }
-                }
+                HeaderView(title: "My Orders")
 
                 ScrollView {
-                    LazyVStack(spacing: h*0.015) {
-                        ForEach(products, id: \.name) { product in
-                            
-                            
-                            
-                            Button(action: {
-                                router.navigate(to: .orderDetailView)
-
-                                
-                                
-                            }){                            MyOrderCard(product: product)
-}
+                    if viewModel.isLoading {
+                        ForEach(0..<6) {_ in
+                            MyOrderCardShimmer()
                         }
+                        
+                    } else if let myOrder = viewModel.myOrderModel?.data, !myOrder.isEmpty {
+                        LazyVStack(spacing: h*0.015) {
+                            ForEach(myOrder, id: \.orderNumber) { product in
+                                Button(action: {
+                                    router.navigate(to: .orderDetailView(orderId: "\(product.orderId ?? 0)"))
+
+                                }){
+                                MyOrderCard(detail: product)
+                                }
+                           
+                            }
+                        }
+                       
+                        .padding(.bottom, h * 0.02)
                     }
-                   
-                    .padding(.bottom, h * 0.02)
+                    
+                  
                 }
-            } .padding(.horizontal, w * 0.04).navigationBarBackButtonHidden(true)
+                .padding(.horizontal, w * 0.04)
+            }
+            .onAppear {
+                    Task {
+                        await viewModel.fetchMyOrder()
+            }
+          
+            }
+      
+
+            
+           .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
     
         

@@ -206,11 +206,11 @@ struct CategoryDetailView: View {
                               
                                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                                     // FIXED: Changed 'id: \.name' to 'id: \.id'
-                                    ForEach(productList, id: \.id) { productDetail in
+                                    ForEach(productList) { productDetail in
 
                                         Button(action: {
                                             // Navigate to product detail view
-                                            router.navigate(to: .productDetailView)
+                                            router.navigate(to: .productDetailView(productId: productDetail.id))
                                         }) {
                                             ProductCard1(
                                                 product: productDetail,
@@ -220,10 +220,10 @@ struct CategoryDetailView: View {
                                                 },
                                                 onCartTap: {
                                                     // Action when cart icon is tapped
-                                                    debugPrint("Adding product with ID: \(productDetail.id) to cart")
+                                                    debugPrint("Adding product with ID: \(productDetail.id ?? 0) to cart")
                                                     // Uncomment the Task block when you are ready to make the API call
                                                      Task {
-                                                         await addtoCardApiCall(product_id: productDetail.id)
+                                                         await addtoCardApiCall(product_id: productDetail.id ?? 0)
                                                      }
                                                 }
                                             )

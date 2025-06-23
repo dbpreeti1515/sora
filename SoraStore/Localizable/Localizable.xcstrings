@@ -24,6 +24,9 @@
         }
       }
     },
+    "(+000) 000-0000" : {
+
+    },
     "(308) 555-0121" : {
 
     },
@@ -114,9 +117,6 @@
           }
         }
       }
-    },
-    "Amount Paid : KD 5.500" : {
-
     },
     "Apply" : {
       "extractionState" : "manual",
@@ -326,6 +326,9 @@
           }
         }
       }
+    },
+    "Create Account" : {
+
     },
     "Cups & Mugs" : {
       "extractionState" : "manual",
@@ -904,7 +907,7 @@
         }
       }
     },
-    "Qty - 02" : {
+    "Qty - %lld" : {
 
     },
     "Read More" : {
@@ -1082,6 +1085,9 @@
 
     },
     "Your order has been confirmed, and we're preparing it for shipment." : {
+
+    },
+    "Your Profile" : {
 
     }
   },

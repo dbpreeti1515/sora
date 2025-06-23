@@ -11,57 +11,68 @@ import Foundation
 struct APIConstants {
     
 
-    static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api"
+    static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
 
     struct Endpoints {
         //Auth
-        static let login = "/auth/login"
-        static let signup = "/auth/signup"
-        static let logout = "/auth/logout"
-        static let forgetPassword = "/auth/forgot-password"
-        static let forgotVerifyOtp = "/auth/forgot-verify-otp"
-        static let resetPassword = "/auth/reset-password"
+        static let login = "auth/login"
+        static let signup = "auth/signup"
+        static let logout = "auth/logout"
+        static let forgetPassword = "auth/forgot-password"
+        static let forgotVerifyOtp = "auth/forgot-verify-otp"
+        static let resetPassword = "auth/reset-password"
         
         //Profile
-        static let profile = "/profile"
-        static let updateProfile = "/profile/edit-profile"
-        static let deleteAccount = "/profile/delete-account"
+        static let profile = "profile"
+        static let updateProfile = "profile/edit-profile"
+        static let deleteAccount = "profile/delete-account"
+        static let updateLanguage = "profile/toggle-language"
         
         
         //Categories
-        static let categories = "/categories"
-        static let subCategory = "/subcategories/"
-        static let categoryAccordingProduct = "/products?subcategoryId="
+        static let categories = "categories"
+        static let subCategory = "subcategories/"
+        
+        //Product
+        static let categoryAccordingProduct = "products?subcategoryId="
+        static let productDetails =      "products/"
         
         //Cart
-        static let getToCart = "/cart/"
-        static let addToCart = "/cart/add/"
-        static let updateCard = "/cart/update/"
-        static let applyCoupon = "/cart/coupon-code/"
-        static let removeProduct = "/cart/remove-product/"
-        static let guestCart =      "/cart/guest/get-cart"
+        static let getToCart = "cart/"
+        static let addToCart = "cart/add/"
+        static let updateCard = "cart/update/"
+        static let applyCoupon = "cart/coupon-code/"
+        static let removeProduct = "cart/remove-product/"
+        static let guestCart =      "cart/guest/get-cart"
+      
         
         //Home
-        static let banner = "/home/banners"
-        static let homeCategoriesProducts = "/home/home-categories"
-        static let brands = "/home/brands"
-
-        
-//        static let updateAddress = "/user/address/update"
-//        static let deleteAddress = "/user/address/delete"
-        
+        static let banner = "home/banners"
+        static let homeCategoriesProducts = "home/home-categories"
+        static let brands = "home/brands"
         
         //favourate
-        static let favoriteProducts = "/wishlists"
+        static let favoriteProducts = "wishlists"
         
         //Notification
         static let notificationsOff = "notifications/toggle"
-        static let notificationsList = "/notifications"
+        static let notificationsList = "notifications"
+        static let notificationStatus = "notifications/status"
         
         // Address List
-        static let addressList = "/address"
-        static let addAddress = "/address"
-        static let updateAddress = "/address/"
+        static let addressList = "address"
+        static let addAddress = "address"
+        static let updateAddress = "address/"
+        
+        // My order List
+        static let myOrders = "orders/my-orders"
+        static let orderDetail = "orders/order-details/"
+        
+        // CMS Page
+        static let privacyPolicy = "pages/1"
+        static let termsAndConditions = "pages/2"
+        static let aboutUs = "pages/3"
+        static let faq = "pages/faqs"
         
     }
 
@@ -104,6 +115,8 @@ struct APIConstants {
         static let kaddressId = "addressId"
         static let kCartGuestItems = "cartItems"
         static let kEnabled = "enabled"
+        static let kPreferredLanguage = "preferred_language"
+        
     }
 }
 
