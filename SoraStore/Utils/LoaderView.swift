@@ -17,7 +17,7 @@ struct LoaderView: View {
 
             VStack(spacing: 20) {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .blue))
+                    .progressViewStyle(CircularProgressViewStyle(tint: AppColors.primary))
                     .scaleEffect(2) // makes the loader bigger
 
                 Text(loadingText)

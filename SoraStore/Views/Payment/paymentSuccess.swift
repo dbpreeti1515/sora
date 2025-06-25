@@ -32,38 +32,20 @@ struct PaymentSuccessView: View {
                             Image(ImageUtils.paymentSuccessImages.layer)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: w / 1.9, height: h / 3)
+                                .frame(width: w / 1.9, height: h / 3.5)
                                 .padding(.top, h / 8)
                             
-                            // "Payment Successful" text
-                            Text(TextUtils.paymentSuccesstViewText.success)
-                                .font(TextStyle.Medium22.font)
-                                .foregroundColor(TextStyle.Medium22.color)
-                                .lineSpacing(TextStyle.Medium22.lineHeight)
-                                .kerning(TextStyle.Medium22.letterSpacing)
-                                .fontWeight(.semibold)
-                                .padding(.top, 16) // Adjusted padding for spacing
-                            
-                            // "Thank you" text
-                            Text(TextUtils.paymentSuccesstViewText.thankyou)
-                                .font(TextStyle.small14.font)
-                                .foregroundColor(.black)
-                                .lineSpacing(TextStyle.small14.lineHeight)
-                                .kerning(TextStyle.Medium22.letterSpacing)
-                                .fontWeight(.semibold)
-                                .padding(.top, 8) // Adjusted padding for spacing
-                            
-                            Divider()
-                                .padding(.horizontal, w / 5)
-                                .padding(.top, h / 100)
-                            
                             // "Your order has been confirmed" text
-                            Text( (payment?.paymentStatus ?? "") == "success" ? "Your order has been confirmed, and we're preparing it for shipment." : "Faild Payment")
-                                .font(.system(size: 16))
+                            Text( (payment?.paymentStatus ?? "") == "success" ? TextUtils.paymentSuccesstViewText.success : "Faild Payment.")
+                                .font(TextStyle.Medium22.font)
+                                .foregroundColor((payment?.paymentStatus ?? "") == "success" ? TextStyle.Medium22.color : Color.red)
                                 .fontWeight(.medium)
                                 .multilineTextAlignment(.center) // Center the text
                                 .padding(.vertical, 15) // Add space between the line and text
                             
+                            Divider()
+                                .padding(.horizontal, w / 5)
+                                .padding(.top, h / 100)
                             
                             // Order details
                             VStack(spacing: 15) {

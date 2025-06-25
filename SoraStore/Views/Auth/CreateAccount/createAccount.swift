@@ -147,6 +147,11 @@ struct InputField: View {
                     .padding(.trailing, 12)
             }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppColors.secondary, lineWidth: text.isEmpty ? 0 : 1 )
+        )
+        .animation(.easeInOut(duration: 0.2), value: text)
         .background(AppColors.textFieldBgColor)
         .frame(height: width * 0.16)
         .cornerRadius(20)

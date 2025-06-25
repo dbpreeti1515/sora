@@ -57,3 +57,20 @@ extension Encodable {
         }
     }
 }
+
+
+extension Dictionary where Key == String {
+    /// Converts the dictionary to a JSON string.
+    /// - Parameter prettyPrinted: If true, formats the JSON with indentation. Defaults to true.
+    /// - Returns: A JSON string representation of the dictionary, or nil if conversion fails.
+    func toJSONString(prettyPrinted: Bool = true) -> String? {
+        do {
+            let options: JSONSerialization.WritingOptions = prettyPrinted ? .prettyPrinted : []
+            let jsonData = try JSONSerialization.data(withJSONObject: self, options: options)
+            return String(data: jsonData, encoding: .utf8)
+        } catch {
+            print("Error converting dictionary to JSON: \(error)")
+            return nil
+        }
+    }
+}

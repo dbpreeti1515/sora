@@ -21,7 +21,7 @@ enum AppRoute:Hashable, Identifiable {
     case termsAndcondationView(endPoints:String?)
     case FAQView
     case orderDetailView(orderId: String?)
-    case addaddressView
+    case addaddressView(addressEdit:AddressModel?)
     case productDetailView(productId:Int?)
     case editProfile(profile:ProfileResponseModel?)
     case categoryDetailview(category: CartCategory?)
@@ -31,6 +31,8 @@ enum AppRoute:Hashable, Identifiable {
     case resetPasswordView(email:String?)
     case paymentSuccess(payment:PaymentResponseModel?)
     case notificationView
+    case searchScreen
+    case homeCateListView(id:Int?, name:String?)
 
     var id: String {
         switch self {
@@ -61,6 +63,10 @@ enum AppRoute:Hashable, Identifiable {
             return "paymentSuccess"
         case .notificationView:
             return "notificationView"
+        case .searchScreen:
+            return "SearchScreen"
+        case .homeCateListView:
+            return "HomeCateListView"
         }
     }
 }

@@ -1,106 +1,98 @@
 //
-//  categoryViewModel.swift
+//  CategoriesViewModel.swift
 //  SoraStore
 //
 //  Created by Developer Bazaar Technologies on 12/06/25.
 //
 
 import Combine
+
 @MainActor
 class CategoriesViewModel: ObservableObject {
-
     @Published var errorMessage = ""
     @Published var isLoading = false
-    @Published var category: CategoryResponseModel?
+    @Published var categoryData: [CartCategory]? // Changed to store only the data array directly
 
     // MARK: - State Flags
-    @Published private var didLoadSuccessfullyOnce: Bool = false // Add this property
+    @Published private var didLoadSuccessfullyOnce: Bool = false
 
-    func getCategory(forceRefresh: Bool = false, completion: @escaping (Bool) -> Void) async { // Add forceRefresh parameter
+    // MARK: - Task Management
+    private var tasks: Set<Task<Void, Never>> = []
+
+    // MARK: - Initialization
+    init() {
+        print("CategoriesViewModel initialized at ")
+    }
+
+    // MARK: - Deinitialization
+    deinit {
+        Task {
+            await cancelAllTasks()
+        }
+        print("CategoriesViewModel deinitialized at ")
+         
+    }
+
+    func getCategory(forceRefresh: Bool = false, completion: @escaping (Bool) -> Void) async {
         // 1. Check if data was already loaded successfully and no force refresh is requested
-        if !forceRefresh && didLoadSuccessfullyOnce && category != nil && errorMessage.isEmpty {
+        if !forceRefresh && didLoadSuccessfullyOnce && categoryData != nil && errorMessage.isEmpty {
             debugPrint("Category data already loaded successfully once. Skipping API call.")
-            completion(true) // Indicate success without making an API call
+            completion(true)
             return
         }
 
-        guard !isLoading else { // Prevent multiple simultaneous calls
+        guard !isLoading else {
             debugPrint("Already fetching category data. Skipping new fetch.")
-            completion(false) // Indicate that no new fetch was initiated
+            completion(false)
             return
         }
 
         isLoading = true
         errorMessage = ""
 
-        defer { // Ensure isLoading is set to false and didLoadSuccessfullyOnce is updated regardless of outcome
+        defer {
             self.isLoading = false
-            // Update didLoadSuccessfullyOnce based on the success of the current operation
-            if self.category != nil && self.errorMessage.isEmpty {
+            if self.categoryData != nil && self.errorMessage.isEmpty {
                 self.didLoadSuccessfullyOnce = true
             } else {
-                self.didLoadSuccessfullyOnce = false // Reset if the last attempt failed
+                self.didLoadSuccessfullyOnce = false
             }
         }
 
-        do {
-            let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.categories,
-                method: .get,
-                responseType: CategoryResponseModel.self
-            )
-            debugPrint("Category fetch success:!!!!!!!!!!!!!!!!!________________________________- \(response.message)")
+        let task = Task {
+            do {
+                let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+                    endPoint: APIConstants.Endpoints.categories,
+                    method: .get,
+                    responseType: CategoryResponseModel.self
+                )
+                debugPrint("Category fetch success: \(response.message) at ")
 
-            if response.status {
-                self.category = response
-                completion(true)
-            } else {
-                self.errorMessage = response.message
+                if response.status {
+                    self.categoryData = response.data // Store only the data array
+                    completion(true)
+                } else {
+                    self.errorMessage = response.message
+                    completion(false)
+                }
+            } catch {
+                self.errorMessage = error.localizedDescription
+                debugPrint("Category fetch error: \(error.localizedDescription) at ")
                 completion(false)
             }
-
-        } catch {
-            self.errorMessage = error.localizedDescription
-            debugPrint("Category fetch error: \(error.localizedDescription)")
-            completion(false)
         }
+        tasks.insert(task)
+    }
+
+    /// Cancels all active tasks and clears data if needed.
+    ///
+    @MainActor
+    func cancelAllTasks() {
+        tasks.forEach { $0.cancel() }
+        tasks.removeAll()
+        if !didLoadSuccessfullyOnce { // Clear data only if not a successful load
+            categoryData = nil
+        }
+        print("All tasks cancelled and data cleared (if applicable) at ")
     }
 }
-
-//@MainActor
-//class CategoriesViewModel: ObservableObject {
-//
-//    @Published var errorMessage = ""
-//    @Published var isLoading = false
-//    @Published var category: CategoryResponseModel?
-//    
-//    func getCategory(completion: @escaping (Bool) -> Void) async {
-//          isLoading = true
-//          errorMessage = ""
-//
-//          do {
-//              let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
-//                  endPoint: APIConstants.Endpoints.categories,
-//                  method: .get,
-//                  responseType: CategoryResponseModel.self
-//              )
-//              debugPrint("Category fetch success:!!!!!!!!!!!!!!!!!________________________________- \(response.message)")
-//
-//              if response.status {
-//                  self.category = response
-//                  completion(true)
-//              } else {
-//                  self.errorMessage = response.message
-//                  completion(false)
-//              }
-//
-//          } catch {
-//              self.errorMessage = error.localizedDescription
-//              debugPrint("Category fetch error: \(error.localizedDescription)")
-//              completion(false)
-//          }
-//
-//          isLoading = false
-//      }
-// 
-//}

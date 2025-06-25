@@ -223,6 +223,9 @@
     "Choose your profile picture" : {
 
     },
+    "Close" : {
+
+    },
     "Clothings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -274,6 +277,7 @@
 
     },
     "Contact Us!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -396,9 +400,6 @@
 
     },
     "Error" : {
-
-    },
-    "Faild Payment" : {
 
     },
     "FAQ’s" : {
@@ -727,9 +728,6 @@
         }
       }
     },
-    "Need Help?" : {
-
-    },
     "New Arrivals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -939,6 +937,9 @@
     "Search for a country" : {
 
     },
+    "Search..." : {
+
+    },
     "See All" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -957,6 +958,9 @@
       }
     },
     "Select an item" : {
+
+    },
+    "Select Country" : {
 
     },
     "Select Language" : {
@@ -1079,12 +1083,6 @@
       }
     },
     "Your Cart is Empty!" : {
-
-    },
-    "Your country" : {
-
-    },
-    "Your order has been confirmed, and we're preparing it for shipment." : {
 
     },
     "Your Profile" : {

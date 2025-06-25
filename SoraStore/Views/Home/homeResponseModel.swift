@@ -41,6 +41,13 @@ struct Banner1: Codable {
 
 
 
+// MARK: - HomeCategoriesResponse
+struct HomeCategoriesResponse: Decodable {
+    let status: Bool
+    let message: String
+    let data: [HomeCategoryModel]
+}
+
 
 // MARK: - HomeCategoryModel
 struct HomeCategoryModel: Identifiable, Decodable {
@@ -49,18 +56,12 @@ struct HomeCategoryModel: Identifiable, Decodable {
     let products: [ProductModel]
 
     enum CodingKeys: String, CodingKey {
-        case id = "Homecategoryid"
+        case id = "id"
         case type
         case products
     }
 }
 
-// MARK: - HomeCategoriesResponse
-struct HomeCategoriesResponse: Decodable {
-    let status: Bool
-    let message: String
-    let data: [HomeCategoryModel]
-}
 
 
 
@@ -83,7 +84,7 @@ struct Brand1: Identifiable, Decodable {
     let logo: String
 
     enum CodingKeys: String, CodingKey {
-        case id = "brandId"
+        case id = "id"
         case name
         case logo
     }

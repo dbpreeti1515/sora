@@ -44,12 +44,15 @@ struct APIConstants {
         static let applyCoupon = "cart/coupon-code/"
         static let removeProduct = "cart/remove-product/"
         static let guestCart =      "cart/guest/get-cart"
+        static let checkout     =      "cart/checkout/"
       
         
         //Home
         static let banner = "home/banners"
-        static let homeCategoriesProducts = "home/home-categories"
+        static let homeCategoriesProducts = "home/homescreen-categories"
         static let brands = "home/brands"
+        static let search = "home/search?q="
+        static let categoriesHomeList = "home/home-categories/products?categoryId="
         
         //favourate
         static let favoriteProducts = "wishlists"
@@ -116,6 +119,13 @@ struct APIConstants {
         static let kCartGuestItems = "cartItems"
         static let kEnabled = "enabled"
         static let kPreferredLanguage = "preferred_language"
+        static let kAttributesChoosen = "attributes_choosen"
+        static let kCity = "city"
+        static let kArea = "area"
+        static let kBlock = "block"
+        static let kStreet = "street"
+        static let kHouseNo = "houseNo"
+        static let kAdditionalDetails = "additionalDetails"
         
     }
 }

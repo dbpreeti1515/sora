@@ -45,7 +45,7 @@ class AddAddressViewModel:ObservableObject {
          
          let phoneRegex = "^[0-9]{10,15}$" // Basic phone number validation (can be modified)
          let phoneTest = NSPredicate(format: "SELF MATCHES %@", phoneRegex)
-         if !phoneTest.evaluate(with: mobNumber) {
+         if !phoneTest.evaluate(with: mobNumber.removeSpaces()) {
              self.errorMessage = "Please enter a valid mobile number."
              return false
          }
@@ -103,22 +103,16 @@ class AddAddressViewModel:ObservableObject {
         isLoading = true
     
         do {
-            let response: AddressResponseModel = try await NetworkService.shared.performRequest(
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.addAddress,
                 method: .post, // Or .post, depending on your API
                 getAddress(),
-                responseType: AddressResponseModel.self
+                responseType: AddToCartResponse.self
             )
             debugPrint("address fetch success: \(response)")
             isLoading = false
-            // 6. Process the API response.
-            if response.status {
-                self.addressModel = response // Assign the fetched products
-          
-            } else {
-                self.errorMessage = "address fetch error" // Set error message from API
-          
-            }
+            isErrorAlert = true
+            self.errorMessage = response.message
 
         } catch {
             isLoading = false
@@ -131,9 +125,18 @@ class AddAddressViewModel:ObservableObject {
     
     func getAddress()-> [String:Any] {
         var params = [String:Any]()
-        
+        params[APIConstants.bodyParams.kName] = fullname
+        params[APIConstants.bodyParams.kCountryCode] = countryCodes
+        params[APIConstants.bodyParams.kPhoneNumber] = mobNumber
+        params[APIConstants.bodyParams.kCity] = govervorateCity
+        params[APIConstants.bodyParams.kArea] = area
+        params[APIConstants.bodyParams.kBlock] = blocks
+        params[APIConstants.bodyParams.kStreet] = streets
+        params[APIConstants.bodyParams.kHouseNo] = housenumber
+        params[APIConstants.bodyParams.kAdditionalDetails] = additionalDetails
         return params
     }
+    
     
     func updateAddress(addressId:String) async {
         // First validate fields
@@ -142,8 +145,7 @@ class AddAddressViewModel:ObservableObject {
              isErrorAlert = true
                 return // Do not proceed if validation fails
         }
-            
-        
+         
         isLoading = true
         
         let endPoint = APIConstants.Endpoints.updateAddress + addressId
@@ -158,13 +160,9 @@ class AddAddressViewModel:ObservableObject {
             debugPrint("address fetch success: \(response)")
             isLoading = false
             // 6. Process the API response.
-            if response.status {
-                self.addressModel = response // Assign the fetched products
-          
-            } else {
-                self.errorMessage = "address fetch error" // Set error message from API
-          
-            }
+            self.addressModel = response // Assign the fetched products
+            isErrorAlert = true
+            self.errorMessage = response.message
 
         } catch {
             isLoading = false

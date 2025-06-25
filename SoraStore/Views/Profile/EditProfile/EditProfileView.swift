@@ -305,8 +305,14 @@ struct InputFieldImageFirst: View {
                 .disabled(isEdittable)
                 .frame(height: width * 0.16)
         }
+        
         .background(AppColors.textFieldBgColor)
         .frame(height: width * 0.16)
-        .cornerRadius(20)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(AppColors.secondary, lineWidth: text.isEmpty ? 0 : 1 )
+        )
+        .animation(.easeInOut(duration: 0.2), value: text)
     }
 }

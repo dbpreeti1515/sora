@@ -19,6 +19,11 @@ struct AppColors {
     static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
     static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
     static let buttonBgLightColor = Color(hex: "#FFF7F2")
+    static let cartBgColor = Color(hex: "#F6F1EF")
+    static let priceColor = Color(hex: "#1C0F0CB2")
+    static let discountColor = Color(hex: "#1C0F0CB2").opacity(0.7)
+    static let discountPreColor = Color.red.opacity(0.7)
+    static let cartBorderColor =  Color(hex: "#8A4C3D1A").opacity(0.1)
 
     // New yellow color #FACC15
     static let brightYellow = Color(.sRGB, red: 250/255, green: 204/255, blue: 21/255, opacity: 1.0) // #FACC15

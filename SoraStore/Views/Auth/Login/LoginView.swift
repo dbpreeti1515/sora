@@ -99,10 +99,10 @@ struct LoginView: View {
          .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
          
-        .onAppear {
-            email = "pramodb@gmail.com"
-            password  = "Pramod@123"
-        }
+//        .onAppear {
+//            email = "pramodb@gmail.com"
+//            password  = "Pramod@123"
+//        }
         
         .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
             Button("OK", role: .cancel) {

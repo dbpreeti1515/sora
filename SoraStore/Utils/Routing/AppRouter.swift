@@ -100,11 +100,11 @@ class AppRouter: ObservableObject {
         case .orderDetailView(orderId: let orderId):
             OrderDetailView(orderId: orderId)
                 .environmentObject(self)
-        case .addaddressView:
-            AddNewAddressView()
+        case .addaddressView(addressEdit: let address):
+            AddNewAddressView(addressEdit: address)
                 .environmentObject(self)
         case .productDetailView(productId: let productID):
-            ProductDetailView(productID: productID ?? 0)
+            ProductDetailView(productId: productID ?? 0)
                 .environmentObject(self)
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)
@@ -128,6 +128,11 @@ class AppRouter: ObservableObject {
             PaymentSuccessView(payment: payment).environmentObject(self)
         case .notificationView:
             notificationView().environmentObject(self)
+        case .searchScreen:
+            SearchScreen().environmentObject(self)
+        case .homeCateListView(id: let id, name: let name):
+            HomeCateListView(categoriesId: id,categoriesName:name)
+                .environmentObject(self)
         }
     }
 }

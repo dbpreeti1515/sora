@@ -15,7 +15,7 @@ struct ProductDetail: Codable {
     let id: Int
     let name: String
     let description: String
-    let features: [String]
+    let features: [String]?
     let images: [String]?
     let availableColors: [ColorOption]?
     let backgroundImage: String
@@ -26,7 +26,8 @@ struct ProductDetail: Codable {
     let material: String
     let shape: String
     let usage: String
-    let attributes: [ProductAttribute]
+    let attributes: [ProductAttribute]?
+    var similarProducts: [ProductModel]?
 
     enum CodingKeys: String, CodingKey {
         case id, name, description, features, images
@@ -34,6 +35,7 @@ struct ProductDetail: Codable {
         case backgroundImage = "background_image"
         case price, discountedPrice = "discounted_price", discountPercentage = "discount_percentage"
         case brandname, material, shape, usage, attributes
+        case similarProducts = "similarProducts"
     }
 }
 
@@ -48,6 +50,6 @@ struct ColorOption: Codable {
 }
 
 struct ProductAttribute: Codable {
-    let name: String
-    let selectedValues: [String]
+    let name: String?
+    let selectedValues: [String]?
 }

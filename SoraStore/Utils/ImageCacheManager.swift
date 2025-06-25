@@ -1,11 +1,3 @@
-//
-//  ImageCacheManager.swift
-//  SoraStore
-//
-//  Created by Developer Bazaar Technologies on 17/06/25.
-//
-
-
 import UIKit
 import Foundation
 
@@ -35,131 +27,79 @@ fileprivate class CacheKey: NSObject, NSCopying {
 
 // MARK: - ImageCacheManager
 
-/// Manages in-memory caching of UIImages using NSCache.
+/// Manages in-memory caching of UIImages using NSCache with dynamic limits and thread safety.
 class ImageCacheManager {
     static let shared = ImageCacheManager() // Singleton instance
 
-    // Using NSCache for UIImage
+    // Using NSCache for UIImage with dynamic limits
     private let cache = NSCache<CacheKey, UIImage>()
+    private let queue = DispatchQueue(label: "com.sorastore.imagecache", attributes: .concurrent) // Thread-safe queue
 
     private init() {
-        // Optional: Configure cache limits
-        // cache.totalCostLimit = 1024 * 1024 * 100 // 100 MB
-          cache.countLimit = 50 // Max 50 images
+        // Dynamically set cache limits based on device memory
+        let memoryInMB = ProcessInfo.processInfo.physicalMemory / (1024 * 1024)
+        let totalCostLimit = min(max(50 * 1024 * 1024, Int(memoryInMB) * 1024 * 1024 / 10), 200 * 1024 * 1024) // 5-20% of physical memory, capped at 200 MB
+        let countLimit = min(max(20, Int(memoryInMB) / 100), 100) // 20-100 images based on memory
+        cache.totalCostLimit = totalCostLimit
+        cache.countLimit = countLimit
+        print("ImageCache initialized: totalCostLimit = \(totalCostLimit / (1024 * 1024)) MB, countLimit = \(countLimit)")
     }
 
-    /// Stores an image in the cache.
+    /// Stores an image in the cache with its estimated memory cost.
     /// - Parameters:
     ///   - image: The UIImage to store.
     ///   - forKey: The URL string to associate with the image.
     func setImage(_ image: UIImage?, forKey url: String) {
         guard let image = image, !url.isEmpty else {
-            // print("Attempted to set nil image or empty URL key in cache.")
+            print("Attempted to set nil image or empty URL key in cache.")
             return
         }
-        cache.setObject(image, forKey: CacheKey(key: url))
-        // print("Image stored in cache for URL: \(url)") // Uncomment for debugging
+        queue.async(flags: .barrier) { [weak self] in
+            guard let self = self else { return }
+            let cost = self.calculateMemoryCost(for: image)
+            self.cache.setObject(image, forKey: CacheKey(key: url), cost: cost)
+            print("Image stored in cache for URL: \(url), cost: \(cost) bytes")
+        }
     }
 
     /// Retrieves an image from the cache.
     /// - Parameter forKey: The URL string to retrieve the image for.
     /// - Returns: The UIImage if found in the cache, otherwise nil.
     func getImage(forKey url: String) -> UIImage? {
-        let cachedImage = cache.object(forKey: CacheKey(key: url))
+        var cachedImage: UIImage?
+        queue.sync {
+            cachedImage = cache.object(forKey: CacheKey(key: url))
+        }
         if cachedImage != nil {
-            // print("Image retrieved from cache for URL: \(url)") // Uncomment for debugging
+            print("Image retrieved from cache for URL: \(url)")
         } else {
-            // print("Image not found in cache for URL: \(url)") // Uncomment for debugging
+            print("Image not found in cache for URL: \(url)")
         }
         return cachedImage
     }
-    
+
+    /// Removes a specific image from the cache.
+    /// - Parameter forKey: The URL string to remove the image for.
     func removeImage(forKey url: String) {
-       cache.removeObject(forKey:  CacheKey(key: url))
+        queue.async(flags: .barrier) {
+            self.cache.removeObject(forKey: CacheKey(key: url))
+            print("Image removed from cache for URL: \(url)")
+        }
     }
 
     /// Clears the entire image cache.
     func clearCache() {
-        cache.removeAllObjects()
-        print("Image cache cleared.")
+        queue.async(flags: .barrier) {
+            self.cache.removeAllObjects()
+            print("Image cache cleared at \(Date())")
+        }
+    }
+
+    /// Calculates the approximate memory cost of an image in bytes.
+    private func calculateMemoryCost(for image: UIImage) -> Int {
+        guard let cgImage = image.cgImage else { return 0 }
+        let bytesPerPixel = 4 // RGBA
+        let cost = cgImage.width * cgImage.height * bytesPerPixel
+        return min(cost, 10 * 1024 * 1024) // Cap at 10 MB per image to prevent outliers
     }
 }
-//import UIKit // Required for UIImage
-//import Foundation // Required for URL and basic types
-//import SwiftUI
-//
-//
-//// A simple key for the cache, using NSString for NSCache compatibility
-//    fileprivate class CacheKey: NSObject, NSCopying {
-//        let key: String
-//
-//        init(key: String) {
-//            self.key = key
-//        }
-//
-//        func copy(with zone: NSZone? = nil) -> Any {
-//            return CacheKey(key: key)
-//        }
-//
-//        override func isEqual(_ object: Any?) -> Bool {
-//            guard let other = object as? CacheKey else { return false }
-//            return key == other.key
-//        }
-//
-//        override var hash: Int {
-//            return key.hashValue
-//        }
-//    }
-//
-//    // Our ImageCache manager
-//    class ImageCacheManager {
-//        static let shared = ImageCacheManager() // Singleton instance
-//
-//        // Using NSCache for UIImage
-//        private let cache = NSCache<CacheKey, UIImage>()
-//
-//        private init() {
-//         
-//        }
-//
-//
-//        func setImage(_ image: UIImage?, forKey url: String?) {
-//            cache.setObject(image ?? UIImage(), forKey: CacheKey(key: url ?? ""))
-//    //        print("Image stored in cache for URL: \(url)")
-//        }
-//
-//        /// Retrieves an image from the cache.
-//        /// - Parameter url: The URL string to retrieve the image for.
-//        /// - Returns: The UIImage if found in the cache, otherwise nil.
-//        func getImage(forKey url: String) -> UIImage? {
-//            let cachedImage = cache.object(forKey: CacheKey(key: url))
-//            if cachedImage != nil {
-//                print("Image retrieved from cache for URL: \(url)")
-//            } else {
-//                print("Image not found in cache for URL: \(url)")
-//            }
-//            return cachedImage
-//        }
-//        
-//        /// Clears the entire image cache.
-//        func clearCache() {
-//            cache.removeAllObjects()
-//            print("Image cache cleared.")
-//        }
-//    }
-//
-//    // --- End ImageCacheManager and CacheKey ---
-//
-//    extension Image {
-//        func toUIImage() -> UIImage? {
-//            let controller = UIHostingController(rootView: self)
-//            controller.view.backgroundColor = .clear
-//            let size = controller.sizeThatFits(in: UIScreen.main.bounds.size)
-//            controller.view.bounds = CGRect(origin: .zero, size: size)
-//            
-//            let renderer = UIGraphicsImageRenderer(size: size)
-//            return renderer.image { _ in
-//                controller.view.drawHierarchy(in: controller.view.bounds, afterScreenUpdates: true)
-//            }
-//        }
-//    }

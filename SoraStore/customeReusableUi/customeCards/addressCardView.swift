@@ -17,7 +17,7 @@ struct AddressCardView: View {
            HStack () {
               
                MyMontserratText(
-                text: address?.address1 ?? "",
+                text: address?.name ?? "",
                    fontSize: w * 0.042,
                    fontWeight: .bold
                )
@@ -40,17 +40,22 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                       text: "House 12, Street 4, Block 5",
+                    text: "House \(address?.houseNo ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
                        fontSize: w * 0.034,
                        fontWeight: .medium
                    )
                    MyMontserratText(
-                       text: "Jabriya, Hawally",
+                    text: address?.area ?? "",
                        fontSize: w * 0.034,
                        fontWeight: .medium
                    )
                    MyMontserratText(
-                       text: "Kuwait",
+                    text: address?.city ?? "",
+                       fontSize: w * 0.034,
+                       fontWeight: .medium
+                   )
+                   MyMontserratText(
+                    text: address?.additionalDetails ?? "",
                        fontSize: w * 0.034,
                        fontWeight: .medium
                    )
@@ -64,7 +69,7 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                    .foregroundColor(AppColors.primary)
                MyMontserratText(
-                   text: "+91 88279 04764",
+                text: "\(address?.countryCode ?? "") \(address?.phoneNumber ?? "")",
                    fontSize: w * 0.034,
                    fontWeight: .medium
                )

@@ -36,19 +36,19 @@ class CartVViewModel: ObservableObject {
                 method: .get,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-
+            isLoading = false
             // Check the status from the API response
-            if response.status{
+            if response.status ?? false {
                 // If successful, update the published cartResponseModel
                 self.cartResponseModel = response
                 // Log a success message
-                debugPrint("Cart list fetched successfully: \(response.message)")
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
-                debugPrint("Cart list fetch failed: \(response.message)")
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
 
@@ -86,17 +86,17 @@ class CartVViewModel: ObservableObject {
             )
 
             // Check the status from the API response
-            if response.status{
+            if response.status ?? false{
                 // If successful, update the published cartResponseModel
                 self.cartResponseModel = response
                 // Log a success message
-                debugPrint("Cart list fetched successfully: \(response.message)")
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
-                debugPrint("Cart list fetch failed: \(response.message)")
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
 
@@ -186,7 +186,9 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-            self.cartResponseModel?.data?.calculations = response.data?.calculations
+            
+            
+           // 
             // Check the status from the API response
             complationHandle(response, nil)
 
@@ -202,23 +204,25 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
         params[APIConstants.bodyParams.kTransactionId] = transactionId
         params[APIConstants.bodyParams.kAmount] = amount
-        params[APIConstants.bodyParams.kaddressId] = address_id
+        params[APIConstants.bodyParams.kaddressId] = 34
     
         
         // Define the API endpoint for fetching the cart
-        let endUrl = APIConstants.Endpoints.removeProduct + (self.cartResponseModel?.data?.cartId ?? "")
+        let endUrl = APIConstants.Endpoints.checkout + (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
 
         do {
             // Perform the network request to get cart details
-            let response: CartResponseModel = try await NetworkService.shared.performRequest(
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .put,
                 params,
-                responseType: CartResponseModel.self // Ensure this matches your model struct name
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
             )
+            
           //  self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
+            print("checkout apis call \(response.message)")
             complationHandle(true)
 
         } catch {

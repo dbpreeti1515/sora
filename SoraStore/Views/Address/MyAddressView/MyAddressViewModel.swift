@@ -51,7 +51,7 @@ class MyAddressViewModel: ObservableObject {
         let endpoints = APIConstants.Endpoints.updateAddress + addressId
         do {
             let response: AddressResponseModel = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.addressList,
+                endPoint: endpoints,
                 method: .delete, // Or .post, depending on your API
                 responseType: AddressResponseModel.self
             )

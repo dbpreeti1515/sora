@@ -8,90 +8,86 @@
 import SwiftUI
 
 struct MyAddressesView: View {
-   @Environment(\.presentationMode) var presentationMode
+
    private let h = UIScreen.main.bounds.height
    private let w = UIScreen.main.bounds.width
-   @State private var isActive = false
    @StateObject private var viewModel = MyAddressViewModel()
 
     @EnvironmentObject var router: AppRouter
+    
+    // The completion handler property
+    var completionHandler: ((AddressModel?) -> Void)?
+    
  
    
-   var body: some View {
-      // NavigationStack {
-           VStack {
-               HeaderView(title: "My Addresses")
-               
-               if viewModel.isLoading {
-                   ForEach(0..<6) { address in
-                       AddressShimmerView()
-                   }
-               } else if !viewModel.errorMessage.isEmpty {
-                   NoAddressAddedView {
-                       router.navigate(to: .addaddressView)
-                   }
-               } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty  {
-                   ScrollView {
-                        VStack(spacing: 15) {
-                            ForEach(addressModelList,id: \.id) { address in
-                                AddressCardView(address: address,editAction: {
-                                    router.navigate(to: .addaddressView)
-                                })
-                            }
-                        }
-                        .padding(.horizontal, w * 0.04)
-                       
-                       Button {
-                           router.navigate(to: .addaddressView)
-                       } label: {
-                           addNewAddressButton
-                       }
-                    }
-               }
- 
-             
-           }
-           .refreshable {
-               Task {
-                   await viewModel.fetchMyAddressList()
-               }
-           }
-           .onAppear {
-               Task {
-                   await viewModel.fetchMyAddressList()
-               }
-           }
-       .toolbar(.hidden, for: .navigationBar) // ✅ Hides nav bar in iOS 16+
-       .navigationBarBackButtonHidden(true) // ✅ Optional: Hide back button
-       
-     
-   }
+    var body: some View {
+          VStack(spacing: 0) {
+              HeaderView(title: "My Addresses")
+                 
+
+              if viewModel.isLoading {
+                  ScrollView {
+                      LazyVStack(spacing: 16) {
+                          ForEach(0..<6, id: \.self) { _ in
+                              AddressShimmerView()
+                          }
+                      }
+                      .padding(.horizontal, w * 0.04)
+                      .padding(.top, 16)
+                  }
+              } else if !viewModel.errorMessage.isEmpty {
+                  NoAddressAddedView {
+                      router.navigate(to: .addaddressView(addressEdit: nil))
+                  }
+              } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty {
+                  ScrollView {
+                      LazyVStack(spacing: 15) {
+                          ForEach(addressModelList, id: \.id) { address in
+                              
+                              AddressCardView(address: address, editAction: {
+                                  router.navigate(to: .addaddressView(addressEdit: address))
+                              })
+                              .onTapGesture {
+                                  completionHandler?(address)
+                              }
+                          }
+
+                          Button {
+                              router.navigate(to: .addaddressView(addressEdit: nil))
+                          } label: {
+                              addNewAddressButton
+                          }
+                          .padding(.top, 24)
+                      }
+                      .padding(.horizontal, w * 0.04)
+                      .padding(.top, 16)
+                  }
+              } else {
+                  NoAddressAddedView {
+                      router.navigate(to: .addaddressView(addressEdit: nil))
+                  }
+              }
+
+              Spacer()
+          }
+          .navigationBarBackButtonHidden(true)
+          .toolbar(.hidden, for: .navigationBar)
+          .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
+          .refreshable {
+              Task {
+                  await viewModel.fetchMyAddressList()
+              }
+          }
+          .onAppear {
+              Task {
+                  await viewModel.fetchMyAddressList()
+              }
+          }
+      }
    
-   private var headerView: some View {
-       ZStack {
-           MyMontserratText(
-               text: "My Addresses",
-               fontSize: w * 0.05,
-               fontWeight: .bold,
-               textAlign: .center
-           )
-           
-           HStack {
-               Button(action: { presentationMode.wrappedValue.dismiss() }) {
-                   Image(systemName: "arrow.left")
-                       .foregroundColor(.black)
-                       .font(.title3)
-                       .padding(w * 0.03)
-                       .background(Color.gray.opacity(0.15))
-                       .clipShape(Circle())
-               }
-               Spacer()
-           }
-       }
-   }
+
    
     var addNewAddressButton: some View {
-
            HStack(alignment: .center, spacing: 8) {
                Image(systemName: "plus")
                              .font(.system(size: w * 0.045, weight: .bold))
@@ -204,15 +200,15 @@ struct NoAddressAddedView: View {
         .padding()
         .onAppear {
             // Triggering animations sequentially when the view appears
-            withAnimation(.easeIn(duration: 0.8).delay(0.2)) {
+          //  withAnimation(.easeIn(duration: 0.8).delay(0.2)) {
                 showIcon = true
-            }
-            withAnimation(.easeIn(duration: 0.8).delay(0.4)) {
+            //}
+           // withAnimation(.easeIn(duration: 0.8).delay(0.4)) {
                 showText = true
-            }
-            withAnimation(.easeIn(duration: 0.8).delay(0.6)) {
+           // }
+           // withAnimation(.easeIn(duration: 0.8).delay(0.6)) {
                 showButton = true
-            }
+           // }
         }
     }
 }

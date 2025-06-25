@@ -29,7 +29,7 @@ struct ProductModel: Identifiable,  Codable {
 
         case id = "id"
         case name = "name"
-        case images = "images"
+        case images = "image"
         case background_image = "background_image"
         case price = "price"
         case discounted_price = "discounted_price"

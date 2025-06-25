@@ -6,18 +6,19 @@
 //
 
 import SwiftUI
-///// and displays a shimmer effect while loading.
+
+/// A custom image view that loads images from a URL, caches them, and displays a shimmer effect while loading.
 struct ImageView: View {
     let urlString: String
-
-    // Optional: Pass specific dimensions for the shimmer effect.
-    // If nil, ShimmerView will try to fill the available space.
     var shimmerWidth: CGFloat? = nil
     var shimmerHeight: CGFloat? = nil
+    var targetSize: CGSize? = nil // Optional target size for downscaling
 
     @State private var loadedImage: UIImage? = nil
     @State private var isLoading: Bool = true
     @State private var hasError: Bool = false
+    @State private var retryCount: Int = 0
+    private let maxRetries: Int = 2
 
     var body: some View {
         Group {
@@ -25,70 +26,83 @@ struct ImageView: View {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
+                    .frame(width: targetSize?.width, height: targetSize?.height)
             } else if hasError {
-                Color.gray.opacity(0.5) // Show a gray color if the image fails to load
+                Color.gray.opacity(0.5) // Fallback for errors
+                    .overlay(Text("Error").foregroundColor(.white).font(.caption))
             } else {
-                // Show shimmer effect while loading.
-                // ShimmerView will inherit the frame from its parent (e.g., Circle().overlay).
-                ShimmerView().frame(width: shimmerWidth ?? .infinity, height: shimmerHeight ?? .infinity)
+                ShimmerView()
+                    .frame(width: shimmerWidth ?? targetSize?.width ?? .infinity,
+                           height: shimmerHeight ?? targetSize?.height ?? .infinity)
             }
         }
-        // .task(id:) is ideal for asynchronous operations tied to view lifecycle
-        // and automatically cancels/restarts if `urlString` changes.
         .task(id: urlString) {
-            // Reset states before starting a new load
-            isLoading = true
-            hasError = false
-            loadedImage = nil
-
-            // Attempt to load the image (from cache or network)
             await loadImage()
         }
     }
 
-    /// Loads the image from cache or network.
+    /// Loads the image from cache or network with retry logic.
     private func loadImage() async {
-        // 1. Check Cache First
+        // Reset states
+        isLoading = true
+        hasError = false
+        loadedImage = nil
+
+        // Check cache first
         if let cached = ImageCacheManager.shared.getImage(forKey: urlString) {
             loadedImage = cached
             isLoading = false
-            return // Image found in cache, no need to download
-        }
-
-        // 2. Not in cache, download it
-        guard let url = URL(string: urlString) else {
-            hasError = true
-            isLoading = false
-            print("ImageView Error: Invalid URL provided: \(urlString)")
             return
         }
 
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-
-            // Basic HTTP status code check
-            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                print("ImageView Error: Bad HTTP response (\((response as? HTTPURLResponse)?.statusCode ?? 0)) for URL: \(urlString)")
-                hasError = true
-                isLoading = false
-                return
-            }
-
-            // Convert raw data to UIImage
-            if let uiImage = UIImage(data: data)?.jpegData(compressionQuality: 0.5) {
-                loadedImage = UIImage(data: uiImage)
-                // Store the UIImage in the cache
-                ImageCacheManager.shared.setImage(loadedImage, forKey: urlString)
-            } else {
-                hasError = true
-                print("ImageView Error: Failed to convert data to UIImage for URL: \(urlString)")
-            }
-        } catch {
+        // Validate URL
+        guard let url = URL(string: urlString), !urlString.isEmpty else {
             hasError = true
-            print("ImageView Error: Failed to download image for URL: \(urlString), Error: \(error.localizedDescription)")
+            isLoading = false
+            print("ImageView Error: Invalid URL - \(urlString) at \(Date())")
+            return
         }
 
-        isLoading = false // Loading process is complete (success or failure)
+        // Retry loop
+        while retryCount <= maxRetries {
+            do {
+                let (data, response) = try await URLSession.shared.data(from: url)
+                guard let httpResponse = response as? HTTPURLResponse, 200...299 ~= httpResponse.statusCode else {
+                    print("ImageView Error: Bad HTTP response (\((response as? HTTPURLResponse)?.statusCode ?? 0)) for \(urlString) at \(Date())")
+                    throw URLError(.badServerResponse)
+                }
+
+                if let uiImage = await resizeImage(data: data) {
+                    loadedImage = uiImage
+                    ImageCacheManager.shared.setImage(uiImage, forKey: urlString)
+                } else {
+                    throw URLError(.cannotDecodeContentData)
+                }
+                break // Success, exit loop
+            } catch {
+                retryCount += 1
+                if retryCount > maxRetries {
+                    hasError = true
+                    print("ImageView Error: Failed to load \(urlString) after \(maxRetries) retries, Error: \(error.localizedDescription) at \(Date())")
+                    break
+                }
+                print("ImageView Retry \(retryCount) for \(urlString) due to \(error.localizedDescription) at \(Date())")
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1-second delay before retry
+            }
+        }
+
+        isLoading = false
+    }
+
+    /// Resizes the image to the target size or a default size if specified.
+    private func resizeImage(data: Data) async -> UIImage? {
+        guard let image = UIImage(data: data) else { return nil }
+        guard let targetSize = targetSize else { return image } // Return original if no target size
+
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
     }
 }
 

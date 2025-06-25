@@ -27,6 +27,7 @@ struct SplashView: View {
                     router.setRoot(.onboarding)
                 }
                 withAnimation {
+                    
                 }
             }
         }

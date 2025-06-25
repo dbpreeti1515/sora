@@ -4,8 +4,8 @@ import Combine
 
 struct PhoneNumberView: View {
     @State var presentSheet = false
-    @Binding var countryCode : String
-    @State var countryFlag : String = "🇺🇸"
+    @Binding var countryCode : String 
+    @State var countryFlag : String = "🇰🇼"
     @State var countryPattern : String = "### ### ####"
     @State var countryLimit : Int = 17
    // @State var mobPhoneNumber = ""
@@ -20,57 +20,80 @@ struct PhoneNumberView: View {
 //    @Binding var countryCodes: String
     
     var body: some View {
-        
                 VStack {
-                    
-                    HStack {
-                        Button(action: {
-                            presentSheet = true
-                            keyIsFocused = false
-                        } ){
-                            
-                            Text("\(countryFlag)")
-                                .padding(.leading, 15)
-                                .foregroundColor(foregroundColor)
-                        }
-                        Button {
-                            presentSheet = true
-                            keyIsFocused = false
-                        } label: {
-                            
-                            Image(systemName: "chevron.down")
-                                .foregroundColor(foregroundColor)
-                        }
-                        
-                        Divider()
-                            .frame(height: 40)
-                            .foregroundColor(Color.black)
-                        
-                        TextField("", text: $mobPhoneNumber)
-                            .placeholder(when: mobPhoneNumber.isEmpty) {
-                                Text("Phone number")
-                                    .foregroundColor(.secondary)
-                            }
-                            .focused($keyIsFocused)
-                            .keyboardType(.numbersAndPunctuation)
-                            .onReceive(Just(mobPhoneNumber)) { _ in
-                                applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
+                    HStack(spacing: 12) {
+                        HStack {
+                            Button(action: {
+                                presentSheet = true
+                                keyIsFocused = false
+                            } ){
+                                HStack {
+                                    Text("\(countryFlag)")
+                                        .padding(.leading, 12)
+                                        .foregroundColor(foregroundColor)
+                                    Text("\(countryCode)")
+                                        .foregroundColor(foregroundColor)
+                                }
                             }
                             .frame(height: width * 0.16)
+                          
+                            
+                            Button {
+                                presentSheet = true
+                                keyIsFocused = false
+                            } label: {
+                                
+                                Image(systemName: "chevron.down")
+                                    .padding(.trailing, 12)
+                                    .foregroundColor(AppColors.discountColor)
+                            }
+                           
+                        }
+                        .background(AppColors.textFieldBgColor) // Use custom primary gray background color
+                        .cornerRadius(12)
+                        .font(.system(size: 16))
+                        .frame(height: width * 0.16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(AppColors.secondary, lineWidth: countryCode.isEmpty ? 0 : 1 )
+                        )
+                        .animation(.easeInOut(duration: 0.2), value: countryCode)
+                        
+                        Group {
+                            TextField("Phone number", text: $mobPhoneNumber)
+                                .keyboardType(.numbersAndPunctuation)
+                                .focused($keyIsFocused)
+                                .onReceive(Just(mobPhoneNumber)) { _ in
+                                    applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
+                                }
+                                .padding(.horizontal, 16) // <-- Padding inside the field
+                                .frame(height: width * 0.16)
+                        }
+                        .background(AppColors.textFieldBgColor)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(AppColors.secondary, lineWidth: mobPhoneNumber.isEmpty ? 0 : 2)
+                        )
+                        .cornerRadius(12)
+                        .animation(.easeInOut(duration: 0.2), value: mobPhoneNumber)
+                    
+                   
+                            
                     }
-                    //                    .padding()
-                    .background(AppColors.textFieldBgColor) // Use custom primary gray background color
-                    .cornerRadius(20)
-                    .font(.system(size: 16))
-                    //                    .padding(.top, 20)
-                
-                 
                 }
+                .onAppear(perform: {
+                    if countryCode != "" {
+                        let country =  counrties.filter { $0.dial_code.contains(countryCode) }
+                        countryFlag = country.first?.flag ?? ""
+                        countryCode = country.first?.dial_code ?? ""
+                    }
+                })
             
             .onTapGesture {
                 hideKeyboard()
             }
-            .sheet(isPresented: $presentSheet) {
+            .frame(height: width * 0.16)
+            .fullScreenCover(isPresented: $presentSheet) {
                 NavigationView {
                     List(filteredResorts) { country in
                         HStack {
@@ -91,11 +114,17 @@ struct PhoneNumberView: View {
                         }
                     }
                     .listStyle(.plain)
-                    .searchable(text: $searchCountry, prompt: "Your country")
+                    .searchable(text: $searchCountry, prompt: "Search...")
+                    .navigationTitle("Select Country")
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") {
+                                presentSheet = false
+                            }
+                        }
+                    }
                 }
-                .presentationDetents([.medium, .large])
             }
-            .presentationDetents([.medium, .large])
         
         .ignoresSafeArea(.keyboard)
     }

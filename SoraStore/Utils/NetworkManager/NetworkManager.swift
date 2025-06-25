@@ -29,10 +29,10 @@ final class NetworkService {
      }
     
     // Method to apply language from query parameter (for one-time access)
-    func addLanguageFromQuery(_ endPoint: String) -> String {
-           // Get the current URL's query string (or any method to retrieve the URL)
-        return "\(endPoint)?lang=\("en")"
-    }
+//    func addLanguageFromQuery(_ endPoint: String) -> String {
+//           // Get the current URL's query string (or any method to retrieve the URL)
+//        return "\(endPoint)?lang=\("en")"
+//    }
     
     
     // MARK: - Network Reachability Properties
@@ -84,7 +84,7 @@ final class NetworkService {
         
        // let endpoint = addLanguageFromQuery(endPoint)
         // Step 1: Construct full URL
-        guard let url = URL(string: AppEnvironment.baseURL + addLanguageFromQuery(endPoint)) else {
+        guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
             throw NSError(domain: "NetworkServiceError", code: 2, userInfo: [
                 NSLocalizedDescriptionKey: "Invalid URL constructed from base and endpoint."
             ])
@@ -157,8 +157,8 @@ final class NetworkService {
            }
 
            // Step 1: Construct full URL
-           guard let url = URL(string: AppEnvironment.baseURL + addLanguageFromQuery(endPoint)) else {
-               let error = AFError.invalidURL(url: AppEnvironment.baseURL + addLanguageFromQuery(endPoint))
+           guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
+               let error = AFError.invalidURL(url: AppEnvironment.baseURL + endPoint)
                completion(.failure(error))
                return
            }

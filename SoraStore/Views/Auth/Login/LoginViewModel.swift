@@ -64,6 +64,7 @@ class LoginViewModel: ObservableObject {
             self.isLoading = false
             if response.status {
                     self.isLoggedIn = true
+                    SessionManager.shared.isGuest = false
                     SessionManager.shared.isLoggedIn = true
                     SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                     SessionManager.shared.saveToken(response.data?.token ?? "N/A")

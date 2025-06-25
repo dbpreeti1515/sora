@@ -26,30 +26,7 @@ struct CartView: View {
     @State private var gotoPaymentScreen = false
     
     
-    fileprivate func CardEmptyView() -> EmptyCartView {
-        return EmptyCartView {
-            if fromWare == "showBackButton" {
-                router.navigateBack()
-                router.navigateBack()
-                
-                selectedTab = 0
-               // router.setRoot(.mainApp)
-            } else {
-                selectedTab = 0
-            }
-            
-        }
-    }
-    
-    func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
-        return Task {
-            await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: Double(viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "") ?? 1, address_id: "1") { status in
-               // gotoPaymentScreen = true
-                let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
-                router.navigate(to: .paymentSuccess(payment: payment))
-            }
-        }
-    }
+   
     
     var body: some View {
         VStack () {
@@ -80,15 +57,18 @@ struct CartView: View {
             .padding(.top, 10)
             Spacer()
             if viewModel.isLoading {
-                ForEach(0..<8, id: \.self) { index in
-                    CartItemView { _, _ in } onDelete: {_ in}
+                ScrollView {
+                    ForEach(0..<8, id: \.self) { index in
+                        CartItemView { _, _ in } onDelete: {_ in}
+                    }
                 }
+             
                 Spacer()
 
             } else if !viewModel.errorMessage.isEmpty {
                 CardEmptyView()
                 Spacer()
-            } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, cardList.isEmpty {
+            } else if let cardResponse = viewModel.cartResponseModel?.data, cardResponse.cartId == nil {
                 CardEmptyView()
                 Spacer()
             } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
@@ -137,91 +117,14 @@ struct CartView: View {
                             .listRowSeparator(.hidden)
                         }
                              
-                        VStack (alignment:.leading) {
-                          
-                                MyMontserratText(text: "Coupon Code", fontSize: w * 0.06, color: TextStyle.Medium24.color, fontWeight: .bold , textAlign: .leading)
-                                    .kerning(TextStyle.Medium24.letterSpacing)
-                                    .foregroundColor(TextStyle.Medium24.color)
-                                    .listRowSeparator(.hidden)
-                                    
-                                
-                            HStack {
-                                // Coupon Code Text Field
-                                TextField("Code (Optional)", text: $couponCode)
-                                    .onChange(of: couponCode) { oldvalue ,newValue in
-                                       // Convert the input text to uppercase
-                                       couponCode = newValue.uppercased()
-                                    }
-                                    .padding(15)
-                                    .cornerRadius(10)
-                                    .font(.system(size: 16, weight: .regular))
-                                    .foregroundColor(.black)
-                                    .frame(height: 60)
-
-                                // Apply Button
-                                Button(action: {
-                                    // Apply coupon code action here
-                                    print("Applying coupon code: \(couponCode)")
-                                    Task {
-                                        await applyCouponCode(couponCode: couponCode)
-                                    }
-                                    
-                                }) {
-                                    MyMontserratText(text: "Apply", fontSize: w * 0.04, color: .white, fontWeight: .bold, heights: 60, widths: w * 0.25)
-                                        .padding(.horizontal, 20)
-                                        .padding(.vertical, 1)
-                                        .background(AppColors.primary)
-                                        .cornerRadius(25)
-                                }
-                            }
-                            .background(Color.gray.opacity(0.2))
-                            .cornerRadius(25)
+                        VStack () {
+                           
+                           // AddressSectionView()
                             
+                            couponCodeApply()
                             
                             if let cardInfo = viewModel.cartResponseModel?.data?.calculations, !cardInfo.totalItems.isEmpty {
-                                VStack(spacing: 15) {
-                                    HStack {
-                                        CartPriceView(text: "Price (\(cardInfo.totalItems) Items)")
-                                        Spacer()
-                                        CartPriceView(text: cardInfo.subTotal)
-                                    }
-
-                                    HStack {
-                                        CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))")
-                                        Spacer()
-                                        CartPriceView(text: cardInfo.discount)
-                                    }
-
-                                    HStack {
-                                        CartPriceView(text: "Delivery Charges")
-                                        Spacer()
-                                        CartPriceView(text: cardInfo.deliveryCharges)
-                                    }
-
-    //                                HStack {
-    //                                    CardPriceView(text: "Other Charges")
-    //                                    Spacer()
-    //                                    CardPriceView(text: cardInfo.deliveryCharges)
-    //                                }
-
-                                    Divider()
-
-                                    HStack {
-                                        MyMontserratText(text: "Total Amount", color: .black, fontWeight: .bold)
-                                        Spacer()
-                                        MyMontserratText(text: cardInfo.totalAmount, color: .black, fontWeight: .bold)
-                                    }
-                                    Divider()
-
-                                    HStack {
-                                        MyMontserratText(text: cardInfo.discountMessage ?? "", fontSize: w * 0.04, color: AppColors.successColour, fontWeight: .medium, isItalic: true)
-                                            .lineSpacing(TextStyle.Medium14.lineHeight)
-                                            .kerning(TextStyle.Medium14.letterSpacing)
-                                        Spacer()
-                                    }
-                                }
-                                .padding(.top , 8)
-                               
+                                priceSummaryView(cardInfo)
                             }
                             
                             //Payment success and failed
@@ -231,7 +134,7 @@ struct CartView: View {
                             }
                             .sheet(isPresented: $showPayment) {
                                           MyFatoorahPaymentView(
-                                              amount: 25.0,
+                                              amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
                                               onSuccess: { invoiceID, transactionID in
                                                   print("🎉 Payment Completed Successfully")
                                                   showPayment = false
@@ -271,8 +174,10 @@ struct CartView: View {
                     
                 }
                 .scrollIndicators(.hidden)
-              
-                
+               
+            } else {
+                CardEmptyView()
+                Spacer()
             }
  
          }.padding(.horizontal, h * 0.02)
@@ -312,6 +217,7 @@ struct CartView: View {
                                  
                                  if isDeleted {
                                      print("Product deleted successfully.")
+                                    
                                      viewModel.cartResponseModel?.data?.products?.remove(at: selectedIndex ?? 0)
                                  } else {
                                      print("Failed to delete the product.")
@@ -377,20 +283,186 @@ struct CartView: View {
     func deleteProduct(id productId: Int , index: Int) async {
         isAddProductStatus = false
         errorMessage = ""
+        // Validate index before making API call
+            guard let products = viewModel.cartResponseModel?.data?.products,
+                  (0..<products.count).contains(index) else {
+                isAddProductStatus = true
+                errorMessage = "Invalid product index"
+                return
+            }
+            
+            // Check if removing the last product
+            let isLastProduct = products.count == 1 && index == 0
        
         await self.viewModel.deleteProduct(productId: productId.description) { response, error in
             isAddProductStatus = true
            if response?.status ?? false {
                errorMessage = response?.message ?? ""
-                viewModel.cartResponseModel?.data?.products?.remove(at: index)
+               
+               // Remove product at index
+                           viewModel.cartResponseModel?.data?.products?.remove(at: index)
+                           // Handle empty cart case
+                           if isLastProduct {
+                               viewModel.cartResponseModel?.data?.products = []
+                               viewModel.cartResponseModel?.data?.calculations = nil // Optional: Reset calculations
+                               // Additional logic for empty cart (e.g., update UI state)
+                           } else {
+                               self.viewModel.cartResponseModel?.data?.calculations = response?.data?.calculations
+                           }
+               // viewModel.cartResponseModel?.data?.products?.remove(at: index)
            } else {
                isAddProductStatus = true
                errorMessage = error ?? ""
            }
         }
     }
+    
+    fileprivate func CardEmptyView() -> EmptyCartView {
+        return EmptyCartView {
+            if fromWare == "showBackButton" {
+                router.navigateBack()
+                router.navigateBack()
+                
+                selectedTab = 0
+               // router.setRoot(.mainApp)
+            } else {
+                selectedTab = 0
+            }
+            
+        }
+    }
+    
+    func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
+        return Task {
+            await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "1") { status in
+               // gotoPaymentScreen = true
+                let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
+                router.navigate(to: .paymentSuccess(payment: payment))
+            }
+        }
+    }
+    
+    
+    //UI Cart
+    fileprivate func priceSummaryView(_ cardInfo: CartCalculationsModel) -> some View {
+        return VStack(spacing: 10) {
+            HStack {
+                CartPriceView(text: "Price (\(cardInfo.totalItems) Items)")
+                Spacer()
+                CartPriceView(text: cardInfo.subTotal)
+            }
+            
+            HStack {
+                CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))")
+                Spacer()
+                CartPriceView(text: cardInfo.discount)
+            }
+            
+            HStack {
+                CartPriceView(text: "Delivery Charges")
+                Spacer()
+                CartPriceView(text: cardInfo.deliveryCharges)
+            }
+            Divider()
+            
+            HStack {
+                MyMontserratText(text: "Total Amount", color: .black, fontWeight: .bold)
+                Spacer()
+                MyMontserratText(text: cardInfo.totalAmount, color: .black, fontWeight: .bold)
+            }
+            Divider()
+            
+            HStack {
+                MyMontserratText(text: cardInfo.discountMessage ?? "", fontSize: w * 0.04, color: AppColors.successColour, fontWeight: .medium, isItalic: true)
+                    .lineSpacing(TextStyle.Medium14.lineHeight)
+                    .kerning(TextStyle.Medium14.letterSpacing)
+                Spacer()
+            }
+        }
+        .padding(.top , 8)
+    }
+    
+    
+    fileprivate func couponCodeApply() -> VStack<TupleView<(some View, some View)>> {
+        return VStack(alignment: .leading) {
+            MyMontserratText(text: "Coupon Code", fontSize: w * 0.043, color: TextStyle.Medium24.color, fontWeight: .bold , textAlign: .leading)
+                .kerning(TextStyle.Medium24.letterSpacing)
+                .foregroundColor(TextStyle.Medium24.color)
+                .listRowSeparator(.hidden)
+            
+            
+            HStack {
+                // Coupon Code Text Field
+                TextField("Code (Optional)", text: $couponCode)
+                    .onChange(of: couponCode) { oldvalue ,newValue in
+                        // Convert the input text to uppercase
+                        couponCode = newValue.uppercased()
+                    }
+                    .padding(15)
+                    .cornerRadius(10)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundColor(.black)
+                    .frame(height: 60)
+                
+                // Apply Button
+                Button(action: {
+                    // Apply coupon code action here
+                    print("Applying coupon code: \(couponCode)")
+                    Task {
+                        await applyCouponCode(couponCode: couponCode)
+                    }
+                    
+                }) {
+                    MyMontserratText(text: "Apply", fontSize: w * 0.04, color: .white, fontWeight: .bold, heights: 60, widths: w * 0.25)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 1)
+                        .background(AppColors.primary)
+                        .cornerRadius(25)
+                }
+            }
+            .background(Color.gray.opacity(0.2))
+            .cornerRadius(25)
+        }
+    }
 
 }
+
+struct AddressSectionView: View {
+    // State to simulate adding/editing an address
+     @State private var showingAddEditAddressSheet = false
+     @State private var addressToEdit: AddressModel?
+   
+    @Environment(\.presentationMode) var presentationMode
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            MyMontserratText(text: "Address", fontSize: w * 0.043, color: TextStyle.Medium24.color, fontWeight: .bold , textAlign: .leading)
+              
+
+            if let address = addressToEdit {
+                AddressCardView(address: address, editAction: {
+                    showingAddEditAddressSheet = true
+                })
+            } else {
+                CustomButton(title: "Add your address",imageName:"imgLocation") {
+                    
+                }
+            }
+        }
+        .sheet(isPresented: $showingAddEditAddressSheet) {
+                     // This would be your AddEditAddressView
+            MyAddressesView { updatedAddress in
+                if let updatedAddress = updatedAddress {
+                    addressToEdit = updatedAddress
+                }
+                showingAddEditAddressSheet = false
+               // addressToEdit = nil
+            }
+        }
+        
+    }
+}
+
 
 struct CartItemView: View {
     var product: CartProductModel? // Product is now optional
@@ -557,6 +629,9 @@ struct CartItemView: View {
         }
     }
 }
+
+
+
 
 // MARK: - ShimmerPlaceholderView (New Helper View)
 struct ShimmerPlaceholderView: View {
