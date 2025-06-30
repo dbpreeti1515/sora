@@ -30,9 +30,6 @@ struct ChangeAccount: View {
                     Image(ImageUtils.ProfileScreen.imgChangeAccount) // Replace with your asset name
                         .resizable()
                     
-                    
-                    
-                    
                         .scaledToFit()
                         .frame(width: w, height: w)
 
@@ -105,7 +102,9 @@ struct ChangeAccount: View {
             .toolbar(.hidden, for: .navigationBar)
           
         } .background(Color.white.ignoresSafeArea())
-         
+            .onAppear {
+                localizationManager.changeLanguage(to: "en")
+            }
       }
 }
 

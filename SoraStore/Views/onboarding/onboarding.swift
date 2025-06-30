@@ -134,8 +134,8 @@ struct OnboardingPageView: View {
                             currentPage += 1
                         } else {
                             router.setRoot(.changeAccount)
+                            SessionManager.shared.isfirstTimeInstall = true
                             navigateToHome = true
-
                         }
                     } label: {
                         Image(systemName: "arrow.right")

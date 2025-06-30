@@ -23,32 +23,54 @@ class CreateAccountViewModel: ObservableObject {
     @Published  var errorMessage = ""
     @Published  var isLoading = false
     @Published  var isLoggedIn = false
+    
+    @Published  var validationMessage = ""
+   // @Published  var validationStatus = false
+    @Published var validationField: FieldType = .none
   
     
     func createAccount(completion: @escaping (Bool) -> Void) async {
+        validationField = .none
+        validationMessage = ""
         if fullName.isEmpty {
-            errorMessage = TextUtils.validation.messages.kFullName
+            validationField = .fullName
+            validationMessage = TextUtils.validation.messages.kFullName
+           
             return
         } else if phoneNumber.isEmpty {
-            errorMessage = TextUtils.validation.messages.kPhoneNumber
+            validationField = .phoneNumber
+            validationMessage = TextUtils.validation.messages.kPhoneNumber
             return
         } else if email.isEmpty {
-            errorMessage = TextUtils.validation.messages.kEmailRequired
+            validationField = .email
+            validationMessage = TextUtils.validation.messages.kEmailRequired
             return
         } else if !ValidationManager.shared.isValidEmail(email)  {
-            errorMessage = TextUtils.validation.messages.kEmailValid
+            validationField = .email
+            validationMessage = TextUtils.validation.messages.kEmailValid
             return
         } else if password.isEmpty {
-            errorMessage = TextUtils.validation.messages.kPasswordRequired
+            validationField = .password
+            validationMessage = TextUtils.validation.messages.kPasswordRequired
             return
         } else if !ValidationManager.shared.isValidPassword(password) {
-            errorMessage = TextUtils.validation.messages.kPasswordValid
+            validationField = .password
+            validationMessage = TextUtils.validation.messages.kPasswordValid
             return
         } else if password != confirmPassword {
-            errorMessage = TextUtils.validation.messages.kPasswordNotMatch
+            validationField = .confirmPassword
+            validationMessage = TextUtils.validation.messages.kPasswordNotMatch
+     
             return
         } else if !agreed {
-            errorMessage = TextUtils.validation.messages.kAcceptCondition
+            //validationField = .password
+            SnackBarManager.shared.show(
+                title: "Action Required", // A clear title indicating something needs to be done
+                message: TextUtils.validation.messages.kAcceptCondition, // Assuming this message is user-friendly, e.g., "Please accept the terms and conditions to proceed."
+                type: .warning // Using .warning to indicate an unmet requirement before proceeding
+            )
+          //  validationMessage = TextUtils.validation.messages.kAcceptCondition
+           // validationStatus = true
             return
         }
 
@@ -71,32 +93,49 @@ class CreateAccountViewModel: ObservableObject {
        
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
-        let cartItems = CoreDataManager.shared.getAllCartItems()
-        if !cartItems.isEmpty {
-            params[APIConstants.bodyParams.kCartItems] = cartItems.toJSON()
+        let cartItems =  CoreDataManager.shared.convertCartItemsToJsonString()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = cartItems
         }
+        LoaderManager.shared.show(message: "Signing in...")
         
         do {
-               let response: CreateAccountModel = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.signup,
-                   method: .post,
-                   params,
-                   responseType: CreateAccountModel.self
-               )
-            self.isLoading = false
-            if response.status {
-                    self.isLoggedIn = true
-                    SessionManager.shared.isGuest = false
-                    SessionManager.shared.isLoggedIn = true
-                    SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
-                    SessionManager.shared.saveToken(response.data?.token ?? "N/A")
-                    debugPrint("Login success: \(response.message)")
-                    completion(true)
-            } else {
-                self.errorMessage = response.message
-                completion(false)
-              
-            }
+            let response: CreateAccountModel = try await NetworkService.shared.performRequest(
+                  endPoint: APIConstants.Endpoints.signup,
+                  method: .post,
+                  params,
+                  responseType: CreateAccountModel.self
+              )
+            LoaderManager.shared.hide()
+
+              if response.status ?? false {
+                  // Scenario 1: API reports successful account creation
+                  self.isLoggedIn = true
+                  SessionManager.shared.isGuest = false
+                  SessionManager.shared.isLoggedIn = true
+                  SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
+                  SessionManager.shared.saveToken(response.data?.token ?? "N/A")
+                  debugPrint("Account creation success: \(response.message ?? "")")
+                  completion(true)
+
+                  // Display a success message to the user
+                  SnackBarManager.shared.show(
+                      title: "Success",
+                      message: response.message ?? "Your account has been created successfully! Welcome.",
+                      type: .success // Explicitly a success message
+                  )
+              } else {
+                  // Scenario 2: API reports a failure (e.g., email already exists, weak password)
+                  self.errorMessage = response.message ?? "" // This is for internal display or debug
+                  completion(false)
+
+                  // Display an error message from the API or a friendly default
+                  SnackBarManager.shared.show(
+                      title: "Signup Failed", // Clear title for account creation failure
+                      message: response.message ?? "We couldn't create your account. Please check your details and try again.",
+                      type: .error // This is a definite error from the API
+                  )
+              }
            } catch {
                debugPrint("Login failed: \(error.localizedDescription)")
                self.errorMessage = error.localizedDescription

@@ -16,6 +16,7 @@ struct APIConstants {
     struct Endpoints {
         //Auth
         static let login = "auth/login"
+        static let socialLogin = "auth/social-login"
         static let signup = "auth/signup"
         static let logout = "auth/logout"
         static let forgetPassword = "auth/forgot-password"
@@ -98,6 +99,10 @@ struct APIConstants {
     
     struct bodyParams {
         static let kEmail = "email"
+        static let kSocialId = "social_id"
+        static let kSocialType = "social_type"
+        static let kFirstName = "first_name"
+        static let kLastName = "last_name"
         static let kPassword = "password"
         static let kName = "name"
         static let kNumber = "number"

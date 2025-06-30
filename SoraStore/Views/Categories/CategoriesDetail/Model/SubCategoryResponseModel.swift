@@ -6,21 +6,45 @@
 //
 
 // MARK: - Top-level Response
-struct SubCategoryResponseModel: Decodable {
-    let status: Bool
-    let message: String
-    let data: [SubCategoryModel]?
+
+import ObjectMapper
+
+struct SubCategoryResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [SubCategoryModel]?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
+
 
 // MARK: - Subcategory Data Model
-struct SubCategoryModel: Identifiable, Decodable {
-    let id: Int
-    let categoryID: Int // Mapped from "category_id"
-    let name: String
+struct SubCategoryModel : Mappable {
+    var id : Int?
+    var category_id : Int?
+    var name : String?
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case categoryID = "category_id" // Custom mapping for snake_case to camelCase
-        case name
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        category_id <- map["category_id"]
+        name <- map["name"]
+    }
+
 }
+
+

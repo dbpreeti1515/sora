@@ -40,7 +40,7 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                    text: "House \(address?.houseNo ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
+                    text: "House \(address?.house_no ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
                        fontSize: w * 0.034,
                        fontWeight: .medium
                    )
@@ -55,7 +55,7 @@ struct AddressCardView: View {
                        fontWeight: .medium
                    )
                    MyMontserratText(
-                    text: address?.additionalDetails ?? "",
+                    text: address?.additional_details ?? "",
                        fontSize: w * 0.034,
                        fontWeight: .medium
                    )
@@ -69,7 +69,7 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                    .foregroundColor(AppColors.primary)
                MyMontserratText(
-                text: "\(address?.countryCode ?? "") \(address?.phoneNumber ?? "")",
+                text: "\(address?.country_code ?? "") \(address?.phone_number ?? "")",
                    fontSize: w * 0.034,
                    fontWeight: .medium
                )

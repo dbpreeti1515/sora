@@ -16,7 +16,7 @@ struct userProfile: View {
 
     var body: some View {
         
-        NavigationView {
+        //NavigationView {
             ScrollView{
                 VStack(spacing: 15) {
                     // Header
@@ -92,10 +92,11 @@ struct userProfile: View {
                         DottedDivider(color: Color.gray.opacity(0.5), dashWidth: 3, dashSpacing: 4, height: 1)
                             .padding(.horizontal)
                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
-                            Toggle("", isOn: $notificationsEnabled)
-                                .toggleStyle(CustomToggleStyle(onColor: Color.brown, offColor: Color.gray.opacity(0.3), knobSize: 28))
-                                .labelsHidden()
-                                .onChange(of: notificationsEnabled) { oldValue, newValue in
+                            Toggle("",  isOn: Binding(
+                                get: { notificationsEnabled },
+                                set: { newValue in
+                                    notificationsEnabled = newValue
+                                    // ✅ Handle the value change here
                                     if SessionManager.shared.isLoggedIn {
                                         Task {
                                             await viewModel.notificationOnAndOff(status: newValue) { status in
@@ -106,7 +107,9 @@ struct userProfile: View {
                                         router.navigate(to: .login)
                                     }
                                 }
-                            
+                            ))
+                                .toggleStyle(CustomToggleStyle(onColor: Color.brown, offColor: Color.gray.opacity(0.3), knobSize: 28))
+                                .labelsHidden()
                         }
                         .onAppear {
                             Task {
@@ -263,10 +266,11 @@ struct userProfile: View {
                         print("Success message dismissed.")
                     })
             }
+            .environmentObject(localizationManager)
            // .toast(message: self.viewModel.errorMessage, isShowing: $notificationsOnAndOff)
-        }
+       // }
         
-        .environmentObject(localizationManager)
+       
         // if you want to hide default nav bar
     }
     

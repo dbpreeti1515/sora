@@ -15,7 +15,7 @@ struct ProfileHeaderView: View {
             if let profileData = viewModel.profile?.data {
                 HStack(spacing: w * 0.05) {
                   
-                    ImageView(urlString: profileData.profilePicture).scaledToFill()
+                    ImageView(urlString: profileData.profilePicture ?? "").scaledToFill()
                         .frame(width: w * 0.18, height: w * 0.18)
                         .background(AppColors.buttonBgLightColor)
                         .clipShape(Circle())
@@ -24,12 +24,12 @@ struct ProfileHeaderView: View {
          
                     
                     VStack(alignment: .leading, spacing: h * 0.005) {
-                        Text(profileData.name)
+                        Text(profileData.name ?? "")
                             .font(TextStyle.Small18.font)
                             .fontWeight(.semibold)
                             .foregroundColor(.black)
                         
-                        Text(profileData.phoneNumber)
+                        Text(profileData.phoneNumber ?? "")
                             .font(.body)
                             .foregroundColor(.black)
                     }

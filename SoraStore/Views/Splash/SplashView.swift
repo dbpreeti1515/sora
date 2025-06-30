@@ -24,13 +24,20 @@ struct SplashView: View {
                 } else if SessionManager.shared.isGuest {
                     router.setRoot(.mainApp)
                 } else {
-                    router.setRoot(.onboarding)
+                    if SessionManager.shared.isfirstTimeInstall {
+                        router.setRoot(.changeAccount)
+                    } else {
+                        router.setRoot(.onboarding)
+                       
+                    }
+                   
                 }
                 withAnimation {
                     
                 }
             }
         }
+        
     
         .ignoresSafeArea()
 

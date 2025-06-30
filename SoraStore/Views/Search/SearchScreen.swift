@@ -48,7 +48,6 @@ struct SearchScreen: View {
                 .padding(.horizontal, 12)
                 Spacer()
             } else if let error = viewModel.errorMessage {
-              
                 ErrorMessageView(message: error)
                 Spacer()
             } else {
@@ -91,13 +90,13 @@ struct SearchCart: View {
         if let product = product {
             HStack(alignment: .center, spacing: 15) {
                 // Product Image Section
-                ImageView(urlString: product.image)
+                ImageView(urlString: product.image ?? "")
                     .frame(width: 80, height: 70)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 
                 // Product Details Section
                 VStack(alignment: .leading, spacing: 5) {
-                    MyMontserratText(text: product.name,
+                    MyMontserratText(text: product.name ?? "",
                                  fontSize: 16,
                                  color: .primary,
                                  fontWeight: .medium)
@@ -105,18 +104,21 @@ struct SearchCart: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     
                     HStack(spacing: 6) {
-                        MyMontserratText(text: product.price,
-                                     color: AppColors.primary,
+                        MyMontserratText(text: product.price ?? "",
+                                         color: AppColors.primary,
                                      fontWeight: .medium)
+                           
                         
-                        if let discounted = product.discountedPrice, !discounted.isEmpty {
-                            MyMontserratText(text: discounted,
-                                         color: Color.gray,
+                        if let discounted = product.discounted_price , !discounted.isEmpty {
+                           
+                            MyMontserratText(text: product.price ?? "",
+                                     
+                                             color: Color.gray,
                                          fontWeight: .medium)
-                                .strikethrough()
+                                        .strikethrough()
                         }
                         
-                        if let discount = product.discountPercentage {
+                        if let discount = product.discount_percentage {
                             MyMontserratText(text: "\(discount)",
                                          color: Color.gray,
                                          fontWeight: .medium)

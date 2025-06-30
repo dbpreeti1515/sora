@@ -41,7 +41,7 @@ struct OTPInputView: View {
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(
                                 // If the field is empty, stroke with gray. If it's focused, use blue. Otherwise, use a light gray.
-                                otpCode[index].isEmpty ? Color.gray.opacity(0.5) : (focusedField == index ? Color.blue : Color.gray.opacity(0.3)),
+                                otpCode[index].isEmpty ? AppColors.primary : (focusedField == index ? Color.blue : Color.gray.opacity(0.5)),
                                 lineWidth: focusedField == index ? 2 : 1 // Thicker stroke when focused
                             )
                     )
@@ -211,7 +211,7 @@ struct OTPVerificationView: View {
                 }
                 .font(.subheadline)
                 // Text color changes based on timer activity
-                .foregroundColor(isResendActive ? .gray : .blue)
+                .foregroundColor(isResendActive ? .gray : AppColors.primary)
                 // Button is disabled when timer is active
                 .disabled(isResendActive)
                 .padding(.horizontal)
@@ -223,9 +223,9 @@ struct OTPVerificationView: View {
             
         
             
-            .alert(isPresented: $viewModel.showAlert) {
-                Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))
-            }
+//            .alert(isPresented: $viewModel.showAlert) {
+//                Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))
+//            }
             .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear
@@ -242,9 +242,6 @@ struct OTPVerificationView: View {
             }
             .padding(.bottom) // Add some padding at the bottom
             
-            if viewModel.isLoading {
-                LoaderView()
-            }
         }
         
     

@@ -20,16 +20,15 @@ struct OrderDetailView: View {
 
     var body: some View {
         VStack {
-            if (viewModel.isLoading) {
-                LoaderView()
-            } else if let orderDetails = viewModel.orderDetail?.data {
+          if let orderDetails = viewModel.orderDetail?.data {
                 VStack {
                     headerView
                     ScrollView {
                         VStack() {
                             OrderDetailRow(label: "Order ID", value: orderDetails.orderDetails?.order_id ?? "", fontSize: w * 0.035)
                             OrderDetailRow(label: "Purchase Date", value: orderDetails.orderDetails?.purchase_date ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
+                            OrderDetailRow(label: "Transaction ID", value: orderDetails.orderDetails?.transaction_id ?? "", fontSize: w * 0.035)
+                            OrderDetailRow(label: "Delivery Charge", value: orderDetails.orderDetails?.delivery_charge ?? "", fontSize: w * 0.035)
                             OrderDetailRow(label: "Total Amount", value: orderDetails.orderDetails?.total_amount ?? "", fontSize: w * 0.035)
                             OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
                             SectionHeader(title: "Contact Details", fontSize: w * 0.04)
@@ -86,13 +85,13 @@ struct OrderDetailView: View {
 //                            )
 //                            .padding(.top, h * 0.02)
                             
-                            Divider()
-                                .padding(.horizontal, 40)
-                                .frame(height: 1.1)
-                                .background(Color.gray.opacity(0.3))
-                                .padding(10)
+//                            Divider()
+//                                .padding(.horizontal, 40)
+//                                .frame(height: 1.1)
+//                                .background(Color.gray.opacity(0.3))
+//                                .padding(10)
                             
-                            Spacer()
+                          //  Spacer()
                         }
                      
                         .padding(.top, h * 0.01)

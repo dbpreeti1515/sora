@@ -39,14 +39,13 @@ class SearchViewModel: ObservableObject {
                     responseType: SearchResponseModel.self // Ensure this matches your model struct name
                 )
                 isLoading = false
-                if response.status {
+                if response.status ?? false {
                     products = response.data
-                    if response.data.isEmpty {
+                    if response.data == nil {
                         self.errorMessage = "No products found"
                     }
                 }
                
-
             } catch {
                 // Catch and handle any network or decoding errors
                 debugPrint("update quantity error: \(error.localizedDescription)")

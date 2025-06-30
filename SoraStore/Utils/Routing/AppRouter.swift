@@ -83,6 +83,7 @@ class AppRouter: ObservableObject {
             CreateAccountView()
                 .environmentObject(self)
         case .mainApp:
+            
             BottomNavBar() // This will be your TabBar/BottomBar
                 .environmentObject(self) // Pass router down to main app content
         case .myOrderView:
@@ -109,6 +110,7 @@ class AppRouter: ObservableObject {
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)
                 .environmentObject(self)
+           
         case .cartView(let fromWare, let index):
             CartView(fromWare: fromWare,  selectedTab: .constant(index ?? 0))
                 .environmentObject(self)

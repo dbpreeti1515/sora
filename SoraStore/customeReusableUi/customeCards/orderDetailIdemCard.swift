@@ -24,7 +24,7 @@ struct OrderDetailItemCard: View {
             HStack(alignment: .center, spacing: w * 0.04) {
                 // Product Image with background shape
  
-                ImageView(urlString: itemsDetails?.images ?? "")
+                ImageView(urlString: itemsDetails?.image ?? "")
                         .scaledToFit()
                         .frame(width: w * 0.25, height: w * 0.25)
                

@@ -23,7 +23,9 @@ struct BottomNavBar: View {
                 .tag(0) // Assign a tag matching your selectedTab index
 
             CategoryView()
-                .tabItem { }
+                .tabItem {
+                    
+                }
                 .tag(1)
 
             CartView(fromWare: "bottomBar", selectedTab: $selectedTab)
@@ -35,7 +37,9 @@ struct BottomNavBar: View {
                 .tag(3)
 
             userProfile()
-                .tabItem { }
+                .tabItem {
+                    
+                }
                 .tag(4)
         }
         // Overlay your custom tab bar on top of the TabView content
@@ -74,7 +78,8 @@ struct BottomNavBar: View {
         }
         // TabView's own tab bar is hidden
         .toolbar(.hidden, for: .tabBar)
-        .animation(.easeInOut, value: selectedTab).edgesIgnoringSafeArea([.bottom])
+        .animation(.easeInOut, value: selectedTab)
+        .edgesIgnoringSafeArea([.bottom])
  // Animate tab changes
     }
 }

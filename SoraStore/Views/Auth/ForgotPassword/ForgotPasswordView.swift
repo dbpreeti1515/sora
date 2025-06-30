@@ -24,7 +24,14 @@ struct ForgotPasswordView: View {
 
                 MyMontserratText(text: "Enter your registered email address to reset your password.", color: .gray, textAlign: .center).font(.body) .padding(.horizontal)
                 
-                InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $viewModel.email)
+                InputField(
+                    icon: "imgEmail",
+                    placeholder: TextUtils.AuthKey.kemail,
+                    fieldType: .email,
+                    text: $viewModel.email,
+                    validationMessage: $viewModel.validationMessage,
+                    validationField: $viewModel.validationField
+                )
                 
                 CustomButton(title: "Submit", fontWeight: .bold) {
                     Task {
@@ -39,16 +46,11 @@ struct ForgotPasswordView: View {
                 Spacer()
             }
             .padding()
-            .alert(isPresented: $viewModel.showAlert) {
-                Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))
-            }
-            if viewModel.isLoading {
-                LoaderView()
-            }
+          
         }
-        .onAppear {
-            viewModel.email = "dbpramodtomar@gmail.com"
-        }
+//        .onAppear {
+//            viewModel.email = "dbpramodtomar@gmail.com"
+//        }
         .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear

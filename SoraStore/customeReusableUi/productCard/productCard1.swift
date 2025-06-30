@@ -32,7 +32,7 @@ struct ProductCard1: View {
             // Product Image Section
             ZStack {
                 AppColors.cartBgColor
-                ImageView(urlString: product?.images ?? "")
+                ImageView(urlString: product?.image ?? "")
                     .scaledToFit()
                     .padding(12)
             }
@@ -50,22 +50,26 @@ struct ProductCard1: View {
                 .padding(.top, 8)
 
                 HStack(spacing: 2) {
-                    MyMontserratText(
-                        text: product?.price ?? "",
-                        fontSize: w * 0.03,
-                        color: AppColors.priceColor,
-                        fontWeight: .bold
-                    )
-
-                    if let oldPrice = product?.discounted_price, !oldPrice.isEmpty {
+                    
+                    if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
                         MyMontserratText(
-                            text: oldPrice,
+                            text: discounted_price,
                             fontSize: w * 0.03,
-                            color: AppColors.discountColor,
-                            fontWeight: .regular,
-                            decoration: .strikethrough
+                            color: AppColors.priceColor,
+                            fontWeight: .bold
                         )
                     }
+                    
+                    
+                    MyMontserratText(
+                        text: product?.price ?? "",
+                        fontSize: w * 0.025,
+                        color: AppColors.discountColor,
+                        fontWeight: .regular,
+                        decoration: .strikethrough
+                    )
+
+                 
 
                     if let discount = product?.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
@@ -109,7 +113,7 @@ struct ProductCard12: View {
 //                    ImageView(urlString: product?.background_image ?? "")
 //                        .frame(width: w*0.32, height: h*0.125)
                     // Product Image (centered within the background)
-                    ImageView(urlString: product?.images ?? "")
+                    ImageView(urlString: product?.image ?? "")
                         .scaledToFit()
                         .frame(width: w*0.25, height: h*0.15)
 //                }

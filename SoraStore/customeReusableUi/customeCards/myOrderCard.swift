@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct MyOrderCard: View {
-    let detail: MyOrderModel?
+    let detail: MyOrderModels?
 //    let addToCartAction: () -> Void
     
     // Screen width and height for responsive sizing

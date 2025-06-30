@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */ = {isa = PBXBuildFile; productRef = 43BF9B382E02D089008557F6 /* MyFatoorah */; };
+		43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */; };
+		43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */ = {isa = PBXBuildFile; productRef = 43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */; };
 		56AC6F250A4846F000ABAD49 /* Pods_SoraStore_SoraStoreUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A73690361461D0949A032281 /* Pods_SoraStore_SoraStoreUITests.framework */; };
 		73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 73C78A102E01A1CE005C3712 /* Alamofire */; };
 		82A4DAE02DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
@@ -97,6 +99,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */,
+				43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */,
 				43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */,
 				73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */,
 			);
@@ -175,6 +179,8 @@
 			packageProductDependencies = (
 				73C78A102E01A1CE005C3712 /* Alamofire */,
 				43BF9B382E02D089008557F6 /* MyFatoorah */,
+				43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */,
+				43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */,
 			);
 			productName = SoraStore;
 			productReference = 8204128B2DB6707900BB99B8 /* SoraStore.app */;
@@ -261,6 +267,8 @@
 			packageReferences = (
 				73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */,
+				43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */,
+				43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8204128C2DB6707900BB99B8 /* Products */;
@@ -733,6 +741,22 @@
 				minimumVersion = 2.0.132;
 			};
 		};
+		43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.3;
+			};
+		};
+		43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tristanhimmelman/ObjectMapper.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.4.3;
+			};
+		};
 		73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
@@ -748,6 +772,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */;
 			productName = MyFatoorah;
+		};
+		43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+		43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */;
+			productName = ObjectMapper;
 		};
 		73C78A102E01A1CE005C3712 /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;

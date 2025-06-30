@@ -30,18 +30,12 @@ struct TermsConditionsView: View {
                 HeaderView(title: "") 
                 
                 VStack {
-                           if viewModel.isLoading {
-                               LoaderView()
-                           } else if let content = viewModel.pageContent {
-                               SectionHeader1(title: content.title.capitalized , fontSize: w * 0.05)
+                           if let content = viewModel.pageContent {
+                               SectionHeader1(title: content.title?.capitalized ?? "" , fontSize: w * 0.05)
                                    .padding(.vertical, h * 0.01)
                                
                                ZStack(alignment: .center) {
-                                  HTMLTextView(htmlContent: content.content, isLoading: $isWebLoading)
-
-                                  if isWebLoading {
-                                      LoaderView()
-                                  }
+                                   HTMLTextView(htmlContent: content.content ?? "", isLoading: $isWebLoading)
                               }
                            } else if !viewModel.errorMessage.isEmpty {
                                Text(viewModel.errorMessage)

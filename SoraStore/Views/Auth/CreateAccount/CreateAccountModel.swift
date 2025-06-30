@@ -6,16 +6,41 @@
 //
 
 import Foundation
+import ObjectMapper
 
-struct CreateAccountModel: Codable {
-    let status: Bool
-    let message: String
-    let data: SignupUserData?
+struct CreateAccountModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : SignupUserData?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
+struct SignupUserData : Mappable {
+    var userId : Int?
+    var name : String?
+    var email : String?
+    var token : String?
 
-struct SignupUserData: Codable {
-    let userId: Int
-    let name: String
-    let token: String
-    let email: String
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        userId <- map["userId"]
+        name <- map["name"]
+        email <- map["email"]
+        token <- map["token"]
+    }
+
 }

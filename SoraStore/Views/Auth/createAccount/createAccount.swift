@@ -32,15 +32,57 @@ struct CreateAccountView: View {
 
                         // Input Fields
                         VStack(spacing: 16) {
-                            InputField(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $viewModel.fullName)
+                       
+                            
+                            InputField(
+                                icon: "imgUserName",
+                                placeholder: TextUtils.AuthKey.kFullName,
+                                fieldType: .fullName,
+                                text: $viewModel.fullName,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
                                
-                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $mobPhoneNumber)
+                            PhoneNumberView(countryCode: $countryCode,
+                                            fieldType: .phoneNumber,
+                                            mobPhoneNumber:  $mobPhoneNumber,
+                                            validationMessage:  $viewModel.validationMessage,
+                                            validationField: $viewModel.validationField
+                                    )
                             
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $viewModel.email).keyboardType(.emailAddress)
+                           
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kemail,
+                                fieldType: .email,
+                                text: $viewModel.email,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            ).keyboardType(.emailAddress)
                             
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kPassword, text:  $viewModel.password,isSecure: true)
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kConfirmPassword, text: $viewModel.confirmPassword,isSecure: true)
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kConfirmPassword,
+                                fieldType: .password,
+                                text: $viewModel.password,
+                                isSecure: true,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
+                            
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kConfirmPassword,
+                                fieldType: .confirmPassword,
+                                text: $viewModel.confirmPassword,
+                                isSecure: true,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
+                            
+                            
                             TermsCheckboxView(agreed: $viewModel.agreed)
+                           
                         }
                         .padding(.top, 10)
 
@@ -61,27 +103,24 @@ struct CreateAccountView: View {
                             }
                         }
                         
-                      
+                       
 
                         Spacer()
                     }
                     .padding()
                 }
             }
-            
-            if viewModel.isLoading {
-                LoaderView(loadingText: "Loading...")
-            }
+          
         }
         
-        .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = ""
-                showAlert = false
-            }
-        }, message: {
-            Text(viewModel.errorMessage)
-        })
+//        .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
+//            Button("OK", role: .cancel) {
+//                viewModel.errorMessage = ""
+//                showAlert = false
+//            }
+//        }, message: {
+//            Text(viewModel.errorMessage)
+//        })
         .onChange(of: viewModel.errorMessage) {
             if !viewModel.errorMessage.isEmpty {
                 showAlert = true
@@ -107,56 +146,9 @@ struct CreateAccountView: View {
 }
 
 
-// MARK: - InputField View
-struct InputField: View {
-    var icon: String
-    var placeholder: String
-    @Binding var text: String
-    var isSecure: Bool = false
-    var fontSize: CGFloat = 16
-    let width = UIScreen.main.bounds.width
 
-    @State private var isPasswordVisible = false
 
-    var body: some View {
-        HStack {
-            Group {
-                if isSecure && !isPasswordVisible {
-                    SecureField(placeholder, text: $text)
-                } else {
-                    TextField(placeholder, text: $text)
-                }
-            }
-            .font(.custom("Montserrat", size: width * 0.04))
-            .fontWeight(.medium)
-            .padding()
 
-            if isSecure {
-                Button(action: {
-                    isPasswordVisible.toggle()
-                }) {
-                    Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
-                        .foregroundColor(AppColors.primary)
-                }
-                .padding(.trailing, 12)
-            } else {
-                Image(icon)
-                    .foregroundColor(AppColors.primary)
-                    .scaledToFit()
-                    .frame(width: width * 0.054, height: width * 0.054)
-                    .padding(.trailing, 12)
-            }
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppColors.secondary, lineWidth: text.isEmpty ? 0 : 1 )
-        )
-        .animation(.easeInOut(duration: 0.2), value: text)
-        .background(AppColors.textFieldBgColor)
-        .frame(height: width * 0.16)
-        .cornerRadius(20)
-    }
-}
 
 struct PhoneNumberField: View {
     @State private var selectedCountry: String = "🇩🇪" // Germany flag emoji

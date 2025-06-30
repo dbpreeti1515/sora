@@ -6,52 +6,49 @@
 //
 
 import Foundation
+import ObjectMapper
 
 // Top-level response model
-// Top-level response model
-struct CategoryResponseModel: Codable {
-    let status: Bool
-    let message: String
-    let data: [CartCategory]?
+struct CategoryResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [CartCategory]?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
 
 // Individual category item
-struct CartCategory: Codable, Identifiable,Hashable {
-    let id: Int
-    let icon: String
-    let name: String
-    let backgroundImage: String
-    let colorCode: String
+struct CartCategory : Mappable, Hashable, Identifiable {
+    var id : Int?
+    var icon : String?
+    var name : String?
+    var background_image : String?
+    var color_code : String?
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case icon
-        case name
-        case backgroundImage = "background_image"
-        case colorCode = "color_code"
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        icon <- map["icon"]
+        name <- map["name"]
+        background_image <- map["background_image"]
+        color_code <- map["color_code"]
+    }
+
 }
 
-//struct CategoryResponseModel: Codable  {
-//    
-//    let status: Bool
-//    let message: String
-//    let data: [CartCategory]?
-//}
-//// Individual category item
-//struct CartCategory: Codable, Identifiable, Hashable {
-//    let id: Int
-//    let icon: String
-//    let name: String
-//    let backgroundImage: String
-//    let colorCode:String
-//
-//    enum CodingKeys: String, CodingKey {
-//        case id
-//        case icon
-//        case name
-//        case backgroundImage = "background_image"
-//        case colorCode = "color_code"
-//    }
-//}
+
 

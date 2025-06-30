@@ -60,7 +60,17 @@ struct ResetPasswordView: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
 
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kPassword, text:  $newPassword,isSecure: true)
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kConfirmPassword,
+                                fieldType: .password,
+                                text: $newPassword,
+                                isSecure: true,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
+                            
+                        
                         }
                         .padding(.horizontal, 25)
 
@@ -70,8 +80,15 @@ struct ResetPasswordView: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                           
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kConfirmPassword, text: $confirmPassword,isSecure: true)
-                            
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kConfirmPassword,
+                                fieldType: .confirmPassword,
+                                text: $confirmPassword,
+                                isSecure: true,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
                         }
                         .padding(.horizontal, 25)
 
@@ -87,14 +104,10 @@ struct ResetPasswordView: View {
                         .cornerRadius(10)
                         .padding(.horizontal, 25)
                         // Disable button if passwords don't match, are empty, or loading
-                        .disabled(newPassword.isEmpty || confirmPassword.isEmpty || newPassword != confirmPassword || viewModel.showAlert)
+                      //  .disabled(newPassword.isEmpty || confirmPassword.isEmpty || newPassword != confirmPassword || viewModel.showAlert)
 
                         Spacer()
                     }
-                }
-                
-                if viewModel.isLoading {
-                    LoaderView()
                 }
             }
             .navigationBarBackButtonHidden(true)
@@ -112,7 +125,7 @@ struct ResetPasswordView: View {
     func setNewPassword() { // Function name updated
         viewModel.email = email ?? ""
         Task {
-            await viewModel.resetPassword(newPassword: confirmPassword)
+            await viewModel.resetPassword(password: newPassword, newPassword: confirmPassword)
             
             if viewModel.responseForgetPassword?.status ?? false {
                 router.navigateToRootOfCurrentFlow()

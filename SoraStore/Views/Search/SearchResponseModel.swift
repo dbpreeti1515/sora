@@ -6,49 +6,52 @@
 //
 
 import Foundation
+import ObjectMapper
 
-// Response model
+struct SearchResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [SearchModel]?
 
-struct SearchResponseModel: Decodable {
-    let status: Bool
-    let message: String
-    let data: [SearchModel]
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
+}
+struct SearchModel : Mappable, Identifiable {
+    var id : Int?
+    var name : String?
+    var description : String?
+    var price : String?
+    var discounted_price : String?
+    var discount_percentage : String?
+    var image : String?
+    var background_image : String?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        name <- map["name"]
+        description <- map["description"]
+        price <- map["price"]
+        discounted_price <- map["discounted_price"]
+        discount_percentage <- map["discount_percentage"]
+        image <- map["image"]
+        background_image <- map["background_image"]
+    }
+
 }
 
-// Product model
-struct SearchModel: Identifiable ,Decodable {
-       let id: Int
-       let name: String
-       let price: String // Keeping as String as per JSON, convert to Double when needed
-       let discountedPrice: String? // Keeping as String as per JSON, convert to Double when needed
-       let discountPercentage: String?
-       let image: String
-       let backgroundImage: String // Can be an empty string in JSON, so it's a String
 
-       // Custom CodingKeys to map JSON keys (snake_case) to Swift property names (camelCase).
-       enum CodingKeys: String, CodingKey {
-           case id
-           case name
-           case price
-           case discountedPrice = "discounted_price"
-           case discountPercentage = "discount_percentage"
-           case image
-           case backgroundImage = "background_image"
-       }
 
-       // Optional: Helper to convert price strings to Double
-       var priceDouble: Double? {
-           Double(price)
-       }
-
-       var discountedPriceDouble: Double? {
-           Double(discountedPrice ?? "0.0")
-       }
-
-       // Optional: Helper to convert discount percentage string to Int
-       var discountPercentageInt: Int? {
-           Int(discountPercentage?.replacingOccurrences(of: "%", with: "") ?? "0")
-       }
-    
-  
-}

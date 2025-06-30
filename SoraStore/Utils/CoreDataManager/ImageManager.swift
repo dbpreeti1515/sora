@@ -20,7 +20,6 @@ class SoraStoreModel: NSManagedObject {
 
 
 extension SoraStoreModel {
-
     @nonobjc public class func fetchRequest() -> NSFetchRequest<SoraStoreModel> {
         return NSFetchRequest<SoraStoreModel>(entityName: "SoraStoreModel")
     }

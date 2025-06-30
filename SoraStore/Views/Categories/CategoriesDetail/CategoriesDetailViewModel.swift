@@ -35,12 +35,12 @@ class CategoriesDetailViewModel: ObservableObject {
                   responseType: SubCategoryResponseModel.self
               )
 
-              if response.status {
+              if response.status ?? false {
                   self.subCategoryResponse = response
-                  debugPrint("get subcategory fetch success: \(response.message)")
+                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  self.errorMessage = response.message
+                  self.errorMessage = response.message ?? ""
                   completion(false)
               }
 
@@ -64,12 +64,12 @@ class CategoriesDetailViewModel: ObservableObject {
                   responseType: ProductAPIResponseModel.self
               )
 
-              if response.status {
+              if response.status ?? false {
                   self.productResponse = response
-                  debugPrint("get subcategory fetch success: \(response.message)")
+                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  self.errorMessage = response.message
+                  self.errorMessage = response.message ?? ""
                   completion(false)
               }
 
@@ -94,13 +94,13 @@ class CategoriesDetailViewModel: ObservableObject {
               )
               showSuccessToast = true
 
-              if response.status {
+              if response.status ?? false {
                   self.addCardResponse = response
-                  debugPrint("add to card success: \(response.message)")
+                  debugPrint("add to card success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  debugPrint("add to card error: \(response.message)")
-                  self.addTocarterrorMessage = response.message
+                  debugPrint("add to card error: \(response.message ?? "")")
+                  self.addTocarterrorMessage = response.message ?? ""
                   completion(false)
               }
 

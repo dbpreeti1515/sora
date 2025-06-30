@@ -8,36 +8,54 @@
 
 // MARK: - Main Response Model
 import Foundation
+import ObjectMapper
 
-struct AddressResponseModel: Codable {
-    let status: Bool
-    let message: String
-    let data: [AddressModel]?
+struct AddressResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [AddressModel]?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
 
+struct AddressModel : Mappable,Identifiable, Hashable {
+    var id : Int?
+    var name : String?
+    var country_code : String?
+    var phone_number : String?
+    var city : String?
+    var area : String?
+    var block : String?
+    var street : String?
+    var house_no : String?
+    var additional_details : String?
 
-struct AddressModel: Codable, Identifiable, Hashable {
-    let id: Int?
-    let name: String?
-    let countryCode: String?
-    let phoneNumber: String?
-    let city: String?
-    let area: String?
-    let block: String?
-    let street: String?
-    let houseNo: String?
-    let additionalDetails: String?
-    
-    enum CodingKeys: String, CodingKey {
-        case id
-        case name
-        case countryCode = "country_code"
-        case phoneNumber = "phone_number"
-        case city
-        case area
-        case block
-        case street
-        case houseNo = "house_no"
-        case additionalDetails = "additional_details"
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        name <- map["name"]
+        country_code <- map["country_code"]
+        phone_number <- map["phone_number"]
+        city <- map["city"]
+        area <- map["area"]
+        block <- map["block"]
+        street <- map["street"]
+        house_no <- map["house_no"]
+        additional_details <- map["additional_details"]
+    }
+
 }

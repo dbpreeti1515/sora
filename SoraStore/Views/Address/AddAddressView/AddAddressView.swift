@@ -29,9 +29,16 @@ struct AddNewAddressView: View {
                 
                 ZStack {
                     ScrollView {
-                        VStack(spacing: 15) {
-                            RoundedTextField(placeholder: "Name", text: $viewModel.fullname)
-                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
+                        VStack(spacing: 12) {
+                            
+                            InputField(icon: "Name", placeholder: "Name", fieldType: .fullName, text: $viewModel.fullname, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            
+                                PhoneNumberView(countryCode: $countryCode,
+                                                fieldType: .phoneNumber,
+                                            mobPhoneNumber:  $phoneNumber,
+                                            validationMessage:  $viewModel.validationMessage,
+                                            validationField: $viewModel.validationField
+                                    )
                             
                             DropdownTextField(
                                 selectedItem:  $viewModel.govervorateCity,
@@ -43,10 +50,15 @@ struct AddNewAddressView: View {
                                 placeholder: "Area",
                                 options: ["Kuwait City", "Hawally", "Salmiya", "Farwaniya"]
                             )
-                            RoundedTextField(placeholder: "Block", text: $viewModel.blocks)
-                            RoundedTextField(placeholder: "Street", text: $viewModel.streets)
-                            RoundedTextField(placeholder: "House No", text: $viewModel.housenumber)
-                            RoundedTextField(placeholder: "Any additional details", text: $viewModel.additionalDetails)
+                       
+                            InputField(icon: "", placeholder: "Block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            
+                            InputField(icon: "", placeholder: "Street", fieldType: .streets, text: $viewModel.streets, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            
+                            InputField(icon: "", placeholder: "House No", fieldType: .housenumber, text: $viewModel.housenumber, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            
+                            InputField(icon: "", placeholder: "Any additional details", fieldType: .additionalDetails, text: $viewModel.additionalDetails, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                   
                             
                             CustomButton(title:addressEdit?.id == nil ? "Save" : "Update"  , height: width * 0.16 , fontWeight: .bold) {
                                 viewModel.countryCodes = countryCode
@@ -54,11 +66,17 @@ struct AddNewAddressView: View {
                                 Task {
                                     
                                     if addressEdit?.id == nil  {
-                                        await viewModel.saveAddress()
-                                        router.navigateBack()
+                                        await viewModel.saveAddress { status in
+                                            if status {
+                                                router.navigateBack()
+                                            }
+                                        }
                                     } else {
-                                        await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)")
-                                        router.navigateBack()
+                                        await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
+                                            if status {
+                                                router.navigateBack()
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -72,25 +90,22 @@ struct AddNewAddressView: View {
                     }
                     .scrollDismissesKeyboard(.interactively)
                     
-                    if viewModel.isLoading {
-                        LoaderView()
-                    }
                 }
                 
             }
-            .toast(message: viewModel.errorMessage , isShowing: $viewModel.isErrorAlert)
+           // .toast(message: viewModel.errorMessage , isShowing: $viewModel.isErrorAlert)
             .onAppear(perform: {
                 // update address
                 if addressEdit?.id != nil {
                     viewModel.fullname = addressEdit?.name ?? ""
-                    countryCode = addressEdit?.countryCode ?? ""
-                    phoneNumber = addressEdit?.phoneNumber ?? ""
+                    countryCode = addressEdit?.country_code ?? ""
+                    phoneNumber = addressEdit?.phone_number ?? ""
                     viewModel.govervorateCity = addressEdit?.city ?? ""
                     viewModel.area = addressEdit?.area ?? ""
                     viewModel.blocks = addressEdit?.block ?? ""
                     viewModel.streets = addressEdit?.street ?? ""
-                    viewModel.housenumber = addressEdit?.houseNo ?? ""
-                    viewModel.additionalDetails = addressEdit?.additionalDetails ?? ""
+                    viewModel.housenumber = addressEdit?.house_no ?? ""
+                    viewModel.additionalDetails = addressEdit?.additional_details ?? ""
                 }
             })
             .background(Color.white)

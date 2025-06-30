@@ -18,7 +18,7 @@ struct Favorite: View {
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
-        NavigationView {
+        //NavigationView {
             ScrollView {
                 VStack {
                     HStack {
@@ -67,24 +67,25 @@ struct Favorite: View {
                 }
             }
             // 2. Call `getFavoriteProducts` when the view appears or app becomes active
-            .onAppear(perform: {
-                Task {
-                    await fetchFavoriteProducts()
-                }
-             
-            })
-            // 3. Add pull-to-refresh functionality
-            .refreshable {
-                Task {
-                    await fetchFavoriteProducts(forceRefresh: true)
-                }
-            }
+       
             .navigationBarBackButtonHidden(true) // Hide the back button
             .navigationBarHidden(true)
             .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
                     .frame(height: 0)
                     .background(Color.white)
+            }
+       // }
+        .onAppear(perform: {
+            Task {
+                await fetchFavoriteProducts()
+            }
+         
+        })
+        // 3. Add pull-to-refresh functionality
+        .refreshable {
+            Task {
+                await fetchFavoriteProducts(forceRefresh: true)
             }
         }
     }

@@ -24,7 +24,15 @@ struct CategoryView: View {
                             ForEach(data, id: \.name) { category in
                                 CategoryCardView(category: category) {
                                     router.navigate(to: .categoryDetailview(category: category))
+                                  //  router.setRoot(.mainApp)
                                 }
+                            }
+                        }
+                    } else {
+                        VStack(spacing: 16) {
+                            ForEach(0..<6, id: \.self) { _ in
+                                ShimmerView().frame(height: h * 0.15)
+                                    .padding(.horizontal)
                             }
                         }
                     }

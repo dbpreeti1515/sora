@@ -22,10 +22,15 @@ final class SessionManager {
     private let isGuestKey = "isGuestLogin"
     private let guestUserIdKey = "guestUserId"
     private let deviceTokenKey = "deviceTokenID"
+    private let firstTimeInstallKey = "firstTimeInstall"
 
     private init() {}
 
     // MARK: - Real Login
+    var isfirstTimeInstall: Bool {
+        get { userDefaults.bool(forKey: firstTimeInstallKey) }
+        set { userDefaults.set(newValue, forKey: firstTimeInstallKey) }
+    }
     var isLoggedIn: Bool {
         get { userDefaults.bool(forKey: loginKey) }
         set { userDefaults.set(newValue, forKey: loginKey) }

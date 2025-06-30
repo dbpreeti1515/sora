@@ -70,7 +70,7 @@ class CartVViewModel: ObservableObject {
         errorMessage = ""
         
         var params = [String:Any]()
-        params[APIConstants.bodyParams.kCartGuestItems] = CoreDataManager.shared.getAllCartItems().toJSON()
+        params[APIConstants.bodyParams.kCartGuestItems] = CoreDataManager.shared.convertCartItemsToJsonString()
         
 
         // Define the API endpoint for fetching the cart
@@ -133,7 +133,28 @@ class CartVViewModel: ObservableObject {
             )
             self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
-            complationHandle(response, nil)
+                    if response.status ?? false {
+                        // Scenario 1: Quantity update successful according to API
+                        self.cartResponseModel?.data?.calculations = response.data?.calculations
+                        complationHandle(response, nil) // Signal success with the updated model
+
+                        SnackBarManager.shared.show(
+                            title: "Cart Updated",
+                            message: response.message ?? "Item quantity updated successfully.",
+                            type: .success
+                        )
+                    } else {
+                        // Scenario 2: API reported a logical failure (e.g., item out of stock for that quantity)
+                        let apiErrorMessage = response.message ?? "Could not update item quantity. Please try again."
+                        complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                        SnackBarManager.shared.show(
+                            title: "Update Failed",
+                            message: apiErrorMessage,
+                            type: .error
+                        )
+                    }
+            
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -159,9 +180,29 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-            self.cartResponseModel?.data?.calculations = response.data?.calculations
+           // self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
-            complationHandle(response, nil)
+                   if response.status ?? false {
+                       // Scenario 1: Coupon applied successfully according to API
+                       self.cartResponseModel?.data?.calculations = response.data?.calculations
+                       complationHandle(response, nil) // Signal success with the updated model
+
+                       SnackBarManager.shared.show(
+                           title: "Coupon Applied",
+                           message: response.message ?? "Coupon applied successfully! Your discount is reflected.",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., invalid code, expired, not applicable)
+                       let apiErrorMessage = response.message ?? "Couldn't apply coupon. Please check the code."
+                       complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                       SnackBarManager.shared.show(
+                           title: "Coupon Failed",
+                           message: apiErrorMessage,
+                           type: .error // This is a specific error reported by the API
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -187,10 +228,30 @@ class CartVViewModel: ObservableObject {
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
             
-            
-           // 
             // Check the status from the API response
-            complationHandle(response, nil)
+                   if response.status ?? false {
+                       // Scenario 1: Product successfully removed according to API
+                       // Note: You might want to update `self.cartResponseModel` here
+                       // to reflect the removed product and updated calculations.
+                       // For example: self.cartResponseModel = response
+                       complationHandle(response, nil) // Signal success with the updated model
+
+                       SnackBarManager.shared.show(
+                           title: "Cart Updated",
+                           message: response.message ?? "Item removed from cart.",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., product not found in cart)
+                       let apiErrorMessage = response.message ?? "Couldn't remove item. Please try again."
+                       complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                       SnackBarManager.shared.show(
+                           title: "Removal Failed",
+                           message: apiErrorMessage,
+                           type: .error // This is a specific error reported by the API
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -206,7 +267,7 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kAmount] = amount
         params[APIConstants.bodyParams.kaddressId] = 34
     
-        
+        LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.checkout + (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
@@ -219,11 +280,30 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self // Ensure this matches your model struct name
             )
-            
-          //  self.cartResponseModel?.data?.calculations = response.data?.calculations
+            LoaderManager.shared.hide()
             // Check the status from the API response
-            print("checkout apis call \(response.message)")
-            complationHandle(true)
+                   if response.status ?? false {
+                       // Scenario 1: Checkout successful according to API
+                       print("Checkout API call success: \(response.message ?? "")")
+                       complationHandle(true) // Signal success
+
+                       SnackBarManager.shared.show(
+                           title: "Order Placed!",
+                           message: response.message ?? "Your order has been placed successfully. Thank you!",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
+                       let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
+                       print("Checkout API call failed: \(apiErrorMessage)")
+                       complationHandle(false) // Signal failure
+
+                       SnackBarManager.shared.show(
+                           title: "Checkout Failed",
+                           message: apiErrorMessage,
+                           type: .error
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors

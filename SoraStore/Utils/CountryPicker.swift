@@ -8,7 +8,7 @@ struct PhoneNumberView: View {
     @State var countryFlag : String = "🇰🇼"
     @State var countryPattern : String = "### ### ####"
     @State var countryLimit : Int = 17
-   // @State var mobPhoneNumber = ""
+    var fieldType: FieldType
     @Binding var mobPhoneNumber: String
     @State private var searchCountry: String = ""
     @Environment(\.colorScheme) var colorScheme
@@ -16,12 +16,14 @@ struct PhoneNumberView: View {
     let width = UIScreen.main.bounds.width
     let counrties: [CPData] = Bundle.main.decode("CountryNumbers.json")
     
-//    @Binding var phoneNumber: String
-//    @Binding var countryCodes: String
+    @Binding var validationMessage: String
+    @Binding var validationField: FieldType
+    //var validationRule: ((String) -> (Bool, String))? = nil
     
     var body: some View {
-                VStack {
+        VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 12) {
+                        
                         HStack {
                             Button(action: {
                                 presentSheet = true
@@ -54,10 +56,11 @@ struct PhoneNumberView: View {
                         .font(.system(size: 16))
                         .frame(height: width * 0.16)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(AppColors.secondary, lineWidth: countryCode.isEmpty ? 0 : 1 )
+                            RoundedRectangle(cornerRadius: width * 0.053)
+                                .stroke(validationField == fieldType ? Color.red : (countryCode.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (countryCode.isEmpty ? 0 : 1))
                         )
                         .animation(.easeInOut(duration: 0.2), value: countryCode)
+                        
                         
                         Group {
                             TextField("Phone number", text: $mobPhoneNumber)
@@ -70,16 +73,23 @@ struct PhoneNumberView: View {
                                 .frame(height: width * 0.16)
                         }
                         .background(AppColors.textFieldBgColor)
+                        .cornerRadius(width * 0.053)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(AppColors.secondary, lineWidth: mobPhoneNumber.isEmpty ? 0 : 2)
+                            RoundedRectangle(cornerRadius: width * 0.053)
+                                .stroke(validationField == fieldType ? Color.red : (mobPhoneNumber.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (mobPhoneNumber.isEmpty ? 0 : 1))
                         )
-                        .cornerRadius(12)
+                       
                         .animation(.easeInOut(duration: 0.2), value: mobPhoneNumber)
                     
                    
                             
                     }
+                    
+                    if validationField == fieldType {
+                        MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
+                            .padding(.leading, 12)
+                    }
+                    
                 }
                 .onAppear(perform: {
                     if countryCode != "" {
