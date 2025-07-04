@@ -35,6 +35,9 @@ struct SoraStoreApp: App {
                               appRouter.view(for: route)
                           }
                   }
+                    .navigationBarBackButtonHidden(true)
+                      .navigationBarHidden(true)
+               
                   // Make the router available throughout your view hierarchy
                   .environmentObject(appRouter)
 

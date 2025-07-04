@@ -16,69 +16,66 @@ struct AboutUsView: View {
         
         
         
-        ZStack(alignment: .top){
-            
-            Image(ImageUtils.ProfileScreen.backgroundForInformationPage)
+        ZStack {
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)           // full screen width
-                .clipped()
-                .ignoresSafeArea(edges: .top)
-            VStack (alignment: .leading){
-                BackButton()
-                
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: h * 0.015) {
-                        SectionHeader1(title: "ABOUT US", fontSize: w * 0.05)
-                            .padding(.vertical, h * 0.01)
-                        
-                        MyMontserratText(
-                                                  text: "About Us – Sora",
-                                                  fontSize: w * 0.04,
-                                                  fontWeight: .bold,
-                                                  textAlign: .leading
-                                              )
-                                              
-                                              MyMontserratText(
-                                                  text: """
-                      Welcome to Sora, your go-to destination for premium toys, kids' products, and accessories! We are dedicated to bringing joy and excitement to children while ensuring convenience and reliability for parents.
-                      """,
-                                                  fontSize: w * 0.04,
-                                                  fontWeight: .regular,
-                                                  textAlign: .leading
-                                              )
-                                              
-                                              MyMontserratText(
-                                                  text: """
-                      At Sora, we believe in providing high-quality, safe, and innovative products that cater to every child’s needs. Our carefully curated selection features the latest trends in toys, educational items, and everyday essentials for kids of all ages.
-                      """,
-                                                  fontSize: w * 0.04,
-                                                  fontWeight: .regular,
-                                                  textAlign: .leading
-                                              )
-                                              
-                                              MyMontserratText(
-                                                  text: "Why Choose Sora?",
-                                                  fontSize: w * 0.04,
-                                                  fontWeight: .bold,
-                                                  textAlign: .leading
-                                              )
-                        
-                        VStack(alignment: .leading, spacing: h * 0.008) {
-                                                   bulletPoint("Wide Range of Products – From fun-filled toys to must-have kids' accessories, we have it all!")
-                                                   bulletPoint("Safe & Trusted – All our products meet safety standards to ensure your child’s well-being.")
-                                                   bulletPoint("Seamless Shopping – Enjoy a hassle-free shopping experience with easy ordering, secure payments, and fast delivery.")
-                                                   bulletPoint("Customer-Centric Approach – We prioritize customer satisfaction, offering excellent support and smooth returns.")
-                                               }
-                                               .padding(.leading, w * 0.04)
+                .ignoresSafeArea()
+            VStack {
+                HeaderView(title: "About Us")
+                VStack (alignment: .leading) {
+                   
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: h * 0.015) {
+                            MyMontserratText(
+                                                      text: "About Us – Sora",
+                                                      fontSize: w * 0.04,
+                                                      fontWeight: .bold,
+                                                      textAlign: .leading
+                                                  )
+                                                  
+                                                  MyMontserratText(
+                                                      text: """
+                          Welcome to Sora, your go-to destination for premium toys, kids' products, and accessories! We are dedicated to bringing joy and excitement to children while ensuring convenience and reliability for parents.
+                          """,
+                                                      fontSize: w * 0.04,
+                                                      fontWeight: .regular,
+                                                      textAlign: .leading
+                                                  )
+                                                  
+                                                  MyMontserratText(
+                                                      text: """
+                          At Sora, we believe in providing high-quality, safe, and innovative products that cater to every child’s needs. Our carefully curated selection features the latest trends in toys, educational items, and everyday essentials for kids of all ages.
+                          """,
+                                                      fontSize: w * 0.04,
+                                                      fontWeight: .regular,
+                                                      textAlign: .leading
+                                                  )
+                                                  
+                                                  MyMontserratText(
+                                                      text: "Why Choose Sora?",
+                                                      fontSize: w * 0.04,
+                                                      fontWeight: .bold,
+                                                      textAlign: .leading
+                                                  )
+                            
+                            VStack(alignment: .leading, spacing: h * 0.008) {
+                                                       bulletPoint("Wide Range of Products – From fun-filled toys to must-have kids' accessories, we have it all!")
+                                                       bulletPoint("Safe & Trusted – All our products meet safety standards to ensure your child’s well-being.")
+                                                       bulletPoint("Seamless Shopping – Enjoy a hassle-free shopping experience with easy ordering, secure payments, and fast delivery.")
+                                                       bulletPoint("Customer-Centric Approach – We prioritize customer satisfaction, offering excellent support and smooth returns.")
+                                                   }
+                                                   .padding(.leading, w * 0.04)
+                        }
                     }
+                   
                 }
-               
-            }                    .padding(.horizontal, w * 0.05)
+                .padding(.horizontal, w * 0.05)
+            }
+          
 
 
-        }      .navigationBarBackButtonHidden(true)
+        }
+        .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                   .background(Color.clear)// This removes top safe area inset

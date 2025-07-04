@@ -20,15 +20,15 @@ struct CustomAppBar: View {
             
             Spacer() // To push elements apart
             // Search Icon
-            Button(action: searchAction) {
-                Image(systemName: "magnifyingglass")
-                    .font(.title2)
-                    .foregroundColor(.black)
-                    .padding(10)// Adjust padding to reduce size
-                    .background(AppColors.primaryLight)
-                    .clipShape(Circle())
-                     
-            }
+//            Button(action: searchAction) {
+//                Image(systemName: "magnifyingglass")
+//                    .font(.title2)
+//                    .foregroundColor(.black)
+//                    .padding(10)// Adjust padding to reduce size
+//                    .background(AppColors.primaryLight)
+//                    .clipShape(Circle())
+//                     
+//            }
         }
         .padding(.top, 3) // Adjust top padding to reduce the height of the app bar
         .padding(.horizontal, 5) // Adjust horizontal padding for spacing
@@ -368,10 +368,10 @@ struct StateOptionItem: Identifiable, Hashable {
     let id = UUID()
     let name: String
 }
-import SwiftUI
+
 
 struct TermsCheckboxView: View {
-    @State private var agreed = false
+    @Binding var agreed: Bool
     
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -380,6 +380,7 @@ struct TermsCheckboxView: View {
                 .labelsHidden()
             
             // Text with mixed styles and tappable links (if needed)
+            
             (Text("I agree to the ")
                 .font(TextStyle.small14.font)
                 + Text("Terms & Conditions")
@@ -406,15 +407,16 @@ struct CheckboxToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(action: { configuration.isOn.toggle() }) {
             Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
-                .foregroundColor(configuration.isOn ? .green : .gray)
+                .foregroundColor(configuration.isOn ? AppColors.primary : .gray)
                 .font(.system(size: 20))
         }
         .buttonStyle(PlainButtonStyle())
     }
 }
 
-struct TermsCheckboxView_Previews: PreviewProvider {
-    static var previews: some View {
-        TermsCheckboxView()
-    }
-}
+
+//struct TermsCheckboxView_Previews: PreviewProvider {
+//    static var previews: some View {
+//        TermsCheckboxView()
+//    }
+//}

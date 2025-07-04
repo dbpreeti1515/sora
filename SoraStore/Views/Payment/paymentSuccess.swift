@@ -3,11 +3,11 @@ import SwiftUI
 struct PaymentSuccessView: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
-
+    @EnvironmentObject var router: AppRouter
     @State private var navigateToChangeAccount = false
     var body: some View {
         NavigationView{
-            ScrollView {
+         //   ScrollView {
                 
 
                 VStack {
@@ -15,47 +15,27 @@ struct PaymentSuccessView: View {
                         // Background image
                         Image(ImageUtils.paymentSuccessImages.paymentBackground)
                             .resizable()
-                            .scaledToFit()
-                            .frame(width: w, height: h)
+                            .ignoresSafeArea()
+                           // .frame(width: w, height: h)
                         
                         VStack {
                             // Payment success icon/image
                             Image(ImageUtils.paymentSuccessImages.layer)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: w / 1.9, height: h / 3)
+                                .frame(width: w / 1.9)
                                 .padding(.top, h / 8)
+                                //.background(Color.red)
                             
                             // "Payment Successful" text
-                            Text(TextUtils.paymentSuccesstViewText.success)
-                                .font(TextStyle.Medium22.font)
-                                .foregroundColor(TextStyle.Medium22.color)
-                                .lineSpacing(TextStyle.Medium22.lineHeight)
-                                .kerning(TextStyle.Medium22.letterSpacing)
-                                .fontWeight(.semibold)
+                            MyMontserratText(text: TextUtils.paymentSuccesstViewText.success, fontSize: w * 0.0534, color: .black , fontWeight: .bold)
                                 .padding(.top, 16) // Adjusted padding for spacing
                             
                             // "Thank you" text
-                            Text(TextUtils.paymentSuccesstViewText.thankyou)
-                                .font(TextStyle.small14.font)
-                                .foregroundColor(.black)
-                                .lineSpacing(TextStyle.small14.lineHeight)
-                                .kerning(TextStyle.Medium22.letterSpacing)
-                                .fontWeight(.semibold)
+                            MyMontserratText(text: TextUtils.paymentSuccesstViewText.thankyou, fontSize: w *  0.0375, color: AppColors.secondaryText , fontWeight: .regular)
                                 .padding(.top, 8) // Adjusted padding for spacing
                             
-                            Divider()
-                                .padding(.horizontal, w / 5)
-                                .padding(.top, h / 100)
-                            
-                            // "Your order has been confirmed" text
-                            Text("Your order has been confirmed, and we're preparing it for shipment.")
-                                .font(.system(size: 16))
-                                .fontWeight(.medium)
-                                .multilineTextAlignment(.center) // Center the text
-                                .padding(.vertical, 15) // Add space between the line and text
-                            
-                            
+                          
                             // Order details
                             VStack(spacing: 15) {
                                 PriceDetailRow(label: "Order No.", value: "OR12345NRM", isBold: true)
@@ -66,45 +46,31 @@ struct PaymentSuccessView: View {
                                 // Delivery Charges
                                 PriceDetailRow(label: "Amount", value: "KD 0.500", isBold: true)
                                 
-                                // Other Charges
-                                PriceDetailRow(label: "Product", value: "Bear Toy and 4 more product", isBold: true)
-                                
-                                
                                 
                             }
                             .padding()
                             
                             .frame(maxWidth: .infinity, alignment: .leading) // Align order details to the left
                             
-                            ReusableButton(label: "Continue", action: {
-
-                                navigateToChangeAccount = true
-
-                                // Your continue action logic here
-                                print("Continue Button Pressed")
-                            })
+                            CustomButton(title: "Done", height: w * 0.16,fontWeight: .bold) {
+                                // Add navigation action if needed
+                                router.navigateBack()
+                            }
+                            .listRowSeparator(.hidden)
+                          
                             Spacer()
                         }
 
-                        .background(
-//                            NavigationLink(destination: welcome(), isActive: $navigateToChangeAccount) {
-//                                EmptyView()
-//                            }
-//                                .hidden()
-                        )
-
-                        .padding(.horizontal, 16) // Add padding to the inner content
+                        .padding(.horizontal, 16) 
                         
                     }
                 }
 
                
-            }
+           // }
         }
-        
-        
+        .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
-
         .ignoresSafeArea(.all)
     }
 }
@@ -119,24 +85,13 @@ struct PriceDetailRow: View {
     
     var body: some View {
         HStack {
-            Text(label)
-                .font(TextStyle.Medium14.font)
-                .foregroundColor(.black)  // Set color to black
-//                .lineSpacing(TextStyle.Medium14.lineHeight)
-                .kerning(TextStyle.Medium14.letterSpacing)
-                .frame(width: 150, alignment: .leading) // Set fixed width for the label
+            MyMontserratText(text: label, fontSize: w *  0.0375, color: AppColors.secondaryText , fontWeight: .medium)
+             
+
             
             Spacer()
             
-            Text(value)
-                .font(TextStyle.Medium14.font)
-                .foregroundColor(.black)  // Set color to black
-//                .lineSpacing(TextStyle.Medium14.lineHeight)
-                .kerning(TextStyle.Medium14.letterSpacing)
-                .fontWeight(isBold ? .bold : .regular) // Make text bold if required
-                .multilineTextAlignment(.trailing) // Align value to the right
-                .fixedSize(horizontal: false, vertical: true) // Allow text to wrap if needed
-                .lineLimit(nil) // Allow unlimited lines for long product names
+            MyMontserratText(text: value, fontSize: w *  0.0375, color: .black , fontWeight: .medium)
         }
     }
 }

@@ -61,7 +61,7 @@ struct ContactDetailsView: View {
                         VStack(spacing: 15) {
                             
                             CustomProfileTextField(placeholder: "Leslie Alexander", text: $name)
-                            PhoneNumberView()
+                           // PhoneNumberView()
                             //                            .frame(height: 10/*0*/)
                             //                            .background(Color.black)
                             

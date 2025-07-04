@@ -10,31 +10,10 @@
     " Privacy Policy" : {
 
     },
-    "(308) 555-0121" : {
-
-    },
-    "(308) 555-0121." : {
-
-    },
     "%@" : {
 
     },
-    "%@:" : {
-
-    },
     "•" : {
-
-    },
-    "• %@" : {
-
-    },
-    "🇩🇪 Germany" : {
-
-    },
-    "🇮🇳 India" : {
-
-    },
-    "🇺🇸 USA" : {
 
     },
     "9am - 11pm Customer Service" : {
@@ -101,19 +80,19 @@
         }
       }
     },
-    "Amount Paid : KD 5.500" : {
-
-    },
-    "Back" : {
-
-    },
     "Bottom Safe Area" : {
+
+    },
+    "By clicking continue, you accept the " : {
 
     },
     "Call us on phone 123456" : {
 
     },
     "Call us on WhatsApp 123456" : {
+
+    },
+    "Camera" : {
 
     },
     "cart" : {
@@ -152,7 +131,10 @@
         }
       }
     },
-    "Categories" : {
+    "Choose your profile picture" : {
+
+    },
+    "Close" : {
 
     },
     "Code (Optional)" : {
@@ -165,6 +147,7 @@
 
     },
     "Contact Us!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -183,12 +166,6 @@
           }
         }
       }
-    },
-    "Delete" : {
-
-    },
-    "Don't have account?" : {
-
     },
     "FAQ’s" : {
       "extractionState" : "manual",
@@ -230,6 +207,9 @@
       }
     },
     "Features" : {
+
+    },
+    "Have an issue? Contact us" : {
 
     },
     "home" : {
@@ -282,12 +262,6 @@
         }
       }
     },
-    "Leslie Alexander" : {
-
-    },
-    "Login with the following methods" : {
-
-    },
     "Main Content" : {
 
     },
@@ -325,9 +299,6 @@
         }
       }
     },
-    "Need Help?" : {
-
-    },
     "Notifications" : {
       "localizations" : {
         "ar" : {
@@ -343,9 +314,6 @@
           }
         }
       }
-    },
-    "OR" : {
-
     },
     "Others" : {
       "extractionState" : "manual",
@@ -367,7 +335,7 @@
     "Phone number" : {
 
     },
-    "Please enter the verification code sent to your mobile number " : {
+    "Photo Library" : {
 
     },
     "Privacy policies" : {
@@ -380,6 +348,9 @@
           }
         }
       }
+    },
+    "Privacy Policy" : {
+
     },
     "Product Details" : {
 
@@ -401,22 +372,28 @@
         }
       }
     },
-    "Qty - 02" : {
+    "Rating and Review" : {
 
     },
     "Read More" : {
 
     },
-    "Register Now" : {
+    "Resend Code" : {
 
     },
-    "Resend" : {
+    "Resend code in %llds" : {
 
     },
     "Search for a country" : {
 
     },
+    "Search..." : {
+
+    },
     "Select an item" : {
+
+    },
+    "Select Country" : {
 
     },
     "Select Language" : {
@@ -430,13 +407,10 @@
         }
       }
     },
+    "Select Photo" : {
+
+    },
     "Show Less" : {
-
-    },
-    "Sign in" : {
-
-    },
-    "Skip" : {
 
     },
     "Soft Plush Bear Toy" : {
@@ -460,18 +434,6 @@
           }
         }
       }
-    },
-    "to your" : {
-
-    },
-    "Verification" : {
-
-    },
-    "Your country" : {
-
-    },
-    "Your order has been confirmed, and we're preparing it for shipment." : {
-
     }
   },
   "version" : "1.0"

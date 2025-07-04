@@ -7,107 +7,133 @@
 
 
 import SwiftUI
+import AuthenticationServices
 
 struct LoginView: View {
-    @State private var phoneNumber: String = ""
-    @State private var countryCode: String = "+49" // Example: Germany
-    let width = UIScreen.main.bounds.width
+    @StateObject var localizationManager = LocalizationManager.shared
     @EnvironmentObject var router: AppRouter
+    let width = UIScreen.main.bounds.width
+    let height = UIScreen.main.bounds.height
+    @StateObject private var viewModel = LoginViewModel()
+    @State private var showAlert = false // You can use this for a native SwiftUI alert if needed
+    @State private var email: String = ""
+    @State private var password: String = ""
+    
+    // SnackBarManager is external, so no @StateObject here, just call it directly.
 
     var body: some View {
         ZStack {
             Image("imgLoginBg")
                 .resizable()
-                .clipped()
-                .ignoresSafeArea(edges: [.bottom , .top])
-            
-            VStack() {
-                // Back Button
-                 HeaderView(title: "")
-                
-                SignInTitleView()
+                .ignoresSafeArea() // Background image should ignore all safe areas
 
-                // Phone Input
-                PhoneNumberView(countryCode: countryCode, mobPhoneNumber: phoneNumber)
-                    .padding(.vertical, 20)
+            // --- Key Fix: Wrap content in ScrollView ---
+          // Allows content to scroll
+                VStack {
+                    HeaderView(title: "Sign in") // Assuming HeaderView is outside the main scrollable area or properly sized
+                    ScrollView(.vertical, showsIndicators: false) {                       // If HeaderView should scroll with content, keep it inside this VStack.
+                        Spacer(minLength: height * 0.082)
+                    SignInTitleView()
 
-                // Login Button
-                CustomButton(title: "Login" ,height: width * 0.16, fontWeight: .bold) {
-                }
-              
+                    VStack {
+                        InputField(
+                            icon: "imgEmail",
+                            placeholder: TextUtils.AuthKey.kemail,
+                            fieldType: .email,
+                            text: $email,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
+                        .padding(.bottom, 12) // Small padding between fields
 
-                // OR Section
-                HStack {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(.gray.opacity(0.3))
-                    Text("OR")
-                        .foregroundColor(.gray)
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(.gray.opacity(0.3))
-                }
-                .padding(.vertical)
+                        InputField(
+                            icon: "", // Assuming empty string for icon means no icon for password
+                            placeholder: TextUtils.AuthKey.kPassword,
+                            fieldType: .password,
+                            text: $password,
+                            isSecure: true,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
+                        .padding(.bottom, 12)
 
-                // Social Buttons
-                HStack(spacing: width * 0.028) {
-                    Image("imgGo")
-                    Image("imgFb")
-                    Image("imgApp")
-                }
-                .frame(height: width * 0.12)
+                        HStack {
+                            
+                            Button {
+                                router.navigate(to: .forgetPassword)
+                            } label: {
+                                MyMontserratText(text: "Forget Password?",fontSize: width * 0.032, color: AppColors.primary, fontWeight: .bold)
+                            }
+                            Spacer()
+                        }
+                        .padding(.bottom, 8)
 
-                // Register
-                HStack {
-                    Text("Don't have account?")
-                    Button(action: {
-                        router.navigate(to: .signup)
+                        CustomButton(title: TextUtils.AuthKey.kLogin, height: width * 0.16, fontWeight: .bold) {
+                            router.setRoot(.mainApp)
+                        }
 
-                    }) {
-                        Text("Register Now")
-                            .foregroundColor(.brown)
-                            .bold()
+                        // OR Section
+                        HStack {
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                .frame(width: width * 0.34)
+                            MyMontserratText(text: "OR", fontSize: width * 0.046, color: .black, fontWeight: .medium)
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                .frame(width: width * 0.34)
+                        }
+                        .padding(.vertical)
+
+                        // Social Icons
+                        HStack(spacing: width * 0.028) {
+                            Image("imgGo")
+                            Image("imgFb")
+                            Button {
+                               
+                            } label: {
+                                Image("imgApp")
+                            }
+                        }
+                        .frame(height: width * 0.12)
+                        .padding(.bottom, 10) // Add some space below social icons
+
+                        // Register Option
+                        HStack {
+                            MyMontserratText(text: TextUtils.AuthKey.kDonthave, fontSize: width * 0.038, color: .black, fontWeight: .regular)
+                            Button(action: {
+                                router.navigate(to: .signup)
+                            }) {
+                                MyMontserratText(text: TextUtils.AuthKey.kRegisterNow, fontSize: width * 0.038, color: AppColors.primary, fontWeight: .bold)
+                            }
+                        }
+                        .padding(.top, 16)
                     }
+                   
+                    .padding(.bottom, 20)
                 }
-                .padding(.top, 16)
+                .padding(.horizontal, 20)
 
-                Spacer()
-            
             }
-            .padding()
-        } .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true)
-   
+            .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
+                                       
+        }
+        .onAppear(perform: {
+           // localizationManager.changeLanguage(to: "en")
+        })
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
+        // safeAreaInset is generally for custom bars at the edges, less common for keyboard handling.
+        // The .ignoresSafeArea(.keyboard, edges: .bottom) on the ScrollView is the primary fix.
     }
 }
 
+
+
 struct SignInTitleView: View {
+    let width = UIScreen.main.bounds.width
     var body: some View {
-        VStack(alignment: .leading,spacing: 2) {
-            HStack {
-                Text("Sign in")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundColor(.brown)
-                Text("to your")
-                    .font(.largeTitle)
-                    .bold()
-                    .foregroundColor(.brown)
-                
-            }
-
-            Text("Account")
-                .font(.title3)
-                .foregroundColor(.black)
-
-            Text("Login with the following methods")
-                .font(.subheadline)
-                .foregroundColor(.gray)
+        HStack(alignment: .top,spacing: 0) {
+            MyMontserratText(text:"Login by your Email", fontSize: width * 0.043, color: AppColors.primary , fontWeight: .medium)
+            Spacer()
         }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 24)
     }
 }
 

@@ -19,42 +19,29 @@ struct MyOrderView: View {
         
     
             VStack() {
-                ZStack {
-                    
-                    MyMontserratText(text: "My Orders", fontSize: w*0.065, fontWeight: .bold)
-
-
-                    HStack {
-                        BackButton()
-                        
-                        Spacer()
-                    }
-                }
-
+                HeaderView(title: "My Orders")
+           
                 ScrollView {
                     LazyVStack(spacing: h*0.015) {
                         ForEach(products, id: \.name) { product in
                             
-                            
-                            
-                            Button(action: {
+                            Button {
                                 router.navigate(to: .orderDetailView)
-
-                                
-                                
-                            }){                            MyOrderCard(product: product)
-}
+                            } label: {
+                                MyOrderCard(product: product)
+                                   
+                            }
                         }
                     }
-                   
-                    .padding(.bottom, h * 0.02)
+                    .padding(.horizontal, h * 0.02)
+                    
                 }
-            } .padding(.horizontal, w * 0.04).navigationBarBackButtonHidden(true)
+               
+               // .scrollDisabled(true)
+            }
+            .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
-    
-        
     }
-
 
 }
 

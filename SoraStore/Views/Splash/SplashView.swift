@@ -1,55 +1,100 @@
 import SwiftUI
-struct SplashView: View {
+import Lottie
 
+struct LottieView: UIViewRepresentable {
+    let animationName: String
+    
+        init(_ animationName: String) {
+            self.animationName = animationName
+        }
+    func makeUIView(context: Context) -> LottieAnimationView {
+        let animationView = LottieAnimationView(name: animationName)
+        animationView.contentMode = .scaleAspectFit
+        animationView.loopMode = .loop
+        animationView.play()
+        return animationView
+    }
+    
+    func updateUIView(_ uiView: LottieAnimationView, context: Context) {
+        
+    }
+}
+
+
+struct SplashView: View {
+    @State private var isSplashFinished = false // Track if splash screen is finished
     @EnvironmentObject var router: AppRouter
+    
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Image("Splash")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .background(Color.white)
-            }
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    
-                    router.setRoot(.onboarding) // Or directly to MainApp if auto-login
-                    withAnimation {
+        
+        Group {
+            if self.isSplashFinished  {
+                OnboardingView()
+            } else {
+                // Show Splash screen
+                GeometryReader { geometry in
+                    VStack {
+                        Spacer()
+                        LottieView("splaceJ") // Replace with your Lottie animation file name
+                            .frame(width: geometry.size.width, height: geometry.size.height)
+                        Spacer()
                     }
                 }
+                .background(Color.white) // Background color of the splash screen
+                .edgesIgnoringSafeArea(.all)
+                
+                .onAppear {
+                    
+                    // Ensure the action runs only if it hasn't before
+                                   if !isSplashFinished {
+                                      
+                                       DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                                           // Change to main view after 3.5 seconds
+                                         //  withAnimation {
+                                               SessionManager.shared.tabBarViewColor = "#8A4C3D"
+                                             //  router.navigate(to: .onboarding)
+                                           self.isSplashFinished = true
+                                          // }
+                                       }
+                                   }
             }
+        }
+     
+           
         }
     }
 }
 
-//struct SplashView: View {
-//    @State private var isActive = false
-//    @EnvironmentObject var appState: AppState
-//
-//    var body: some View {
-//        if isActive {
-//            OnboardingView() // or MainTabView() later
-//        } else {
-//            GeometryReader { geometry in
-//                ZStack {
-//                    // Background image
-//                    Image("Splash") // Use the name of the image set in your asset catalog
-//                        .resizable()
-//                        .scaledToFill() // Fill the screen with the image
-//                        .frame(width: geometry.size.width, height: geometry.size.height) // Full screen
-//                        .clipped()
-//                        .background(Color.white)// Clip any overflowing content
-//                }
-//                .onAppear {
-//                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-//                        withAnimation {
-//                            self.isActive = true
-//                        }
-//                    }
-//                }
-//            }
-//        }
+
+
+#Preview {
+    SplashView()
+}
+
+
+
+
+
+
+//struct GifImageView: UIViewRepresentable {
+//    private let name: String
+//    
+//    init(_ name: String) {
+//        self.name = name
 //    }
+//    
+//    func makeUIView(context: Context) -> UIImageView {
+//        let imageView = UIImageView()
+//   
+//        do {
+//            let gif = try UIImage(gifName: name)
+//            
+//            imageView.setGifImage(gif)
+//        } catch {
+//            print("Error loading GIF: \(error)")
+//        }
+//        return imageView
+//    }
+//    
+//    func updateUIView(_ uiView: UIImageView, context: Context) {}
 //}

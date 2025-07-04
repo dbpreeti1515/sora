@@ -12,68 +12,62 @@ struct FAQView: View {
     private let w = UIScreen.main.bounds.width
     
     var body: some View {
-        ZStack(alignment: .top) {
-            Image("backgroundForInformationPage")
+        ZStack {
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)
-                .clipped()
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea()
             
-            VStack(alignment: .leading) {
-                BackButton()
-
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: h * 0.015) {
-                        MyMontserratText(
-                            text: "FAQ’S",
-                            fontSize: w * 0.06,
-                            color: AppColors.primary, fontWeight: .regular,
-                            textAlign: .leading
-                        )
-                        .padding(.vertical, h * 0.01)
-                        
-                        questionAnswer(
-                            question: "What is Sora?",
-                            answer: "Sora is a trusted e-commerce platform that sells toys, kids' products, and accessories."
-                        )
-                        
-                        questionAnswer(
-                            question: "Where does Sora operate?",
-                            answer: "Currently, Sora is designed for residents of Kuwait and follows the local laws and regulations."
-                        )
-                        
-                        questionAnswer(
-                            question: "Who can use the Sora app?",
-                            answerBulletPoints: [
-                                "You must be at least 18 years old to use the app independently.",
-                                "Users under 18 can use the app with parental consent.",
-                                "The app is intended for individuals aged 12 and above (as per the privacy policy)."
-                            ]
-                        )
-                        
-                        questionAnswer(
-                            question: "How do I create an account?",
-                            answer: "Simply download the Sora app, sign up with your details, and start shopping!"
-                        )
-                        
-                        questionAnswer(
-                            question: "How do I place an order?",
-                            answer: "Browse products, add items to your cart, and proceed to checkout with a secure payment option."
-                        )
-                        
-                        questionAnswer(
-                            question: "What payment methods does Sora accept?",
-                            answer: "Sora supports various payment methods, including credit/debit cards and other secure options."
-                        )
+            VStack {
+                HeaderView(title: "FAQ's")
+                VStack(alignment: .leading) {
+                   
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: h * 0.015) {
+                       
+                            questionAnswer(
+                                question: "What is Sora?",
+                                answer: "Sora is a trusted e-commerce platform that sells toys, kids' products, and accessories."
+                            )
+                            
+                            questionAnswer(
+                                question: "Where does Sora operate?",
+                                answer: "Currently, Sora is designed for residents of Kuwait and follows the local laws and regulations."
+                            )
+                            
+                            questionAnswer(
+                                question: "Who can use the Sora app?",
+                                answerBulletPoints: [
+                                    "You must be at least 18 years old to use the app independently.",
+                                    "Users under 18 can use the app with parental consent.",
+                                    "The app is intended for individuals aged 12 and above (as per the privacy policy)."
+                                ]
+                            )
+                            
+                            questionAnswer(
+                                question: "How do I create an account?",
+                                answer: "Simply download the Sora app, sign up with your details, and start shopping!"
+                            )
+                            
+                            questionAnswer(
+                                question: "How do I place an order?",
+                                answer: "Browse products, add items to your cart, and proceed to checkout with a secure payment option."
+                            )
+                            
+                            questionAnswer(
+                                question: "What payment methods does Sora accept?",
+                                answer: "Sora supports various payment methods, including credit/debit cards and other secure options."
+                            )
+                        }
+                      
                     }
-                  
-                }
-                .navigationBarBackButtonHidden(true)
-                .navigationBarHidden(true)
-            }  .padding(.horizontal, w * 0.05)
+                
+                    .edgesIgnoringSafeArea(.top)
+                }  .padding(.horizontal, w * 0.05)
+            }
+           
         }
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
     }
     
     private func questionAnswer(question: String, answer: String) -> some View {

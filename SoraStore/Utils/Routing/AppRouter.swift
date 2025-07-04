@@ -10,26 +10,16 @@ import SwiftUI
 import Combine
 
 class AppRouter: ObservableObject {
-    // This path is for NavigationStack pushes within a *single* flow.
-    // For our distinct phases (splash, onboarding, mainApp), we'll update the 'root'
-    // This is more flexible for the initial transitions.
-    @Published var currentRoot: AppRoute = .splash // The very first state
-
-    // For programmatic pushes/pops within a flow (e.g., within MainApp)
-    @Published var path = NavigationPath()
-
-    // For modal presentations (sheets, fullScreenCovers)
+    @Published var currentRoot: AppRoute = .splash
+    @Published var path = NavigationPath() // Use for pushing within a tab's stack
     @Published var sheetRoute: AppRoute?
     @Published var fullScreenCoverRoute: AppRoute?
-    @Published var alertRoute: AppRoute? // If you want to route alerts too
 
     func setRoot(_ route: AppRoute) {
-        // Clear any existing navigation stack when changing major app phases
-        path = NavigationPath()
+        path = NavigationPath() // Clear path when changing major root
         currentRoot = route
     }
 
-    // --- Navigation within the currentRoot (e.g., within MainApp) ---
     func navigate(to route: AppRoute) {
         path.append(route)
     }
@@ -42,7 +32,6 @@ class AppRouter: ObservableObject {
         path = NavigationPath()
     }
 
-    // --- Modal Presentation Methods ---
     func presentSheet(route: AppRoute) {
         sheetRoute = route
     }
@@ -59,65 +48,33 @@ class AppRouter: ObservableObject {
         fullScreenCoverRoute = nil
     }
 
-    // Add other presentation methods as needed (e.g., alerts)
-
-
-    // --- View Factory (Central place to create views for routes) ---
     @ViewBuilder
     func view(for route: AppRoute) -> some View {
         switch route {
-        case .splash:
-            SplashView()
-                .environmentObject(self) // Pass router down
-        case .onboarding:
-            OnboardingView()
-                .environmentObject(self)
-        case .changeAccount:
-            ChangeAccount()
-                .environmentObject(self)
-        case .login:
-            LoginView()
-                .environmentObject(self)
-        case .signup:
-            CreateAccountView()
-                .environmentObject(self)
-        case .mainApp:
-            BottomNavBar() // This will be your TabBar/BottomBar
-                .environmentObject(self) // Pass router down to main app content
-        case .myOrderView:
-            MyOrderView()
-                .environmentObject(self)
-        case .myAddressView:
-            MyAddressesView()
-                .environmentObject(self)
-        case .termsAndcondationView:
-            TermsConditionsView()
-                .environmentObject(self)
-        case .privacyPolicyView:
-            PrivacyPoliciesView()
-                .environmentObject(self)
-        case .FAQView:
-            FAQView()
-                .environmentObject(self)
-        case .aboutUsView:
-            AboutUsView()
-                .environmentObject(self)
-        case .orderDetailView:
-            OrderDetailView()
-                .environmentObject(self)
-        case .addaddressView:
-            AddNewAddressView()
-                .environmentObject(self)
-        case .productDetailView:
-            ProductDetailView()
-                .environmentObject(self)
-        case .categoryDetailview(let categoryName):
-            CategoryDetailView(categoryName: categoryName)
-                .environmentObject(self)
-        case .cartView(let fromWare):
-            CartView(fromWare: fromWare)
-                .environmentObject(self)
-        
+        case .splash: SplashView().environmentObject(self)
+        case .onboarding: OnboardingView().environmentObject(self)
+        case .changeAccount: ChangeAccount().environmentObject(self)
+        case .login: LoginView().environmentObject(self)
+        case .signup: CreateAccountView().environmentObject(self)
+        case .mainApp: BottomNavBar().environmentObject(self) // This is where BottomNavBar is used
+        case .myOrderView: MyOrderView().environmentObject(self)
+        case .myAddressView: MyAddressesView().environmentObject(self)
+        case .termsAndcondationView: TermsConditionsView().environmentObject(self)
+        case .privacyPolicyView: PrivacyPoliciesView().environmentObject(self)
+        case .FAQView: FAQView().environmentObject(self)
+        case .aboutUsView: AboutUsView().environmentObject(self)
+        case .orderDetailView: OrderDetailView().environmentObject(self)
+        case .addaddressView(let editAddress): AddNewAddressView(addressEdit: editAddress).environmentObject(self)
+        case .productDetailView: ProductDetailView().environmentObject(self)
+        case .categoryDetailview(let categorys): CategoryDetailView(categoryDetail: categorys).environmentObject(self)
+        case .cartView(let fromWare): CartView(fromWare: fromWare).environmentObject(self)
+        case .forgetPassword: ForgotPasswordView().environmentObject(self)
+        case .otpVerification(let email): OTPVerificationView(email: email).environmentObject(self)
+        case .resetPasswordView(email: let email): ResetPasswordView(email: email).environmentObject(self)
+        case .editProfileView: EditProfileView().environmentObject(self)
+        case .seeAllView : SeeAllView().environmentObject(self)
+        case .paymentSuccessView:
+            PaymentSuccessView().environmentObject(self)
         }
     }
 }

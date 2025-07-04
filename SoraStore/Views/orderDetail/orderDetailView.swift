@@ -13,17 +13,56 @@ struct OrderDetailView: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @State private var showCancelOrderSheet = false
-
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         VStack {
-            headerView
+            HeaderView(title: "Order Detail")
             ScrollView {
                 VStack() {
+                    HStack{
+                        MyMontserratText(text: "Order Detail",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
+                        Spacer()
+                    }
+                    Spacer()
+                    HStack{
+                        MyMontserratText(text: "Order Status", fontSize: w * 0.035, color: .black, fontWeight: .regular)
+                        Spacer()
+                        MyMontserratText(text: "Processing", fontSize: w * 0.035, color: AppColors.primary, fontWeight: .regular)
+                            .padding(.horizontal, w * 0.04)
+                            .padding(.vertical, h * 0.008)
+                            .background( AppColors.primaryLight)
+                            .cornerRadius(w * 0.4)
+                        
+                    }
+                    Spacer()
                     OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
                     OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                     OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Shipping Method", value: "Standard Delivery (5-7BusinessDays)", fontSize: w * 0.035)
+                    OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
+                    Spacer()
+                    
+                    
+//                    DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
+//
+                    SectionHeader(title: "Items", fontSize: w * 0.04)
+                    Spacer()
+                    
+                    LazyVStack(spacing: 10) {
+                        ForEach(products, id: \.name) { product in
+                            Button {
+                                router.navigate(to: .productDetailView)
+                            } label: {
+                                OrderDetailItemCard(product: product) {
+                                    print("\(product.name) added to cart")
+                                }
+                            }
+                           
+                        }
+                    }
+                    Spacer(minLength: h * 0.03)
+                    
+                    
                     SectionHeader(title: "Contact Details", fontSize: w * 0.04)
                     
                     MyMontserratText(
@@ -35,48 +74,53 @@ struct OrderDetailView: View {
                         isItalic: true
                     )
                     .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
-                    
+                    Spacer()
                     MyMontserratText(
                         text: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001 +965 9876 5432",
                         fontSize: w * 0.035,
+                        color: Color.black,
                         textAlign: .leading,
-                        isItalic: true
+                        isItalic: false
+                        
                     ).frame(maxWidth: .infinity,alignment: .leading)
+                   
                     
-                    DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
+                    Spacer(minLength: h * 0.029)
                     
-                    SectionHeader(title: "Items", fontSize: w * 0.04)
-                    
-                    LazyVStack(spacing: 10) {
-                        ForEach(products, id: \.name) { product in
-                            OrderDetailItemCard(product: product) {
-                                print("\(product.name) added to cart")
-                            }
-                        }
+                    HStack {
+                        Image("imgWhatsApp") // WhatsApp icon
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w * 0.06, height: w * 0.06)
+                            .foregroundColor(Color.green) // Icon color
+                        
+                        Text("Have an issue? Contact us")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(AppColors.successColour) // Text color
                     }
+                    .padding(.horizontal, w * 0.14)
+                    .frame(height: h * 0.08)
+                    .background(Color.green.opacity(0.1)) // Background color with opacity
+                    .cornerRadius(20)
+                    .frame(maxWidth: .infinity) // Makes the HStack take full width
                     
-                    CustomButton(
-                        title: "Cancel Order",
-                        backgroundColor: AppColors.customRed,
-                        action: {
-                            showCancelOrderSheet = true
-
-                            print("Cancel Order")
-                            
-                            
-                        }
-                    )
-                    .padding(.top, h * 0.02)
+                    MyMontserratText(text: "Cancel Order?",
+                                     fontSize: 16,
+                                     
+                                     color:  AppColors.primary, fontWeight: .semibold)
+                  
+                    .padding(.horizontal,w * 0.20  )
+                        .frame(height: h * 0.075
+                               
+                        )
+                        .frame(maxWidth: .infinity)
+                        .background(AppColors.primaryLight)
+                        .cornerRadius(20)
                     
-                    Divider()
-                        .padding(.horizontal, 40)
-                        .frame(height: 1.1)
-                        .background(Color.gray.opacity(0.3))
-                        .padding(10)
                     
-                    Spacer()
+                    //                    .padding(.top, h * 0.02)
                 }
-             
+                .padding(.horizontal, w * 0.05)
                 .padding(.top, h * 0.01)
                 
                 
@@ -98,7 +142,7 @@ struct OrderDetailView: View {
             }
             .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
-        }.padding(.horizontal, w * 0.05)
+        }
     }
     
     private var headerView: some View {
@@ -137,11 +181,12 @@ struct OrderDetailRow: View {
                 Spacer()
                 MyMontserratText(text: value, fontSize: fontSize, color: .black, fontWeight: .medium)
             }
-            Rectangle()
-                .fill(Color.gray)
-                .frame(height: 1)
-                .padding(.horizontal, w * 0.013)
-                .padding(.vertical, h * 0.016)
+            Spacer()
+//            Rectangle()
+////                .fill(Color.gray)
+//                .frame(height: 1)
+//                .padding(.horizontal, w * 0.013)
+//                .padding(.vertical, h * 0.016)
         }
     }
 }

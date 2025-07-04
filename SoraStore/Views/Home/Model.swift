@@ -19,36 +19,90 @@ struct Category: Identifiable {
 }
 
 // MARK: - Dummy Data
-let categories: [Category] = [
-    Category(name: "Toys & Plushies", iconName: ImageUtils.HomeViewImages.tedy, backgroundColor: AppColors.categoryGold),
-    Category(name: "Clothing Product", iconName: ImageUtils.HomeViewImages.cloth, backgroundColor: AppColors.categoryPurple),
-    Category(name: "Baby Essentials", iconName: ImageUtils.HomeViewImages.shampoo, backgroundColor: AppColors.categoryPink),
-    Category(name: "Cups & Mugs", iconName: ImageUtils.HomeViewImages.tea, backgroundColor: AppColors.categoryGreen),
-    Category(name: "Accessories", iconName: ImageUtils.HomeViewImages.asesories, backgroundColor: AppColors.categoryLavender),
-    
+//let categories: [Category] = [
+//    Category(name: "Toys & Plushies", iconName: ImageUtils.HomeViewImages.tedy, backgroundColor: AppColors.categoryGold),
+//    Category(name: "Clothing Product", iconName: ImageUtils.HomeViewImages.cloth, backgroundColor: AppColors.categoryPurple),
+//    Category(name: "Baby Essentials", iconName: ImageUtils.HomeViewImages.shampoo, backgroundColor: AppColors.categoryPink),
+//    Category(name: "Cups & Mugs", iconName: ImageUtils.HomeViewImages.tea, backgroundColor: AppColors.categoryGreen),
+//    Category(name: "Accessories", iconName: ImageUtils.HomeViewImages.asesories, backgroundColor: AppColors.categoryLavender),
+//    
+//]
+
+var categories: [Categorys] = [
+    Categorys(name: "Toys & Plushies",
+             icon: ImageUtils.CategoryViewImages.kidtoysplushies,
+             backgroundImage: ImageUtils.CategoryViewImages.ToysPlushies,
+             accentColor: .categoryYellow // Add your specific color here
+    ),
+    Categorys(name: "Boy’s & Girl’s Pajamas",
+             icon: ImageUtils.CategoryViewImages.kidboysgirlspajamas,
+             backgroundImage: ImageUtils.CategoryViewImages.BoysPajamas,
+             accentColor: .categoryPurple // Add your specific color here
+    ),
+    Categorys(name: "Baby Essentials",
+             icon: ImageUtils.CategoryViewImages.kidbabyEssential,
+             backgroundImage: ImageUtils.CategoryViewImages.BabyEssentials,
+             accentColor: .categoryPink // Add your specific color here
+    ),
+    Categorys(name: "Cups & Mugs",
+             icon: ImageUtils.CategoryViewImages.kidcupsmug,
+             backgroundImage: ImageUtils.CategoryViewImages.cupMugBg,
+             accentColor: .categoryLightGreen // Add your specific color here
+    ),
+    Categorys(name: "Shoes & Socks",
+             icon: ImageUtils.CategoryViewImages.kidshoes,
+             backgroundImage: ImageUtils.CategoryViewImages.ShoesSocks,
+             accentColor: .categoryPurple // Add your specific color here
+    ),
+    Categorys(name: "Towels",
+             icon: ImageUtils.CategoryViewImages.kidtowel,
+             backgroundImage: ImageUtils.CategoryViewImages.Towels,
+             accentColor: .categoryLightBlue // Add your specific color here
+    ),
+    Categorys(name: "School Supplies",
+             icon: ImageUtils.CategoryViewImages.kidSchoolSupp,
+             backgroundImage: ImageUtils.CategoryViewImages.SchoolSupplies,
+             accentColor: .categoryLightGray // Add your specific color here
+    ),
+    Categorys(name: "Accessories",
+             icon: ImageUtils.CategoryViewImages.kidassessories,
+             backgroundImage: ImageUtils.CategoryViewImages.Accessories,
+             accentColor: .categoryDarkGray // Add your specific color here
+    ),
+    Categorys(name: "Gift Packs",
+             icon: ImageUtils.CategoryViewImages.kidgift,
+             backgroundImage: ImageUtils.CategoryViewImages.GiftsPacks,
+             accentColor: .categoryDarkPink // Add your specific color here
+    ),
+    Categorys(name: "Special Offers",
+             icon: ImageUtils.CategoryViewImages.kidoffer,
+             backgroundImage: ImageUtils.CategoryViewImages.SpecialOffer,
+             accentColor: .categoryBrown // Add your specific color here
+    )
 ]
+
 
 
 // MARK: - Category Item View
 struct CategoryItem: View {
-    let category: Category
+    let category: Categorys
     let action: () -> Void // Action closure
     let w = UIScreen.main.bounds.width
+    @EnvironmentObject var router: AppRouter
     var body: some View {
      
         
         VStack(spacing: 0) {
-            Button(action: {
-                action() // Execute the action when tapped
-                print(w * 0.152)
-            }) {
+            Button {
+                router.navigate(to: .categoryDetailview(categorys: category))
+            } label:  {
                 ZStack {
                     // Circle with fixed height of 70px
                     Circle()
-                        .fill(category.backgroundColor)
+                        .fill(category.accentColor)
                         .frame(width: w * 0.152, height: w * 0.152) // Fixed size for the circle
 
-                    Image(category.iconName)
+                    Image(category.icon)
                         .resizable()
                         .scaledToFit()
                         .foregroundColor(.white)
@@ -72,108 +126,47 @@ struct CategoryItem: View {
 
 }
 struct Product: Identifiable {
-    let id = UUID()
-    let name: String
-    let image: String // Product image name
-    let backgroundImage: String // Background image name
-    let price: Double
-    var quantity: Int?
+  let id = UUID()
+  let name: String
+  let image: String
+  let backgroundImage: String
+  let price: Double
+  var quantity: Int?
+  let status: String?
+  let statusTextColour: Color?
+  var statusColour: Color?
+  let discountedPrice: String
+  let discountPercentage: String
+  // Initializer
+  init(name: String, image: String, backgroundImage: String, price: Double, quantity: Int? = nil, status: String? = nil, statusColour: Color? = nil, statusTextColour: Color?, discountedPrice: String, discountPercentage: String) {
+    self.name = name
+    self.image = image
+    self.backgroundImage = backgroundImage
+    self.price = price
+    self.quantity = quantity
+    self.status = status
+    self.statusColour = statusColour
+    self.statusTextColour = statusTextColour
+    self.discountedPrice = discountedPrice
+    self.discountPercentage = discountPercentage
+  }
 }
 
 let products: [Product] = [
-    Product(name: "Soft Plush Bear Toy", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50,quantity: nil),
-    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.bottle, backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50,quantity: nil),
-    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil),
-    Product(name: "Cloth", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil),
-    Product(name: "Cloth Shopping", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00,quantity: nil)
+  Product(name: "Soft Plush Bear Toy", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
+      statusTextColour: AppColors.primary,
+      discountedPrice: "KD 15",discountPercentage: "20"),
+  Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.bottle, backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue, statusTextColour: AppColors.lightblue,
+      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Shipped"
+  Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen, statusTextColour: AppColors.successColour,
+      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Delivered"
+  Product(name: "Cloth", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Returned", statusColour: Color.gray.opacity(0.1), statusTextColour: Color.black,
+      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Returned"
+  Product(name: "Cloth Shopping", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight, statusTextColour: AppColors.primary,
+      discountedPrice: "KD 15",discountPercentage: "20") // Using primaryLight for Processing
 ]
-//struct NewArrivalItem: View {
-//    let product: Product
-//    let addToCartAction: () -> Void
-//    
-//    var body: some View {
-//        // Wrap the whole view with NavigationLink
-//        NavigationLink(destination: ProductView(notificationAction: {
-//            print("Notification icon clicked")
-//        },
-//        searchAction: {
-//            print("Search icon clicked")
-//        })) {
-//            VStack {
-//                // Container with background, shadow, and border
-//                ZStack {
-//                    // Background Image (like the blue square in the image)
-//                    Image(product.backgroundImage)
-//                        .resizable()
-//                        .frame(width: 120, height: 100)
-//                    
-//                    // Like Button (Heart Icon) in the top-left corner
-//                    Button(action: {
-//                        // Action to handle the like button click (e.g., add to favorites)
-//                    }) {
-//                        Image(systemName: "heart.fill") // Heart icon
-//                            .foregroundColor(.gray)
-//                            .padding(6)
-//                            .background(AppColors.primaryLight)
-//                            .clipShape(Circle())
-//                            .offset(x: -50, y: -50) // Position it in the top-left corner
-//                    }
-//                    
-//                    // Product Image (centered within the background)
-//                    Image(product.image)
-//                        .resizable()
-//                        .scaledToFit()
-//                        .frame(width: 90, height: 130)
-//                }
-//                
-//                // Product Name
-//                HStack {
-//                    Text(product.name)
-//                        .font(TextStyle.Small15.font)
-//                        .foregroundColor(.black)
-//                        .lineLimit(2)
-//                        .multilineTextAlignment(.leading) // Align the text to the left
-//                        .padding(.leading, 8)
-//                    Spacer()
-//                }
-//                .frame(width: 140, alignment: .leading) // Left-align the text container
-//                
-//                // Product Price (Left-aligned)
-//                HStack {
-//                    Text("KD \(product.price, specifier: "%.2f")")
-//                        .font(TextStyle.SmallBold10.font)
-//                        .foregroundColor(TextStyle.SmallBold10.color)
-//                        .padding(.leading, 8)
-//                        .padding(.top, 1)
-//                    Spacer()
-//                }
-//                .frame(width: 140, alignment: .leading) // Left-align the text container
-//                
-//                // Add to Cart Button
-//                HStack {
-//                    Spacer() // Push the button to the right
-//                    Button(action: addToCartAction) {
-//                        Image(systemName: "plus") // The plus icon
-//                            .resizable()
-//                            .scaledToFit()
-//                            .frame(width: 18, height: 18) // Icon size
-//                            .foregroundColor(.white) // Icon color
-//                            .padding(10) // Padding around the icon
-//                            .background(AppColors.primary) // Background color
-//                            .cornerRadius(15) // Apply corner radius to make it rounded
-//                    }
-//                    .frame(width: 50, height: 30) // Set the width and height of the button
-//                    .padding(.trailing, 10) // Optional, adjust spacing
-//                }
-//            }
-//            .padding(.vertical)
-//            .padding(.horizontal, 5)
-//            .border(Color.gray.opacity(0.2), width: 1)
-//            .cornerRadius(5) // Ensure rounded corners for the container
-//        }
-//        .buttonStyle(PlainButtonStyle()) // Remove the default button style
-//    }
-//}
+
+
 let brands: [Brand] = [
     Brand(brand: "LEGO", iconName: ImageUtils.HomeViewImages.Lego),
     Brand(brand: "Mattel", iconName: ImageUtils.HomeViewImages.Mattel),
@@ -343,299 +336,273 @@ struct FavoriteItem: View {
 
 
 let cloth: [Product] = [
-    Product(name: "Brown Men Full T-shirt", image: ImageUtils.HomeViewImages.tshirt, backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 1.50,quantity: nil),
-    Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg2, price: 2.50,quantity: nil),
-    Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg3, price: 3.00,quantity: nil)
+  Product(name: "Brown Men Full T-shirt", image: ImageUtils.HomeViewImages.tshirt, backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.20", discountPercentage: "20"),
+  Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.00", discountPercentage: "10"),
+  Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.tshirt2, backgroundImage: ImageUtils.HomeViewImages.clothbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "2.50", discountPercentage: "15")
 ]
+
 struct ClothItem: View {
-    let cloth: Product
-    
-    let addToCartAction: () -> Void
-    
-    var body: some View {
-        VStack {
-            // Container with background, shadow, and border
-            ZStack {
-                // Background Image (like the blue square in the image)
-                Image(cloth.backgroundImage)
-                    .resizable()
-                //                    .scaledToFill()
-                    .frame(width: 120, height: 100)
-//                    .cornerRadius(15) // Rounded corners
-//                    .shadow(radius: 5) // Adding shadow
-                
-                // Like Button (Heart Icon) in the top-left corner
-                Button(action: {
-                    // Action to handle the like button click (e.g., add to favorites)
-                }) {
-                    Image(systemName: "heart.fill") // Heart icon
-                        .foregroundColor(.gray)
-                        .padding(6)
-                        .background(AppColors.primaryLight)
-                        .clipShape(Circle())
-                        .offset(x: -50, y: -50) // Position it in the top-left corner
-                }
-                
-                // Product Image (centered within the background)
-                Image(cloth.image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 90, height: 130)
-                // White border around the product image
-            }
-//            .frame(width: 150, height: 150)
-//            .frame(width: 150, height: 150)
-                         // Add subtle border around the card
-                        
-            
-            // Product Name
-            HStack {
-                Text(cloth.name)
-                    .font(TextStyle.Small15.font)
-                    .foregroundColor(.black)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading) // Align the text to the left
-                    .padding(.leading,8)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            // Product Price (Left-aligned)
-            HStack {
-                Text("KD \(cloth.price, specifier: "%.2f")")
-                    .font(TextStyle.SmallBold10.font)
-                    .foregroundColor(TextStyle.SmallBold10.color)
-                    .padding(.leading, 8)
-                    .padding(.top, 1)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            
-            // Add to Cart Button
-            HStack {
-                Spacer() // Push the button to the right
-                Button(action: addToCartAction) {
-                    Image(systemName: "plus") // The plus icon
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18) // Icon size
-                        .foregroundColor(.white) // Icon color
-                        .padding(10) // Padding around the icon
-                        .background(AppColors.primary) // Background color
-                        .cornerRadius(15) // Apply corner radius to make it rounded
-                }
-                .frame(width: 50, height: 30) // Set the width and height of the button
-                .padding(.trailing, 10) // Optional, adjust spacing
-            }
-//            .frame(width: 150, height: 50) // Button size
+  let cloth: Product
+  let addToCartAction: () -> Void
+  var body: some View {
+    VStack {
+      // Container with background, shadow, and border
+      ZStack {
+        // Background Image (like the blue square in the image)
+        Image(cloth.backgroundImage)
+          .resizable()
+        //          .scaledToFill()
+          .frame(width: 120, height: 100)
+//          .cornerRadius(15) // Rounded corners
+//          .shadow(radius: 5) // Adding shadow
+        // Like Button (Heart Icon) in the top-left corner
+        Button(action: {
+          // Action to handle the like button click (e.g., add to favorites)
+        }) {
+          Image(systemName: "heart.fill") // Heart icon
+            .foregroundColor(.gray)
+            .padding(6)
+            .background(AppColors.primaryLight)
+            .clipShape(Circle())
+            .offset(x: -50, y: -50) // Position it in the top-left corner
         }
-            //        container
-        .padding(.vertical)
-        .padding(.horizontal ,5)
-            .border(Color.gray.opacity(0.2), width: 1)// Add border to the
-            //        container
-            .cornerRadius(5) // Ensure rounded corners for the container
-            
+        // Product Image (centered within the background)
+        Image(cloth.image)
+          .resizable()
+          .scaledToFit()
+          .frame(width: 90, height: 130)
+        // White border around the product image
+      }
+//      .frame(width: 150, height: 150)
+//      .frame(width: 150, height: 150)
+             // Add subtle border around the card
+      // Product Name
+      HStack {
+        Text(cloth.name)
+          .font(TextStyle.Small15.font)
+          .foregroundColor(.black)
+          .lineLimit(2)
+          .multilineTextAlignment(.leading) // Align the text to the left
+          .padding(.leading,8)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Product Price (Left-aligned)
+      HStack {
+        Text("KD \(cloth.price, specifier: "%.2f")")
+          .font(TextStyle.SmallBold10.font)
+          .foregroundColor(TextStyle.SmallBold10.color)
+          .padding(.leading, 8)
+          .padding(.top, 1)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Add to Cart Button
+      HStack {
+        Spacer() // Push the button to the right
+        Button(action: addToCartAction) {
+          Image(systemName: "plus") // The plus icon
+            .resizable()
+            .scaledToFit()
+            .frame(width: 18, height: 18) // Icon size
+            .foregroundColor(.white) // Icon color
+            .padding(10) // Padding around the icon
+            .background(AppColors.primary) // Background color
+            .cornerRadius(15) // Apply corner radius to make it rounded
         }
+        .frame(width: 50, height: 30) // Set the width and height of the button
+        .padding(.trailing, 10) // Optional, adjust spacing
+      }
+//      .frame(width: 150, height: 50) // Button size
     }
+      //    container
+    .padding(.vertical)
+    .padding(.horizontal ,5)
+      .border(Color.gray.opacity(0.2), width: 1)// Add border to the
+      //    container
+      .cornerRadius(5) // Ensure rounded corners for the container
+    }
+  }
+
+
 let towel: [Product] = [
-    Product(name: "Basket of clean towels", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50,quantity: nil),
-    Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50,quantity: nil),
-    Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00,quantity: nil)
+  Product(name: "Basket of clean towels", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.30", discountPercentage: "10"),
+  Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.20", discountPercentage: "12"),
+  Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "2.80", discountPercentage: "5")
 ]
-
-
 
 struct TowelItem: View {
-    let towel: Product
-    
-    let addToCartAction: () -> Void
-    
-    var body: some View {
-        VStack {
-            // Container with background, shadow, and border
-            ZStack {
-                // Background Image (like the blue square in the image)
-                Image(towel.backgroundImage)
-                    .resizable()
-                //                    .scaledToFill()
-                    .frame(width: 120, height: 100)
-//                    .cornerRadius(15) // Rounded corners
-//                    .shadow(radius: 5) // Adding shadow
-                
-                // Like Button (Heart Icon) in the top-left corner
-                Button(action: {
-                    // Action to handle the like button click (e.g., add to favorites)
-                }) {
-                    Image(systemName: "heart.fill") // Heart icon
-                        .foregroundColor(.gray)
-                        .padding(6)
-                        .background(AppColors.primaryLight)
-                        .clipShape(Circle())
-                        .offset(x: -50, y: -50) // Position it in the top-left corner
-                }
-                
-                // Product Image (centered within the background)
-                Image(towel.image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 90, height: 130)
-                // White border around the product image
-            }
-//            .frame(width: 150, height: 150)
-//            .frame(width: 150, height: 150)
-                         // Add subtle border around the card
-                        
-            
-            // Product Name
-            HStack {
-                Text(towel.name)
-                    .font(TextStyle.Small15.font)
-                    .foregroundColor(.black)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading) // Align the text to the left
-                    .padding(.leading,8)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            // Product Price (Left-aligned)
-            HStack {
-                Text("KD \(towel.price, specifier: "%.2f")")
-                    .font(TextStyle.SmallBold10.font)
-                    .foregroundColor(TextStyle.SmallBold10.color)
-                    .padding(.leading, 8)
-                    .padding(.top, 1)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            
-            // Add to Cart Button
-            HStack {
-                Spacer() // Push the button to the right
-                Button(action: addToCartAction) {
-                    Image(systemName: "plus") // The plus icon
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18) // Icon size
-                        .foregroundColor(.white) // Icon color
-                        .padding(10) // Padding around the icon
-                        .background(AppColors.primary) // Background color
-                        .cornerRadius(15) // Apply corner radius to make it rounded
-                }
-                .frame(width: 50, height: 30) // Set the width and height of the button
-                .padding(.trailing, 10) // Optional, adjust spacing
-            }
-//            .frame(width: 150, height: 50) // Button size
+  let towel: Product
+  let addToCartAction: () -> Void
+  var body: some View {
+    VStack {
+      // Container with background, shadow, and border
+      ZStack {
+        // Background Image (like the blue square in the image)
+        Image(towel.backgroundImage)
+          .resizable()
+        //          .scaledToFill()
+          .frame(width: 120, height: 100)
+//          .cornerRadius(15) // Rounded corners
+//          .shadow(radius: 5) // Adding shadow
+        // Like Button (Heart Icon) in the top-left corner
+        Button(action: {
+          // Action to handle the like button click (e.g., add to favorites)
+        }) {
+          Image(systemName: "heart.fill") // Heart icon
+            .foregroundColor(.gray)
+            .padding(6)
+            .background(AppColors.primaryLight)
+            .clipShape(Circle())
+            .offset(x: -50, y: -50) // Position it in the top-left corner
         }
-            //        container
-        .padding(.vertical)
-        .padding(.horizontal ,5)
-            .border(Color.gray.opacity(0.2), width: 1)// Add border to the
-            //        container
-            .cornerRadius(5) // Ensure rounded corners for the container
-            
+        // Product Image (centered within the background)
+        Image(towel.image)
+          .resizable()
+          .scaledToFit()
+          .frame(width: 90, height: 130)
+        // White border around the product image
+      }
+//      .frame(width: 150, height: 150)
+//      .frame(width: 150, height: 150)
+             // Add subtle border around the card
+      // Product Name
+      HStack {
+        Text(towel.name)
+          .font(TextStyle.Small15.font)
+          .foregroundColor(.black)
+          .lineLimit(2)
+          .multilineTextAlignment(.leading) // Align the text to the left
+          .padding(.leading,8)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Product Price (Left-aligned)
+      HStack {
+        Text("KD \(towel.price, specifier: "%.2f")")
+          .font(TextStyle.SmallBold10.font)
+          .foregroundColor(TextStyle.SmallBold10.color)
+          .padding(.leading, 8)
+          .padding(.top, 1)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Add to Cart Button
+      HStack {
+        Spacer() // Push the button to the right
+        Button(action: addToCartAction) {
+          Image(systemName: "plus") // The plus icon
+            .resizable()
+            .scaledToFit()
+            .frame(width: 18, height: 18) // Icon size
+            .foregroundColor(.white) // Icon color
+            .padding(10) // Padding around the icon
+            .background(AppColors.primary) // Background color
+            .cornerRadius(15) // Apply corner radius to make it rounded
         }
+        .frame(width: 50, height: 30) // Set the width and height of the button
+        .padding(.trailing, 10) // Optional, adjust spacing
+      }
+//      .frame(width: 150, height: 50) // Button size
     }
+      //    container
+    .padding(.vertical)
+    .padding(.horizontal ,5)
+      .border(Color.gray.opacity(0.2), width: 1)// Add border to the
+      //    container
+      .cornerRadius(5) // Ensure rounded corners for the container
+    }
+  }
+
 let cup: [Product] = [
-    Product(name: "Elegant Mug A Black Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg2, price: 1.50,quantity: nil),
-    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp2, backgroundImage: ImageUtils.HomeViewImages.cupbg3, price: 2.50,quantity: nil),
-    Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg, price: 3.00,quantity: nil)
+  Product(name: "Elegant Mug A Black Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg2, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.30", discountPercentage: "10"),
+  Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp2, backgroundImage: ImageUtils.HomeViewImages.cupbg3, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.20", discountPercentage: "12"),
+  Product(name: "Elegant Mug A Creamy Mug", image: ImageUtils.HomeViewImages.cupp1, backgroundImage: ImageUtils.HomeViewImages.cupbg, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "2.80", discountPercentage: "5")
 ]
+
 struct CupItem: View {
-    let cup: Product
-    
-    let addToCartAction: () -> Void
-    
-    var body: some View {
-        VStack {
-            // Container with background, shadow, and border
-            ZStack {
-                // Background Image (like the blue square in the image)
-                Image(cup.backgroundImage)
-                    .resizable()
-                //                    .scaledToFill()
-                    .frame(width: 120, height: 100)
-//                    .cornerRadius(15) // Rounded corners
-//                    .shadow(radius: 5) // Adding shadow
-                
-                // Like Button (Heart Icon) in the top-left corner
-                Button(action: {
-                    // Action to handle the like button click (e.g., add to favorites)
-                }) {
-                    Image(systemName: "heart.fill") // Heart icon
-                        .foregroundColor(.gray)
-                        .padding(6)
-                        .background(AppColors.primaryLight)
-                        .clipShape(Circle())
-                        .offset(x: -50, y: -50) // Position it in the top-left corner
-                }
-                
-                // Product Image (centered within the background)
-                Image(cup.image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 90, height: 130)
-                // White border around the product image
-            }
-//            .frame(width: 150, height: 150)
-//            .frame(width: 150, height: 150)
-                         // Add subtle border around the card
-                        
-            
-            // Product Name
-            HStack {
-                Text(cup.name)
-                    .font(TextStyle.Small15.font)
-                    .foregroundColor(.black)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading) // Align the text to the left
-                    .padding(.leading,8)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            // Product Price (Left-aligned)
-            HStack {
-                Text("KD \(cup.price, specifier: "%.2f")")
-                    .font(TextStyle.SmallBold10.font)
-                    .foregroundColor(TextStyle.SmallBold10.color)
-                    .padding(.leading, 8)
-                    .padding(.top, 1)
-                Spacer()
-            }
-            .frame(width: 140, alignment: .leading) // Left-align the text container
-            
-            
-            // Add to Cart Button
-            HStack {
-                Spacer() // Push the button to the right
-                Button(action: addToCartAction) {
-                    Image(systemName: "plus") // The plus icon
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18) // Icon size
-                        .foregroundColor(.white) // Icon color
-                        .padding(10) // Padding around the icon
-                        .background(AppColors.primary) // Background color
-                        .cornerRadius(15) // Apply corner radius to make it rounded
-                }
-                .frame(width: 50, height: 30) // Set the width and height of the button
-                .padding(.trailing, 10) // Optional, adjust spacing
-            }
-//            .frame(width: 150, height: 50) // Button size
+  let cup: Product
+  let addToCartAction: () -> Void
+  var body: some View {
+    VStack {
+      // Container with background, shadow, and border
+      ZStack {
+        // Background Image (like the blue square in the image)
+        Image(cup.backgroundImage)
+          .resizable()
+        //          .scaledToFill()
+          .frame(width: 120, height: 100)
+//          .cornerRadius(15) // Rounded corners
+//          .shadow(radius: 5) // Adding shadow
+        // Like Button (Heart Icon) in the top-left corner
+        Button(action: {
+          // Action to handle the like button click (e.g., add to favorites)
+        }) {
+          Image(systemName: "heart.fill") // Heart icon
+            .foregroundColor(.gray)
+            .padding(6)
+            .background(AppColors.primaryLight)
+            .clipShape(Circle())
+            .offset(x: -50, y: -50) // Position it in the top-left corner
         }
-            //        container
-        .padding(.vertical)
-        .padding(.horizontal ,5)
-            .border(Color.gray.opacity(0.2), width: 1)// Add border to the
-            //        container
-            .cornerRadius(5) // Ensure rounded corners for the container
-            
+        // Product Image (centered within the background)
+        Image(cup.image)
+          .resizable()
+          .scaledToFit()
+          .frame(width: 90, height: 130)
+        // White border around the product image
+      }
+//      .frame(width: 150, height: 150)
+//      .frame(width: 150, height: 150)
+             // Add subtle border around the card
+      // Product Name
+      HStack {
+        Text(cup.name)
+          .font(TextStyle.Small15.font)
+          .foregroundColor(.black)
+          .lineLimit(2)
+          .multilineTextAlignment(.leading) // Align the text to the left
+          .padding(.leading,8)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Product Price (Left-aligned)
+      HStack {
+        Text("KD \(cup.price, specifier: "%.2f")")
+          .font(TextStyle.SmallBold10.font)
+          .foregroundColor(TextStyle.SmallBold10.color)
+          .padding(.leading, 8)
+          .padding(.top, 1)
+        Spacer()
+      }
+      .frame(width: 140, alignment: .leading) // Left-align the text container
+      // Add to Cart Button
+      HStack {
+        Spacer() // Push the button to the right
+        Button(action: addToCartAction) {
+          Image(systemName: "plus") // The plus icon
+            .resizable()
+            .scaledToFit()
+            .frame(width: 18, height: 18) // Icon size
+            .foregroundColor(.white) // Icon color
+            .padding(10) // Padding around the icon
+            .background(AppColors.primary) // Background color
+            .cornerRadius(15) // Apply corner radius to make it rounded
         }
+        .frame(width: 50, height: 30) // Set the width and height of the button
+        .padding(.trailing, 10) // Optional, adjust spacing
+      }
+//      .frame(width: 150, height: 50) // Button size
     }
+      //    container
+    .padding(.vertical)
+    .padding(.horizontal ,5)
+      .border(Color.gray.opacity(0.2), width: 1)// Add border to the
+      //    container
+      .cornerRadius(5) // Ensure rounded corners for the container
+    }
+  }
+
 struct Brand: Identifiable {
     let id = UUID()
     let brand: String  // Name of the brand

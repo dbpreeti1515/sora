@@ -13,37 +13,30 @@ struct Favorite: View {
     @EnvironmentObject var router: AppRouter
     var body: some View {
         NavigationView {
-            ScrollView{
-                VStack{
-                    HStack {
-                        
-                        
-                        MyMontserratText(text: "Favorite",fontSize: w*0.1,fontWeight: .bold)
-
-                        
-                        Spacer()
-                        
-           
-                    }
-                    .padding(.horizontal, w * 0.04)
-                    ScrollView {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                            ForEach(products, id: \.name) { product in
-                                
-                                
-                                Button(action:{
-                                    router.navigate(to: .productDetailView)
-                                }){
-                                    ProductCard(
-                                        product: product,
-                                        onHeartTap: { print("Added to favorites") },
-                                        onCartTap: { print("Added to cart") }
-                                    )}
-                            }
-                        }
-                        .padding(.horizontal, w * 0.04)
-                    }
+            VStack {
+                HeaderTitleView(title: "Favorite")
+                ScrollView{
+                    VStack{
                     
+                        ScrollView {
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                                ForEach(products, id: \.name) { product in
+                                    
+                                    
+                                    Button(action:{
+                                        router.navigate(to: .productDetailView)
+                                    }){
+                                        ProductCard1(
+                                            product: product,
+                                            onHeartTap: { print("Added to favorites") },
+                                            onCartTap: { print("Added to cart") }
+                                        )}
+                                }
+                            }
+                            .padding(.horizontal, w * 0.04)
+                        }
+                        
+                    }
                 }
             }
             .navigationBarBackButtonHidden(true) // Hide the back button

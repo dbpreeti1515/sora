@@ -23,16 +23,16 @@ struct DropdownTextField: View {
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))
                 .padding()
-                .background(AppColors.secondary.opacity(0.09))
+                .background(AppColors.textFieldBgColor)
+                .cornerRadius(width * 0.053)
                 .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(
-                                        selectedItem.isEmpty ? Color.clear : AppColors.secondary,
-                                        lineWidth: selectedItem.isEmpty ? 0 : 1
-                                    )
-                                    .animation(.easeInOut(duration: 0.25), value: selectedItem)
+                RoundedRectangle(cornerRadius: width * 0.053)
+                    .stroke(
+                        selectedItem.isEmpty ? Color.clear : AppColors.secondary,
+                        lineWidth: selectedItem.isEmpty ? 0 : 1
+                    )
+                    .animation(.easeInOut(duration: 0.25), value: selectedItem)
                 )
-                .cornerRadius(12)
                 .overlay(
                     HStack {
                         Spacer()
@@ -71,7 +71,6 @@ struct DropdownTextField: View {
                 .shadow(radius: 0)
                 .padding(.top, 5)
             }
-            
             
         }
        

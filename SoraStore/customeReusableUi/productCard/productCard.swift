@@ -5,110 +5,102 @@
 //  Created by Trilok Shivhare on 04/06/25.
 //
 import SwiftUI
+struct RoundedCorner: Shape {
+    var radius: CGFloat = 12
+    var corners: UIRectCorner = .allCorners
 
-struct ProductCard: View {
-    let product: Product
-    let onHeartTap: (() -> Void)?
-    let onCartTap: (() -> Void)?
-    private let h = UIScreen.main.bounds.height
-    private let w = UIScreen.main.bounds.width
-    var body: some View {
-        
-        VStack (alignment: .leading){
-            ZStack(alignment: .topLeading) {
-                // Inner ZStack centered within the outer ZStack
-                ZStack(alignment: .center) {
-                    Image(product.backgroundImage)
-                        .resizable()
-                        .frame(width: w*0.32, height: h*0.125)
-                    // Product Image (centered within the background)
-                    Image(product.image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: w*0.25, height: h*0.15)
-                        .cornerRadius(5) // Optionally add a border radius around the product image
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity) // Ensure the ZStack
-
-                Button(action: {
-                    // Execute the onHeartTap callback if it's provided
-                    print("Heart tapped")
-                    onHeartTap?()
-                }) {
-                    Image(systemName: "heart.fill") // Heart icon
-                        .foregroundColor(.gray)
-                        .padding(w*0.018)
-                        .background(AppColors.primaryLight)
-                        .clipShape(Circle())
-                }
-            }
-
-            
-            
-            VStack(){
-                HStack {
-                    MyMontserratText(text: product.name,fontWeight: .medium)
-                    Spacer()
-                }
-                
-                HStack(alignment: .top) {
-                           MyMontserratText(
-                               text: "KD \(String(format: "%.2f", product.price))", // Format the price as a string
-                               fontSize: w * 0.025,
-                               color: AppColors.primary,
-                               fontWeight: .medium
-                           )
-                 
-
-                    
-                    Spacer()
-                    Button(action: {
-                        
-                        print(w)
-                        print(h)
-                        
-                        onCartTap?()
-                    }) {
-                        Image(systemName: "plus") // The plus icon
-                            .resizable()
-                            .scaledToFit()
-                            .foregroundColor(.white) // Icon color
-                            .padding(w*0.013)
-                            .frame(width: w*0.07, height: h*0.031) // Icon size
-
-                        // Padding around the icon
-                            .background(AppColors.primary) // Background color
-                            .cornerRadius(8) // Apply corner radius to make it rounded
-                    }
-                }
-                
-            
-            }
-            
-            
-            // Product Name
-      
-        }
-        .padding(.vertical, h * 0.012) // Vertical padding adjusted based on screen height
-              .padding(.horizontal, w * 0.025)        .frame(width: w * 0.43	, height: h * 0.3256) // ✅ Fixed width and height
-        
- // Horizontal padding adjusted based on screen width
-        
-        
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(17) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-
-//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
-              .overlay(
-                
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(
+            roundedRect: rect,
+            byRoundingCorners: corners,
+            cornerRadii: CGSize(width: radius, height: radius)
+        )
+        return Path(path.cgPath)
     }
 }
 
+struct ProductCard1: View {
+          let product: Product? // Make sure to provide a product or nil
+          private let h = UIScreen.main.bounds.height
+          private let w = UIScreen.main.bounds.width
+          let onHeartTap: (() -> Void)?
+          let onCartTap: (() -> Void)?
+          var body: some View {
+            VStack {
+              // Product Image Section
+              ZStack {
+                AppColors.cartBgColor
+                // Using Ternary operator for optional binding
+                Image(product?.image ?? "placeholder_image") // If product is nil, use placeholder image
+                  .resizable()
+                  .scaledToFit()
+                  .padding(5)
+                  .frame(width: w * 0.25, height: h * 0.15)
+                  .padding(5)
+                  .cornerRadius(5)
+              }
+              .frame(height: h * 0.16) // Controlled height
+              .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
+              // Product Text Section
+              VStack(alignment: .leading, spacing: 2) {
+        //        MyMontserratText{
+        //          Text : (Product?.name ?? "")
+        //        }
+                Text(product?.name ?? "") // Default to empty string if product name is nil
+                      .font(.system(size: w * 0.035, weight: .semibold))
+                      .foregroundColor(Color.black)
+                      .lineLimit(2) // Limit to 2 lines
+                      .multilineTextAlignment(.leading) // Align text to the left
+                      .padding(.top, 4) // Reduced padding
+                      .fixedSize(horizontal: false, vertical: true) // Ensures text wraps without causing unnecessary space
+                HStack(spacing: 2) {
+                  if let discountedPrice = product?.discountedPrice, !discountedPrice.isEmpty {
+                      MyMontserratText(
+                          text: discountedPrice,
+                          fontSize: w * 0.03,
+                          color: AppColors.priceColor,
+                          fontWeight: .bold
+                      )
+                  }
+                  if let price = product?.price {
+                      MyMontserratText(
+                          text: "KD \(String(format: "%.2f", price))",
+                          fontSize: w * 0.03,
+                          color: AppColors.discountColor,
+                          fontWeight: .medium
+                      )
+                      .strikethrough()
+                   
+                  }
+                  if let discount = product?.discountPercentage, !discount.isEmpty {
+                      
+                      MyMontserratText(
+                          text: "\(discount)%",
+                          fontSize: w * 0.03,
+                          color: AppColors.discountPreColor,
+                          fontWeight: .bold
+                      )
+                  
+                  }
+                }
+              }
+              .padding(.horizontal, 8)
+              .padding(.bottom, 8)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              Spacer()
+            }
+            .frame(width: w * 0.427, height: h * 0.25) // Fixed card size
+            .background(Color.white)
+            .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
+            .cornerRadius(16)
+            .overlay {
+              RoundedRectangle(cornerRadius: 16)
+                .stroke(AppColors.primaryLight, lineWidth: 1)
+            }
+          }
+}
+
+
 #Preview {
-    CategoryDetailView(categoryName: "dsfdsfs")
+    HomeView(selectedTab: .constant(0))
 }

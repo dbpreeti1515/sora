@@ -11,7 +11,7 @@ struct HomeView: View {
     let screenWidth = UIScreen.main.bounds.width
 
     var body: some View {
-        NavigationView{
+        NavigationView {
             ScrollView {
                 VStack {
                     CustomAppBar(
@@ -27,28 +27,40 @@ struct HomeView: View {
                     CategoriesSection(selectedTab: $selectedTab)
                     
                     ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
+                        .padding(.top , screenWidth * 0.05)
+                    
                     ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
-                    BannerView()
+                        .padding(.top , screenWidth * 0.05)
+                    BannerView1()
+                       
                     
                     ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
+                        //.padding(.top , screenWidth * 0.099)
                     ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
-                    
-                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+                        .padding(.top , screenWidth * 0.05)
+//
+//                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
                     ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
+                        .padding(.top , screenWidth * 0.05)
                     ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
+                        .padding(.top , screenWidth * 0.05)
                     
                 }
+                .padding(.bottom , screenWidth * 0.05)
                 
                 .background(Color.white)
             }
-            .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-                Color.clear
-                    .frame(height: 0)
-                    .background(Color.white)
-            }
+       
             
         }
+        .navigationBarBackButtonHidden(true) // Hide the back button
+        .navigationBarHidden(true)
+        .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                    Color.clear
+                        .frame(height: 0)
+                        .background(Color.white)
+                }
+        //.navigationBarBackButtonHidden(true)
     }
 }
 
@@ -56,6 +68,36 @@ struct HomeView: View {
 
 
 struct HeadingWithSeeAll: View {
+    let headingText: String
+    let seeAllAction: () -> Void
+    @EnvironmentObject var router: AppRouter
+    var body: some View {
+        HStack {
+            // Heading Text ("New Arrival")
+            MyMontserratText(
+                text: headingText,
+                fontSize: UIScreen.main.bounds.width * 0.048, // Directly using the value
+                fontWeight: .black
+            )
+            
+            Spacer()
+            
+            // See All Button with Action
+            Button {
+                router.navigate(to: .seeAllView)
+            }label:  {
+                MyMontserratText(
+                    text: TextUtils.HomeViewText.seeAll,
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
+                )
+            }
+        }
+        .padding(.horizontal, UIScreen.main.bounds.width * 0.045) // Horizontal padding based on screen width
+    }
+}
+struct HeadingWithCateSeeAll: View {
     let headingText: String
     let seeAllAction: () -> Void
     
@@ -71,12 +113,14 @@ struct HeadingWithSeeAll: View {
             Spacer()
             
             // See All Button with Action
-            Button(action: seeAllAction) {
+            Button {
+                seeAllAction()
+            }label:  {
                 MyMontserratText(
                     text: TextUtils.HomeViewText.seeAll,
-                    fontSize: UIScreen.main.bounds.width * 0.027, // Directly using the value
-                    color: .gray,
-                    fontWeight: .bold
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
                 )
             }
         }
@@ -84,34 +128,31 @@ struct HeadingWithSeeAll: View {
     }
 }
 
+
 struct CategoriesSection: View {
     @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
 
     @EnvironmentObject var router: AppRouter
     var body: some View {
-        HeadingWithSeeAll(
-            headingText: TextUtils.HomeViewText.categories,
-            seeAllAction: {
-                
-                selectedTab = 1
-                
- }
-        )
+        VStack {
+            HeadingWithCateSeeAll(
+                headingText: TextUtils.HomeViewText.categories,
+                seeAllAction: {
+                    selectedTab = 1
+                }
+            )
 
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 20) {
-                ForEach(categories) { category in
-                    
-                    
-                    CategoryItem(category: category) {
-                        
-                        
-                        router.navigate(to: .categoryDetailview(categoryName: category.name))
-//                        print("\(category.name) tapped!")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 20) {
+                    ForEach(categories) { category in
+                        CategoryItem(category: category) {
+                           
+                        }
                     }
                 }
-            }
-            .padding(.horizontal, 15)
+                .padding(.horizontal, 15)
+        }
+      
         }
     }
 }
@@ -123,12 +164,9 @@ struct ProductSection: View {
     var body: some View {
         VStack {
             HeadingWithSeeAll(
-                headingText: title,
-                seeAllAction: {
-                    router.navigate(to: .categoryDetailview(categoryName: title))
+                headingText: title) {
                     
                 }
-            )
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 15) {
@@ -140,7 +178,7 @@ struct ProductSection: View {
                             
                             router.navigate(to: .productDetailView)
                         }label:{
-                            ProductCard(
+                            ProductCard1(
                                 product: product,
                                 onHeartTap: { print("Added to favorites") },
                                 onCartTap: { print("Added to cart") }
@@ -277,21 +315,82 @@ struct BannerView: View {
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
             .frame(height: screenHeight * 0.25)
             .edgesIgnoringSafeArea(.top)
+            .padding(.bottom, 23)
 
             // Bottom Indicator
-            HStack(spacing: 5) {
-                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-                    Capsule() // Use Capsule for a more elongated shape
-                        .fill(index == currentPage ? Color.black : Color.gray)
-                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-                }
-            }
-            .padding(.bottom, 10)
+//            HStack(spacing: 5) {
+//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+//                    Capsule() // Use Capsule for a more elongated shape
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+//                }
+//            }
+//            .padding(.bottom, 10)
         }
     }
 }
 
+struct BannerView1: View {
+    @ObservedObject var viewModel = BannerViewModel()
 
+    let screenHeight = UIScreen.main.bounds.height
+    let screenWidth = UIScreen.main.bounds.width
+    @State private var currentPage = 0 // To track the current page
+
+    var body: some View {
+        VStack {
+            TabView(selection: $currentPage) {
+                // Loop through the banners
+                ForEach(viewModel.banners.indices, id: \.self) { index in
+                    ZStack (alignment: .leading){
+                        Image(viewModel.banners[index].imageName)
+                            .resizable()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .cornerRadius(10)
+                            .clipShape(Rectangle())
+
+                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
+
+                            Button(action: {
+                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
+                                    UIApplication.shared.open(url)
+                                }
+                            }) {
+                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                    .padding(.horizontal, 15)
+                                    .padding(.vertical, 8)
+                                    .background(AppColors.primary)
+                                    .cornerRadius(35)
+                            }
+                        }
+                        .frame(width: screenWidth * 0.5)
+                        .padding(.horizontal, screenWidth * 0.05)
+                       
+                    }
+                    .tag(index) // Assign the tag based on the index to bind to currentPage
+                }
+            }
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
+            .frame(height: screenHeight * 0.25)
+            .edgesIgnoringSafeArea(.top)
+            .padding(.bottom, 25)
+            .padding(.top, 15)
+            .padding(.horizontal, 20)
+
+            // Bottom Indicator
+//            HStack(spacing: 5) {
+//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+//                    Capsule() // Use Capsule for a more elongated shape
+//                        .fill(index == currentPage ? Color.black : Color.gray)
+//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+//                }
+//            }
+//            .padding(.bottom, 10)
+        }
+    }
+}
 
 
 
@@ -468,7 +567,7 @@ struct HomeView_Previews: PreviewProvider {
 //    let w = UIScreen.main.bounds.width
 //    @State private var selectedTab = 1
 //    @State private var isPushed = false
-//  
+//
 //    var body: some View {
 //        GeometryReader { geometry in
 //
@@ -485,7 +584,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                // Action when the search icon is clicked
 //                                print("Search clicked")
 //                            }
-//                            
+//
 //
 //                        ).padding(.horizontal,w*0.045).padding(.vertical,h*0.008)
 //                        GeometryReader { geometry in
@@ -493,7 +592,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                // Loop through the banners
 //                                ForEach(viewModel.banners, id: \.imageName) { banner in
 //                                    GeometryReader { geometry in
-//                                     
+//
 //                                        ZStack {
 //                                            // Background image (main banner image)
 //                                            Image(banner.imageName) // Your image name here
@@ -503,8 +602,8 @@ struct HomeView_Previews: PreviewProvider {
 //                                                .cornerRadius(10)
 //                                            //  .background(Color.black)
 //                                                .clipShape(Rectangle())
-//                                            
-//                                            
+//
+//
 //                                            HStack(spacing: 0) {
 //                                                // Left part: Text and Button (60% width)
 //                                                VStack(alignment: .leading, spacing: 10) {
@@ -522,7 +621,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                                        .padding(.top, geometry.size.height * 0.0)
 //                                                        .padding(.trailing, geometry.size.height * 1)
 //                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    
+//
 //                                                    Button(action: {
 //                                                        // Open the URL when the button is clicked
 //                                                        if let url = URL(string: banner.buttonActionURL) {
@@ -543,9 +642,9 @@ struct HomeView_Previews: PreviewProvider {
 //                                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
 //                                                    Spacer()
 //                                                }
-//                                                
-//                                                
-//                                                
+//
+//
+//
 //                                            }
 //                                        }
 //                                    }
@@ -558,11 +657,11 @@ struct HomeView_Previews: PreviewProvider {
 //                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
 //                        .frame(height: geometry.size.height * 0.26) // Adjust overall frame size of the TabView
 //                        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//                        
-//                        
+//
+//
 //                        VStack(alignment: .leading) {
 //                            //Spacer(minLength: 16)
-//                            
+//
 //                            HeadingWithSeeAll(
 //                                headingText: TextUtils.HomeViewText.categories,
 //                                seeAllAction: {
@@ -572,7 +671,7 @@ struct HomeView_Previews: PreviewProvider {
 //                            )
 //
 //
-//                         
+//
 //                            ScrollView(.horizontal, showsIndicators: false) {
 //                                HStack(spacing: 20) {
 //                                    ForEach(categories) { category in
@@ -586,11 +685,11 @@ struct HomeView_Previews: PreviewProvider {
 //                                }
 //                                .padding(.horizontal, 15)
 //                            }
-//                            
+//
 //                            Spacer(minLength: 30)
-//                            
-//                            
-//                            
+//
+//
+//
 //                            HeadingWithSeeAll(
 //                                headingText: TextUtils.HomeViewText.newarrival,
 //                                seeAllAction: {
@@ -600,7 +699,7 @@ struct HomeView_Previews: PreviewProvider {
 //                            )
 //
 //                            Spacer(minLength: 20)
-//                            
+//
 //                        }
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 15) {
@@ -619,12 +718,12 @@ struct HomeView_Previews: PreviewProvider {
 //                                }
 //                            }
 //                            .padding(.horizontal, w*0.05)
-//                            
+//
 //                        }
 //                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
+//
+//
+//
 //                        HeadingWithSeeAll(
 //                            headingText: TextUtils.HomeViewText.clothings,
 //                            seeAllAction: {
@@ -632,7 +731,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//                        
+//
 //
 //                        Spacer(minLength: 20)
 //                        ScrollView(.horizontal, showsIndicators: false) {
@@ -660,7 +759,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                // Loop through the banners
 //                                ForEach(viewModel.banners, id: \.imageName) { banner in
 //                                    GeometryReader { geometry in
-//                                     
+//
 //                                        ZStack {
 //                                            // Background image (main banner image)
 //                                            Image(banner.imageName) // Your image name here
@@ -670,8 +769,8 @@ struct HomeView_Previews: PreviewProvider {
 //                                                .cornerRadius(10)
 //                                            //  .background(Color.black)
 //                                                .clipShape(Rectangle())
-//                                            
-//                                            
+//
+//
 //                                            HStack(spacing: 0) {
 //                                                // Left part: Text and Button (60% width)
 //                                                VStack(alignment: .leading, spacing: 10) {
@@ -689,7 +788,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                                        .padding(.top, geometry.size.height * 0.0)
 //                                                        .padding(.trailing, geometry.size.height * 1)
 //                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    
+//
 //                                                    Button(action: {
 //                                                        // Open the URL when the button is clicked
 //                                                        if let url = URL(string: banner.buttonActionURL) {
@@ -710,9 +809,9 @@ struct HomeView_Previews: PreviewProvider {
 //                                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
 //                                                    Spacer()
 //                                                }
-//                                                
-//                                                
-//                                                
+//
+//
+//
 //                                            }
 //                                        }
 //                                    }
@@ -725,13 +824,13 @@ struct HomeView_Previews: PreviewProvider {
 //                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
 //                        .frame(height: geometry.size.height * 0.26) // Adjust overall frame size of the TabView
 //                        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//                        
-//                        
+//
+//
 //                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
-//                        
+//
+//
+//
+//
 //                        HeadingWithSeeAll(
 //                            headingText: TextUtils.HomeViewText.towels,
 //                            seeAllAction: {
@@ -739,7 +838,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//             
+//
 //                        Spacer(minLength: 20)
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 15) {
@@ -761,9 +860,9 @@ struct HomeView_Previews: PreviewProvider {
 //                            .padding(.horizontal, 15)
 //                        }
 //                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
+//
+//
+//
 //                        HeadingWithSeeAll(
 //                            headingText: TextUtils.HomeViewText.soraDeals,
 //                            seeAllAction: {
@@ -771,8 +870,8 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//             
-//          
+//
+//
 //                        Spacer(minLength: 20)
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 15) {
@@ -800,7 +899,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//         
+//
 //                        Spacer(minLength: 20)
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 16) {
@@ -821,7 +920,7 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//                 
+//
 //                        Spacer(minLength: 20)
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 15) {
@@ -842,8 +941,8 @@ struct HomeView_Previews: PreviewProvider {
 //                            .padding(.horizontal, 15)
 //                        }
 //                        Spacer(minLength: 30)
-//                        
-//                        
+//
+//
 //                        HeadingWithSeeAll(
 //                            headingText: TextUtils.HomeViewText.discountProduct,
 //                            seeAllAction: {
@@ -851,9 +950,9 @@ struct HomeView_Previews: PreviewProvider {
 //                                print("See All tapped!")
 //                            }
 //                        )
-//           
+//
 //                        Spacer(minLength: 20)
-//                        
+//
 //                        ScrollView(.horizontal, showsIndicators: false) {
 //                            HStack(spacing: 15) {
 //                                ForEach(cloth) { clothItem in // Corrected this part
@@ -872,9 +971,9 @@ struct HomeView_Previews: PreviewProvider {
 //                            }
 //                            .padding(.horizontal, 15)
 //                        }
-//                        
+//
 //                    }
-//                  
+//
 //                }
 //                .navigationBarBackButtonHidden(true) // Hide the back button
 //                .navigationBarHidden(true)
@@ -883,14 +982,14 @@ struct HomeView_Previews: PreviewProvider {
 //                                .frame(height: 0)
 //                                .background(Color.white)
 //                        }
-//                
+//
 //                .background(Color.white)
-//                
-//                
+//
+//
 //            }
 //        }
 //    }
-//    
+//
     
     // Preview for HomeView
 //    struct HomeView_Previews: PreviewProvider {

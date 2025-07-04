@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "imgLoginBg.png",
+      "filename" : "Login-1.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "17_login-1.png",
+      "filename" : "Login.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "17_login@3x.png",
+      "filename" : "Login@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

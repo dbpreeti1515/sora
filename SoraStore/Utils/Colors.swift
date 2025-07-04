@@ -3,6 +3,7 @@ import SwiftUI
 // Define your color palette in one place for easy reuse across your app
 struct AppColors {
     // Primary color
+    
     static let primary = Color(#colorLiteral(red: 0.541, green: 0.298, blue: 0.243, alpha: 1)) // #8A4C3D
     static let primaryLight = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 26/255) // #8A4C3D1A
     
@@ -12,12 +13,47 @@ struct AppColors {
     // Background color (light gray)
     static let background = Color(#colorLiteral(red: 0.973, green: 0.973, blue: 0.973, alpha: 1)) // #F7F7F7
     
+    static let secondaryText = Color(hex: "#928C8A") // #928C8A
+    
     // rgba(181, 131, 83, 0.05)
     static let textFieldBgColor = Color(.sRGB, red: 181/255, green: 131/255, blue: 83/255, opacity: 0.05)
+    
+    static let lightgreen = Color(.sRGB,
+                      red: 7 / 255,
+                      green: 189 / 255,
+                      blue: 116 / 255,
+                      opacity: 13 / 255) // Alpha = 13/255
 
     // New color #F75555
     static let customRed = Color(.sRGB, red: 247/255, green: 85/255, blue: 85/255, opacity: 1.0)
     static let customBrown = Color(red: 181/255, green: 131/255, blue: 83/255)
+    
+    
+    static let buttonBgLightColor = Color(hex: "#FFF7F2")
+    
+    //#F6F1EF
+    static let bgPriceColor = Color(hex: "#F6F1EF")
+    
+    static let lightblue = Color(.sRGB,
+                     red: 0 / 255,
+                     green: 111 / 255,
+                     blue: 238 / 255,
+                     opacity: 1)
+    static let extralightBlue = Color(.sRGB,
+                      red: 0 / 255,
+                      green: 111 / 255,
+                      blue: 238 / 255,
+                      opacity: 26 / 255) // Alpha = 26/255
+    
+    //#07BD74
+    static let buttonwhatsAppColor = Color(hex: "#07BD74")
+    
+    static let cartBgColor = Color(hex: "#F6F1EF")
+    static let priceColor = Color(hex: "#1C0F0CB2")
+    static let discountColor = Color(hex: "#1C0F0CB2").opacity(0.7)
+    static let discountPreColor = Color.red.opacity(0.7)
+    static let cartBorderColor =  Color(hex: "#8A4C3D1A").opacity(0.1)
+    
    // static let bgColor = Color(hex: "")
 
     // New yellow color #FACC15

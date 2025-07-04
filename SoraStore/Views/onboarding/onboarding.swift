@@ -19,16 +19,14 @@ struct OnboardingView: View {
         OnboardingPage(
             imageName: ImageUtils.OnboardingImages.secondObbordingBackGround,
             subImage: ImageUtils.OnboardingImages.multiple2,
-            title: TextUtils.OnboardingText.title2,
+            title: TextUtils.OnboardingText.title2, 
             subtitle: TextUtils.OnboardingText.Subtitle2,
             description: TextUtils.OnboardingText.description2
         )
     ]
 
     var body: some View {
-        NavigationView {
             VStack(spacing: 0) {
-        
                 TabView(selection: $currentPage) {
                     ForEach(0..<onboardingPages.count, id: \.self) { index in
                         OnboardingPageView(
@@ -46,8 +44,10 @@ struct OnboardingView: View {
             }
             .navigationBarBackButtonHidden(true)
                       .navigationBarHidden(true)
-                      .edgesIgnoringSafeArea(.top)  // Let content go under status bar safel
-        }
+                      .edgesIgnoringSafeArea(.top)
+                      .edgesIgnoringSafeArea(.bottom)
+        // Let content go under status bar safel
+       
     }
 }
 
@@ -73,15 +73,11 @@ struct OnboardingPageView: View {
 
     var body: some View {
         ZStack {
-            // Background Image
             Image(page.imageName)
                 .resizable()
-                .scaledToFill()
-                .frame(width: screenWidth, height: screenHeight)    .padding(.top, h*0.08).padding(.top,h*0.095)
-                .clipped()
-                .background(Color.white)
-                .edgesIgnoringSafeArea(.all)
-
+                .frame(height: screenHeight + 20)
+                .ignoresSafeArea()
+            
             VStack {
             // Top space for skip button overlay
                 Spacer()
@@ -89,109 +85,87 @@ struct OnboardingPageView: View {
                 Image(page.subImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: screenWidth * 0.9, height: screenHeight * 0.55)
+                    .frame(width: screenWidth * 0.9, height: screenWidth * 0.7)
+                    //.background(Color.blue)
+                
+                VStack {
+                    // Title Text
+                    MyMontserratText(
+                        text: page.title,
+                        fontSize: screenWidth * 0.065,
+                        color: AppColors.primary,
+                        fontWeight: .bold,
+                        maxLines: 2
+                    )
+                    .padding(.leading, screenWidth * 0.02)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, screenHeight * 0.005)
+                    
                    
-
-                // Title Text
-                MyMontserratText(
-                    text: page.title,
-                    fontSize: screenWidth * 0.065,
-                    color: AppColors.primary,
-                    fontWeight: .bold,
-                    maxLines: 3
-                )
-                .padding(.leading, screenWidth * 0.02)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, screenHeight * 0.005)
-
-                // Description Text
-                MyMontserratText(
-                    text: page.description,
-                    fontSize: screenWidth * 0.04,
-                    fontWeight: .regular,
-                    maxLines: 30
-                )
-                .padding(.leading, screenWidth * 0.02)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
                 
 
-                // Pagination Indicators + Next Button
-                HStack(spacing: 8) {
-                    ForEach(0..<totalPages, id: \.self) { index in
-                        Rectangle()
-                            .frame(
-                                width: currentPage == index ? screenWidth * 0.09 : screenWidth * 0.04,
-                                height: screenHeight * 0.01
-                            )
-                            .foregroundColor(currentPage == index ? AppColors.primary : Color.gray.opacity(0.5))
-                            .cornerRadius(screenWidth * 0.02)
-                    }
-                    Spacer()
-                    Button {
-                        if currentPage < totalPages - 1 {
-                            currentPage += 1
-                        } else {
-                         
-                            navigateToHome = true
-//                            appState.currentRoute = .home
+                    // Description Text
+                    MyMontserratText(
+                        text: page.description,
+                        fontSize: screenWidth * 0.038,
+                        color: AppColors.secondaryText,
+                        fontWeight: .regular,
+                        maxLines: 30
+                    )
+                    .padding(.leading, screenWidth * 0.02)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                   // .background(Color.blue)
+                    
+                  
+                    // Pagination Indicators + Next Button
+                    HStack(spacing: 8) {
+                        ForEach(0..<totalPages, id: \.self) { index in
+                            Rectangle()
+                                .frame(
+                                    width: currentPage == index ? screenWidth * 0.09 : screenWidth * 0.04,
+                                    height: screenHeight * 0.01
+                                )
+                                .foregroundColor(currentPage == index ? AppColors.primary : Color.gray.opacity(0.5))
+                                .cornerRadius(screenWidth * 0.02)
+                                .onTapGesture {
+                                    if currentPage < totalPages - 1 {
+                                        currentPage = 1
+                                    } else {
+                                        currentPage = 0
+                                    }
+                                }
                         }
-                    } label: {
-                        Image(systemName: "arrow.right")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: screenWidth * 0.07, height: screenWidth * 0.07)
-                            .foregroundColor(.white)
-                            .padding(screenWidth * 0.04)
-                            .background(AppColors.primary)
-                            .cornerRadius(screenWidth * 0.05)
+                        Spacer()
+                        Button {
+                            if currentPage < totalPages - 1 {
+                                currentPage += 1
+                            } else {
+                             
+                              //  ..navigateToHome = true
+                                router.navigate(to: .changeAccount)
+                            }
+                        } label: {
+                            Image(systemName: "arrow.right")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: screenWidth * 0.07, height: screenWidth * 0.07)
+                                .foregroundColor(.white)
+                                .padding(screenWidth * 0.04)
+                                .background(AppColors.primary)
+                                .cornerRadius(screenWidth * 0.05)
+                        }
                     }
+                    .padding(.bottom, 40)
+                    .padding(.top)
+                    .frame(maxWidth: .infinity)
+                   // .background(Color.blue)
                 }
-                .padding(.bottom, screenHeight * 0.12)
-                .padding(.top, screenHeight * 0.05)
-                .frame(maxWidth: .infinity)
-            }.padding()
-//            .edgesIgnoringSafeArea(.bottom)
+               // .background(Color.red)
+                   
 
-
-
-
-            VStack {
-                HStack {
-                    Spacer()
-//                    NavigationLink {
-//                        //appState.currentRoute = .home
-//                        ChangeAccount()
-//                        //print("Skip onboarding")
-//                    } label: {
-//                        MyMontserratText(text: TextUtils.ButtonText.Skip)
-//                            .padding(.horizontal, screenWidth * 0.03)
-//                            .padding(.vertical, screenHeight * 0.005)
-//                            .background(AppColors.primaryLight)
-//                            .cornerRadius(screenWidth * 0.05)
-//                    }  .padding(.top, screenHeight * 0.075)
-//                        .padding(.trailing, screenWidth * 0.03)
-//
-//                    
-                    Button {
-                        
-                        router.setRoot(.changeAccount)
-//                        ChangeAccount()
-                        print("Skip onboarding")
-                    } label: {
-                        MyMontserratText(text: TextUtils.ButtonText.Skip)
-                            .padding(.horizontal, screenWidth * 0.03)
-                            .padding(.vertical, screenHeight * 0.005)
-                            .background(AppColors.primaryLight)
-                            .cornerRadius(screenWidth * 0.05)
-                    }
-                    .padding(.top, screenHeight * 0.075)
-                    .padding(.trailing, screenWidth * 0.03)
-                }
-                Spacer()
+               
             }
-            .frame(width: screenWidth, height: screenHeight)
-            .edgesIgnoringSafeArea(.all)
+            .padding(.horizontal, 20)
         }
     }
 }

@@ -23,11 +23,16 @@ enum AppRoute: Hashable, Identifiable {
     case FAQView
     case aboutUsView
     case orderDetailView
-    case addaddressView
+    case addaddressView(editAddress:String?)
     case productDetailView
-    case categoryDetailview(categoryName: String)
+    case categoryDetailview(categorys: Categorys?)
     case cartView(fromWare: String)
-
+    case forgetPassword
+    case otpVerification(email:String?)
+    case resetPasswordView(email:String?)
+    case editProfileView
+    case seeAllView
+    case paymentSuccessView
 
     var id: String {
         switch self {
@@ -48,7 +53,13 @@ enum AppRoute: Hashable, Identifiable {
         case .productDetailView: return "productDetailView"
         case .categoryDetailview: return "categoryDetailview"
         case .cartView: return "cartView"
-        
+        case .forgetPassword: return "forgetPassword"
+        case .otpVerification: return "oTPVerification"
+        case .resetPasswordView: return "resetPasswordView"
+        case .editProfileView: return "editProfileView"
+        case .seeAllView : return "seeAllView"
+        case .paymentSuccessView:
+            return "paymentSuccessView"
         }
     }
 }

@@ -70,12 +70,14 @@ struct AddressCardView: View {
                )
            }
        }
-       .padding()
+       .padding(16)
        .background(Color.white)
        .cornerRadius(16)
-       .overlay(
+       .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
+       .overlay {
            RoundedRectangle(cornerRadius: 16)
-               .stroke(Color(.systemGray5), lineWidth: 1)
-       )
+               .stroke(AppColors.cartBorderColor, lineWidth: 1)
+              
+       }
    }
 }

@@ -98,7 +98,7 @@ struct ImageUtils {
     }
     struct paymentSuccessImages{
         
-        static let paymentBackground = "payment-bg"
+        static let paymentBackground = "imgPaymentsuccessfulBg"
         static let layer = "Layer"
     }
     struct wellcomeImages{

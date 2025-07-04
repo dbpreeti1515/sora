@@ -36,22 +36,20 @@ struct MyAddressesView: View {
                             VStack(spacing: 15) {
                                 ForEach(addresses) { address in
                                     AddressCardView(address: address,editAction: {
-                                        router.navigate(to: .addaddressView)
+                                        router.navigate(to: .addaddressView(editAddress: "edit"))
                                     })
                                 }
-                               
-                            }
-                            .padding(.horizontal, w * 0.04)
+                            } .padding(.horizontal, w * 0.04)
+                            
                    Button {
-                       router.navigate(to: .addaddressView)
-
-                       
+                       router.navigate(to: .addaddressView(editAddress: ""))
                    } label: {
                        addNewAddressButton
                    }
-
                  
-               } .scrollDisabled(true)
+               }
+               //.padding(.vertical, w * 0.04)
+             //  .scrollDisabled(true)
                
                Spacer()
              
@@ -97,7 +95,7 @@ struct MyAddressesView: View {
            HStack(alignment: .center, spacing: 8) {
                Image(systemName: "plus")
                              .font(.system(size: w * 0.045, weight: .bold))
-                             .foregroundColor(Color.brown)
+                             .foregroundColor(AppColors.primary)
                              .font(.system(size: w * 0.04, weight: .bold))
                              .foregroundColor(AppColors.primary)
                              .frame(width: w * 0.06, height: w * 0.06)
