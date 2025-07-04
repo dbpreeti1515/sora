@@ -128,10 +128,11 @@ struct CartView: View {
                             router.navigate(to: .paymentSuccessView)
                         }
                         .listRowSeparator(.hidden)
-                    } .padding(.horizontal, 20)
-                   
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom , w * 0.05)
                 }
-                .padding(.bottom , w * 0.05)
+               
           
             }
             .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {

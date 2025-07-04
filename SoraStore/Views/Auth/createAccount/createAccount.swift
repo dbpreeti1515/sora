@@ -129,33 +129,89 @@ struct CreateAccountView: View {
 
 
 struct TermsAndConditionsViews: View {
+    @EnvironmentObject var router: AppRouter
+    
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-          
-            (Text("By clicking continue, you accept the ")
+        HStack(alignment: .top, spacing: 0) {
+            // First part of the text
+            Text("By clicking continue, you accept the ")
                 .font(TextStyle.small12.font)
                 .foregroundColor(AppColors.secondaryText)
-                + Text("Terms & Conditions")
+            
+            // Second part with "Terms & Conditions" as a tappable link
+            Text("Terms  Conditions")
                 .font(TextStyle.small12.font)
-                   
-                    .underline()
-                    .foregroundColor(AppColors.secondaryText)
-                + Text(" and ")
-             
+                .underline()
                 .foregroundColor(AppColors.secondaryText)
-                + Text("Privacy Policy")
-                    .underline()
-                    .foregroundColor(AppColors.secondaryText)
-            )
-            .font(TextStyle.small12.font)
-            .foregroundColor(AppColors.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+                .onTapGesture {
+                    router.navigate(to: .termsAndcondationView)
+                }
+            
+            // Third part of the text
+            Text(" and ")
+                .font(TextStyle.small12.font)
+                .foregroundColor(AppColors.secondaryText)
+            
+            // Fourth part with "Privacy Policy" as a tappable link
+            Text("Privacy Policy")
+                .underline()
+                .foregroundColor(AppColors.secondaryText)
+                .onTapGesture {
+                    router.navigate(to: .privacyPolicyView)
+                }
         }
-        .padding(.horizontal,10)
-     
+        
+        .font(TextStyle.small12.font)
+        .foregroundColor(AppColors.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+        //.padding(.horizontal, 10)
     }
 }
 
+// MARK: - TermsAndConditionsViews
+struct TermsAndConditionsViewsMakr: View {
+    @EnvironmentObject var router: AppRouter
+
+    var body: some View {
+        // Use an HStack to arrange the text components.
+        // .fixedSize(horizontal: false, vertical: true) on the HStack
+        // will allow its content to wrap across multiple lines if needed.
+        HStack(alignment: .top, spacing: 0) { // Use spacing: 0 as spaces are handled by Text
+            Text("By clicking continue, you accept the ")
+                .font(TextStyle.small12.font)
+     
+                .foregroundColor(AppColors.secondaryText)
+
+            Button {
+                router.navigate(to: .termsAndcondationView)
+            } label: {
+                Text("Terms & Conditions")
+                    .font(TextStyle.small12.font)
+                    .underline()
+                    .foregroundColor(AppColors.secondaryText)
+                     // Use linkColor for clickable text
+            }
+            .buttonStyle(.plain) // Important: Prevents default button styling (e.g., background, padding)
+
+            Text(" and ")
+                .font(TextStyle.small12.font)
+                .foregroundColor(AppColors.secondaryText)
+
+            Button {
+                router.navigate(to: .privacyPolicyView)
+            } label: {
+                Text("Privacy Policy")
+                    .font(TextStyle.small12.font)
+                    .underline()
+                    .foregroundColor(AppColors.secondaryText) // Use linkColor for clickable text
+            }
+            .buttonStyle(.plain) // Important: Prevents default button styling
+        }
+        .fixedSize(horizontal: false, vertical: true) // Allow the HStack content to wrap vertically
+        .multilineTextAlignment(.leading) // Ensure wrapped lines align to the left
+        .padding(.horizontal, 10) // Apply horizontal padding to the entire block
+    }
+}
 
 
 

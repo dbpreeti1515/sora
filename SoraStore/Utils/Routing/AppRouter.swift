@@ -75,6 +75,8 @@ class AppRouter: ObservableObject {
         case .seeAllView : SeeAllView().environmentObject(self)
         case .paymentSuccessView:
             PaymentSuccessView().environmentObject(self)
+        case .notificationView :
+            notificationView().environmentObject(self)
         }
     }
 }

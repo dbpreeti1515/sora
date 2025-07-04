@@ -68,7 +68,7 @@ struct LoginView: View {
                         }
                         .padding(.bottom, 8)
 
-                        CustomButton(title: TextUtils.AuthKey.kLogin, height: width * 0.16, fontWeight: .bold) {
+                        CustomButton(title: TextUtils.AuthKey.kSignin, height: width * 0.16, fontWeight: .bold) {
                             router.setRoot(.mainApp)
                         }
 
@@ -76,7 +76,7 @@ struct LoginView: View {
                         HStack {
                             Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
                                 .frame(width: width * 0.34)
-                            MyMontserratText(text: "OR", fontSize: width * 0.046, color: .black, fontWeight: .medium)
+                            MyMontserratText(text: "OR", fontSize: width * 0.032, color: AppColors.secondaryText, fontWeight: .regular)
                             Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
                                 .frame(width: width * 0.34)
                         }
@@ -85,15 +85,22 @@ struct LoginView: View {
                         // Social Icons
                         HStack(spacing: width * 0.028) {
                             Image("imgGo")
+                                .resizable()
+                                .frame(width: width * 0.19,height: width * 0.128)
+                            
                             Image("imgFb")
+                                .resizable()
+                                .frame(width: width * 0.19,height: width * 0.128)
                             Button {
                                
                             } label: {
                                 Image("imgApp")
+                                    .resizable()
+                                    .frame(width: width * 0.19,height: width * 0.128)
                             }
                         }
-                        .frame(height: width * 0.12)
-                        .padding(.bottom, 10) // Add some space below social icons
+                        .frame(height: width * 0.128)
+                      //  .padding(.bottom, 10) // Add some space below social icons
 
                         // Register Option
                         HStack {

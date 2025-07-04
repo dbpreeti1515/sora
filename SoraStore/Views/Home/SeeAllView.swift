@@ -35,6 +35,7 @@ struct SeeAllView: View {
                                 .scaledToFill() // Scale the image to fill the frame
                                 .clipped() // Ensure the image is clipped to the frame
                                 .padding(screenWidth * 0.02)
+                                .foregroundStyle(AppColors.primary)
                                 .background(AppColors.primary.opacity(0.05))
                                 .frame(width: screenWidth * 0.11, height: screenWidth * 0.11)
                                 .clipShape(Circle()) // Clip the image into a circle

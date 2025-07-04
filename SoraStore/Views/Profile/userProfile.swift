@@ -16,6 +16,7 @@ struct userProfile: View {
         VStack {
             
             HeaderTitleView(title: "Settings")
+               
             
             ScrollView {
                 VStack(spacing: 15) {
@@ -30,16 +31,19 @@ struct userProfile: View {
                             .frame(width: w * 0.11, height: w * 0.11)
                             .clipShape(Circle())
                             .overlay(Circle().stroke(AppColors.primary, lineWidth: 2))
+                            .onTapGesture {
+                                router.navigate(to: .editProfileView)
+                            }
                         
                         VStack(alignment: .leading, spacing: h * 0.005) {
-                            MyMontserratText(text: "Leslie Alexander"
-                                             ,fontSize: w * 0.043,
+                            MyMontserratText(text: "Visitor"
+                                             ,fontSize: w * 0.0427,
                                              color: .black,
                                              fontWeight: .medium)
-                            MyMontserratText(text: "(308) 555-0121"
-                                             ,fontSize: w * 0.0372,
-                                             color: AppColors.secondaryText,
-                                             fontWeight: .medium)
+//                            MyMontserratText(text: "(308) 555-0121"
+//                                             ,fontSize: w * 0.0372,
+//                                             color: AppColors.secondaryText,
+//                                             fontWeight: .medium)
                         }
                         
                         Spacer()
@@ -48,14 +52,20 @@ struct userProfile: View {
                             // Edit profile action
                             router.navigate(to: .editProfileView)
                         }) {
-                            Image(ImageUtils.ProfileScreen.pensil)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.054, height: h * 0.054)
-                                .foregroundColor(AppColors.primary)
+                            
+                            MyMontserratText(text: "Create account"
+                                             ,fontSize: w * 0.032,
+                                             color: AppColors.primary,
+                                             fontWeight: .bold)
+                            
+//                            Image(ImageUtils.ProfileScreen.pensil)
+//                                .resizable()
+//                                .scaledToFit()
+//                                .frame(width: w * 0.054, height: h * 0.054)
+//                                .foregroundColor(AppColors.primary)
                         }
                     }
-                    
+                    .padding(.top , 5)
                     
                     // Section Title
                     VStack {
@@ -70,7 +80,7 @@ struct userProfile: View {
                             Button(action: {
                                 router.navigate(to: .myOrderView)
                             }){
-                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My orders") {
+                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My Orders") {
                                     NextArrowView()
                                 }
                             }
@@ -91,16 +101,23 @@ struct userProfile: View {
                             
                             
                             DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
-                                HStack {
-                                    Toggle("", isOn: $notificationsEnabled)
-                                        .toggleStyle(CustomToggleStyle(onColor: Color.brown, offColor: Color.gray.opacity(0.3), knobSize: 28))
-                                        .labelsHidden()
-                                    NextArrowView()
-                                }
+                            Button {
                                 
+                                router.navigate(to: .notificationView)
+                            } label: {
+                                ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
+                                    HStack {
+                                        Toggle("", isOn: $notificationsEnabled)
+                                            .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
+                                            .labelsHidden()
+                                        NextArrowView()
+                                    }
+                                    
+                                }
                             }
+
+                            
+                         
                             
                             DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
                             
@@ -118,8 +135,8 @@ struct userProfile: View {
                             .buttonStyle(PlainButtonStyle()) // so button looks like
                             .sheet(isPresented: $showLanguageSheet) {
                                 SelectLanguageView()
-                                               .environmentObject(localizationManager) // Pass environment object
-                                               .presentationBackground(.clear) // For iOS 16+, ensures clear background
+                                    .environmentObject(localizationManager) // Pass environment object
+                                        .presentationBackground(.clear) // For iOS 16+, ensures clear background
                             }
                             
 //                            .sheet(isPresented: $showCountrySheet) {
@@ -135,7 +152,7 @@ struct userProfile: View {
                         // Others Section
                         MyMontserratText(text: "Others" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 36)
+                            .padding(.top, 19)
                         
                         VStack(spacing: 0) {
                             
@@ -203,18 +220,20 @@ struct userProfile: View {
                     }
                     
                     VStack(spacing: 16) {
+                        
+                        CustomButton(title: "Log in",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                            router.navigate(to: .changeAccount)
+                        }
+                        
                         CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
                             router.navigate(to: .changeAccount)
                         }
-                        
-                        
-                        CustomButton(title: "Log out",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
-                            router.navigate(to: .changeAccount)
-                        }
+                      
                     }
                     
                 }
                 .padding(.horizontal, 20)
+                .padding(.bottom , w * 0.05)
                 
             }
             // .edgesIgnoringSafeArea(.top)
@@ -386,10 +405,8 @@ struct ProfileMenuItem<TrailingView: View>: View {
            
             
             if let trailingText = trailingText {
-                Text(trailingText)
-                    .foregroundColor(Color.brown)
-                    .fontWeight(.bold)
-            }
+                MyMontserratText(text: trailingText, fontSize: w * 0.032, color: AppColors.primary, fontWeight: .bold)
+             }
             
             trailingView
         }

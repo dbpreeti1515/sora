@@ -372,22 +372,22 @@ struct BannerView1: View {
                     .tag(index) // Assign the tag based on the index to bind to currentPage
                 }
             }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
             .frame(height: screenHeight * 0.25)
             .edgesIgnoringSafeArea(.top)
-            .padding(.bottom, 25)
-            .padding(.top, 15)
+            .padding(.bottom, 15)
+            .padding(.top, 5)
             .padding(.horizontal, 20)
 
             // Bottom Indicator
-//            HStack(spacing: 5) {
-//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-//                    Capsule() // Use Capsule for a more elongated shape
-//                        .fill(index == currentPage ? Color.black : Color.gray)
-//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-//                }
-//            }
-//            .padding(.bottom, 10)
+            HStack(spacing: 5) {
+                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+                    Capsule() // Use Capsule for a more elongated shape
+                        .fill(index == currentPage ? AppColors.primary : Color.gray)
+                        .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                }
+            }
+            .padding(.bottom, 10)
         }
     }
 }

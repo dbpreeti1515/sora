@@ -4,9 +4,7 @@
 //
 //  Created by Trilok Shivhare on 26/05/25.
 //
-
 import SwiftUI
-
 
 struct OrderDetailView: View {
     @Environment(\.presentationMode) var presentationMode
@@ -39,7 +37,7 @@ struct OrderDetailView: View {
                     OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                     OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                     OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
+                    OrderDetailRow(label: "Delivery Method", value: "Same day delivery", fontSize: w * 0.035)
                     Spacer()
                     
                     
@@ -74,16 +72,26 @@ struct OrderDetailView: View {
                         isItalic: true
                     )
                     .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
-                    Spacer()
-                    MyMontserratText(
-                        text: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001 +965 9876 5432",
-                        fontSize: w * 0.035,
-                        color: Color.black,
-                        textAlign: .leading,
-                        isItalic: false
+                    VStack(alignment: .leading){
+                        MyMontserratText(
+                            text: "+965 9876 5432", // Add line break
+                            fontSize: w * 0.035,
+                            color: Color.black,
+                            textAlign: .leading,
+                            isItalic: false
+                        )
+                        .padding(.bottom,2)
                         
-                    ).frame(maxWidth: .infinity,alignment: .leading)
-                   
+                        MyMontserratText(
+                            text: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001", // Add line break
+                            fontSize: w * 0.035,
+                            color: Color.black,
+                            textAlign: .leading,
+                            isItalic: false
+                        )
+                        .lineSpacing(5) // Adjust space between lines
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     
                     Spacer(minLength: h * 0.029)
                     
@@ -107,7 +115,7 @@ struct OrderDetailView: View {
                     MyMontserratText(text: "Cancel Order?",
                                      fontSize: 16,
                                      
-                                     color:  AppColors.primary, fontWeight: .semibold)
+                                     color:  Color.red, fontWeight: .bold)
                   
                     .padding(.horizontal,w * 0.20  )
                         .frame(height: h * 0.075
@@ -163,9 +171,7 @@ struct OrderDetailView: View {
         }
     }
 }
-
 // MARK: - Reusable components
-
 struct OrderDetailRow: View {
     let label: String
     let value: String
@@ -190,7 +196,6 @@ struct OrderDetailRow: View {
         }
     }
 }
-
 struct SectionHeader: View {
     let title: String
     let fontSize: CGFloat
@@ -205,7 +210,6 @@ struct SectionHeader: View {
         .padding(.bottom, 4)
     }
 }
-
 struct DividerWithPadding: View {
     let horizontalPadding: CGFloat
     let verticalPadding: CGFloat
@@ -218,8 +222,6 @@ struct DividerWithPadding: View {
             .padding(.vertical, verticalPadding)
     }
 }
-
-
 struct CancelOrderConfirmationView: View {
     let orderId: String
     let onConfirm: () -> Void
@@ -239,11 +241,7 @@ struct CancelOrderConfirmationView: View {
             )
             .padding()
             .fixedSize(horizontal: false, vertical: true)  // Important for wrapping
-
-
-
             
-
             
             MyMontserratText(
                 text: """
@@ -269,8 +267,6 @@ Once canceled, this action cannot be undone. If your order has already been ship
         .padding()
     }
 }
-
-
 #Preview {
     OrderDetailView()
 }

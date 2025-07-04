@@ -15,7 +15,7 @@ struct ProductDetailView: View {
     @State private var sheetOffset: CGFloat = UIScreen.main.bounds.height // Initial position off-screen
     @State private var isReviewsExpanded = false
     @State private var selectedSize: String = "12 inches" // Default selection
-
+    @EnvironmentObject var router: AppRouter
        let sizes = ["12 inches", "18 inches", "24 inches"]
 
     var reviews: [Review] = [
@@ -30,9 +30,9 @@ struct ProductDetailView: View {
         "Lightweight and easy to carry"
     ]
     let productDetails: [String: String] = [
-      
-        "Product Name": "Soft Plush Unicorn Pillow",
         "Material": "cotton ",
+        "Product Name": "Soft Plush Unicorn Pillow",
+       
         
     ]
     let images = [ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy]
@@ -155,6 +155,7 @@ struct ProductDetailView: View {
                             // Product Name
                             MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.05, fontWeight: .bold)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top,15)
                             
                             // Rating and Stars
                             HStack(spacing: 4) {
@@ -183,7 +184,9 @@ struct ProductDetailView: View {
                                 
                                 MyMontserratText(text: "KD 5.500",color: AppColors.text,
                                                  fontWeight: .bold)
-                                MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: AppColors.text, fontWeight: .bold) .strikethrough()
+                                MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: Color.gray.opacity(1), fontWeight: .regular) .strikethrough()
+                                MyMontserratText(text: "10%",color: Color.red,
+                                                 fontWeight: .bold)
                                 
                                 
                             }
@@ -223,9 +226,9 @@ struct ProductDetailView: View {
                             Image(image)
                                 .resizable()
                                 .scaledToFill()
-                                .frame(width: 80, height: 80) // Size of each container
+                                .frame(width: 85, height: 90) // Size of each container
                                 .background(Color.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 16)) // Rounded corners
+                                .clipShape(RoundedRectangle(cornerRadius: 5)) // Rounded corners
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
                                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
@@ -247,7 +250,7 @@ struct ProductDetailView: View {
                         ForEach(sizes, id: \.self) { size in
                             Text(size)
                                 .font(TextStyle.Caption.font)
-                                .fontWeight(.bold)
+                                .fontWeight(self.selectedSize == size ?.bold : .regular)
                                 
                                 .foregroundColor(self.selectedSize == size ? Color.white : TextStyle.Bold16.color)
                                 .frame(width: geometry.size.width * 0.25, height: geometry.size.height * 0.05) // Dynamic width and height
@@ -276,7 +279,8 @@ struct ProductDetailView: View {
                         Text("Add to Cart")
                             .font(.custom("Montserrat-SemiBold", size: 16))
                             .foregroundColor(.white)
-                            .frame(maxWidth: .infinity,maxHeight: geometry.size.height * 8)
+                            .fontWeight(.bold)
+                            .frame(maxWidth: .infinity,maxHeight: geometry.size.height * 8.5)
                             .padding()
                             .background(AppColors.primary)
                             .cornerRadius(20)
@@ -286,7 +290,7 @@ struct ProductDetailView: View {
                   
                    
                     // Features Section
-                    VStack{
+                    VStack {
                         HStack {
                             Text("Features")
                                 .font(TextStyle.Bold16.font)
@@ -294,8 +298,7 @@ struct ProductDetailView: View {
                             
                             Spacer()
                             
-                            
-                            Image(systemName: isFeaturesExpanded ?  "chevron.up" : "chevron.down")
+                            Image(systemName: isFeaturesExpanded ? "chevron.up" : "chevron.down")
                                 .foregroundColor(AppColors.primary)
                                 .rotationEffect(.degrees(isFeaturesExpanded ? 0 : 360))
                                 .onTapGesture {
@@ -305,33 +308,36 @@ struct ProductDetailView: View {
                                 }
                         }
                         .padding(.horizontal)
-                        .padding(.vertical,10)
-                        
+                        .padding(.vertical, 10)
                         
                         if isFeaturesExpanded {
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading) {
                                 ForEach(features, id: \.self) { feature in
-                                    HStack {
+                                    HStack(alignment: .top,spacing:10) { // Adjusted spacing here
                                         Image(ImageUtils.ProductViewImage.check)
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: 20, height: 20)
+                                            .padding(0)
+                                        
                                         Text("\(feature)")
                                             .foregroundColor(.gray)
-                                             // Feature text
+                                            .lineLimit(nil) // Allows the text to wrap if needed
+                                        
                                     }
+//                                    .padding(.bottom, 10)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal)
-                                    .padding(.bottom,10)
                                 }
+                                
                             }
+//                            .padding(0)
+//                            .padding(.horizontal)  // Padding added to ensure consistent spacing from the edges
                         }
                     }
-//                    .foregroundColor(.black)
-//                    .padding(.vertical, 10)
-//                    .background(Color.white)
-////                    .cornerRadius(12)
-//                    .border(Color.black.opacity(0.1))
-//                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
+
+//
+//
                     // Product Details Section
                     VStack {
                         HStack {
@@ -355,146 +361,36 @@ struct ProductDetailView: View {
                         
                         if isProductDetailsExpanded {
                             VStack(alignment: .leading, spacing: 10) {
-//                                Divider() // Divider below the heading
-//                                    .padding(.horizontal)
-//                                    .background(Color.black)
-//
+                                // Reversing the order of product name and material
                                 ForEach(productDetails.keys.sorted(), id: \.self) { key in
                                     VStack {
                                         HStack {
-                                            MyMontserratText(text: "\(key):",fontSize:  geometry.size.width * 0.032, color: AppColors.secondaryText)
+                                            MyMontserratText(text: "\(key):", fontSize: geometry.size.width * 0.032, color: Color.black.opacity(0.8))
                                             Spacer()
-                                            MyMontserratText(text: productDetails[key] ?? "",fontSize:  geometry.size.width * 0.032, color: .black)
-                                            
-                                            
-                                           
+                                            MyMontserratText(text: productDetails[key] ?? "", fontSize: geometry.size.width * 0.032, color: .black)
                                         }
                                         .padding(.horizontal)
                                         .padding(.bottom, 10)
-//                                        if key != productDetails.keys.sorted().last {
-//                                            Divider() // Divider below each key-description pair
-//                                                .background(Color.black)
-//                                                .padding(.horizontal) // Divider color
-//                                        }
+                                        
+                                        // Reversed order: check if you want to add dividers as well
+                    //                    if key != productDetails.keys.sorted().last {
+                    //                        Divider()
+                    //                            .background(Color.black)
+                    //                            .padding(.horizontal)
+                    //                    }
                                     }
-                                    
                                 }
                             }
-                            
                         }
                     }
-//                    .foregroundColor(.black)
                     .padding(.vertical, 5)
+
 //                    .background(Color.white)
-//                    .cornerRadius(12)
-//                    .border(Color.black.opacity(0.1))
-//                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
-                    
+//
                     //Rating Review
                     
                     
-                    VStack {
-                        HStack {
-                            Text("Rating and Review")
-                                .font(TextStyle.Bold16.font)
-                                .foregroundColor(TextStyle.Bold16.color)
-                            
-                            Spacer()
-                            
-                            Image(systemName: isReviewsExpanded ? "chevron.up" : "chevron.down")
-                                .foregroundColor(AppColors.primary)
-                                .rotationEffect(.degrees(isReviewsExpanded ? 0 : 360))
-                                .onTapGesture {
-                                    withAnimation {
-                                        isReviewsExpanded.toggle()
-                                    }
-                                }
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical, 10)
-                        
-                        
-                        
-                        if (isReviewsExpanded) {
-                            VStack(alignment: .leading, spacing: 20) {
-//                                Divider()
-//                                    .padding(.horizontal)
-//                                    .background(Color.black)
-                                HStack {
-                                            // Display 4 filled stars (this can be modified to any number)
-                                            ForEach(0..<4, id: \.self) { _ in
-                                                Image(systemName: "star.fill") // All stars will be filled
-                                                    .foregroundColor(.yellow)
-                                                    .font(.body)
-                                            }
-                                            
-                                    MyMontserratText(text: "4")
-                                                                                    .font(.headline)
-                                                                                    .foregroundColor(.yellow)
-                                    MyMontserratText(text: "(10 Reviews)")
-                                                                                    .font(.headline)
-                                                                                    .foregroundColor(.yellow)
-                                    
-                                        } .padding(.horizontal,25)
-                                
-                                ForEach(reviews, id: \.name) { review in
-                                    VStack(alignment: .leading, spacing: 10) {
-                                        
-                                        HStack {
-                                            Text(review.name) // Reviewer name
-                                                .font(.subheadline)
-                                                .fontWeight(.bold)
-                                                .foregroundColor(.black)
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                                .padding(.leading, 25)
-
-                                            Spacer() // Distributes remaining space evenly between the name and the review time
-
-                                            Text(review.reviewTime) // Review time
-                                                .font(.subheadline)
-                                                .fontWeight(.regular)
-                                                .foregroundColor(.gray)
-                                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                                .padding(.trailing, 25)
-                                        }
-                                        HStack {
-                                       
-                                    
-                                            ForEach(0..<5, id: \.self) { index in
-                                                Image(systemName: index < review.rating ? "star.fill" : "star")
-                                                    .foregroundColor(.yellow)
-                                                    .font(.body)
-                                            }
-                                            MyMontserratText(text: "\(review.rating)")
-                                                                                            .font(.headline)
-                                                                                            .foregroundColor(.yellow)
-                                            // Rating count
-                                            
-                                        }
-                                        .padding(.horizontal, 25)
-                                        
-                                        Text(review.reviewText) // Review text
-                                            .font(.body)
-                                            .foregroundColor(.gray)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .padding(.horizontal, 25)
-                                        
-                                        // Star Rating System with Count
-                                       
-                                        
-                                      
-                                        
-                                       
-                                    }
-                                }
-                            }
-                        }
-                        
-                        
-                    }
-                    
-                    
-//                    .foregroundColor(.black)
+//
                     .padding(.bottom, 10)
 //                    .background(Color.white)
 //                    .cornerRadius(12)
@@ -508,14 +404,22 @@ struct ProductDetailView: View {
                         
                         Spacer()
                         
-                        Text(TextUtils.HomeViewText.seeAll)
-                            .font(TextStyle.small14.font)
-                            .foregroundColor(AppColors.primary)
+                        Button {
+                            router.navigate(to: .seeAllView)
+                        }label:  {
+                            MyMontserratText(
+                                text: TextUtils.HomeViewText.seeAll,
+                                fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                                color: AppColors.primary,
+                                fontWeight: .semibold
+                            )
+                        }
                             
                         
                         // letter spacing
                     }
                     .padding(.horizontal)
+                    .padding(.bottom,4)
                     //                    .padding(.horizontal, 15)
                     //                    Spacer(minLength: 20)
                     

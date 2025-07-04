@@ -27,7 +27,7 @@ struct ChangeAccount: View {
                     Image(ImageUtils.ProfileScreen.imgChangeAccount) // Replace with your asset name
                         .resizable()
                         .scaledToFit()
-                        .frame(width: w * 0.6, height:  w * 0.6)
+                        .frame(width: w * 0.7, height:  w * 0.7)
                        // .background(.red)
 
                     // Title
@@ -49,7 +49,7 @@ struct ChangeAccount: View {
                         text:  "Join now to track orders, save favorites, and access exclusive deals!",
                         fontSize: w * 0.04,
                         color: AppColors.secondaryText,
-                        fontWeight: .medium,
+                        fontWeight: .regular,
                         textAlign: .center
                     )
                     .multilineTextAlignment(.center)
@@ -58,7 +58,7 @@ struct ChangeAccount: View {
                    
                     // Login Button
          
-                    CustomButton(title: "Login", fontWeight: .bold) {
+                    CustomButton(title: "Sign in", fontWeight: .bold) {
                             print("DDdfdfdfDDDDDDDDDDDDDD")
                             
                             router.navigate(to: .login)

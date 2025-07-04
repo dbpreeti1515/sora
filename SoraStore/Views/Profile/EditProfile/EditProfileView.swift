@@ -45,8 +45,9 @@ struct EditProfileView: View {
 
     var body: some View {
         ZStack { // This ZStack is crucial for layering content
-            VStack(spacing: 0) { // Main content VStack for Header and ScrollView
+            VStack(spacing: 16) { // Main content VStack for Header and ScrollView
                 HeaderView(title: "Edit Profile")
+                    
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
@@ -97,6 +98,7 @@ struct EditProfileView: View {
                             }
                             .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
                         }
+                        .padding(.bottom, 20)
                         
                         // User info fields
                         VStack(alignment: .center, spacing: 12) {
@@ -109,13 +111,9 @@ struct EditProfileView: View {
                                             validationField: $viewModel.validationField)
                             
                             InputField(icon: "", placeholder: TextUtils.AuthKey.kemail, fieldType: .fullName, text: $email, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
-                            
-//                            InputFieldImageFirst(icon: "", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
-//                                .keyboardType(.emailAddress)
+
                         }
-                        
-                        // IMPORTANT: Add padding to the bottom of the ScrollView's content
-                        // This ensures content scrolls above the fixed buttons.
+
                         Spacer()
                             .frame(height: fixedButtonAreaHeight) // Use the calculated height
                     }

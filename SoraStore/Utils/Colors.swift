@@ -16,7 +16,9 @@ struct AppColors {
     static let secondaryText = Color(hex: "#928C8A") // #928C8A
     
     // rgba(181, 131, 83, 0.05)
-    static let textFieldBgColor = Color(.sRGB, red: 181/255, green: 131/255, blue: 83/255, opacity: 0.05)
+   // #B583530D
+   //  static let textFieldBgColor = Color(.sRGB, red: 181/255, green: 131/255, blue: 83/255, opacity: 0.05)
+    static let textFieldBgColor = Color(hex: "#B58353").opacity(0.05)
     
     static let lightgreen = Color(.sRGB,
                       red: 7 / 255,
@@ -47,6 +49,8 @@ struct AppColors {
     
     //#07BD74
     static let buttonwhatsAppColor = Color(hex: "#07BD74")
+   
+    static let placeholderColor = Color(hex: "#1C0F0C").opacity(0.7)
     
     static let cartBgColor = Color(hex: "#F6F1EF")
     static let priceColor = Color(hex: "#1C0F0CB2")

@@ -300,6 +300,7 @@
       }
     },
     "Notifications" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -331,9 +332,6 @@
           }
         }
       }
-    },
-    "Phone number" : {
-
     },
     "Photo Library" : {
 
@@ -371,9 +369,6 @@
           }
         }
       }
-    },
-    "Rating and Review" : {
-
     },
     "Read More" : {
 
@@ -417,6 +412,9 @@
 
     },
     "Submit" : {
+
+    },
+    "Terms  Conditions" : {
 
     },
     "Terms & Conditions" : {

@@ -91,10 +91,10 @@ struct ProductCard1: View {
             }
             .frame(width: w * 0.427, height: h * 0.25) // Fixed card size
             .background(Color.white)
-            .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
-            .cornerRadius(16)
+            .shadow(color: Color.black.opacity(0.03), radius:  w * 0.0427, x: 0, y: 1)
+            .cornerRadius(w * 0.0427)
             .overlay {
-              RoundedRectangle(cornerRadius: 16)
+              RoundedRectangle(cornerRadius: w * 0.0427)
                 .stroke(AppColors.primaryLight, lineWidth: 1)
             }
           }

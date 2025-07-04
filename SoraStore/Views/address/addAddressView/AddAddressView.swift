@@ -7,7 +7,7 @@ struct AddNewAddressView: View {
     
     
     @State private var phoneNumber: String = ""
-    @State private var countryCode: String = "+1"
+    @State private var countryCode: String = "+966"
     @EnvironmentObject var router: AppRouter
 
     @StateObject private var viewModel = AddAddressViewModel()

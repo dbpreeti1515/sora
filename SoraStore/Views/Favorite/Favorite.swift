@@ -17,11 +17,8 @@ struct Favorite: View {
                 HeaderTitleView(title: "Favorite")
                 ScrollView{
                     VStack{
-                    
-                        ScrollView {
-                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
                                 ForEach(products, id: \.name) { product in
-                                    
                                     
                                     Button(action:{
                                         router.navigate(to: .productDetailView)
@@ -33,10 +30,10 @@ struct Favorite: View {
                                         )}
                                 }
                             }
-                            .padding(.horizontal, w * 0.04)
-                        }
-                        
+                            .padding(.horizontal, w * 0.043)
                     }
+                    .padding(.bottom , w * 0.05)
+                    
                 }
             }
             .navigationBarBackButtonHidden(true) // Hide the back button

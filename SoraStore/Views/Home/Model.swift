@@ -99,7 +99,7 @@ struct CategoryItem: View {
                 ZStack {
                     // Circle with fixed height of 70px
                     Circle()
-                        .fill(category.accentColor)
+                        .fill(category.accentColor.opacity(0.5))
                         .frame(width: w * 0.152, height: w * 0.152) // Fixed size for the circle
 
                     Image(category.icon)
@@ -114,10 +114,10 @@ struct CategoryItem: View {
             MyMontserratText(
                 text: category.name,
                 fontSize: w * 0.025,
+                maxLines: 2,
                 textAlign: .center
             ).frame(maxWidth: .infinity,alignment: .center)
                 .foregroundColor(Color.secondary)
-                .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         }
@@ -125,6 +125,8 @@ struct CategoryItem: View {
     }
 
 }
+
+
 struct Product: Identifiable {
   let id = UUID()
   let name: String

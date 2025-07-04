@@ -18,7 +18,9 @@ struct DropdownTextField: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            TextField(placeholder, text: $selectedItem)
+            TextField(text: $selectedItem) {
+               MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+             }
                 .frame(height: width * 0.08)
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))

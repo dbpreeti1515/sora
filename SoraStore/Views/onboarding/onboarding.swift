@@ -6,7 +6,7 @@ struct OnboardingView: View {
     
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
-
+    @EnvironmentObject var router: AppRouter
     // Define your onboarding pages here
     let onboardingPages = [
         OnboardingPage(
@@ -26,29 +26,64 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-            VStack(spacing: 0) {
-                TabView(selection: $currentPage) {
-                    ForEach(0..<onboardingPages.count, id: \.self) { index in
-                        OnboardingPageView(
-                            page: onboardingPages[index],
-                            currentPage: $currentPage,
-                            totalPages: onboardingPages.count,
-                            screenHeight: h,
-                            screenWidth: w
-                        )
-                        .tag(index)
-                        .edgesIgnoringSafeArea(.all)
-                    }
-                }
-                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            }
-            .navigationBarBackButtonHidden(true)
-                      .navigationBarHidden(true)
-                      .edgesIgnoringSafeArea(.top)
-                      .edgesIgnoringSafeArea(.bottom)
-        // Let content go under status bar safel
-       
-    }
+           VStack(spacing: 0) {
+               TabView(selection: $currentPage) {
+                   ForEach(0..<onboardingPages.count, id: \.self) { index in
+                       OnboardingPageView(
+                           page: onboardingPages[index]
+                       )
+                       .tag(index)
+                       // The .edgesIgnoringSafeArea(.all) is handled by the ZStack within OnboardingPageView
+                   }
+               }
+               .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+
+               // Page indicators and navigation button
+               HStack(spacing: 8) {
+                   ForEach(0..<onboardingPages.count, id: \.self) { index in
+                       Rectangle()
+                           .frame(
+                               width: currentPage == index ? 40 : 20, // Use fixed values or dynamic based on geometry
+                               height: 8
+                           )
+                           .foregroundColor(currentPage == index ? AppColors.primary : Color.gray.opacity(0.5))
+                           .cornerRadius(4) // Half of height for pill shape if height is 8
+                           .onTapGesture {
+                               withAnimation {
+                                   currentPage = index // Allow tapping indicators to change page
+                               }
+                           }
+                   }
+
+                   Spacer()
+
+                   Button {
+                       withAnimation {
+                           if currentPage < onboardingPages.count - 1 {
+                               currentPage += 1
+                           } else {
+                               router.navigate(to: .changeAccount)
+                           }
+                       }
+                   } label: {
+                       Image("imgNextArrow")
+                           .resizable()
+                           .scaledToFit()
+                           .frame(width: 25, height: 25) // Fixed size for icon
+                           .foregroundColor(.white)
+                           .padding(15) // Fixed padding for button
+                           .background(AppColors.primary)
+                           .cornerRadius(w *  0.022) // Half of width/height for circular button
+                   }
+               }
+               .padding(.horizontal, 20)
+               .padding(.bottom, 40) // Adjust as needed for safe area
+           }
+           .navigationBarHidden(true) // Deprecated, use .toolbar(.hidden, for: .navigationBar)
+           .toolbar(.hidden, for: .navigationBar) // Hide the navigation bar
+           .edgesIgnoringSafeArea(.all) // Let the content extend to edges if needed for overall view, but handle safe areas for specific content within pages.
+       }
+   
 }
 
 // MARK: - Onboarding Page Model
@@ -63,109 +98,48 @@ struct OnboardingPage {
 // MARK: - Single Onboarding Page View
 struct OnboardingPageView: View {
     let page: OnboardingPage
-    @Binding var currentPage: Int
-    let totalPages: Int
-    let screenHeight: CGFloat
-    let screenWidth: CGFloat
-
-    @State private var navigateToHome = false
-    @EnvironmentObject var router: AppRouter
-
+    private let h = UIScreen.main.bounds.height
+    private let w = UIScreen.main.bounds.width
     var body: some View {
         ZStack {
+            // Background Image
             Image(page.imageName)
                 .resizable()
-                .frame(height: screenHeight + 20)
-                .ignoresSafeArea()
-            
+                .scaledToFill() // Use scaledToFill to ensure it covers the entire screen
+                .ignoresSafeArea() // Let the image ignore all safe areas
+
             VStack {
-            // Top space for skip button overlay
-                Spacer()
+                Spacer() // Pushes content to the bottom
+
                 // Sub Image
                 Image(page.subImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: screenWidth * 0.9, height: screenWidth * 0.7)
-                    //.background(Color.blue)
-                
-                VStack {
+                    .frame(width: UIScreen.main.bounds.width * 0.8) // Use width-based scaling
+                    .padding(.bottom, 20) // Add some spacing below the sub-image
+
+                VStack(alignment: .leading, spacing: 10) { // Align text to leading, add spacing
                     // Title Text
                     MyMontserratText(
                         text: page.title,
-                        fontSize: screenWidth * 0.065,
+                        fontSize: w * 0.065, // Use more direct font sizes, or a scalable custom font helper
                         color: AppColors.primary,
                         fontWeight: .bold,
                         maxLines: 2
                     )
-                    .padding(.leading, screenWidth * 0.02)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, screenHeight * 0.005)
-                    
-                   
-                
 
                     // Description Text
                     MyMontserratText(
                         text: page.description,
-                        fontSize: screenWidth * 0.038,
+                        fontSize: w * 0.038, // More direct font size
                         color: AppColors.secondaryText,
                         fontWeight: .regular,
-                        maxLines: 30
+                        maxLines: nil // Allow description to take as many lines as needed
                     )
-                    .padding(.leading, screenWidth * 0.02)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                   // .background(Color.blue)
-                    
-                  
-                    // Pagination Indicators + Next Button
-                    HStack(spacing: 8) {
-                        ForEach(0..<totalPages, id: \.self) { index in
-                            Rectangle()
-                                .frame(
-                                    width: currentPage == index ? screenWidth * 0.09 : screenWidth * 0.04,
-                                    height: screenHeight * 0.01
-                                )
-                                .foregroundColor(currentPage == index ? AppColors.primary : Color.gray.opacity(0.5))
-                                .cornerRadius(screenWidth * 0.02)
-                                .onTapGesture {
-                                    if currentPage < totalPages - 1 {
-                                        currentPage = 1
-                                    } else {
-                                        currentPage = 0
-                                    }
-                                }
-                        }
-                        Spacer()
-                        Button {
-                            if currentPage < totalPages - 1 {
-                                currentPage += 1
-                            } else {
-                             
-                              //  ..navigateToHome = true
-                                router.navigate(to: .changeAccount)
-                            }
-                        } label: {
-                            Image(systemName: "arrow.right")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: screenWidth * 0.07, height: screenWidth * 0.07)
-                                .foregroundColor(.white)
-                                .padding(screenWidth * 0.04)
-                                .background(AppColors.primary)
-                                .cornerRadius(screenWidth * 0.05)
-                        }
-                    }
-                    .padding(.bottom, 40)
-                    .padding(.top)
-                    .frame(maxWidth: .infinity)
-                   // .background(Color.blue)
                 }
-               // .background(Color.red)
-                   
-
-               
+                .padding(.horizontal, 20) // Padding for the text content
+                .padding(.bottom, UIScreen.main.bounds.height * 0.13) // Adjust this to push text up from the bottom, leave space for indicators/button
             }
-            .padding(.horizontal, 20)
         }
     }
 }

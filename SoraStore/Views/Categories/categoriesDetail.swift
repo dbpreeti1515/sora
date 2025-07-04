@@ -49,9 +49,10 @@ struct CategoryDetailView: View {
                                 
                                // router.navigateBack()
                             }) {
-                                Image("imgbackArrow")
-                                    .padding( w * 0.03)
-                                    .background(AppColors.primary.opacity(0.15))
+                                Image("imgbackArrowCategory")
+                                    .padding(w * 0.03)
+                                    .background(Color.white.opacity(0.5))
+                                    .foregroundStyle(categoryDetail?.accentColor ?? AppColors.primary)
                                     .frame(width: w * 0.11, height: w * 0.11)
                                     .clipShape(Circle())
                             }
@@ -81,9 +82,10 @@ struct CategoryDetailView: View {
                                 Image(ImageUtils.ProductViewImage.cart)
                                     .resizable()
                                     .scaledToFit()
+                                    .foregroundStyle(categoryDetail?.accentColor ?? AppColors.primary)
                                     .padding(geo.size.width * 0.03)
                                     .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
-                                    .background(AppColors.primaryLight)
+                                    .background(Color.white.opacity(0.5))
                                     .clipShape(Circle())
                             }
                             
@@ -110,12 +112,12 @@ struct CategoryDetailView: View {
                                 ForEach(categories, id: \.self) { category in
                                     Button(action: { selectedTab = category }) {
                                         
+                                        MyMontserratText(text: category, fontSize: geo.size.width * 0.028,
+                                                         color: selectedTab == category ? Color.white : Color.black,fontWeight: .medium)
                                         
-                                        
-                                        MyMontserratText(text: category,fontSize: w*0.028,fontWeight: .medium)
-                                            .padding(.vertical, geo.size.height * 0.01)
-                                            .padding(.horizontal, geo.size.width * 0.03)
-                                            .background(selectedTab == category ? Color.white : AppColors.lightYelloColour)
+                                            .padding(.vertical, geo.size.height * 0.015)
+                                            .padding(.horizontal, geo.size.width * 0.04)
+                                            .background(selectedTab == category ? categoryDetail?.accentColor : AppColors.lightYelloColour)
                                             .cornerRadius(geo.size.height * 0.020)
                                         
 
@@ -128,7 +130,7 @@ struct CategoryDetailView: View {
                         }
     //                    .frame(height: geo.size.height * 0.065)
                         .zIndex(2)
-                        .padding(.leading,w*0.045)
+                       // .padding(.leading,w*0.045)
                     }
                     .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                     
@@ -136,7 +138,7 @@ struct CategoryDetailView: View {
 
                     ScrollView {
                         VStack() {
-                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
                                 ForEach(products, id: \.name) { product in
                                    
                                     Button {
@@ -151,14 +153,13 @@ struct CategoryDetailView: View {
                                                                 onCartTap: {
                                                                     print(" added to cart")
                                                                 }
-                                        ) .padding(.bottom,w*0.012)
+                                        )
                                     }
-                                    
-                                    
                                 }
                             }
                            
-                        } .padding(.horizontal, w*0.045).padding(.top,w*0.03)
+                        }
+                        .padding(.horizontal, w*0.045).padding(.top,w*0.03)
                         .background(
                             GeometryReader { proxy -> Color in
                                 let offset = -proxy.frame(in: .named("scroll")).origin.y
@@ -204,8 +205,8 @@ struct CategoryDetailView: View {
     }
 }
 
-//struct CategoryDetailView_Previews: PreviewProvider {
-//    static var previews: some View {
-//        CategoryDetailView
-//    }
-//}
+struct CategoryDetailView_Previews: PreviewProvider {
+    static var previews: some View {
+        CategoryDetailView(categoryDetail: categories[0])
+    }
+}

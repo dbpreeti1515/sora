@@ -26,14 +26,18 @@ struct InputField: View {
             HStack(spacing: 0) {
                 Group {
                     if isSecure && !isPasswordVisible {
-                        SecureField(placeholder, text: $text)
+                        SecureField(text: $text){
+                           MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+                       }
                             .frame(height: width * 0.16)
                           
                         //.onChange(of: text, validate)
                     } else {
-                        TextField(placeholder, text: $text)
+                        TextField(text: $text) {
+                            MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+                        }
                             .frame(height: width * 0.16)
-                           
+                            
                            // .background(Color.red)
                         // .onChange(of: text, validate)
                        
@@ -81,9 +85,9 @@ struct InputField: View {
 
 }
 
-//#Preview {
-//    LoginView()
-//}
+#Preview {
+    LoginView()
+}
 
 
 enum FieldType {

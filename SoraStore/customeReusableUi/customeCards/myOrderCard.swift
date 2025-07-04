@@ -42,13 +42,13 @@ struct MyOrderCard: View {
       .padding(.vertical,10)
     }
     .padding(.horizontal,10)
-//    .padding(.vertical,5)
     .background(Color.white)
-//    .cornerRadius(w * 0.0)
+    .cornerRadius(w * 0.04)
     .overlay( // Use overlay for adding a border with rounded corners
       RoundedRectangle(cornerRadius: w * 0.045)
-        .stroke(Color.gray.opacity(0.4), lineWidth: 1) )
-//    .shadow(color: Color.black.opacity(0.1), radius: 9, x: 1, y: 5)
+        .stroke(AppColors.cartBorderColor, lineWidth: 1) )
+      
+    .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
   }
 }
 

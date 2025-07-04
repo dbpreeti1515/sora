@@ -42,7 +42,7 @@ struct MyAddressesView: View {
                             } .padding(.horizontal, w * 0.04)
                             
                    Button {
-                       router.navigate(to: .addaddressView(editAddress: ""))
+                       router.navigate(to: .addaddressView(editAddress: nil))
                    } label: {
                        addNewAddressButton
                    }
@@ -50,9 +50,7 @@ struct MyAddressesView: View {
                }
                //.padding(.vertical, w * 0.04)
              //  .scrollDisabled(true)
-               
                Spacer()
-             
            }
       
         

@@ -166,7 +166,7 @@ struct TextStyle {
     struct small12 {
         static let font = Font.custom("Montserrat", size: 12) // Montserrat font with 22px size
         static let color = AppColors.successColour // Primary color for the text
-        static let weight: Font.Weight = .medium // Font weight 500
+        static let weight: Font.Weight = .regular // Font weight 500
         static let lineHeight: CGFloat = 22 // Line height in pixels (44px)
         static let letterSpacing: CGFloat = 0 // No letter spacing
         static let textAlign: TextAlignment = .center // Center text alignment

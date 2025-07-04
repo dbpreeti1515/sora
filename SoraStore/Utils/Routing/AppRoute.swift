@@ -33,6 +33,7 @@ enum AppRoute: Hashable, Identifiable {
     case editProfileView
     case seeAllView
     case paymentSuccessView
+    case notificationView
 
     var id: String {
         switch self {
@@ -60,6 +61,7 @@ enum AppRoute: Hashable, Identifiable {
         case .seeAllView : return "seeAllView"
         case .paymentSuccessView:
             return "paymentSuccessView"
+        case .notificationView: return "notificationView"
         }
     }
 }
