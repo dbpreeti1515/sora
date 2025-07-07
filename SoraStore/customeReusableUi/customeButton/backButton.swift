@@ -19,8 +19,8 @@ struct BackButton: View {
         }) {
             Image("imgbackArrow")
                 .padding(screenWidth * 0.03)
-                .background(AppColors.primary.opacity(0.15))
-                .frame(width: screenWidth * 0.11, height: screenWidth * 0.11)
+                .background(Color(hex: "#B583530D").opacity(0.05))
+                .frame(width: screenWidth * 0.1067, height: screenWidth * 0.1067)
                 .clipShape(Circle())
         }
   

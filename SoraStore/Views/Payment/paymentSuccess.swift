@@ -32,7 +32,7 @@ struct PaymentSuccessView: View {
                                 .padding(.top, 16) // Adjusted padding for spacing
                             
                             // "Thank you" text
-                            MyMontserratText(text: TextUtils.paymentSuccesstViewText.thankyou, fontSize: w *  0.0375, color: AppColors.secondaryText , fontWeight: .regular)
+                            MyMontserratText(text: TextUtils.paymentSuccesstViewText.thankyou, fontSize: w *  0.0375, color: AppColors.threeText , fontWeight: .regular)
                                 .padding(.top, 8) // Adjusted padding for spacing
                             
                           
@@ -44,7 +44,7 @@ struct PaymentSuccessView: View {
                                 PriceDetailRow(label: "Transaction Id.", value: "TR12345LMR", isBold: true)
                                 
                                 // Delivery Charges
-                                PriceDetailRow(label: "Amount", value: "KD 0.500", isBold: true)
+                                PriceDetailRow(label: "Amount", value: "KD 12.00", isBold: true)
                                 
                                 
                             }
@@ -85,7 +85,7 @@ struct PriceDetailRow: View {
     
     var body: some View {
         HStack {
-            MyMontserratText(text: label, fontSize: w *  0.0375, color: AppColors.secondaryText , fontWeight: .medium)
+            MyMontserratText(text: label, fontSize: w *  0.032, color: AppColors.threeText , fontWeight: .medium)
              
 
             

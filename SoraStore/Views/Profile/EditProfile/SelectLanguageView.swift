@@ -8,8 +8,8 @@ import SwiftUI
 
 // MARK: - SelectLanguageView
 struct SelectLanguageView: View {
-    // @Binding var isShowing = false // This is typically managed by the presenter (e.g., .sheet)
-                                     // You can keep it if you have a custom presentation logic
+   
+    @Binding var showModal: Bool
     @Environment(\.dismiss) private var dismiss // For dismissing the sheet/modal
 
     // Access screen dimensions for proportional sizing
@@ -22,7 +22,7 @@ struct SelectLanguageView: View {
     // MARK: Language Enum
     enum Language: String, CaseIterable, Identifiable {
         case english = "English"
-        case arabic = "عربي"
+        case arabic = "العربية"
 
         var id: String { rawValue }
 
@@ -45,15 +45,16 @@ struct SelectLanguageView: View {
         }
     }
 
-    // MARK: Initialization
-    init() {
-        // Initialize selectedLanguage based on the current app language
-        _selectedLanguage = State(initialValue: LocalizationManager.shared.currentLanguage == "ar" ? .arabic : .english)
+    init(showModal: Binding<Bool>) {
+        let initialLang = LocalizationManager.shared.currentLanguage == "ar" ? Language.arabic : Language.english
+        _selectedLanguage = State(initialValue: initialLang)
+        self._showModal = showModal
     }
 
     // MARK: Body
     var body: some View {
         VStack {
+        
             // Pushes the content (VStack below) to the bottom of the screen
             Spacer()
             VStack { // Spacing between header, language options, and button
@@ -70,6 +71,7 @@ struct SelectLanguageView: View {
 
                     Button(action: {
                         dismiss() // Dismiss the sheet/modal
+                        showModal = false
                     }) {
                         Image("imgCancel") // SF Symbol for close
                             .resizable()
@@ -90,19 +92,24 @@ struct SelectLanguageView: View {
                             HStack {
                                 Image(language.flagImageName) // Flag image
                                     .resizable()
-                                    .frame(width: screenWidth * 0.09, height: screenWidth * 0.09) // Flag size
-                                    .clipShape(Circle()) // Clip to circle for round flags
-                                    .overlay(
-                                        Circle() // Add a subtle border for flags
-                                            .stroke(Color.gray.opacity(0.3), lineWidth: 0.5)
-                                    )
-
-                                MyMontserratText(
-                                    text: language.rawValue,
-                                    fontSize: screenWidth * 0.04, // Adjust font size for language names
-                                    color: .black, // Language text color
-                                    fontWeight: .medium
-                                )
+                                    .scaledToFit()
+                                    .frame(height: screenWidth * 0.064)
+                                    .padding(.bottom , screenWidth * 0.0427)
+                                    .padding(.top , screenWidth * 0.0427)
+                                    
+//                                MyMontserratText(
+//                                    text: selectedLanguage == "English" ? "🇺🇸" : "🇰🇼",
+//                                    fontSize: screenWidth * 0.064, // Adjust font size for language names
+//                                    color: .black, // Language text color
+//                                    fontWeight: .medium
+//                                )
+//
+//                                MyMontserratText(
+//                                    text: language.rawValue,
+//                                    fontSize: screenWidth * 0.064, // Adjust font size for language names
+//                                    color: .black, // Language text color
+//                                    fontWeight: .medium
+//                                )
 
                                 Spacer() // Pushes text to left, checkmark to right
 
@@ -121,8 +128,8 @@ struct SelectLanguageView: View {
                         // Divider between language options, but not after the last one
                         if language != Language.allCases.last {
                             Divider()
-                                .padding(.leading, screenWidth * 0.15) // Indent divider to align with text
-                               // .padding(.trailing, 20) // Align trailing edge
+                                .frame(height: 0.5) // Set height
+                                .background(AppColors.cartBorderColor)
                         }
                     }
                 }
@@ -133,6 +140,7 @@ struct SelectLanguageView: View {
                 CustomButton(title: "Save", fontWeight: .bold) {
                     print("Selected language: \(selectedLanguage.rawValue)")
                     localizationManager.changeLanguage(to: selectedLanguage.languageCode)
+                    showModal = false
                     dismiss() // Dismiss the sheet after changing language
                 }
                 .padding(.bottom, 20)
@@ -151,10 +159,14 @@ struct SelectLanguageView: View {
             dismiss()
         }
         .transition(.opacity)
-        //.animation(.easeInOut, value: isShowingDeleteConfirmation)
+                //.animation(.easeInOut, value: isShowingDeleteConfirmation)
         .edgesIgnoringSafeArea(.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity) // Make the VStack fill the screen to allow Spacer to work
-        .background(Color.black.opacity(0.4).ignoresSafeArea())
+        .background(    Color.black.opacity(0.2)
+            .ignoresSafeArea()
+            .background(.ultraThinMaterial) // Adds blur
+            .transition(.opacity)
+        )
         
 
     }
@@ -162,5 +174,5 @@ struct SelectLanguageView: View {
 
 
 #Preview {
-    SelectLanguageView()
+    SelectLanguageView(showModal: .constant(true))
 }

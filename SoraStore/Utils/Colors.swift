@@ -10,10 +10,13 @@ struct AppColors {
     // Secondary color (example gold)
     static let secondary = Color(#colorLiteral(red: 0.902, green: 0.678, blue: 0.408, alpha: 1)) // #E5AD66
     
+    static let screenBg = Color(hex: "FFFDF9")
+    
     // Background color (light gray)
     static let background = Color(#colorLiteral(red: 0.973, green: 0.973, blue: 0.973, alpha: 1)) // #F7F7F7
     
     static let secondaryText = Color(hex: "#928C8A") // #928C8A
+    static let threeText = Color(hex: "#1C0F0CB2").opacity(0.7) // #928C8A
     
     // rgba(181, 131, 83, 0.05)
    // #B583530D
@@ -49,6 +52,9 @@ struct AppColors {
     
     //#07BD74
     static let buttonwhatsAppColor = Color(hex: "#07BD74")
+    
+    static let redColor = Color(hex: "#DB5A5A")
+    static let customColorBlack = Color(red: 28/255, green: 15/255, blue: 12/255, opacity: 0.7)
    
     static let placeholderColor = Color(hex: "#1C0F0C").opacity(0.7)
     
@@ -65,11 +71,11 @@ struct AppColors {
 
     // Text color (dark gray)
     static let text = Color(#colorLiteral(red: 0.192, green: 0.192, blue: 0.192, alpha: 1)) // #
-    static let categoryGold = Color(.sRGB, red: 250/255, green: 218/255, blue: 122/255, opacity: 1.0) // #FADA7A
-    static let categoryPurple = Color(.sRGB, red: 183/255, green: 177/255, blue: 242/255, opacity: 1.0) // #B7B1F2
-    static let categoryPink = Color(.sRGB, red: 253/255, green: 183/255, blue: 234/255, opacity: 1.0) // #FDB7EA
-    static let categoryGreen = Color(.sRGB, red: 208/255, green: 232/255, blue: 197/255, opacity: 1.0) // #D0E8C5
-    static let categoryLavender = Color(.sRGB, red: 229/255, green: 217/255, blue: 242/255, opacity: 1.0) // #E5D9F2
+    static let categoryGold = Color(.sRGB, red: 250/255, green: 218/255, blue: 122/255, opacity: 1.0) // #FFFAF1
+    static let categoryPurple = Color(.sRGB, red: 183/255, green: 177/255, blue: 242/255, opacity: 1.0) // #F9F8FF
+    static let categoryPink = Color(.sRGB, red: 253/255, green: 183/255, blue: 234/255, opacity: 1.0) // #FEF8F8
+    static let categoryGreen = Color(.sRGB, red: 208/255, green: 232/255, blue: 197/255, opacity: 1.0) // #F6FFF2
+    static let categoryLavender = Color(.sRGB, red: 229/255, green: 217/255, blue: 242/255, opacity: 1.0) // #FFF7F7
     static let categoryYellow = Color(.sRGB, red: 255/255, green: 175/255, blue: 23/255, opacity: 1.0) // #FFAF17
     static let successColour = Color(.sRGB, red: 7/255, green: 189/255, blue: 116/255, opacity: 1.0) // rgba(7, 189, 116, 1)
     static let lightYelloColour = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 0.1)

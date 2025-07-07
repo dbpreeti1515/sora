@@ -30,7 +30,8 @@ struct OnboardingView: View {
                TabView(selection: $currentPage) {
                    ForEach(0..<onboardingPages.count, id: \.self) { index in
                        OnboardingPageView(
-                           page: onboardingPages[index]
+                           page: onboardingPages[index],
+                           currentPage: index
                        )
                        .tag(index)
                        // The .edgesIgnoringSafeArea(.all) is handled by the ZStack within OnboardingPageView
@@ -43,11 +44,11 @@ struct OnboardingView: View {
                    ForEach(0..<onboardingPages.count, id: \.self) { index in
                        Rectangle()
                            .frame(
-                               width: currentPage == index ? 40 : 20, // Use fixed values or dynamic based on geometry
-                               height: 8
+                               width: currentPage == index ? w * 0.107 : w * 0.0534, // Use fixed values or dynamic based on geometry
+                               height: w * 0.0267
                            )
                            .foregroundColor(currentPage == index ? AppColors.primary : Color.gray.opacity(0.5))
-                           .cornerRadius(4) // Half of height for pill shape if height is 8
+                           .cornerRadius(5) // Half of height for pill shape if height is 8
                            .onTapGesture {
                                withAnimation {
                                    currentPage = index // Allow tapping indicators to change page
@@ -77,8 +78,11 @@ struct OnboardingView: View {
                    }
                }
                .padding(.horizontal, 20)
-               .padding(.bottom, 40) // Adjust as needed for safe area
+               .padding(.bottom, 40)
+               //.background(AppColors.screenBg)
+               // Adjust as needed for safe area
            }
+           .background(AppColors.screenBg)
            .navigationBarHidden(true) // Deprecated, use .toolbar(.hidden, for: .navigationBar)
            .toolbar(.hidden, for: .navigationBar) // Hide the navigation bar
            .edgesIgnoringSafeArea(.all) // Let the content extend to edges if needed for overall view, but handle safe areas for specific content within pages.
@@ -98,8 +102,11 @@ struct OnboardingPage {
 // MARK: - Single Onboarding Page View
 struct OnboardingPageView: View {
     let page: OnboardingPage
+    let currentPage:Int
+    
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    
     var body: some View {
         ZStack {
             // Background Image
@@ -112,11 +119,21 @@ struct OnboardingPageView: View {
                 Spacer() // Pushes content to the bottom
 
                 // Sub Image
-                Image(page.subImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: UIScreen.main.bounds.width * 0.8) // Use width-based scaling
-                    .padding(.bottom, 20) // Add some spacing below the sub-image
+                if currentPage == 0 {
+                    Image(page.subImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: UIScreen.main.bounds.width * 0.7) // Use width-based scaling
+                        .padding(.bottom, 20) // Add some spacing below the sub-image
+                } else {
+                    Image(page.subImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: UIScreen.main.bounds.width * 0.9) // Use width-based scaling
+                        .padding(.bottom, 20) // Add some spacing below the sub-image
+                }
+                
+             
 
                 VStack(alignment: .leading, spacing: 10) { // Align text to leading, add spacing
                     // Title Text
@@ -137,7 +154,7 @@ struct OnboardingPageView: View {
                         maxLines: nil // Allow description to take as many lines as needed
                     )
                 }
-                .padding(.horizontal, 20) // Padding for the text content
+                .padding(.horizontal, 10) // Padding for the text content
                 .padding(.bottom, UIScreen.main.bounds.height * 0.13) // Adjust this to push text up from the bottom, leave space for indicators/button
             }
         }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SeeAllView: View {
-    let categories = ["All", "Toys", "Cloth", "Baby Essential","Cups & Mug"]
+    let categories = ["All", "Toys", "Clothes", "Baby Essential","Cups & Mug"]
     @State private var selectedTab: String = "All" // Track selected tab
     @State private var scrollOffset: CGFloat = 0 // Track scroll offset
     @State private var lastScrollOffset: CGFloat = 0 // Previous scroll offset
@@ -49,8 +49,10 @@ struct SeeAllView: View {
                         HStack(spacing: geo.size.width * 0.03) {
                             ForEach(categories, id: \.self) { category in
                                 Button(action: { selectedTab = category }) {
+                                    
+                                    
                                     MyMontserratText(text: category, fontSize: geo.size.width * 0.028,
-                                                     color: selectedTab == category ? Color.white : Color.black,fontWeight: .bold)
+                                                     color: selectedTab == category ? Color.white : Color.black,fontWeight: selectedTab == category ? .bold : .medium)
                                     
                                         .padding(.vertical, geo.size.height * 0.015)
                                         .padding(.horizontal, geo.size.width * 0.04)

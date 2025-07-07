@@ -136,6 +136,7 @@ struct EditProfileView: View {
                 CustomButton(title: "Delete account?", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
                     showModal = true
                 }
+                
                 .buttonStyle(PlainButtonStyle())
 //                .sheet(isPresented: $showModal) {
 //                    DeleteAccountView(isShowingDeleteConfirmation: $showModal) {

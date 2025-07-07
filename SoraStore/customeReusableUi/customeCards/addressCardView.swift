@@ -18,7 +18,8 @@ struct AddressCardView: View {
               
                MyMontserratText(
                    text: address.name,
-                   fontSize: w * 0.042,
+                   fontSize: w * 0.0374,
+                   color: .black,
                    fontWeight: .bold
                )
                Spacer()
@@ -28,7 +29,7 @@ struct AddressCardView: View {
                } label: {
                    Image("imgEditAddress")
                        .padding(10)
-                       .background(AppColors.primary.opacity(0.15))
+                       .background(AppColors.primary.opacity(0.05))
                        .clipShape(Circle())
                }
            }
@@ -41,18 +42,21 @@ struct AddressCardView: View {
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
                        text: "House 12, Street 4, Block 5",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                       fontSize: w * 0.0374,
+                       color: AppColors.threeText,
+                       fontWeight: .regular
                    )
                    MyMontserratText(
                        text: "Jabriya, Hawally",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                       fontSize: w * 0.0374,
+                       color: AppColors.threeText,
+                       fontWeight: .regular
                    )
                    MyMontserratText(
                        text: "Kuwait",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                       fontSize: w * 0.0374,
+                       color: AppColors.threeText,
+                       fontWeight: .regular
                    )
                }
            }
@@ -65,8 +69,9 @@ struct AddressCardView: View {
                    .foregroundColor(AppColors.primary)
                MyMontserratText(
                    text: "+91 88279 04764",
-                   fontSize: w * 0.034,
-                   fontWeight: .medium
+                   fontSize: w * 0.0374,
+                   color: AppColors.threeText,
+                   fontWeight: .regular
                )
            }
        }

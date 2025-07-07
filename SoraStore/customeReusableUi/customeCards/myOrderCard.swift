@@ -28,10 +28,10 @@ struct MyOrderCard: View {
             .frame(width: w * 0.15, height: w * 0.15)
         }
         VStack(alignment: .leading, spacing: h * 0.007) {
-          MyMontserratText(text: "Order #87788",fontSize: w*0.038,fontWeight: .semibold)
-          MyMontserratText(text: "items :10",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
-          MyMontserratText(text: "KD 5.500",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
-          MyMontserratText(text: product.status!, fontSize: w * 0.0345, color: product.statusTextColour!)
+            MyMontserratText(text: "Order #87788",fontSize: w*0.038,fontWeight: .medium)
+          MyMontserratText(text: "items :10",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+          MyMontserratText(text: "KD 5.500",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+            MyMontserratText(text: product.status!, fontSize: w * 0.032, color: product.statusTextColour!, fontWeight: .regular)
             .padding(.horizontal, w * 0.04)
             .padding(.vertical, h * 0.008)
             .background(product.statusColour)

@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "temBannerImage1.png",
+      "filename" : "Frame 1707480679.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "Frame 1707480679@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "Frame 1707480679@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

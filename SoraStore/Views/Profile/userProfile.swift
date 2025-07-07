@@ -12,249 +12,259 @@ struct userProfile: View {
     @State var showModalLanguage = false // delete account
 
     var body: some View {
-        NavigationView {
-        VStack {
-            
-            HeaderTitleView(title: "Settings")
-               
-            
-            ScrollView {
-                VStack(spacing: 15) {
-                    // Header
+      
+            NavigationView {
+                
+                VStack {
+                    HeaderTitleView(title: "Settings")
                     
-                    
-                    // Profile Card
-                    HStack(spacing:8) {
-                        Image(ImageUtils.wellcomeImages.dummy) // Replace with your image asset
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: w * 0.11, height: w * 0.11)
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(AppColors.primary, lineWidth: 2))
-                            .onTapGesture {
-                                router.navigate(to: .editProfileView)
-                            }
-                        
-                        VStack(alignment: .leading, spacing: h * 0.005) {
-                            MyMontserratText(text: "Visitor"
-                                             ,fontSize: w * 0.0427,
-                                             color: .black,
-                                             fontWeight: .medium)
-//                            MyMontserratText(text: "(308) 555-0121"
-//                                             ,fontSize: w * 0.0372,
-//                                             color: AppColors.secondaryText,
-//                                             fontWeight: .medium)
-                        }
-                        
-                        Spacer()
-                        
-                        Button(action: {
-                            // Edit profile action
-                            router.navigate(to: .editProfileView)
-                        }) {
-                            
-                            MyMontserratText(text: "Create account"
-                                             ,fontSize: w * 0.032,
-                                             color: AppColors.primary,
-                                             fontWeight: .bold)
-                            
-//                            Image(ImageUtils.ProfileScreen.pensil)
-//                                .resizable()
-//                                .scaledToFit()
-//                                .frame(width: w * 0.054, height: h * 0.054)
-//                                .foregroundColor(AppColors.primary)
-                        }
-                    }
-                    .padding(.top , 5)
-                    
-                    // Section Title
-                    VStack {
-                        MyMontserratText(text: "Account" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 20)
-                        
-                        // Account menu items
-                        VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 15) {
+                            // Header
                             
                             
-                            Button(action: {
-                                router.navigate(to: .myOrderView)
-                            }){
-                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My Orders") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            
-                            
-                            
-                            Button(action: {
-                                router.navigate(to: .myAddressView)
-                            }){
-                                ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            Button {
+                            // Profile Card
+                            HStack(spacing:8) {
+                                Image(ImageUtils.wellcomeImages.dummy) // Replace with your image asset
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: w * 0.11, height: w * 0.11)
+                                    .clipShape(Circle())
+                                   // .overlay(Circle().stroke(AppColors.primary, lineWidth: 2))
+                                    .onTapGesture {
+                                        router.navigate(to: .editProfileView)
+                                    }
                                 
-                                router.navigate(to: .notificationView)
-                            } label: {
-                                ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
-                                    HStack {
-                                        Toggle("", isOn: $notificationsEnabled)
-                                            .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
-                                            .labelsHidden()
-                                        NextArrowView()
+                                VStack(alignment: .leading, spacing: h * 0.005) {
+                                    MyMontserratText(text: "Visitor"
+                                                     ,fontSize: w * 0.0427,
+                                                     color: .black,
+                                                     fontWeight: .medium)
+                                    //                            MyMontserratText(text: "(308) 555-0121"
+                                    //                                             ,fontSize: w * 0.0372,
+                                    //                                             color: AppColors.secondaryText,
+                                    //                                             fontWeight: .medium)
+                                }
+                                
+                                Spacer()
+                                
+                                Button(action: {
+                                    // Edit profile action
+                                    router.navigate(to: .editProfileView)
+                                }) {
+                                    
+                                    MyMontserratText(text: "Create account"
+                                                     ,fontSize: w * 0.032,
+                                                     color: AppColors.primary,
+                                                     fontWeight: .bold)
+                                    
+                                    //                            Image(ImageUtils.ProfileScreen.pensil)
+                                    //                                .resizable()
+                                    //                                .scaledToFit()
+                                    //                                .frame(width: w * 0.054, height: h * 0.054)
+                                    //                                .foregroundColor(AppColors.primary)
+                                }
+                            }
+                            .padding(.top , 5)
+                            
+                            // Section Title
+                            VStack {
+                                MyMontserratText(text: "Account" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 20)
+                                
+                                // Account menu items
+                                VStack(spacing: 0) {
+                                    
+                                    
+                                    Button(action: {
+                                        router.navigate(to: .myOrderView)
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My Orders") {
+                                            NextArrowView()
+                                        }
                                     }
                                     
-                                }
-                            }
-
-                            
-                         
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            Button(action: {
-                                
-                                showLanguageSheet = true
-                            }) {
-                                ProfileMenuItem(
-                                    iconName: ImageUtils.ProfileScreen.language,
-                                    title: "Languages",
-                                    trailingText: localizationManager.currentLanguage == "ar" ? "عربي" : "English") {
-                                        NextArrowView()
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    
+                                    
+                                    Button(action: {
+                                        router.navigate(to: .myAddressView)
+                                    }){
+                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses") {
+                                            NextArrowView()
+                                        }
                                     }
-                            }
-                            .buttonStyle(PlainButtonStyle()) // so button looks like
-                            .sheet(isPresented: $showLanguageSheet) {
-                                SelectLanguageView()
-                                    .environmentObject(localizationManager) // Pass environment object
-                                        .presentationBackground(.clear) // For iOS 16+, ensures clear background
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    Button {
+                                        
+                                        router.navigate(to: .notificationView)
+                                    } label: {
+                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
+                                            HStack {
+                                                Toggle("", isOn: $notificationsEnabled)
+                                                    .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
+                                                    .labelsHidden()
+                                                NextArrowView()
+                                            }
+                                            
+                                        }
+                                    }
+                                    
+                                    
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    Button(action: {
+                                        withAnimation {
+                                            showLanguageSheet = true
+                                        }
+                                    }) {
+                                        ProfileMenuItem(
+                                            iconName: ImageUtils.ProfileScreen.language,
+                                            title: "Languages",
+                                            trailingText: localizationManager.currentLanguage == "ar" ? "عربي" : "English") {
+                                                NextArrowView()
+                                            }
+                                    }
+                                    .buttonStyle(PlainButtonStyle()) // so button looks like
+                                    
+                                    
+                                    //                            .sheet(isPresented: $showCountrySheet) {
+                                    //                                SelectCountryView()
+                                    //                            }
+                                    
+                                }
+                                .cornerRadius(10)
                             }
                             
-//                            .sheet(isPresented: $showCountrySheet) {
-//                                SelectCountryView()
-//                            }
+                            
+                            VStack {
+                                // Others Section
+                                MyMontserratText(text: "Others" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 19)
+                                
+                                VStack(spacing: 0) {
+                                    
+                                    
+                                    
+                                    Button(action: {
+                                        //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                        
+                                        router.navigate(to: .termsAndcondationView)
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    
+                                    Button(action: {
+                                        //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                        
+                                        router.navigate(to: .privacyPolicyView)
+                                    }){
+                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    Button(action: {
+                                        //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                        
+                                        router.navigate(to: .FAQView)
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    Button(action: {
+                                        
+                                        router.navigate(to: .aboutUsView)
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    //                                DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    //
+                                    //                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.contactus, title: "Contact Us!")
+                                }
+                                
+                                
+                                
+                                
+                            }
+                            
+                            VStack(spacing: 16) {
+                                
+                                CustomButton(title: "Log in",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                                    router.navigate(to: .changeAccount)
+                                }
+                                
+                                CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
+                                    router.navigate(to: .changeAccount)
+                                }
+                                
+                            }
                             
                         }
-                        .cornerRadius(10)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom , w * 0.05)
+                        
                     }
-                    
-                    
-                    VStack {
-                        // Others Section
-                        MyMontserratText(text: "Others" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 19)
-                        
-                        VStack(spacing: 0) {
-                            
-                            
-                            
-                            Button(action: {
-                                //                            router.navigate1(to: .myOrderView, inTab: 4)
-                                
-                                router.navigate(to: .termsAndcondationView)
-                            }){
-                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            
-                            
-                            Button(action: {
-                                //                            router.navigate1(to: .myOrderView, inTab: 4)
-                                
-                                router.navigate(to: .privacyPolicyView)
-                            }){
-                                ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            
-                            Button(action: {
-                                //                            router.navigate1(to: .myOrderView, inTab: 4)
-                                
-                                router.navigate(to: .FAQView)
-                            }){
-                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            
-                            DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            
-                            
-                            Button(action: {
-                                
-                                router.navigate(to: .aboutUsView)
-                            }){
-                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us") {
-                                    NextArrowView()
-                                }
-                            }
-                            
-                            //                                DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                            //
-                            //                                ProfileMenuItem(iconName: ImageUtils.ProfileScreen.contactus, title: "Contact Us!")
-                        }
-                        
-                        
-                        
-                        
-                    }
-                    
-                    VStack(spacing: 16) {
-                        
-                        CustomButton(title: "Log in",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
-                            router.navigate(to: .changeAccount)
-                        }
-                        
-                        CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
-                            router.navigate(to: .changeAccount)
-                        }
-                      
-                    }
+                    // .edgesIgnoringSafeArea(.top)
                     
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom , w * 0.05)
                 
-            }
-            // .edgesIgnoringSafeArea(.top)
-            
-        }
-        .navigationBarBackButtonHidden(true) // Hide the back button
-        .navigationBarHidden(true)
-        .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                
+                
+                .navigationBarBackButtonHidden(true) // Hide the back button
+                .navigationBarHidden(true)
+                .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear
                         .frame(height: 0)
                         .background(Color.white)
                 }
-    }
-        .environmentObject(localizationManager)
+            }
+          
+            .sheet(isPresented: $showLanguageSheet) {
+                SelectLanguageView(showModal: $showLanguageSheet)
+                    .presentationDetents([.height(360)]) // Customize height as needed
+                    .presentationDragIndicator(.visible) // Optional drag handle
+                    .interactiveDismissDisabled(false)   // Allow swipe to dismiss
+            }
+            .environmentObject(localizationManager)
+//            if(showLanguageSheet) {
+//                SelectLanguageView(showModal: $showLanguageSheet)
+//                    .environmentObject(localizationManager) // Pass environment object
+//                        .presentationBackground(.clear) // For iOS 16+, ensures clear background
+//            }
+        }
         // if you want to hide default nav bar
     }
     
 
-    
-    
-}
 
 // The Next Screen View
 struct NextArrowView: View {

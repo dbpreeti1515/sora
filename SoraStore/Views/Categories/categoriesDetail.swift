@@ -2,7 +2,7 @@ import SwiftUI
 struct CategoryDetailView: View {
 //    var categoryName: String
 //    var colorName:Color = .yellow
-    var categoryDetail:Categorys?
+     var categoryDetail: Categorys?
     
     
     @State private var selectedTab = "All"
@@ -20,8 +20,12 @@ struct CategoryDetailView: View {
     @Namespace private var teddyNamespace
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var router: AppRouter
+    @State private var accentColor: Color = .yellow
+    @State private var imageName: String = "newToys"
+ 
     
     var body: some View {
+       
         
         NavigationView {
             GeometryReader { geo in
@@ -52,7 +56,7 @@ struct CategoryDetailView: View {
                                 Image("imgbackArrowCategory")
                                     .padding(w * 0.03)
                                     .background(Color.white.opacity(0.5))
-                                    .foregroundStyle(categoryDetail?.accentColor ?? AppColors.primary)
+                                    .foregroundStyle(accentColor )
                                     .frame(width: w * 0.11, height: w * 0.11)
                                     .clipShape(Circle())
                             }
@@ -63,7 +67,7 @@ struct CategoryDetailView: View {
                             HStack(spacing: geo.size.width * 0.02) {
                                 let iconSize = (navBarHeight - safeAreaTop) / maxNavBarHeight * (geo.size.width * 0.12)
                                 if scrollOffset >= (maxNavBarHeight - minNavBarHeight) {
-                                    Image(categoryDetail?.icon ?? "")
+                                    Image(imageName)
                                         .resizable()
                                         .scaledToFit()
                                         .frame(width: geo.size.width * 0.048, height: geo.size.width * 0.064)
@@ -82,7 +86,7 @@ struct CategoryDetailView: View {
                                 Image(ImageUtils.ProductViewImage.cart)
                                     .resizable()
                                     .scaledToFit()
-                                    .foregroundStyle(categoryDetail?.accentColor ?? AppColors.primary)
+                                    .foregroundStyle(accentColor)
                                     .padding(geo.size.width * 0.03)
                                     .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
                                     .background(Color.white.opacity(0.5))
@@ -95,7 +99,7 @@ struct CategoryDetailView: View {
 
                         Spacer(minLength: 10)
                         if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
-                            Image(categoryDetail?.icon ?? "")
+                            Image(imageName)
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: geo.size.width *  0.126, height: geo.size.width * 0.16)
@@ -113,11 +117,11 @@ struct CategoryDetailView: View {
                                     Button(action: { selectedTab = category }) {
                                         
                                         MyMontserratText(text: category, fontSize: geo.size.width * 0.028,
-                                                         color: selectedTab == category ? Color.white : Color.black,fontWeight: .medium)
+                                                         color: selectedTab == category ? Color.white : Color.black, fontWeight: selectedTab == category ? .bold : .medium)
                                         
                                             .padding(.vertical, geo.size.height * 0.015)
                                             .padding(.horizontal, geo.size.width * 0.04)
-                                            .background(selectedTab == category ? categoryDetail?.accentColor : AppColors.lightYelloColour)
+                                            .background(selectedTab == category ? accentColor : AppColors.lightYelloColour)
                                             .cornerRadius(geo.size.height * 0.020)
                                         
 
@@ -139,7 +143,7 @@ struct CategoryDetailView: View {
                     ScrollView {
                         VStack() {
                             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
-                                ForEach(products, id: \.name) { product in
+                                ForEach(categoryProductList, id: \.price) { product in
                                    
                                     Button {
                                         router.navigate(to: .productDetailView)
@@ -181,7 +185,7 @@ struct CategoryDetailView: View {
                      // MARK: Example 3: Horizontal Gradient with Color Stops
                      LinearGradient(
                          gradient: Gradient(stops: [
-                            .init(color: categoryDetail?.accentColor.opacity(0.8) ?? Color.yellow, location: 0.0),
+                            .init(color: categoryDetail?.accentColor ?? .backgroundLight.opacity(0.8), location: 0.0),
                              .init(color: .white, location: 0.5),
                              .init(color: .white, location: 1.0)
                          ]),
@@ -195,6 +199,13 @@ struct CategoryDetailView: View {
        
             }
             .onAppear {
+                if categoryDetail?.accentColor == Color(hex: "#FADA7A") {
+                    accentColor =  AppColors.primary
+                    imageName = "newToys"
+                } else {
+                    accentColor =  categoryDetail?.accentColor ?? .backgroundLight
+                    imageName = categoryDetail?.icon  ?? "newToys"
+                }
                 SessionManager.shared.tabBarViewColor = categoryDetail?.accentColor.toHex()
                 
             }

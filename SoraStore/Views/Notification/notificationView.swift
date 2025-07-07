@@ -16,19 +16,19 @@ struct notificationView: View {
         NotificationItem(icon: ImageUtils.Notificationscreen.welc,
                          title: "Big Savings Alert!",
                          message: "Get up to 50% off on your favorite toys & kids’ accessories. Hurry, limited time only",
-                         time: "Just Now",
+                         time: "10 hr ago",
                          iconBackgroundColor: AppColors.primary),
         
         NotificationItem(icon: ImageUtils.Notificationscreen.cnfrm,
                          title: "Order Delivered!",
                          message: "Yay! Your order #12345 has been delivered. We hope your little one loves it!  Let us know what you think!",
-                         time: "30min ago",
+                         time: "Yesterday",
                          iconBackgroundColor: AppColors.primary),
         
         NotificationItem(icon: ImageUtils.Notificationscreen.saving,
                          title: "New Arrivals Just Landed!",
                          message: "Discover the latest toys & trendy accessories for your little ones. Shop now!",
-                         time: "2hr ago",
+                         time: "Yesterday",
                          iconBackgroundColor: AppColors.primary),
   
     ]
@@ -65,15 +65,21 @@ struct NotificationCard: View {
    
     var body: some View {
        
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: w *  0.0266) {
    
                 Image(item.icon)
-                    .resizable()
-                    .scaledToFit()
+                    .padding(w * 0.0214)
                     .frame(width: w * 0.096,height: w * 0.096)
+                    .background(AppColors.primary.opacity(0.05))
+                    .clipShape(Circle())
+//            Image(item.icon)
+//                .resizable()
+//                .padding(w * 0.0214)
+//                .background(AppColors.primary.opacity(0.05))
+//                .clipShape(Circle())
 
             
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: w * 0.032) {
                
                 MyMontserratText(
                     text: item.title,
@@ -85,14 +91,20 @@ struct NotificationCard: View {
                 MyMontserratText(
                     text: item.message,
                     fontSize: w * 0.032,
-                    color: .black,
-                    fontWeight: .medium
+                    color: AppColors.threeText,
+                    fontWeight: .regular
+                )
+                MyMontserratText(
+                    text: item.time,
+                    fontSize: w * 0.032,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                 )
             }
             Spacer()
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 8)
+        .padding(.vertical, w * 0.032)
+        .padding(.horizontal, w * 0.0214)
       
         .background(Color.white)
         .shadow(color: Color.black.opacity(0.05), radius:  w * 0.0427, x: 12, y: 12)

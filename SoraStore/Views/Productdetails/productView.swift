@@ -15,9 +15,10 @@ struct ProductDetailView: View {
     @State private var sheetOffset: CGFloat = UIScreen.main.bounds.height // Initial position off-screen
     @State private var isReviewsExpanded = false
     @State private var selectedSize: String = "12 inches" // Default selection
+    @State private var selectedColor: String = "teddy1"
     @EnvironmentObject var router: AppRouter
        let sizes = ["12 inches", "18 inches", "24 inches"]
-
+    
     var reviews: [Review] = [
         Review(name: "Eleanor Pena", rating: 4, reviewText: "Soft, cute, and perfect for my daughter! She sleeps with it every night, and it still looks brand new after multiple washes.",reviewTime:"3 week ago"),
         Review(name: "Esther Howard", rating: 3, reviewText: "Great quality, my niece loves it! The fabric is super soft, and the stitching is well done—definitely worth it.",reviewTime: "4 week ago"),
@@ -29,11 +30,15 @@ struct ProductDetailView: View {
         "Adorable unicorn design with embroidered details",
         "Lightweight and easy to carry"
     ]
-    let productDetails: [String: String] = [
-        "Material": "cotton ",
-        "Product Name": "Soft Plush Unicorn Pillow",
-       
-        
+    let productDetails: [[String: String]] = [
+        [
+            "name": "Product Name",
+            "value": "Soft Plush Unicorn Pillow"
+        ],
+        [
+            "name": "Material",
+            "value": "Cotton"
+        ]
     ]
     let images = [ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy]
     let categoryBackgroundImage = ImageUtils.HomeViewImages.newarrival1 // The yellow abstract shape
@@ -44,6 +49,8 @@ struct ProductDetailView: View {
     let productDescription = "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space..."
     let productPrice = "KD 5.500"
     let productImage = "product_image.jpg" // Your image path
+
+    
     @Environment(\.presentationMode) var presentationMode // To control the navigation stack and back action
     
     func shareProduct() {
@@ -123,7 +130,7 @@ struct ProductDetailView: View {
                                             .scaledToFit() // Maintain aspect ratio
                                             .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04) // Smaller image size
                                             .padding(10) // Padding around the image
-                                            .background(AppColors.primaryLight.opacity(0.5))
+                                            .background(AppColors.primary.opacity(0.02))
                                             .clipShape(Circle())
                                     }
                                     
@@ -134,7 +141,7 @@ struct ProductDetailView: View {
                                             .scaledToFit() // Maintain aspect ratio
                                             .frame(width: geometry.size.width * 0.07, height: geometry.size.height * 0.05) // Smaller image size
                                             .padding(10) // Padding around the image
-                                            .background(AppColors.primaryLight.opacity(0.5))
+                                            .background(AppColors.primary.opacity(0.02))
                                             .clipShape(Circle())
                                     }
                                 }
@@ -147,15 +154,15 @@ struct ProductDetailView: View {
                         }
                         
                     }
-                    .background(AppColors.cartBgColor)
+                    .background(AppColors.cartBgColor.opacity(0.02))
             
                     
                     HStack{
                         VStack(spacing: 10) {
                             // Product Name
-                            MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.05, fontWeight: .bold)
+                            MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.0534, fontWeight: .bold)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top,15)
+                                .padding(.top,14)
                             
                             // Rating and Stars
                             HStack(spacing: 4) {
@@ -182,10 +189,10 @@ struct ProductDetailView: View {
                                 
                                 
                                 
-                                MyMontserratText(text: "KD 5.500",color: AppColors.text,
+                                MyMontserratText(text: "KD 5.500",color: AppColors.threeText,
                                                  fontWeight: .bold)
-                                MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: Color.gray.opacity(1), fontWeight: .regular) .strikethrough()
-                                MyMontserratText(text: "10%",color: Color.red,
+                                MyMontserratText(text: "KD 6.500",fontSize: w*0.033,color: Color.gray.opacity(1), fontWeight: .regular) .strikethrough()
+                                MyMontserratText(text: "10%",color: AppColors.redColor,
                                                  fontWeight: .bold)
                                 
                                 
@@ -223,6 +230,7 @@ struct ProductDetailView: View {
                         .padding(.horizontal)
                     HStack(spacing: 12) {
                         ForEach(["teddy1", "teddy2", "teddy3"], id: \.self) { image in
+                            
                             Image(image)
                                 .resizable()
                                 .scaledToFill()
@@ -231,8 +239,11 @@ struct ProductDetailView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 5)) // Rounded corners
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                        .stroke(self.selectedColor == image ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: self.selectedColor == image ? 2 : 1)
                                 )
+                                .onTapGesture {
+                                    self.selectedColor = image
+                                }
                         }
                         Spacer()
                     }
@@ -274,13 +285,13 @@ struct ProductDetailView: View {
                     .padding(.bottom,10)
                     
                     Button(action: {
-                        print("Add to Cart tapped")
+                        router.navigate(to: .cartView(fromWare: "showBackButton"))
                     }) {
                         Text("Add to Cart")
-                            .font(.custom("Montserrat-SemiBold", size: 16))
+                            .font(.custom("Montserrat-SemiBold", size: 17))
                             .foregroundColor(.white)
                             .fontWeight(.bold)
-                            .frame(maxWidth: .infinity,maxHeight: geometry.size.height * 8.5)
+                            .frame(maxWidth: .infinity,maxHeight: geometry.size.height * 9.5)
                             .padding()
                             .background(AppColors.primary)
                             .cornerRadius(20)
@@ -301,28 +312,28 @@ struct ProductDetailView: View {
                             Image(systemName: isFeaturesExpanded ? "chevron.up" : "chevron.down")
                                 .foregroundColor(AppColors.primary)
                                 .rotationEffect(.degrees(isFeaturesExpanded ? 0 : 360))
-                                .onTapGesture {
-                                    withAnimation {
-                                        isFeaturesExpanded.toggle()
-                                    }
-                                }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 10)
+                        .onTapGesture {
+                            withAnimation {
+                                isFeaturesExpanded.toggle()
+                            }
+                        }
+
                         
                         if isFeaturesExpanded {
-                            VStack(alignment: .leading) {
+                            VStack(alignment: .leading,spacing: 5) {
                                 ForEach(features, id: \.self) { feature in
                                     HStack(alignment: .top,spacing:10) { // Adjusted spacing here
                                         Image(ImageUtils.ProductViewImage.check)
                                             .resizable()
                                             .scaledToFit()
-                                            .frame(width: 20, height: 20)
+                                            .frame(width: 18, height: 18)
                                             .padding(0)
                                         
-                                        Text("\(feature)")
-                                            .foregroundColor(.gray)
-                                            .lineLimit(nil) // Allows the text to wrap if needed
+                                        MyMontserratText(text: "\(feature ) :", fontSize: geometry.size.width * 0.0374, color: AppColors.threeText , fontWeight: .medium)
+                                 
                                         
                                     }
 //                                    .padding(.bottom, 10)
@@ -350,27 +361,35 @@ struct ProductDetailView: View {
                             Image(systemName: isProductDetailsExpanded ? "chevron.up" : "chevron.down")
                                 .foregroundColor(AppColors.primary)
                                 .rotationEffect(.degrees(isProductDetailsExpanded ? 0 : 360))
-                                .onTapGesture {
-                                    withAnimation {
-                                        isProductDetailsExpanded.toggle()
-                                    }
-                                }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 10)
+                        .onTapGesture {
+                            withAnimation {
+                                isProductDetailsExpanded.toggle()
+                            }
+                        }
+
+                        
                         
                         if isProductDetailsExpanded {
                             VStack(alignment: .leading, spacing: 10) {
                                 // Reversing the order of product name and material
-                                ForEach(productDetails.keys.sorted(), id: \.self) { key in
+                                ForEach(0..<productDetails.count) { index in
+                                    let dict = productDetails[index]
+                                    
+                                    let name = dict["name"]
+                                    let value = dict["value"]
+                                    
                                     VStack {
                                         HStack {
-                                            MyMontserratText(text: "\(key):", fontSize: geometry.size.width * 0.032, color: Color.black.opacity(0.8))
+                                            MyMontserratText(text: "\(name ?? "") :", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
                                             Spacer()
-                                            MyMontserratText(text: productDetails[key] ?? "", fontSize: geometry.size.width * 0.032, color: .black)
+                                            MyMontserratText(text: value ?? "", fontSize: geometry.size.width * 0.032, color: .black, fontWeight: .medium)
                                         }
                                         .padding(.horizontal)
                                         .padding(.bottom, 10)
+                                        
                                         
                                         // Reversed order: check if you want to add dividers as well
                     //                    if key != productDetails.keys.sorted().last {
@@ -423,7 +442,7 @@ struct ProductDetailView: View {
                     //                    .padding(.horizontal, 15)
                     //                    Spacer(minLength: 20)
                     
-                    DiscountProductSection(products: cloth)
+                    DiscountProductSection(products: Discount)
                     
                   
                 }

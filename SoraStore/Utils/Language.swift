@@ -43,11 +43,11 @@ struct TextUtils {
         static let categories = "Categories"
         static let seeAll = "See All"
         static let newarrival = "New Arrivals"
-        static let clothings = "Clothings"
+        static let clothings = "Clothing"
         static let towels = "Towels"
         static let soraDeals = "Sora Deals"
         static let brands = "Brands"
-        static let cupmug = "Cups & Mugs"
+        static let cupmug = "Mugs"
         static let discountProduct = "Discount Products"
     
     }
@@ -63,7 +63,7 @@ struct TextUtils {
     }
     struct paymentSuccesstViewText{
         static let success = "Payment Successful"
-        static let thankyou = "Thank you! Your payment was successful."
+        static let thankyou = "Thank you! Your payment was successful"
         static let prepare = "Your order has been confirmed, and we’re preparing it for shipment."
     }
     struct welcome {

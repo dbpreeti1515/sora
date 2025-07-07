@@ -23,7 +23,7 @@ struct MyOrderView: View {
            
                 ScrollView {
                     LazyVStack(spacing: h*0.015) {
-                        ForEach(products, id: \.name) { product in
+                        ForEach(productsOrder, id: \.name) { product in
                             
                             Button {
                                 router.navigate(to: .orderDetailView)

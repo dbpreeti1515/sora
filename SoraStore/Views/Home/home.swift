@@ -27,23 +27,25 @@ struct HomeView: View {
                     CategoriesSection(selectedTab: $selectedTab)
                     
                     ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
-                        .padding(.top , screenWidth * 0.05)
+                                .padding(.top , screenWidth * 0.05)
+                    
+                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: Sora)
+                               .padding(.top , screenWidth * 0.05)
                     
                     ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
-                        .padding(.top , screenWidth * 0.05)
+                                .padding(.top , screenWidth * 0.05)
+                    
                     BannerView1()
                        
                     
                     ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
-                        //.padding(.top , screenWidth * 0.099)
-                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
-                        .padding(.top , screenWidth * 0.05)
-//
-//                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
+//                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
+//                        .padding(.top , screenWidth * 0.05)
+                    
                     ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
-                        .padding(.top , screenWidth * 0.05)
-                    ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
-                        .padding(.top , screenWidth * 0.05)
+                            .padding(.top , screenWidth * 0.05)
+                          ProductSection(title: TextUtils.HomeViewText.discountProduct, products: Discount)
+                            .padding(.top , screenWidth * 0.05)
                     
                 }
                 .padding(.bottom , screenWidth * 0.05)
@@ -131,7 +133,7 @@ struct HeadingWithCateSeeAll: View {
 
 struct CategoriesSection: View {
     @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
-
+    let screenWidth = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
     var body: some View {
         VStack {
@@ -141,18 +143,19 @@ struct CategoriesSection: View {
                     selectedTab = 1
                 }
             )
-
+            
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 20) {
-                    ForEach(categories) { category in
+                HStack(spacing: 16) {
+                    ForEach(categoriesHome) { category in
                         CategoryItem(category: category) {
-                           
+                            
                         }
+                        //.padding(.horizontal , w * 0.0427)
                     }
                 }
-                .padding(.horizontal, 15)
-        }
-      
+                .padding(.horizontal, 16)
+            }
+            
         }
     }
 }
@@ -169,7 +172,7 @@ struct ProductSection: View {
                 }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 15) {
+                HStack(spacing: 8) {
                     ForEach(products) { product in
                         
                         
@@ -273,11 +276,11 @@ struct BrandItem: View {
 }
 struct BannerView: View {
     @ObservedObject var viewModel = BannerViewModel()
-
+    
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
     @State private var currentPage = 0 // To track the current page
-
+    
     var body: some View {
         VStack {
             TabView(selection: $currentPage) {
@@ -287,27 +290,48 @@ struct BannerView: View {
                         Image(viewModel.banners[index].imageName)
                             .resizable()
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .cornerRadius(10)
+                            //.cornerRadius(10)
                             .clipShape(Rectangle())
-
-                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-
-                            Button(action: {
-                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
-                                    UIApplication.shared.open(url)
-                                }
-                            }) {
-                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-                                    .padding(.horizontal, 15)
-                                    .padding(.vertical, 8)
-                                    .background(AppColors.primary)
-                                    .cornerRadius(35)
-                            }
-                        }
-                        .frame(width: screenWidth * 0.5)
-                        .padding(.horizontal, screenWidth * 0.05)
+                        
+//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+//                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+//                            // Split the subtitle into two parts: the regular text and the bold percentage
+//                            // Define the subtitle and split it manually
+//                            let subtitle = viewModel.banners[index].subtitle
+//
+//                            // Split the subtitle into three parts: before the discount, discount itself, and after
+//                            let discountStart = "30% off" // Your discount part
+//                            let beforeDiscount = subtitle.prefix(subtitle.range(of: discountStart)?.lowerBound.utf16Offset(in: subtitle) ?? 0)
+//                            let afterDiscount = subtitle.suffix(subtitle.count - beforeDiscount.count - discountStart.count)
+//
+//
+//
+//
+//                            HStack(alignment: .top) {
+//                                // Display the part before the discount
+//                                MyMontserratText(text: String(beforeDiscount), fontSize: screenWidth * 0.035, fontWeight: .medium)
+//
+//                                // Display the pricePercentage (e.g., 30% off) in bold
+//                                MyMontserratText(text: discountStart, fontSize: screenWidth * 0.035, fontWeight: .bold)
+//                                    .foregroundColor(.black) // Adjust color as needed
+//
+//                                // Display the part after the discount
+//                                MyMontserratText(text: String(afterDiscount), fontSize: screenWidth * 0.035, fontWeight: .medium)
+//                            }
+//                            Button(action: {
+//                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
+//                                    UIApplication.shared.open(url)
+//                                }
+//                            }) {
+//                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+//                                    .padding(.horizontal, 15)
+//                                    .padding(.vertical, 8)
+//                                    .background(AppColors.primary)
+//                                    .cornerRadius(35)
+//                            }
+//                        }
+//                        .frame(width: screenWidth * 0.5)
+//                        .padding(.horizontal, screenWidth * 0.05)
                     }
                     .tag(index) // Assign the tag based on the index to bind to currentPage
                 }
@@ -316,27 +340,51 @@ struct BannerView: View {
             .frame(height: screenHeight * 0.25)
             .edgesIgnoringSafeArea(.top)
             .padding(.bottom, 23)
-
+            
             // Bottom Indicator
-//            HStack(spacing: 5) {
-//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-//                    Capsule() // Use Capsule for a more elongated shape
-//                        .fill(index == currentPage ? Color.black : Color.gray)
-//                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-//                }
-//            }
-//            .padding(.bottom, 10)
+            //            HStack(spacing: 5) {
+            //                ForEach(0..<viewModel.banners.count, id: \.self) { index in
+            //                    Capsule() // Use Capsule for a more elongated shape
+            //                        .fill(index == currentPage ? Color.black : Color.gray)
+            //                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
+            //                }
+            //            }
+            //            .padding(.bottom, 10)
         }
     }
 }
 
-struct BannerView1: View {
-    @ObservedObject var viewModel = BannerViewModel()
 
+class BannerViewModel2: ObservableObject {
+    @Published var banners: [Banner] = [
+        
+        
+        Banner(title: "Adorable Plus Toys",
+               subtitle: "Up to 30% off!",
+               buttonText: "Explore Now",
+               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
+               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
+               buttonActionURL: "https://www.example.com"),
+        Banner(title: "Adorable Plus Toys",
+               subtitle: "Up to 30% off!",
+               buttonText: "Explore Now",
+               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
+               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
+               buttonActionURL: "https://www.example.com"),
+        
+        
+    ]
+    
+}
+
+
+struct BannerView1: View {
+    @ObservedObject var viewModel = BannerViewModel2()
+    
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
     @State private var currentPage = 0 // To track the current page
-
+    
     var body: some View {
         VStack {
             TabView(selection: $currentPage) {
@@ -348,11 +396,11 @@ struct BannerView1: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .cornerRadius(10)
                             .clipShape(Rectangle())
-
+                        
                         VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
+                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.08, fontWeight: .bold)
                             MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-
+                            
                             Button(action: {
                                 if let url = URL(string: viewModel.banners[index].buttonActionURL) {
                                     UIApplication.shared.open(url)
@@ -366,8 +414,8 @@ struct BannerView1: View {
                             }
                         }
                         .frame(width: screenWidth * 0.5)
-                        .padding(.horizontal, screenWidth * 0.05)
-                       
+                        .padding(.horizontal, screenWidth * 0.02)
+                        
                     }
                     .tag(index) // Assign the tag based on the index to bind to currentPage
                 }
@@ -378,7 +426,7 @@ struct BannerView1: View {
             .padding(.bottom, 15)
             .padding(.top, 5)
             .padding(.horizontal, 20)
-
+            
             // Bottom Indicator
             HStack(spacing: 5) {
                 ForEach(0..<viewModel.banners.count, id: \.self) { index in
@@ -391,6 +439,7 @@ struct BannerView1: View {
         }
     }
 }
+
 
 
 
@@ -409,19 +458,7 @@ class BannerViewModel: ObservableObject {
                imageName: ImageUtils.HomeViewImages.temBannerImage1,
                //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
                buttonActionURL: "https://www.example.com"),
-        
-        Banner(title: "Amazing Deals on Shoes",
-               subtitle: "Get up to 40% off on your favorite footwear.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-               buttonActionURL: "https://www.example.com"),
-        Banner(title: "Amazing Deals on Shoes",
-               subtitle: "Get up to 40% off on your favorite footwear.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-               buttonActionURL: "https://www.example.com")
+  
         
         
     ]

@@ -9,10 +9,10 @@ struct CartView: View {
     @State private var products: [Product] = [
         Product(
            name: "Soft Plush Bear Toy",
-           image: ImageUtils.HomeViewImages.toy,
+           image: "imgCart1",
            backgroundImage: ImageUtils.HomeViewImages.newarrival1,
-           price: 1.50,
-           quantity: 4,
+           price: 1.200,
+           quantity: 1,
            status: "Processing", // Add appropriate status if needed
            statusColour: AppColors.primaryLight,
            statusTextColour: AppColors.primaryLight, // Assuming you want to keep the same status text color
@@ -20,29 +20,18 @@ struct CartView: View {
            discountPercentage: "20%" // Added discount percentage
          ),
          Product(
-           name: "Stainless Steel Water Bottle",
-           image: ImageUtils.HomeViewImages.bottle,
+           name: "Product with long title ..........",
+           image: "imgCart2",
            backgroundImage: ImageUtils.HomeViewImages.newarrival2,
-           price: 2.50,
-           quantity: 5,
+           price: 1.200,
+           quantity: 1,
            status: "Shipped", // Add appropriate status if needed
            statusColour: AppColors.extralightBlue,
            statusTextColour: AppColors.primaryLight, // Assuming you want to keep the same status text color
            discountedPrice: "2.00", // Added discounted price
            discountPercentage: "10%" // Added discount percentage
-         ),
-         Product(
-           name: "Cloth Shopping Bag",
-           image: ImageUtils.HomeViewImages.sunglass,
-           backgroundImage: ImageUtils.HomeViewImages.newarrival3,
-           price: 3.00,
-           quantity: 2,
-           status: "Delivered", // Add appropriate status if needed
-           statusColour: AppColors.lightgreen,
-           statusTextColour: AppColors.successColour, // Assuming you want to keep the same status text color
-           discountedPrice: "2.50", // Added discounted price
-           discountPercentage: "15%" // Added discount percentage
          )
+       
       ]
 
     @State private var navigateToNext = false
@@ -95,20 +84,20 @@ struct CartView: View {
                         VStack(spacing: w * 0.028) {
                             HStack {
                                // CardPriceView(text: "Price (3 Items)")
-                                MyMontserratText(text: "Price (3 Items)", fontSize: w *  0.0372,color: AppColors.text, fontWeight: .regular)
+                                MyMontserratText(text: "Price (3 Items)", fontSize: w *  0.0372,color: AppColors.threeText, fontWeight: .regular)
                                 Spacer()
-                                MyMontserratText(text: "Price (3 Items)", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
+                                MyMontserratText(text: "KD 16.500", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
                             }
 
                             HStack {
                    
-                                MyMontserratText(text: "Discount (10%)", fontSize: w *  0.0372,color: AppColors.text, fontWeight: .regular)
+                                MyMontserratText(text: "Discount (10%)", fontSize: w *  0.0372,color: AppColors.threeText, fontWeight: .regular)
                                 Spacer()
                                 MyMontserratText(text: "KD 3.500", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
                             }
 
                             HStack {
-                                MyMontserratText(text: "Delivery Charges", fontSize: w *  0.0372,color: AppColors.text, fontWeight: .regular)
+                                MyMontserratText(text: "Delivery Charges", fontSize: w *  0.0372,color: AppColors.threeText, fontWeight: .regular)
                                 Spacer()
                                 MyMontserratText(text: "KD 0.500", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
                             }
@@ -193,7 +182,7 @@ struct CouponInputView: View {
                             MyMontserratText(
                                 text: "Code (Optional)",
                                 fontSize: w * 0.038,
-                                color: AppColors.text,
+                                color: AppColors.threeText,
                                 fontWeight: .medium
                             )
                         })
@@ -254,7 +243,7 @@ struct CouponInputView: View {
                      text: "Congratulations! You've saved KD 125.0!",
                      fontSize: w * 0.032,
                      color: AppColors.buttonwhatsAppColor,
-                     fontWeight: .semibold
+                     fontWeight: .bold
                  )
                  .padding(.horizontal) // Match padding of the input field
                  .transition(.opacity.animation(.easeIn(duration: 0.3))) // Smooth transition
@@ -337,35 +326,33 @@ struct CartItemCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 MyMontserratText(
                     text: item.name,
-            
-                    fontSize: w * 0.032, // Adjust font size as per your MyMontserratText
-                    
+                    fontSize: w * 0.032,
                     color: .black,
-                    fontWeight: .bold // Assuming bold for product name
-                    
+                    fontWeight: .bold,
+                    maxLines:1
                 )
-                .lineLimit(1) // Limit to one line
-                
+               // .lineLimit(1) // Limit to one line
+              
                 VStack(alignment: .leading,spacing: 4) {
                     HStack(spacing: 4) {
                         MyMontserratText(
-                            text: "KD 25.00",
+                            text: " KD 1.200",
                             fontSize: w * 0.032,
-                            color: AppColors.text,
+                            color: AppColors.threeText,
                             fontWeight: .bold
                         )
 
                         MyMontserratText(
-                            text: "KD 26.00",
+                            text: "KD 1.500",
                             fontSize: w * 0.032,
                             color: AppColors.secondaryText,
-                            fontWeight: .regular // Or .light
+                            fontWeight: .medium // Or .light
                         )
                         .strikethrough()
 
                         //let discount = ((item.originalPrice - item.currentPrice) / item.originalPrice) * 100
                         MyMontserratText(
-                            text: "44%",
+                            text: "10%",
                             fontSize: w * 0.032,
                             color: AppColors.customRed, // Use your accent color
                             fontWeight: .bold
@@ -373,10 +360,10 @@ struct CartItemCard: View {
                     }
 
                     MyMontserratText(
-                        text: "Size: 5",
+                        text: "Size: S",
                         fontSize: w * 0.032,
                         color: AppColors.secondaryText,
-                        fontWeight: .regular
+                        fontWeight: .medium
                     )
                 }
 
@@ -400,40 +387,36 @@ struct CartItemCard: View {
                     Button(action: {
 
                     }) {
-                        Image(systemName: "minus")
-                            .font(.headline) // Small icon size
-                            .padding(4)
-                            //.background(AppColors.primary)
-                            .foregroundColor(AppColors.primary)
-                            .clipShape(Circle())
+                        Image("imgMin")
+                            .resizable()
+                            .frame(width: w * 0.0534 , height: w * 0.0534)
+                            .padding(2)
                            
                     }
                     
-
+                   
                     MyMontserratText(
                         text: "1",
                         fontSize:  w * 0.032,
                         color: .black,
                         fontWeight: .semibold
                     )
-                    
+                 
                     // Increment Button
                     Button(action: {
                         //item.quantity += 1
                     }) {
-                        Image(systemName: "plus")
-                            .font(.caption) // Small icon size
-                            .padding(4)
-                            .background(AppColors.primary)
-                            .foregroundColor(.white)
-                            .clipShape(Circle())
+                        Image("imgAdd")
+                            .resizable()
+                            .frame(width: w * 0.0534 , height: w * 0.0534)
+                            .padding(2)
                         
                     }
                    
                     //Spacer(minLength: 10)
                 }
                 .padding(.horizontal, 2)
-                .frame(width: w * 0.171, height:  w * 0.064)
+               // .frame(width: w * 0.171)
                 .background(AppColors.bgPriceColor)
                 .cornerRadius(15)
             }
@@ -441,7 +424,7 @@ struct CartItemCard: View {
         .padding(12)
         .background(Color.white)
         .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 10, x: 4, y: 12)
+        .shadow(color: Color.black.opacity(0.05), radius: 15, x: 4, y: 12)
         .overlay {
             RoundedRectangle(cornerRadius: 15)
                 .stroke(Color.black.opacity(0.1), lineWidth: 1)

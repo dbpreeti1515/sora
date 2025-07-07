@@ -28,7 +28,7 @@ struct AboutUsView: View {
                         VStack(alignment: .leading, spacing: h * 0.015) {
                             MyMontserratText(
                                                       text: "About Us – Sora",
-                                                      fontSize: w * 0.04,
+                                                      fontSize: w * 0.0427,
                                                       fontWeight: .bold,
                                                       textAlign: .leading
                                                   )
@@ -36,8 +36,10 @@ struct AboutUsView: View {
                                                   MyMontserratText(
                                                       text: """
                           Welcome to Sora, your go-to destination for premium toys, kids' products, and accessories! We are dedicated to bringing joy and excitement to children while ensuring convenience and reliability for parents.
+
                           """,
-                                                      fontSize: w * 0.04,
+                                                      fontSize: w * 0.03734,
+                                                      color: AppColors.secondaryText,
                                                       fontWeight: .regular,
                                                       textAlign: .leading
                                                   )
@@ -46,14 +48,15 @@ struct AboutUsView: View {
                                                       text: """
                           At Sora, we believe in providing high-quality, safe, and innovative products that cater to every child’s needs. Our carefully curated selection features the latest trends in toys, educational items, and everyday essentials for kids of all ages.
                           """,
-                                                      fontSize: w * 0.04,
+                                                      fontSize: w * 0.03734,
+                                                      color: AppColors.secondaryText,
                                                       fontWeight: .regular,
                                                       textAlign: .leading
                                                   )
                                                   
                                                   MyMontserratText(
                                                       text: "Why Choose Sora?",
-                                                      fontSize: w * 0.04,
+                                                      fontSize: w * 0.0427,
                                                       fontWeight: .bold,
                                                       textAlign: .leading
                                                   )
@@ -91,7 +94,8 @@ struct AboutUsView: View {
             
             MyMontserratText(
                 text: text,
-                fontSize: w * 0.04,
+                fontSize: w * 0.03734,
+                color: AppColors.secondaryText,
                 fontWeight: .regular,
                 textAlign: .leading
             )

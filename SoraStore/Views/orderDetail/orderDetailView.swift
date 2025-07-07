@@ -4,7 +4,9 @@
 //
 //  Created by Trilok Shivhare on 26/05/25.
 //
+
 import SwiftUI
+
 
 struct OrderDetailView: View {
     @Environment(\.presentationMode) var presentationMode
@@ -17,7 +19,7 @@ struct OrderDetailView: View {
             HeaderView(title: "Order Detail")
             ScrollView {
                 VStack() {
-                    HStack{
+                    HStack(){
                         MyMontserratText(text: "Order Detail",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
                         Spacer()
                     }
@@ -28,16 +30,18 @@ struct OrderDetailView: View {
                         MyMontserratText(text: "Processing", fontSize: w * 0.035, color: AppColors.primary, fontWeight: .regular)
                             .padding(.horizontal, w * 0.04)
                             .padding(.vertical, h * 0.008)
-                            .background( AppColors.primaryLight)
+                            .background( AppColors.lightYelloColour)
                             .cornerRadius(w * 0.4)
                         
                     }
                     Spacer()
-                    OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
-                    OrderDetailRow(label: "Delivery Method", value: "Same day delivery", fontSize: w * 0.035)
+                    VStack(spacing: 6){
+                        OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
+                        OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
+                        OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
+                        OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
+                        OrderDetailRow(label: "Delivery Method", value: "Same day delivery", fontSize: w * 0.035)
+                    }
                     Spacer()
                     
                     
@@ -47,7 +51,9 @@ struct OrderDetailView: View {
                     Spacer()
                     
                     LazyVStack(spacing: 10) {
-                        ForEach(products, id: \.name) { product in
+                        ForEach(0..<3) { index in
+                            let product = productsOrder[index]
+                            
                             Button {
                                 router.navigate(to: .productDetailView)
                             } label: {
@@ -64,28 +70,28 @@ struct OrderDetailView: View {
                     SectionHeader(title: "Contact Details", fontSize: w * 0.04)
                     
                     MyMontserratText(
-                        text: "Leslie Alexander",
+                        text: "Fahad Alajmi",
                         fontSize: w * 0.035,
                         fontWeight: .bold,
                         maxLines: 1,
                         textAlign: .leading,
-                        isItalic: true
+                        isItalic: false
                     )
                     .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
                     VStack(alignment: .leading){
                         MyMontserratText(
                             text: "+965 9876 5432", // Add line break
-                            fontSize: w * 0.035,
-                            color: Color.black,
+                            fontSize: w * 0.036,
+                            color: Color.black.opacity(0.8),
                             textAlign: .leading,
                             isItalic: false
                         )
                         .padding(.bottom,2)
                         
                         MyMontserratText(
-                            text: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001", // Add line break
-                            fontSize: w * 0.035,
-                            color: Color.black,
+                            text: "Block 2, Street 10, House 15, Salmiya, Hawalli, Kuwait", // Add line break
+                            fontSize: w * 0.036,
+                            color: Color.black.opacity(0.8),
                             textAlign: .leading,
                             isItalic: false
                         )
@@ -171,7 +177,9 @@ struct OrderDetailView: View {
         }
     }
 }
+
 // MARK: - Reusable components
+
 struct OrderDetailRow: View {
     let label: String
     let value: String
@@ -196,6 +204,7 @@ struct OrderDetailRow: View {
         }
     }
 }
+
 struct SectionHeader: View {
     let title: String
     let fontSize: CGFloat
@@ -210,6 +219,7 @@ struct SectionHeader: View {
         .padding(.bottom, 4)
     }
 }
+
 struct DividerWithPadding: View {
     let horizontalPadding: CGFloat
     let verticalPadding: CGFloat
@@ -222,6 +232,8 @@ struct DividerWithPadding: View {
             .padding(.vertical, verticalPadding)
     }
 }
+
+
 struct CancelOrderConfirmationView: View {
     let orderId: String
     let onConfirm: () -> Void
@@ -241,7 +253,11 @@ struct CancelOrderConfirmationView: View {
             )
             .padding()
             .fixedSize(horizontal: false, vertical: true)  // Important for wrapping
+
+
+
             
+
             
             MyMontserratText(
                 text: """
@@ -267,6 +283,8 @@ Once canceled, this action cannot be undone. If your order has already been ship
         .padding()
     }
 }
+
+
 #Preview {
     OrderDetailView()
 }

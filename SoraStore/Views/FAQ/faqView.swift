@@ -74,14 +74,15 @@ struct FAQView: View {
         VStack(alignment: .leading, spacing: h * 0.006) {
             MyMontserratText(
                 text: question,
-                fontSize: w * 0.045,
+                fontSize: w * 0.0427,
                 color: .black, fontWeight: .bold,
                 textAlign: .leading
             )
             MyMontserratText(
                 text: answer,
-                fontSize: w * 0.04,
-                color: .black, fontWeight: .regular,
+                fontSize: w * 0.03734,
+                color: AppColors.secondaryText,
+                fontWeight: .regular,
                 textAlign: .leading
             )
         }
@@ -92,7 +93,7 @@ struct FAQView: View {
         VStack(alignment: .leading, spacing: h * 0.006) {
             MyMontserratText(
                 text: question,
-                fontSize: w * 0.045,
+                fontSize: w * 0.0427,
                 color: .black, fontWeight: .bold,
                 textAlign: .leading
             )
@@ -113,8 +114,9 @@ struct FAQView: View {
                 .foregroundColor(.black)
             MyMontserratText(
                 text: text,
-                fontSize: w * 0.04,
-                color: .black, fontWeight: .regular,
+                fontSize: w * 0.03734,
+                color: AppColors.secondaryText,
+                fontWeight: .regular,
                 textAlign: .leading
             )
         }

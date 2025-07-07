@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "Country_flag_kuwait.png",
+      "filename" : "🇰🇼 العربية.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "🇰🇼 العربية@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "🇰🇼 العربية@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

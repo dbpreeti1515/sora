@@ -30,16 +30,16 @@ extension Color {
      static let backgroundLight = Color(red: 0.96, green: 0.96, blue: 0.96) // Light gray background
 
      // Specific category colors from the screenshot (approximate)
-     static let categoryYellow = Color(red: 0.99, green: 0.89, blue: 0.65)
-     static let categoryPurple = Color(red: 0.85, green: 0.8, blue: 0.95)
-     static let categoryPink = Color(red: 0.98, green: 0.8, blue: 0.85)
-     static let categoryLightGreen = Color(red: 0.8, green: 0.95, blue: 0.8)
-     static let categoryLightBlue = Color(red: 0.7, green: 0.9, blue: 0.95)
-     static let categoryLightGray = Color(red: 0.85, green: 0.85, blue: 0.85)
-     static let categoryDarkGray = Color(red: 0.6, green: 0.6, blue: 0.6)
-     static let categoryDarkPurple = Color(red: 0.7, green: 0.6, blue: 0.8)
-     static let categoryDarkPink = Color(red: 0.9, green: 0.7, blue: 0.75)
-     static let categoryBrown = Color(red: 0.8, green: 0.5, blue: 0.4)
+    static let categoryYellow = Color(hex: "#FADA7A")
+    static let categoryPurple = Color(hex: "#B7B1F2")
+    static let categoryPink = Color(hex: "#FDB7EA")
+    static let categoryLightGreen = Color(hex: "#D0E8C5")
+    static let categoryLightBlue = Color(hex: "#FFE3E3")
+    static let categoryLightGray = Color(hex:"#C6E7FF")
+    static let categoryDarkGray = Color(hex: "#EDDFE0")
+    static let categoryDarkPurple = Color(hex: "#E5D9F2")
+    static let categoryDarkPink = Color(hex: "#E0E5B6")
+    static let categoryBrown = Color(hex: "#F7C8E0")
 }
 
 
@@ -109,6 +109,7 @@ struct CategoryCardView: View {
                     .resizable()
                     .scaledToFit()
                     .padding(.bottom, 5)
+                    
                     .opacity(0.05)
                
                 ZStack {

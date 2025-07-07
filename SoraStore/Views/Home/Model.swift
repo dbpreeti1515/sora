@@ -19,14 +19,13 @@ struct Category: Identifiable {
 }
 
 // MARK: - Dummy Data
-//let categories: [Category] = [
-//    Category(name: "Toys & Plushies", iconName: ImageUtils.HomeViewImages.tedy, backgroundColor: AppColors.categoryGold),
-//    Category(name: "Clothing Product", iconName: ImageUtils.HomeViewImages.cloth, backgroundColor: AppColors.categoryPurple),
-//    Category(name: "Baby Essentials", iconName: ImageUtils.HomeViewImages.shampoo, backgroundColor: AppColors.categoryPink),
-//    Category(name: "Cups & Mugs", iconName: ImageUtils.HomeViewImages.tea, backgroundColor: AppColors.categoryGreen),
-//    Category(name: "Accessories", iconName: ImageUtils.HomeViewImages.asesories, backgroundColor: AppColors.categoryLavender),
-//    
-//]
+let categoriesHome: [Categorys] = [
+    Categorys(name: "Toys", icon: ImageUtils.HomeViewImages.tedy, backgroundImage: ImageUtils.CategoryViewImages.ToysPlushies, accentColor: Color(hex: "#FFFAF1")),
+    Categorys(name: "Clothing", icon: ImageUtils.HomeViewImages.cloth, backgroundImage: ImageUtils.CategoryViewImages.kidboysgirlspajamas, accentColor: Color(hex: "#F9F8FF")),
+    Categorys(name: "Baby Essentials", icon: ImageUtils.HomeViewImages.shampoo, backgroundImage: ImageUtils.CategoryViewImages.kidboysgirlspajamas, accentColor: Color(hex: "#FEF8F8")),
+    Categorys(name: "Cups & Mugs", icon: ImageUtils.HomeViewImages.tea, backgroundImage: ImageUtils.CategoryViewImages.kidboysgirlspajamas, accentColor: Color(hex: "#F6FFF2")),
+    Categorys(name: "Shoes", icon: "shoes", backgroundImage: ImageUtils.CategoryViewImages.kidboysgirlspajamas, accentColor: Color(hex: "#FFF7F7")),
+]
 
 var categories: [Categorys] = [
     Categorys(name: "Toys & Plushies",
@@ -92,28 +91,28 @@ struct CategoryItem: View {
     var body: some View {
      
         
-        VStack(spacing: 0) {
+        VStack(spacing: 10) {
             Button {
                 router.navigate(to: .categoryDetailview(categorys: category))
             } label:  {
                 ZStack {
                     // Circle with fixed height of 70px
                     Circle()
-                        .fill(category.accentColor.opacity(0.5))
-                        .frame(width: w * 0.152, height: w * 0.152) // Fixed size for the circle
+                        .fill(category.accentColor)
+                        .frame(width: w * 0.16, height: w * 0.16) // Fixed size for the circle
 
                     Image(category.icon)
                         .resizable()
                         .scaledToFit()
-                        .foregroundColor(.white)
-                        .frame(width: w * 0.08, height: w * 0.08) // Fixed size for the icon
+                        //.foregroundColor(.white)
+                        .frame(width: w *  0.0855, height: w * 0.0855) // Fixed size for the icon
                 }
             }
 
             // Text below the circle, with fixed height of 30px
             MyMontserratText(
                 text: category.name,
-                fontSize: w * 0.025,
+                fontSize: w * 0.0267,
                 maxLines: 2,
                 textAlign: .center
             ).frame(maxWidth: .infinity,alignment: .center)
@@ -121,7 +120,7 @@ struct CategoryItem: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         }
-        .frame(width: w * 0.152, height: w * 0.26)
+        .frame(width: w * 0.152, height: w * 0.28)
     }
 
 }
@@ -155,18 +154,53 @@ struct Product: Identifiable {
 }
 
 let products: [Product] = [
-  Product(name: "Soft Plush Bear Toy", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
-      statusTextColour: AppColors.primary,
-      discountedPrice: "KD 15",discountPercentage: "20"),
-  Product(name: "Stainless Steel Water Bottle", image: ImageUtils.HomeViewImages.bottle, backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue, statusTextColour: AppColors.lightblue,
-      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Shipped"
-  Product(name: "Cloth Shopping Bag", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen, statusTextColour: AppColors.successColour,
-      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Delivered"
-  Product(name: "Cloth", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Returned", statusColour: Color.gray.opacity(0.1), statusTextColour: Color.black,
-      discountedPrice: "KD 15",discountPercentage: "20"), // Example color for "Returned"
-  Product(name: "Cloth Shopping", image: ImageUtils.HomeViewImages.sunglass, backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight, statusTextColour: AppColors.primary,
-      discountedPrice: "KD 15",discountPercentage: "20") // Using primaryLight for Processing
+  Product(name: "All Type Pencil Case Set", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
+    statusTextColour: AppColors.primary,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Artistic Wooden Puzzle Set", image: "toy 2-5", backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue, statusTextColour: AppColors.lightblue,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Shipped"
+  Product(name: "Wooden Building Blocks", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen, statusTextColour: AppColors.successColour,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Delivered"
+  
 ]
+
+
+let productsOrder: [Product] = [
+  Product(name: "All Type Pencil Case Set", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
+    statusTextColour: AppColors.primary,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Artistic Wooden Puzzle Set", image: "toy 2-5", backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue, statusTextColour: AppColors.lightblue,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Shipped"
+  Product(name: "Wooden Building Blocks", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen, statusTextColour: AppColors.successColour,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Delivered"
+  
+  Product(name: "Car Toy", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Returned", statusColour: .gray.opacity(0.2), statusTextColour: .black,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Delivered"
+   // Example color for "Returned"
+]
+
+let categoryProductList: [Product] = [
+  Product(name: "All Type Pencil Case Set", image: ImageUtils.HomeViewImages.toy, backgroundImage: ImageUtils.HomeViewImages.newarrival1, price: 1.50, quantity: nil, status: "Processing", statusColour: AppColors.primaryLight,
+    statusTextColour: AppColors.primary,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Artistic Wooden Puzzle Set", image: "toy 2-5", backgroundImage: ImageUtils.HomeViewImages.newarrival2, price: 2.50, quantity: nil, status: "Shipped", statusColour: AppColors.extralightBlue, statusTextColour: AppColors.lightblue,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Shipped"
+  Product(name: "Wooden Building Blocks", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.00, quantity: nil, status: "Delivered", statusColour: AppColors.lightgreen, statusTextColour: AppColors.successColour,
+    discountedPrice: "15",discountPercentage: "20"), // Example color for "Delivered"
+  
+  Product(name: "Car Toy", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.01, quantity: nil, status: "Returned", statusColour: .gray.opacity(0.2), statusTextColour: .black,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Car Toy", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.02, quantity: nil, status: "Returned", statusColour: .gray.opacity(0.2), statusTextColour: .black,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Car Toy", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.03, quantity: nil, status: "Returned", statusColour: .gray.opacity(0.2), statusTextColour: .black,
+    discountedPrice: "15",discountPercentage: "20"),
+  Product(name: "Car Toy", image: "imgtoy3", backgroundImage: ImageUtils.HomeViewImages.newarrival3, price: 3.04, quantity: nil, status: "Returned", statusColour: .gray.opacity(0.2), statusTextColour: .black,
+    discountedPrice: "15",discountPercentage: "20"),
+]
+
+
+
+
 
 
 let brands: [Brand] = [
@@ -428,9 +462,9 @@ struct ClothItem: View {
 
 
 let towel: [Product] = [
-  Product(name: "Basket of clean towels", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.30", discountPercentage: "10"),
-  Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.20", discountPercentage: "12"),
-  Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "2.80", discountPercentage: "5")
+ Product(name: "Stack of Soft Bath Towels 5 Set", image: ImageUtils.HomeViewImages.towel, backgroundImage: ImageUtils.HomeViewImages.towelbg, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.30", discountPercentage: "10"),
+ Product(name: "Basket of clean towels ", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg2, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.20", discountPercentage: "12"),
+ Product(name: "Classic Round Sunglasses", image: ImageUtils.HomeViewImages.towel2, backgroundImage: ImageUtils.HomeViewImages.towelbg3, price: 3.00, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "2.80", discountPercentage: "5")
 ]
 
 struct TowelItem: View {
@@ -638,3 +672,179 @@ struct ContentViewRed: View {
 //#Preview {
 //    HomeView()
 //}
+
+let Sora: [Product] = [
+ Product(name: "All Type Pencil Case Set", image: "01 1", backgroundImage: "pencil 1", price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.20", discountPercentage: "20"),
+ Product(name: "Kids Colorful car toy", image:"toy 2-5", backgroundImage: "toy 2-5", price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.00", discountPercentage: "10"),
+ Product(name: "Kids Colorful car toy", image: "toy 2-5", backgroundImage: "toy 2-5", price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.00", discountPercentage: "10"),
+]
+struct SoraItem: View {
+ let Sora: Product
+ let addToCartAction: () -> Void
+ var body: some View {
+  VStack {
+   // Container with background, shadow, and border
+   ZStack {
+    // Background Image (like the blue square in the image)
+    Image(Sora.backgroundImage)
+     .resizable()
+    //     .scaledToFill()
+     .frame(width: 120, height: 100)
+//     .cornerRadius(15) // Rounded corners
+//     .shadow(radius: 5) // Adding shadow
+    // Like Button (Heart Icon) in the top-left corner
+    Button(action: {
+     // Action to handle the like button click (e.g., add to favorites)
+    }) {
+     Image(systemName: "heart.fill") // Heart icon
+      .foregroundColor(.gray)
+      .padding(6)
+      .background(AppColors.primaryLight)
+      .clipShape(Circle())
+      .offset(x: -50, y: -50) // Position it in the top-left corner
+    }
+    // Product Image (centered within the background)
+    Image(Sora.image)
+     .resizable()
+     .scaledToFit()
+     .frame(width: 90, height: 130)
+    // White border around the product image
+   }
+//   .frame(width: 150, height: 150)
+//   .frame(width: 150, height: 150)
+       // Add subtle border around the card
+   // Product Name
+   HStack {
+    Text(Sora.name)
+     .font(TextStyle.Small15.font)
+     .foregroundColor(.black)
+     .lineLimit(2)
+     .multilineTextAlignment(.leading) // Align the text to the left
+     .padding(.leading,8)
+    Spacer()
+   }
+   .frame(width: 140, alignment: .leading) // Left-align the text container
+   // Product Price (Left-aligned)
+   HStack {
+    Text("KD \(Sora.price, specifier: "%.2f")")
+     .font(TextStyle.SmallBold10.font)
+     .foregroundColor(TextStyle.SmallBold10.color)
+     .padding(.leading, 8)
+     .padding(.top, 1)
+    Spacer()
+   }
+   .frame(width: 140, alignment: .leading) // Left-align the text container
+   // Add to Cart Button
+   HStack {
+    Spacer() // Push the button to the right
+    Button(action: addToCartAction) {
+     Image(systemName: "plus") // The plus icon
+      .resizable()
+      .scaledToFit()
+      .frame(width: 18, height: 18) // Icon size
+      .foregroundColor(.white) // Icon color
+      .padding(10) // Padding around the icon
+      .background(AppColors.primary) // Background color
+      .cornerRadius(15) // Apply corner radius to make it rounded
+    }
+    .frame(width: 50, height: 30) // Set the width and height of the button
+    .padding(.trailing, 10) // Optional, adjust spacing
+   }
+//   .frame(width: 150, height: 50) // Button size
+  }
+   //  container
+  .padding(.vertical)
+  .padding(.horizontal ,5)
+   .border(Color.gray.opacity(0.2), width: 1)// Add border to the
+   //  container
+   .cornerRadius(5) // Ensure rounded corners for the container
+  }
+ }
+
+let Discount: [Product] = [
+ Product(name: "Multiple Kids toys Collection", image: "toy 4", backgroundImage: ImageUtils.HomeViewImages.clothbg2, price: 1.50, quantity: nil, status: "Available", statusColour: Color.green, statusTextColour: AppColors.primary, discountedPrice: "1.20", discountPercentage: "20"),
+ Product(name: "Kids Colorful car toy", image: "toy 2-5", backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.00", discountPercentage: "10"),
+ Product(name: "Kids Colorful car toy", image: "toy 2-5", backgroundImage: ImageUtils.HomeViewImages.clothbg, price: 2.50, quantity: nil, status: "Out of Stock", statusColour: Color.red, statusTextColour: AppColors.primary, discountedPrice: "2.00", discountPercentage: "10"),
+]
+struct DiscountItem: View {
+ let Discount: Product
+ let addToCartAction: () -> Void
+ var body: some View {
+  VStack {
+   // Container with background, shadow, and border
+   ZStack {
+    // Background Image (like the blue square in the image)
+    Image(Discount.backgroundImage)
+     .resizable()
+    //     .scaledToFill()
+     .frame(width: 120, height: 100)
+//     .cornerRadius(15) // Rounded corners
+//     .shadow(radius: 5) // Adding shadow
+    // Like Button (Heart Icon) in the top-left corner
+    Button(action: {
+     // Action to handle the like button click (e.g., add to favorites)
+    }) {
+     Image(systemName: "heart.fill") // Heart icon
+      .foregroundColor(.gray)
+      .padding(6)
+      .background(AppColors.primaryLight)
+      .clipShape(Circle())
+      .offset(x: -50, y: -50) // Position it in the top-left corner
+    }
+    // Product Image (centered within the background)
+    Image(Discount.image)
+     .resizable()
+     .scaledToFit()
+     .frame(width: 90, height: 130)
+    // White border around the product image
+   }
+//   .frame(width: 150, height: 150)
+//   .frame(width: 150, height: 150)
+       // Add subtle border around the card
+   // Product Name
+   HStack {
+    Text(Discount.name)
+     .font(TextStyle.Small15.font)
+     .foregroundColor(.black)
+     .lineLimit(2)
+     .multilineTextAlignment(.leading) // Align the text to the left
+     .padding(.leading,8)
+    Spacer()
+   }
+   .frame(width: 140, alignment: .leading) // Left-align the text container
+   // Product Price (Left-aligned)
+   HStack {
+    Text("KD \(Discount.price, specifier: "%.2f")")
+     .font(TextStyle.SmallBold10.font)
+     .foregroundColor(TextStyle.SmallBold10.color)
+     .padding(.leading, 8)
+     .padding(.top, 1)
+    Spacer()
+   }
+   .frame(width: 140, alignment: .leading) // Left-align the text container
+   // Add to Cart Button
+   HStack {
+    Spacer() // Push the button to the right
+    Button(action: addToCartAction) {
+     Image(systemName: "plus") // The plus icon
+      .resizable()
+      .scaledToFit()
+      .frame(width: 18, height: 18) // Icon size
+      .foregroundColor(.white) // Icon color
+      .padding(10) // Padding around the icon
+      .background(AppColors.primary) // Background color
+      .cornerRadius(15) // Apply corner radius to make it rounded
+    }
+    .frame(width: 50, height: 30) // Set the width and height of the button
+    .padding(.trailing, 10) // Optional, adjust spacing
+   }
+//   .frame(width: 150, height: 50) // Button size
+  }
+   //  container
+  .padding(.vertical)
+  .padding(.horizontal ,5)
+   .border(Color.gray.opacity(0.2), width: 1)// Add border to the
+   //  container
+   .cornerRadius(5) // Ensure rounded corners for the container
+  }
+ }

@@ -4,7 +4,7 @@ import Combine
 
 struct PhoneNumberView: View {
     @State var presentSheet = false
-    @Binding var countryCode : String 
+    @Binding var countryCode : String
     @State var countryFlag : String = "🇰🇼"
     @State var countryPattern : String = "### ### ####"
     @State var countryLimit : Int = 17
@@ -33,8 +33,7 @@ struct PhoneNumberView: View {
                                     Text("\(countryFlag)")
                                         .padding(.leading, 12)
                                         .foregroundColor(foregroundColor)
-                                    Text("\(countryCode)")
-                                        .foregroundColor(foregroundColor)
+                                    MyMontserratText(text: "\(countryCode)", fontSize: width * 0.0375, color: AppColors.threeText, fontWeight: .medium)
                                 }
                             }
                             .frame(height: width * 0.16)
@@ -67,6 +66,7 @@ struct PhoneNumberView: View {
                                MyMontserratText(text: "Phone number", fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
                             }
                                 .keyboardType(.numbersAndPunctuation)
+                                //.foregroundStyle(AppColors.threeText)
                                 .focused($keyIsFocused)
                                 .onReceive(Just(mobPhoneNumber)) { _ in
                                     applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
