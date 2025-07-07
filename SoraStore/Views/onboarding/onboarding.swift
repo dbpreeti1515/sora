@@ -68,11 +68,9 @@ struct OnboardingView: View {
                        }
                    } label: {
                        Image("imgNextArrow")
-                           .resizable()
-                           .scaledToFit()
-                           .frame(width: 25, height: 25) // Fixed size for icon
+                           .padding(8.9)
+                           .frame(width: 40, height: 40) // Fixed size for icon
                            .foregroundColor(.white)
-                           .padding(15) // Fixed padding for button
                            .background(AppColors.primary)
                            .cornerRadius(w *  0.022) // Half of width/height for circular button
                    }
