@@ -5,24 +5,45 @@
 //  Created by Trilok Shivhare on 17/06/25.
 //
 import Foundation
+import ObjectMapper
 
-struct FavoriteProductsResponseModel: Decodable {
-    let status: Bool
-    let message: String
-    let data: [ProductModel]? // The array of favorite products
-    let pagination: Pagination? // The pagination object
+struct FavoriteProductsResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [ProductModel]?
+    var pagination : Pagination?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+        pagination <- map["pagination"]
+    }
+
 }
 
-struct Pagination: Codable {
-    let page: Int
-    let limit: Int
-    let totalItems: Int // Using CodingKeys for `totalItems`
-    let totalPages: Int // Using CodingKeys for `totalPages`
 
-    // Define CodingKeys for snake_case to camelCase mapping.
-    enum CodingKeys: String, CodingKey {
-        case page, limit
-        case totalItems = "totalItems"
-        case totalPages = "totalPages"
+struct Pagination : Mappable {
+    var page : Int?
+    var limit : Int?
+    var totalItems : Int?
+    var totalPages : Int?
+
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        page <- map["page"]
+        limit <- map["limit"]
+        totalItems <- map["totalItems"]
+        totalPages <- map["totalPages"]
+    }
+
 }

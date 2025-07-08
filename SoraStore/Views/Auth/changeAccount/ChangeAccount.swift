@@ -12,38 +12,30 @@ struct ChangeAccount: View {
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
 
-
-    @StateObject var localizationManager = LocalizationManager.shared
     var body: some View {
-        ZStack (alignment: .top) {
+        ZStack {
             // Background Image
             Image(ImageUtils.ProfileScreen.imgbgCreateAccount)
                 .resizable()
                 .clipped()
                 .ignoresSafeArea(edges: .top)
-            
-            ScrollView {
+        
                 VStack {
                     Spacer()
 
                     // Top Illustration
                     Image(ImageUtils.ProfileScreen.imgChangeAccount) // Replace with your asset name
                         .resizable()
-                    
-                    
-                    
-                    
                         .scaledToFit()
-                        .frame(width: w, height: w)
+                        .frame(width: w * 0.7, height:  w * 0.7)
+                       // .background(.red)
 
-                    Spacer()
-                 
                     // Title
                     MyMontserratText(
                         text:  "Create an Account for a\nBetter Experience!",
-                        fontSize: w * 0.059,
+                        fontSize: w * 0.064,
                         color: AppColors.primary,
-                        fontWeight: .medium,
+                        fontWeight: .bold,
                         textAlign: .center
                     )
                     .multilineTextAlignment(.center)
@@ -54,58 +46,63 @@ struct ChangeAccount: View {
                     // Subtitle
                     
                     MyMontserratText(
-                        text:  "Sign up now to easily track your orders, save your favorites, and get exclusive deals. Don’t miss out—join us today.",
+                        text:  "Join now to track orders, save favorites, and access exclusive deals!",
                         fontSize: w * 0.04,
-                        color: .black,
-                        fontWeight: .medium,
+                        color: AppColors.secondaryText,
+                        fontWeight: .regular,
                         textAlign: .center
                     )
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+                    //.padding(.horizontal)
                     .padding(.bottom, 24)
                    
                     // Login Button
          
-                        CustomButton(title: "Login", fontWeight: .medium) {
+                    CustomButton(title: "Sign in", fontWeight: .bold) {
                             print("DDdfdfdfDDDDDDDDDDDDDD")
                             
                             router.navigate(to: .login)
                         }
-                        .padding(.horizontal)
+                      //  .padding(.horizontal)
                     
-
                     
                     // Sign Up Button
                     
-                    CustomButton(title: "Sign Up",  backgroundColor: AppColors.secondary, fontWeight: .bold) {
+                    CustomButton(title: "Sign Up",titleColor: AppColors.primary,  backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
                         
                         router.navigate(to: .signup)
                         
-
                     }
-                    .padding(.horizontal)
+                   // .padding(.horizontal)
                     .padding(.top, 10)
                    
-                    Spacer()
+                 //   Spacer()
                     // Skip
-                    Button("Skip") {
-                        router.setRoot(.mainApp)
+                    Button {
                         SessionManager.shared.createGuestSession()
-
+                        router.setRoot(.mainApp)
+                    } label: {
+                        MyMontserratText(
+                            text:  "Continue as a guest",
+                            fontSize: w * 0.043,
+                            color: AppColors.primary,
+                            fontWeight: .bold,
+                            textAlign: .center
+                        )
                         
-                    
+                        
+                    }  .padding(.top, 15)
 
-                    }
-                    .foregroundColor(.gray)
-                    .padding(.top, 15)
-
-                    Spacer()
-                }.padding(.horizontal)
-            }
-            .toolbar(.hidden, for: .navigationBar)
-          
-        } .background(Color.white.ignoresSafeArea())
-         
+                    //Spacer()
+                }
+               // .background(Color.pink)
+                .padding(.horizontal, 20)
+                .safeAreaPadding(.bottom)
+           
+        }
+        //.padding(.horizontal, 20)
+        .background(Color.white.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
       }
 }
 

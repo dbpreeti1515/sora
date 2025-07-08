@@ -33,7 +33,7 @@ class HomeCateViewModel: ObservableObject {
                     responseType: SearchResponseModel.self // Ensure this matches your model struct name
                 )
                 isLoading = false
-                if response.status {
+                if response.status ?? false {
                     products = response.data
                 } else {
                     products = []

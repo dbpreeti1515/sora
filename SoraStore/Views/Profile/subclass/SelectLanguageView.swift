@@ -9,6 +9,7 @@ import SwiftUI
 
 
 struct SelectLanguageView: View {
+    @Binding var showModal: Bool
     let h = UIScreen.main.bounds.height
     @Environment(\.dismiss) private var dismiss
     @StateObject var localizationManager = LocalizationManager.shared
@@ -16,7 +17,10 @@ struct SelectLanguageView: View {
     
     @StateObject private var viewModel = UserProfileVideModel()
     
-    private let w = UIScreen.main.bounds.width
+   // private let w = UIScreen.main.bounds.width
+    // Access screen dimensions for proportional sizing
+    private let screenWidth = UIScreen.main.bounds.width
+    private let screenHeight = UIScreen.main.bounds.height
     
     enum Language: String, CaseIterable, Identifiable {
         case english = "English"
@@ -44,10 +48,12 @@ struct SelectLanguageView: View {
         
     }
     
-    init() {
-        let current = LocalizationManager.shared
-        _selectedLanguage = State(initialValue: current.currentLanguage == "ar" ? .arabic : .english)
+    init(showModal: Binding<Bool>) {
+        let initialLang = LocalizationManager.shared.currentLanguage == "ar" ? Language.arabic : Language.english
+        _selectedLanguage = State(initialValue: initialLang)
+        self._showModal = showModal
     }
+
     
     var body: some View {
         VStack(spacing: 20) {
@@ -64,7 +70,7 @@ struct SelectLanguageView: View {
                 }) {
                     Image(systemName: "xmark")
                         .foregroundColor(.gray)
-                        .font(.system(size: w * 0.06, weight: .semibold))
+                        .font(.system(size: screenWidth * 0.06, weight: .semibold))
                 }
             }
             .padding(.horizontal)
@@ -79,18 +85,20 @@ struct SelectLanguageView: View {
                         selectedLanguage = language
                     }) {
                         HStack {
-                            Image(language.flagImageName)
+                            Image(language.flagImageName) // Flag image
                                 .resizable()
-                                .frame(width: w*0.1, height: w*0.1)
-                                .clipShape(RoundedRectangle(cornerRadius: w*0.05))
-                            MyMontserratText(text:language.rawValue,fontWeight: .medium)
+                                .scaledToFit()
+                                .frame(height: screenWidth * 0.064)
+                                .padding(.bottom , screenWidth * 0.0427)
+                                .padding(.top , screenWidth * 0.0427)
+                           // MyMontserratText(text:language.rawValue,fontWeight: .medium)
 
                             Spacer()
                             
                             if selectedLanguage == language {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(Color.green)
-                                    .font(.system(size: w * 0.06))
+                                Image("imgCheckLang") // Checkmark icon
+                                    .foregroundColor(AppColors.primary) // Use your primary color for checkmark
+                                    .font(.system(size: screenWidth * 0.05)) //
                             }
                         }
                         .padding(.horizontal)
@@ -130,10 +138,18 @@ struct SelectLanguageView: View {
             }
         }
       
-        .presentationDetents([.fraction(0.45)]) // iOS 16+ sheet height control
-        .background(Color.white)
-        .cornerRadius(25)
-        .padding()
+        .onTapGesture {
+            dismiss()
+        }
+        .transition(.opacity)
+                //.animation(.easeInOut, value: isShowingDeleteConfirmation)
+        .edgesIgnoringSafeArea(.bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity) // Make the VStack fill the screen to allow Spacer to work
+        .background(    Color.black.opacity(0.2)
+            .ignoresSafeArea()
+            .background(.ultraThinMaterial) // Adds blur
+            .transition(.opacity)
+        )
         
 
     }
@@ -141,8 +157,5 @@ struct SelectLanguageView: View {
     func updateLanguage() {
       
     }
-    
-    
-    
-   
+ 
 }

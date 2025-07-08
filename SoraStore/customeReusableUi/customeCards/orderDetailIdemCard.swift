@@ -24,41 +24,38 @@ struct OrderDetailItemCard: View {
             HStack(alignment: .center, spacing: w * 0.04) {
                 // Product Image with background shape
  
-                ImageView(urlString: itemsDetails?.images ?? "")
+                
+                ZStack {
+                    RoundedRectangle(cornerRadius: w * 0.031)
+                        .fill(AppColors.primaryLight) // Your custom background color
+                        .frame(width: w * 0.20, height: w * 0.20) // Adjust size as needed
+                    //
+                    ImageView(urlString: itemsDetails?.image ?? "")
                         .scaledToFit()
-                        .frame(width: w * 0.25, height: w * 0.25)
+                        .frame(width: w * 0.15, height: w * 0.15)
+                }
+               
                
                 VStack(alignment: .leading, spacing: h * 0.007) {
-                    MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w * 0.05,color: .black,fontWeight: .medium, maxLines: 2)
-                    MyMontserratText(text: "Amount Paid : \(itemsDetails?.price ?? "")" ,fontSize: w * 0.04,color: .black,fontWeight: .regular, maxLines: 2)
+                    MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w*0.04,fontWeight: .regular, maxLines: 2)
                     
-                    Text("Qty - \(itemsDetails?.quantity ?? 0)")
-                        .font(.system(size: w * 0.03, weight: .medium))
-                        .foregroundColor(.black)
-                        .padding(.horizontal, w * 0.04)
-                        .padding(.vertical, h * 0.008)
-                        .background(Color.gray.opacity(0.3))
-                        .cornerRadius(w * 0.04)
+                    MyMontserratText(text: "Qty: \(itemsDetails?.quantity ?? 0)",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
+               
+                    MyMontserratText(text: "\(itemsDetails?.price ?? "")",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
+            
                 }
                 
                 Spacer()
             }
             
-            HStack {
-                StarRatingView(rating: $rating)
-                
-                Spacer()
-                
-                MyMontserratText(text: "Add Review",fontSize: w*0.035, color: AppColors.primary,
-
-                                 fontWeight: .medium)
-            
-            }
+    
         }
-        .padding()
+        .padding(15)
         .background(Color.white)
-        .cornerRadius(w * 0.05)
-        .shadow(color: Color.black.opacity(0.1), radius: 9, x: 1, y: 5)
+        //.cornerRadius(w * 0.045)
+        .overlay( // Use overlay for adding a border with rounded corners
+            RoundedRectangle(cornerRadius: w * 0.045)
+                .stroke(Color.gray.opacity(0.4), lineWidth: 1) )
     }
 }
 

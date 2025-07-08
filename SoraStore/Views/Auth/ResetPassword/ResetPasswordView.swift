@@ -20,84 +20,49 @@ struct ResetPasswordView: View {
 
     var body: some View {
       
-            ZStack {
-                ZStack {
-                    Image("imgLoginBg")
-                        .resizable()
-                        .ignoresSafeArea()
-                    VStack(spacing: 25) {
+        VStack {
+            HeaderView(title: "New Password")
+            
+            ScrollView {
+                VStack(spacing: 24) {
+                    VStack(spacing: 16) {
+                        Spacer(minLength: 2)
+                        InputField(
+                            icon: "imgEmail",
+                            placeholder: TextUtils.AuthKey.kNewPassword,
+                            fieldType: .password,
+                            text: $newPassword,
+                            isSecure: true,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
                         
-                        HeaderView(title: "Set New Password")
-                    
-
-                        Text("Please enter and confirm your new password for your account.")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 30)
-
-                        // Email Display Field (read-only for confirmation)
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Account Email")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-
-                            Text(email ?? "") // Displaying the email on screen
-                                .padding()
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color(.systemGray6)) // Light gray background
-                                .cornerRadius(10)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                        }
-                        .padding(.horizontal, 25)
-
-                        // New Password Input Field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("New Password")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kPassword, text:  $newPassword,isSecure: true)
-                        }
-                        .padding(.horizontal, 25)
-
-                        // Confirm Password Input Field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Confirm Password")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                          
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kConfirmPassword, text: $confirmPassword,isSecure: true)
-                            
-                        }
-                        .padding(.horizontal, 25)
-
-                        // Set New Password Button
-                        Button(action: setNewPassword) { // Action updated
-                            Text("Set New Password")
-                        }
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(AppColors.primary)
-                        .cornerRadius(10)
-                        .padding(.horizontal, 25)
-                        // Disable button if passwords don't match, are empty, or loading
-                        .disabled(newPassword.isEmpty || confirmPassword.isEmpty || newPassword != confirmPassword || viewModel.showAlert)
-
-                        Spacer()
+                        InputField(
+                            icon: "imgEmail",
+                            placeholder: TextUtils.AuthKey.kConfirmPassword,
+                            fieldType: .confirmPassword,
+                            text: $confirmPassword,
+                            isSecure: true,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
                     }
+                    
+                    // Set New Password Button
+                    CustomButton(title: "Change Password", fontWeight: .bold) {
+                        setNewPassword()
+                    }
+                    
+               
+                    
+                    Spacer()
                 }
-                
-                if viewModel.isLoading {
-                    LoaderView()
-                }
-            }
-            .navigationBarBackButtonHidden(true)
+                .padding(.vertical, 20)
+                .padding(.horizontal, 20)
+             }
+        }
+        
+         .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear
                       .frame(height: 0)
@@ -112,7 +77,7 @@ struct ResetPasswordView: View {
     func setNewPassword() { // Function name updated
         viewModel.email = email ?? ""
         Task {
-            await viewModel.resetPassword(newPassword: confirmPassword)
+            await viewModel.resetPassword(password: newPassword, newPassword: confirmPassword)
             
             if viewModel.responseForgetPassword?.status ?? false {
                 router.navigateToRootOfCurrentFlow()

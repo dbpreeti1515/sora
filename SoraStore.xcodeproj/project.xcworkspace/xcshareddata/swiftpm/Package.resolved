@@ -1,5 +1,5 @@
 {
-  "originHash" : "826472a998d5e661c65dbeff57a58e17a87bb96f1126285c4a78797217159a70",
+  "originHash" : "9154ae59c9121817417c872205697f843cafd4d1d9a8dc9865b0eeffab619712",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -11,12 +11,48 @@
       }
     },
     {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "04f2fd18cc9404a0a0917265a449002674f24ec9",
+        "version" : "4.5.2"
+      }
+    },
+    {
+      "identity" : "objectmapper",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tristanhimmelman/ObjectMapper.git",
+      "state" : {
+        "revision" : "6021c6035e83a306047348666f6400dc61445d3b",
+        "version" : "4.4.3"
+      }
+    },
+    {
       "identity" : "sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK",
       "state" : {
         "revision" : "a12c98c69fe2050275c6768b80370a6c51ea596d",
         "version" : "2.0.161"
+      }
+    },
+    {
+      "identity" : "sdwebimage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/SDWebImage.git",
+      "state" : {
+        "revision" : "b62cb63bf4ed1f04c961a56c9c6c9d5ab8524ec6",
+        "version" : "5.21.1"
+      }
+    },
+    {
+      "identity" : "sdwebimageswiftui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/SDWebImageSwiftUI.git",
+      "state" : {
+        "revision" : "451c6dfd5ecec2cf626d1d9ca81c2d4a60355172",
+        "version" : "3.1.3"
       }
     }
   ],

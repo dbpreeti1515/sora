@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "Country_flag_english.png",
+      "filename" : "🇺🇸 English.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "🇺🇸 English@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "🇺🇸 English@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

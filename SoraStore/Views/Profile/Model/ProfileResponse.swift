@@ -7,19 +7,48 @@
 //
 
 import Foundation
+import ObjectMapper
 
 // MARK: - ProfileResponse
-struct ProfileResponseModel: Codable, Hashable {
-    let status: Bool
-    let message: String
-    let data: ProfileDataModel
+
+
+struct ProfileResponseModel : Mappable, Hashable {
+    var status : Bool?
+    var message : String?
+    var data : ProfileDataModel?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
 
-// MARK: - ProfileData
-struct ProfileDataModel: Codable, Hashable {
-    let name: String
-    let profilePicture: String
-    let phoneNumber: String
-    let email: String
-    let countryCode:String
+struct ProfileDataModel : Mappable, Hashable {
+    var name : String?
+    var profilePicture : String?
+    var phoneNumber : String?
+    var countryCode : String?
+    var email : String?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        name <- map["name"]
+        profilePicture <- map["profilePicture"]
+        phoneNumber <- map["phoneNumber"]
+        countryCode <- map["countryCode"]
+        email <- map["email"]
+    }
+
 }
+

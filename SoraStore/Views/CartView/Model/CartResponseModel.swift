@@ -7,129 +7,130 @@
 
 
 import Foundation
+import ObjectMapper
+
 
 // MARK: - Top-level Cart API Response
-struct CartResponseModel: Decodable {
-    let status: Bool?
-    let message: String?
-    var data: CartDataModel? // This will hold the main cart details
-    // Custom coding keys
-        private enum CodingKeys: String, CodingKey {
-            case status, message, data
-        }
+struct CartResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : CartDataModel?
 
-//        // Custom decoding to handle data as either CartData or empty array
-//        init(from decoder: Decoder) throws {
-//            let container = try decoder.container(keyedBy: CodingKeys.self)
-//            status = try container.decodeIfPresent(Bool.self, forKey: .status)
-//            message = try container.decodeIfPresent(String.self, forKey: .message)
-//
-//            // Try decoding data as CartData or set to nil if empty array
-//            if container.contains(.data) {
-//                do {
-//                    let dataContainer = try container.nestedUnkeyedContainer(forKey: .data)
-//                    if dataContainer.isAtEnd { // Empty array
-//                        data = nil
-//                    } else {
-//                        throw DecodingError.dataCorruptedError(
-//                            forKey: .data,
-//                            in: container,
-//                            debugDescription: "Non-empty array not supported for data"
-//                        )
-//                    }
-//                } catch {
-//                    // Try decoding as CartData
-//                    data = try container.decodeIfPresent(CartDataModel.self, forKey: .data)
-//                }
-//            } else {
-//                data = nil
-//            }
-//        }
+    init?(map: Map) {
 
-        // Custom encoding to match JSON structure
-    // Custom encoding to match JSON structure
-//        func encode(to encoder: Encoder) throws {
-//            var container = encoder.container(keyedBy: CodingKeys.self)
-//            try container.encodeIfPresent(status, forKey: .status)
-//            try container.encodeIfPresent(message, forKey: .message)
-//            
-//            if data == nil {
-//                // Encode empty array for nil data
-//                var arrayContainer = container.nestedUnkeyedContainer(forKey: .data)
-//                // No elements to encode for empty array
-//            } else {
-//                // Encode CartData if present
-//                try container.encodeIfPresent(data, forKey: .data)
-//            }
-      //  }
-    
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
+
 
 // MARK: - Cart Data Container
-struct CartDataModel: Decodable {
-    let cartId: String? // Mapped from "cartId"
-    var products: [CartProductModel]? // Array of products in the cart
-    var calculations: CartCalculationsModel? // Summary of calculations
 
-    // No CodingKeys needed if JSON keys directly match property names,
-    // or if `convertFromSnakeCase` strategy is used on `JSONDecoder`.
-    // Assuming a direct match for `cartId`, otherwise specify:
-     enum CodingKeys: String, CodingKey {
-         case cartId
-         case products
-         case calculations
-     }
+struct CartDataModel : Mappable {
+    var cartId : String?
+    var products : [CartProductModel]?
+    var calculations : CartCalculationsModel?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        cartId <- map["cartId"]
+        products <- map["products"]
+        calculations <- map["calculations"]
+    }
+
 }
+
+
 
 // MARK: - Individual Product in Cart
-struct CartProductModel: Identifiable, Decodable {
-    let id: Int // Conforming to Identifiable, mapping productId to id
-    let name: String
-    let price: String
-    let discountedPrice: String // Mapped from "discounted_price"
-    let images: String // Assuming 'images' is a single URL string
-    var quantity: String
-    var backgroundImage: String
-    let discountPercentage:String?
-    var attributesChoosen: String?
-    
 
-    enum CodingKeys: String, CodingKey {
-        case id = "productId" // Map "productId" from JSON to "id" for Identifiable
-        case name
-        case price
-        case discountedPrice = "discounted_price" // Map snake_case to camelCase
-        case images
-        case quantity
-        case backgroundImage = "background_image"
-        case discountPercentage = "discount_percentage"
-        case attributesChoosen = "attributes_choosen"
+struct CartProductModel : Mappable, Identifiable {
+    var id: Int?
+    var name : String?
+    var price : String?
+    var discounted_price : String?
+    var discount_percentage : String?
+    var images : String?
+    var background_image : String?
+    var quantity : String?
+    var available_stock : String?
+    var attributes_choosen : [AttributesChoosenModel]?
+
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["productId"]
+        available_stock <- map["available_stock"]
+        name <- map["name"]
+        price <- map["price"]
+        discounted_price <- map["discounted_price"]
+        discount_percentage <- map["discount_percentage"]
+        images <- map["images"]
+        background_image <- map["background_image"]
+        quantity <- map["quantity"]
+        attributes_choosen <- map["attributes_choosen"]
+    }
+
 }
 
-// MARK: - Cart Calculations Summary
-struct CartCalculationsModel: Decodable {
-    let subTotal: String // Mapped from "subTotal"
-    var tempsubTotal: Double?
-    let totalItems: String // Mapped from "totalItems"
-    let discount: String
-    let deliveryCharges: String // Mapped from "deliveryCharges"
-    let totalAmount: String // Mapped from "totalAmount"
-    let couponCode: String? // Optional as it might not always be present
-    let discountMessage: String? // Optional as it might not always be present
-    let couponDiscountPercent :String?
-   // let averageProductDiscount:String?
+struct AttributesChoosenModel : Mappable {
+    var name : String?
+    var value : String?
 
-    enum CodingKeys: String, CodingKey {
-        case subTotal
-        case tempsubTotal
-        case totalItems
-        case discount
-        case deliveryCharges
-        case totalAmount
-        case couponCode
-        case discountMessage
-        case couponDiscountPercent
-      //  case averageProductDiscount
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        name <- map["name"]
+        value <- map["value"]
+    }
+
+}
+
+
+
+// MARK: - Cart Calculations Summary
+struct CartCalculationsModel : Mappable {
+    var subTotal : String?
+    var tempsubTotal : Double?
+    var totalItems : String?
+    var discount : String?
+    var deliveryCharges : String?
+    var totalAmount : String?
+    var couponCode : String?
+    var couponDiscountPercent : String?
+    var discountMessage : String?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        subTotal <- map["subTotal"]
+        tempsubTotal <- map["tempsubTotal"]
+        totalItems <- map["totalItems"]
+        discount <- map["discount"]
+        deliveryCharges <- map["deliveryCharges"]
+        totalAmount <- map["totalAmount"]
+        couponCode <- map["couponCode"]
+        couponDiscountPercent <- map["couponDiscountPercent"]
+        discountMessage <- map["discountMessage"]
+    }
+
 }

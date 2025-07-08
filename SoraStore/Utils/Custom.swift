@@ -7,31 +7,33 @@ struct CustomAppBar: View {
     var logoImage: String
     var notificationAction: () -> Void
     var searchAction: () -> Void
+    let screenHeight = UIScreen.main.bounds.height
+    let screenWidth = UIScreen.main.bounds.width
     
     var body: some View {
         HStack {
             // Logo
             Image(logoImage)
                 .resizable()
-                .scaledToFit()
-                .frame(height: 40)
+               
+                .frame(width: screenWidth * 0.2056,height: screenWidth * 0.096 )
 //                .padding()
             // Set a smaller height for the logo
             
             Spacer() // To push elements apart
             // Search Icon
-            Button(action: searchAction) {
-                Image(systemName: "magnifyingglass")
-                    .font(.title2)
-                    .foregroundColor(.black)
-                    .padding(10)// Adjust padding to reduce size
-                    .background(AppColors.primaryLight)
-                    .clipShape(Circle())
-                     
-            }
+//            Button(action: searchAction) {
+//                Image(systemName: "magnifyingglass")
+//                    .font(.title2)
+//                    .foregroundColor(.black)
+//                    .padding(10)// Adjust padding to reduce size
+//                    .background(AppColors.primaryLight)
+//                    .clipShape(Circle())
+//
+//            }
         }
-        .padding(.top, 3) // Adjust top padding to reduce the height of the app bar
-        .padding(.horizontal, 5) // Adjust horizontal padding for spacing
+        //.padding(.top, 3) // Adjust top padding to reduce the height of the app bar
+        .padding(.vertical, screenWidth * 0.0348)
         .background(Color.white)
         // Add shadow for better appearance
     }
@@ -51,43 +53,7 @@ struct CustomAppBar_Previews: PreviewProvider {
         .previewLayout(.sizeThatFits)
     }
 }
-struct CustomTextField: View {
-    var placeholder: String
-    @Binding var text: String
-    var isSecure: Bool = false
-    var icon: Image? = nil   // Optional icon
-    
-    var body: some View {
-        HStack {
-            if let icon = icon {
-                icon
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 20, height: 20)
-                    .foregroundColor(Color.black)
-//                    .foregroundColor(AppColorsDropdown.textGray)
-                    .padding(.leading, 15)
-            }
-            
-            if isSecure {
-                SecureField(placeholder, text: $text)
-                    .padding()
-                    .foregroundColor(AppColorsDropdown.textGray)
-            } else {
-                TextField(placeholder, text: $text)
-                    .font(TextStyle.small14.font)
-                    .foregroundColor(Color.black)
-                    .padding()
-//                    .foregroundColor(AppColorsDropdown.textGray)
-            }
-        }
-        .background(AppColorsDropdown.primaryGray)
-        .cornerRadius(25)
-        .font(.system(size: 30))
-    }
-}
 
-    
 
 struct DropdownOption: Identifiable, Hashable {
     let id = UUID() // Conform to Identifiable

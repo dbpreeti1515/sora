@@ -8,10 +8,10 @@ import SwiftUI
 import SwiftData
 
 @main
-struct SoraStoreApp: App {  
+struct SoraStoreApp: App {
     @StateObject var localizationManager = LocalizationManager.shared
-  
-    
+    @StateObject private var appRouter = AppRouter()
+
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([Item.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
@@ -22,35 +22,36 @@ struct SoraStoreApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
-//    @ObservedObject  private var router   = NavigationManager()
-    @StateObject private var appRouter = AppRouter()
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack(path: $appRouter.path) {
-                      // The root view is determined by the appRouter's currentRoot state
-                      appRouter.view(for: appRouter.currentRoot)
-                          // This modifier defines how the `path` elements (AppRoute.self)
-                          // are mapped to actual views when pushed.
-                          .navigationDestination(for: AppRoute.self) { route in
-                              appRouter.view(for: route)
-                          }
-                  }
-                  // Make the router available throughout your view hierarchy
-                  .environmentObject(appRouter)
-
-                  // Handle modal presentations (sheets, fullScreenCovers) for the entire app
-                  .sheet(item: $appRouter.sheetRoute) { route in
-                      appRouter.view(for: route)
-                  }
-                  .fullScreenCover(item: $appRouter.fullScreenCoverRoute) { route in
-                      appRouter.view(for: route)
-                  }
-                .environmentObject(localizationManager) // 👈 Inject here
+            ZStack {
+                NavigationStack(path: $appRouter.path) {
+                    appRouter.view(for: appRouter.currentRoot)
+                        .navigationDestination(for: AppRoute.self) { route in
+                            appRouter.view(for: route)
+                        }
+                        .sheet(item: $appRouter.sheetRoute) { route in
+                            appRouter.view(for: route)
+                        }
+                        .fullScreenCover(item: $appRouter.fullScreenCoverRoute) { route in
+                            appRouter.view(for: route)
+                        }
+                }
+                .environmentObject(appRouter)
+                .environmentObject(localizationManager)
                 .environment(\.managedObjectContext, CoreDataManager.shared.context)
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
-         
+
+                /// 🔥 This now overlays over the entire ZStack — not just NavigationStack
+                ///
+                
+                
+                AppSnackBarView()
+                
+                GlobalLoaderView()
+            }
         }
         .modelContainer(sharedModelContainer)
     }

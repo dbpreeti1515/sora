@@ -7,12 +7,29 @@
 import SwiftUI
 
 struct MyOrderCard: View {
-    let detail: MyOrderModel?
+    let detail: MyOrderModels?
 //    let addToCartAction: () -> Void
     
     // Screen width and height for responsive sizing
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
+    var statusColor = OrderStatus.Canceled
+    
+    init(detail: MyOrderModels?) {
+        self.detail = detail
+        if OrderStatus.processing.rawValue == self.detail?.status {
+            statusColor  = .processing
+        } else if OrderStatus.shipped.rawValue == self.detail?.status {
+            statusColor  = .shipped
+        } else if OrderStatus.delivered.rawValue == self.detail?.status {
+            statusColor  = .delivered
+        } else if OrderStatus.returned.rawValue == self.detail?.status {
+            statusColor  = .returned
+        } else if OrderStatus.Canceled.rawValue == self.detail?.status {
+            statusColor  = .Canceled
+        }
+    }
+    
   
     
     var body: some View {
@@ -20,45 +37,58 @@ struct MyOrderCard: View {
             // Top Row
             HStack(alignment: .top, spacing: w * 0.04) {
                 // Product Image with background shape
-                ImageView(urlString: detail?.images ?? "")
-                        .scaledToFit()
-                        .frame(width: w * 0.25, height: w * 0.3)
+                
+                // Product Image with background shape
+                ZStack {
+                  RoundedRectangle(cornerRadius: w * 0.030)
+                    .fill(AppColors.primaryLight) // Your custom background color
+                    .frame(width: w * 0.20, height: w * 0.19) // Adjust size as needed
+                  //
+                    ImageView(urlString: detail?.images ?? "")
+                            .scaledToFit()
+                    .frame(width: w * 0.15, height: w * 0.15)
+                }
+                
+                
                
                 VStack(alignment: .leading, spacing: h * 0.007) {
                     
                     HStack {
-                        MyMontserratText(text: "Order",fontSize: w*0.046,fontWeight: .bold)
-                        MyMontserratText(text: detail?.orderNumber ?? "",fontSize: w*0.046,fontWeight: .bold)
+                        MyMontserratText(text: "Order",fontSize: w*0.038,fontWeight: .medium)
+                        MyMontserratText(text: detail?.orderNumber ?? "",fontSize: w*0.038,fontWeight: .medium)
                     }
+                    
                     HStack {
-                        MyMontserratText(text: "Items",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
-                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
+                        MyMontserratText(text: "Items",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
                     }
                     
                    
-                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
+                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
                     
-                    MyMontserratText(text: detail?.status ?? "",fontSize: w*0.0365,color: .white,fontWeight: .bold)
-                        .padding(.horizontal, w * 0.04)
-                        .padding(.vertical, h * 0.008)
-                        .background(Color.red)
-                        .cornerRadius(w * 0.04)
+//                    MyMontserratText(text: detail?.status ?? "",fontSize: w*0.0365,color: .white,fontWeight: .bold)
+//                        .padding(.horizontal, w * 0.04)
+//                        .padding(.vertical, h * 0.008)
+//                        .background(Color.red)
+//                        .cornerRadius(w * 0.04)
+                    MyMontserratText(text: detail?.status ?? "" , fontSize: w * 0.032, color: statusColor.textColor, fontWeight: .regular)
+                    .padding(.horizontal, w * 0.04)
+                    .padding(.vertical, h * 0.008)
+                    .background(statusColor.color)
+                    .cornerRadius(w * 0.4)
                  
                 }
                 Spacer()
             }
         }
-        .padding(.vertical, h * 0.012)
-          .padding(.horizontal, w * 0.025)
-          .background(Color.white) // Ensure a white background behind the card
-          .cornerRadius(17) // Apply corner radius to the outermost container
-          .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-          .overlay(
-              RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-              // Apply border to the container
-          )
-    }
+        .padding(.horizontal,10)
+        .background(Color.white)
+        .cornerRadius(w * 0.04)
+        .overlay( // Use overlay for adding a border with rounded corners
+          RoundedRectangle(cornerRadius: w * 0.045)
+            .stroke(AppColors.cartBorderColor, lineWidth: 1) )
+          
+         .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)    }
 }
 
 enum OrderStatus: String {

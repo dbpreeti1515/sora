@@ -13,11 +13,11 @@ struct TextUtils {
     static let kNotice = "Notice"
     
     struct OnboardingText {
-        static let title1 = "A Smart Store for the Family"
+        static let title1 = "A Smart Store for the \nFamily"
         static let Subtitle1 = "SORA STORE"
         static let description1 = "A personalized shopping experience with a curated selection of toys, clothing, and baby essentials"
         
-        static let title2 = "Fun Finds. Smart Savings"
+        static let title2 = "Fun Finds. Smart \nSavings"
         static let Subtitle2 = "Little Ones"
         static let description2 = "Discover fun and affordable finds for moms and kids, with smart savings on every purchase"
         
@@ -43,17 +43,17 @@ struct TextUtils {
         static let categories = "Categories"
         static let seeAll = "See All"
         static let newarrival = "New Arrivals"
-        static let clothings = "Clothings"
+        static let clothings = "Clothing"
         static let towels = "Towels"
         static let soraDeals = "Sora Deals"
         static let brands = "Brands"
-        static let cupmug = "Cups & Mugs"
+        static let cupmug = "Mugs"
         static let discountProduct = "Discount Products"
     
     }
     struct ProductViewText{
-        static let availableColors = "Available Colors"
-        static let availableSize = "Available Size"
+        static let availableColors = "Colors"
+        static let availableSize = "Sizes"
         static let feature = "Features"
         static let productDetails = "Product Details"
     }
@@ -63,7 +63,7 @@ struct TextUtils {
     }
     struct paymentSuccesstViewText{
         static let success = "Payment Successful"
-        static let thankyou = "Thank you! Your payment was successful."
+        static let thankyou = "Thank you! Your payment was successful"
         static let prepare = "Your order has been confirmed, and we’re preparing it for shipment."
     }
     struct welcome {
@@ -73,6 +73,7 @@ struct TextUtils {
     struct AuthKey {
         static let kemail = "Email"
         static let kPassword = "Password"
+        static let kNewPassword = "Your new password"
         static let kLogin = "Login"
         static let kDonthave = "Don't have account?"
         static let kRegisterNow = "Register Now"
@@ -80,7 +81,7 @@ struct TextUtils {
         static let ktoyour = "to your"
         static let kAccount = "Account"
         static let kLoginWith = "Login with the following methods"
-        static let kConfirmPassword = "Confirm Password"
+        static let kConfirmPassword = "Confirm new password"
         static let kFullName = "Full Name"
         static let kCreateAccount = "Create account"
     }

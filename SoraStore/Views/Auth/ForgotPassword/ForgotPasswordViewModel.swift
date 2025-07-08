@@ -14,110 +14,199 @@ class ForgotPasswordViewModel: ObservableObject {
     @Published  var email: String = ""
     @Published  var errorMessage = ""
     @Published  var isLoading = false
-    @Published  var showAlert = false
+   // @Published  var showAlert = false
     
     @Published var responseForgetPassword: AddToCartResponse?
     
+    @Published  var validationMessage = ""
+
+    @Published var validationField: FieldType = .none
+    
     func forgetPassword() async {
         responseForgetPassword = nil
-        showAlert = false
+      //  showAlert = false
+        validationMessage = ""
+        validationField = .none
        if email.isEmpty {
-            showAlert = true
-            errorMessage = TextUtils.validation.messages.kEmailRequired
+           validationField = .email
+           validationMessage = TextUtils.validation.messages.kEmailRequired
             return
         } else if !ValidationManager.shared.isValidEmail(email)  {
-            showAlert = true
-            errorMessage = TextUtils.validation.messages.kEmailValid
+            validationField = .email
+            validationMessage = TextUtils.validation.messages.kEmailValid
             return
         }
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
-        self.isLoading = true
+        LoaderManager.shared.show(message: "Looding...")
         
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.forgetPassword,
-                   method: .post,
-                   params,
-                   responseType: AddToCartResponse.self
-               )
-            self.isLoading = false
-            if response.status {
+                method: .post,
+                params,
+                responseType: AddToCartResponse.self
+            )
+            LoaderManager.shared.hide()
+
+            if response.status ?? false {
+                // Scenario 1: API reports success (status is true)
                 responseForgetPassword = response
-                    debugPrint("send otp success: \(response.message)")
+                debugPrint("Send OTP success: \(response.message ?? "")")
+
+                SnackBarManager.shared.show(
+                    title: "Success", // Simple and clear title
+                    message: response.message ?? "An OTP has been sent to your registered email/phone.", // Provide a default if API message is nil
+                    type: .success
+                )
             } else {
-                showAlert = true
-                self.errorMessage = response.message
+                // Scenario 2: API reports failure (status is false)
+               // showAlert = true
+                self.errorMessage = response.message ?? "We couldn't send the OTP. Please try again." // Default message for API failure
+                
+                SnackBarManager.shared.show(
+                    title: "OTP Failed", // Clear title for a failed OTP attempt
+                    message: response.message ?? "We couldn't send the OTP. Please try again.", // Use API message or a friendly default
+                    type: .warning // Changed to .error as it's a specific failure, not just a warning
+                )
             }
-           } catch {
-               showAlert = true
-               debugPrint("send otp failed: \(error.localizedDescription)")
-               self.errorMessage = error.localizedDescription
-               self.isLoading = false // Show the alert for any error.
-           }
+        } catch {
+            // Scenario 3: Catch-all for network, parsing, or other errors
+           // showAlert = true
+            LoaderManager.shared.hide()
+            debugPrint("Send OTP failed: \(error.localizedDescription)")
+          
+        }
     }
     
     func forgotVerifyotp(otp:String?) async {
-        showAlert = false
+        
+       // showAlert = false
         responseForgetPassword = nil
         self.isLoading = true
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kotp] = otp ?? ""
-
+        LoaderManager.shared.show(message: "Looding...")
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.forgotVerifyOtp,
-                   method: .post,
-                   params,
-                   responseType: AddToCartResponse.self
-               )
-            self.isLoading = false
-            if response.status {
+                method: .post,
+                params,
+                responseType: AddToCartResponse.self
+            )
+            LoaderManager.shared.hide()
+
+            if response.status ?? false {
+                // Scenario 1: API reports success (OTP verified)
                 responseForgetPassword = response
-                    debugPrint("send otp success: \(response.message)")
+                debugPrint("OTP verification success: \(response.message ?? "")")
+
+                // Display a success message
+                SnackBarManager.shared.show(
+                    title: "Success",
+                    message: response.message ?? "OTP verified successfully! You can now reset your password.",
+                    type: .success
+                )
             } else {
-                showAlert = true
-                self.errorMessage = response.message
+                // Scenario 2: API reports failure (e.g., incorrect OTP, expired OTP)
+                // showAlert = true // Re-enable if you want a separate alert besides SnackBar
+              //  self.errorMessage = response.message ?? ""
+                
+                // Display an error message from the API or a generic one
+                SnackBarManager.shared.show(
+                    title: "Verification Failed", // Clear title for OTP failure
+                    message: response.message ?? "The OTP you entered is incorrect or has expired. Please try again.",
+                    type: .error // It's an error, not just a warning
+                )
             }
-           } catch {
-               showAlert = true
-               debugPrint("send otp failed: \(error.localizedDescription)")
-               self.errorMessage = error.localizedDescription
-               self.isLoading = false // Show the alert for any error.
-           }
+        } catch {
+            LoaderManager.shared.hide()
+            // Scenario 3: Catch-all for network, parsing, or other errors
+            // showAlert = true // Re-enable if you want a separate alert besides SnackBar
+            debugPrint("OTP verification failed: \(error.localizedDescription)")
+           // self.errorMessage = error.localizedDescription // This is primarily for internal debugging/logging
+            self.isLoading = false
+
+        }
     }
     
-    func resetPassword(newPassword:String?) async {
-        showAlert = false
+    func resetPassword(password:String ,newPassword:String) async {
+        
+        //showAlert = false
         responseForgetPassword = nil
-        self.isLoading = true
+        validationMessage = ""
+        validationField = .none
+       // validationStatus = false
+        
+        if password.isEmpty {
+            validationField = .password
+           // validationStatus = true
+            validationMessage = TextUtils.validation.messages.kEmailRequired
+             return
+        } else if !ValidationManager.shared.isValidPassword(password )  {
+            // validationStatus = true
+            validationField = .password
+             validationMessage = TextUtils.validation.messages.kEmailValid
+             return
+        } else if password != newPassword {
+           // validationStatus = true
+            validationField = .confirmPassword
+            validationMessage = TextUtils.validation.messages.kPasswordNotMatch
+            return
+        }
+        
+        LoaderManager.shared.show(message: "Looding...")
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
-        params[APIConstants.bodyParams.knewPassword] = newPassword ?? ""
+        params[APIConstants.bodyParams.knewPassword] = newPassword 
 
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.resetPassword,
-                   method: .post,
-                   params,
-                   responseType: AddToCartResponse.self
-               )
-            self.isLoading = false
-            if response.status {
+                method: .post,
+                params,
+                responseType: AddToCartResponse.self
+            )
+            LoaderManager.shared.hide()
+
+            if response.status ?? false {
+                // Scenario 1: API reports success (password successfully reset)
                 responseForgetPassword = response
-                    debugPrint("send otp success: \(response.message)")
+                debugPrint("Password reset success: \(response.message ?? "")")
+
+                // Display a success message
+                SnackBarManager.shared.show(
+                    title: "Success",
+                    message: response.message ?? "Your password has been successfully reset. You can now log in with your new password.",
+                    type: .success
+                )
             } else {
-                showAlert = true
-                self.errorMessage = response.message
+                // Scenario 2: API reports failure (e.g., password not strong enough, old password reused)
+                // Re-enable showAlert = true if you want a separate alert besides SnackBar
+                // showAlert = true
+                self.errorMessage = response.message ?? "" // This is for internal display or debug
+
+                // Display an error message from the API or a friendly default
+                SnackBarManager.shared.show(
+                    title: "Password Reset Failed", // Clear title indicating the failure
+                    message: response.message ?? "We couldn't reset your password. Please try again.",
+                    type: .error // It's an error, not just a warning
+                )
             }
-           } catch {
-               showAlert = true
-               debugPrint("send otp failed: \(error.localizedDescription)")
-               self.errorMessage = error.localizedDescription
-               self.isLoading = false // Show the alert for any error.
-           }
+        } catch {
+            // Scenario 3: Catch-all for network, parsing, or other errors not explicitly handled by the API's 'status' field.
+            // Re-enable showAlert = true if you want a separate alert besides SnackBar
+            // showAlert = true
+            LoaderManager.shared.hide()
+            debugPrint("Password reset failed: \(error.localizedDescription)")
+            self.errorMessage = error.localizedDescription // This is primarily for internal debugging/logging
+
+            self.isLoading = false // Ensure loading state is reset even on error.
+
+           
+        }
     }
 }
 

@@ -22,7 +22,7 @@ struct OTPInputView: View {
     // The total number of OTP digits expected (e.g., 6 for a 6-digit OTP).
     let numberOfFields: Int
 
-    init(otpCode: Binding<[String]>, numberOfFields: Int = 6) {
+    init(otpCode: Binding<[String]>, numberOfFields: Int = 4) {
         _otpCode = otpCode
         self.numberOfFields = numberOfFields
     }
@@ -31,19 +31,25 @@ struct OTPInputView: View {
         HStack(spacing: 10) { // Arrange OTP fields horizontally
             ForEach(0..<numberOfFields, id: \.self) { index in
                 TextField("", text: $otpCode[index]) // Text field for a single digit
-                    .font(.title2)
-                    .frame(width: 40, height: 40) // Fixed size for each digit box
+                    .font(.custom("Montserrat", size: 24))
+                    .fontWeight(.medium)
+                    .frame(width: UIScreen.main.bounds.width * 0.188, height: UIScreen.main.bounds.width * 0.188) // Fixed size for each digit box
                     .multilineTextAlignment(.center) // Center the digit
                     .keyboardType(.numberPad) // Show numeric keyboard
+                    .tint(AppColors.primary)
                     .textContentType(.oneTimeCode) // Enable SMS auto-fill for OTP
+                    .foregroundStyle(AppColors.primary)
                     // Apply a rounded rectangle border that changes color based on focus/content
                     .background(
-                        RoundedRectangle(cornerRadius: 8)
+                        
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(AppColors.textFieldBgColor)
                             .stroke(
                                 // If the field is empty, stroke with gray. If it's focused, use blue. Otherwise, use a light gray.
-                                otpCode[index].isEmpty ? Color.gray.opacity(0.5) : (focusedField == index ? Color.blue : Color.gray.opacity(0.3)),
-                                lineWidth: focusedField == index ? 2 : 1 // Thicker stroke when focused
+                                otpCode[index].isEmpty ? AppColors.primary : (focusedField == index ? AppColors.primary : AppColors.primary.opacity(0.0)),
+                                lineWidth: focusedField == index ? 2 : 0 // Thicker stroke when focused
                             )
+                        
                     )
                     // Assign focus state to this TextField. When `focusedField` equals `index`, this field is focused.
                     .focused($focusedField, equals: index)
@@ -83,6 +89,7 @@ struct OTPInputView: View {
                     }
             }
         }
+      
         // Set initial focus to the first field when the view appears
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Small delay to ensure view is ready
@@ -97,11 +104,11 @@ struct OTPInputView: View {
 struct OTPVerificationView: View {
     // State to hold the individual OTP digits
     var email:String?
+    let width = UIScreen.main.bounds.size.width
     
-    
-    @State private var otpCode: [String] = Array(repeating: "", count: 6) // 6 empty strings for 6 digits
+    @State private var otpCode: [String] = Array(repeating: "", count: 4) // 6 empty strings for 6 digits
 
-    // State for UI feedback during verification
+    // State for UI feedback during verification2
     @State private var isLoading = false
     @State private var errorMessage: String? = nil
 
@@ -120,7 +127,7 @@ struct OTPVerificationView: View {
 
     // Computed property to check if the OTP is complete and valid (6 digits, all numbers)
     var isOTPComplete: Bool {
-        fullOTP.count == 6 && fullOTP.allSatisfy { $0.isNumber }
+        fullOTP.count == 4 && fullOTP.allSatisfy { $0.isNumber }
     }
 
     // Function to start or restart the resend countdown timer
@@ -165,67 +172,72 @@ struct OTPVerificationView: View {
     }
 
     var body: some View {
-        
-        ZStack {
-            Image("imgLoginBg")
-                .resizable()
-                .ignoresSafeArea()
+  
             VStack(spacing: 30) {
-                HeaderView(title: "OTP Verification")
-               
-                Text(email ?? "")
-                    .font(.body)
-                    .fontWeight(.bold)
-                    .padding(.top, 50) // Padding from the top of the screen
+                HeaderView(title: "OTP")
+                GeometryReader { geometry in
+                    VStack (spacing: 24){
+                        ZStack {
+                            
+                            Circle()
+                                .fill(AppColors.buttonBgLightColor) // White background for the circle
+                                .frame(width: geometry.size.width *  0.171, height: geometry.size.width *  0.171) // Set the size of the circle
+                                        
+                                      
+                                    
+                                    // Envelope Icon
+                                    Image("imgSendOTP") // You can use a system image for the envelope
+                                        .resizable()
+                                        .scaledToFit()
+                                        .foregroundColor(Color.brown) // Set the color of the icon
+                                        .frame(width: geometry.size.width *  0.0945, height: geometry.size.width *  0.0945) // Set the size of the envelope icon
+                                }
+                               
+                        
+                        MyMontserratText(text: "We sent an OTP to your Email", fontSize: geometry.size.width * 0.043, fontWeight: .medium)
 
-                Text("Enter the 6-digit code sent to your registered email.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 40) // Horizontal padding for the description text
+                     
 
-                // OTP Input Fields using the custom OTPInputView
-                OTPInputView(otpCode: $otpCode, numberOfFields: 6)
-                    .padding(.horizontal)
+                        // OTP Input Fields using the custom OTPInputView
+                        OTPInputView(otpCode: $otpCode, numberOfFields: 4)
+                            .padding(.horizontal)
 
-                // Display error message if present
-                if let error = errorMessage {
-                    Text(error)
-                        .foregroundColor(.red)
-                        .font(.caption)
-                        .multilineTextAlignment(.center)
+                        // Display error message if present
+                        if let error = errorMessage {
+                            Text(error)
+                                .foregroundColor(.red)
+                                .font(.caption)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal)
+                        }
+
+                        // Verify Button
+                        CustomButton(title: "Verify", backgroundColor: isOTPComplete ? AppColors.primary : Color.gray, fontWeight: .bold) {
+                            verifyOTP()
+                        }
+                        .padding(.horizontal, 40)
+                        // Button is disabled if OTP is not complete or verification is in progress
+                        .disabled(!isOTPComplete || isLoading)
+                        
+                        // Resend Code Button/Timer display
+                        Button(action: resendOTP) {
+                            Text(isResendActive ? "Resend code in \(resendCountdown)s" : "Resend Code")
+                        }
+                        .font(.subheadline)
+                        // Text color changes based on timer activity
+                        .foregroundColor(isResendActive ? .gray : AppColors.primary)
+                        // Button is disabled when timer is active
+                        .disabled(isResendActive)
                         .padding(.horizontal)
+                    }
                 }
-
-                // Verify Button
-                CustomButton(title: "Verify", backgroundColor: isOTPComplete ? AppColors.primary : Color.gray, fontWeight: .bold) {
-                    verifyOTP()
-                }
-                .padding(.horizontal, 40)
-                // Button is disabled if OTP is not complete or verification is in progress
-                .disabled(!isOTPComplete || isLoading)
-                
-                // Resend Code Button/Timer display
-                Button(action: resendOTP) {
-                    Text(isResendActive ? "Resend code in \(resendCountdown)s" : "Resend Code")
-                }
-                .font(.subheadline)
-                // Text color changes based on timer activity
-                .foregroundColor(isResendActive ? .gray : .blue)
-                // Button is disabled when timer is active
-                .disabled(isResendActive)
-                .padding(.horizontal)
+               
 
                 Spacer() // Pushes all content to the top
                 
              
             }
             
-        
-            
-            .alert(isPresented: $viewModel.showAlert) {
-                Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))
-            }
             .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear
@@ -241,12 +253,7 @@ struct OTPVerificationView: View {
                 timer?.invalidate()
             }
             .padding(.bottom) // Add some padding at the bottom
-            
-            if viewModel.isLoading {
-                LoaderView()
-            }
-        }
-        
+  
     
     }
 }
@@ -257,3 +264,6 @@ struct OTPVerificationView_Previews: PreviewProvider {
         OTPVerificationView()
     }
 }
+
+
+

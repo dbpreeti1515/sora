@@ -24,12 +24,6 @@
         }
       }
     },
-    "(+000) 000-0000" : {
-
-    },
-    "(308) 555-0121" : {
-
-    },
     "%@" : {
 
     },
@@ -37,18 +31,6 @@
 
     },
     "•" : {
-
-    },
-    "• %@" : {
-
-    },
-    "🇩🇪 Germany" : {
-
-    },
-    "🇮🇳 India" : {
-
-    },
-    "🇺🇸 USA" : {
 
     },
     "9am - 11pm Customer Service" : {
@@ -99,13 +81,13 @@
         }
       }
     },
-    "Account Email" : {
-
-    },
     "Add Item" : {
 
     },
     "Add Rating & Review" : {
+
+    },
+    "Add to cart" : {
 
     },
     "Add to Cart" : {
@@ -117,6 +99,9 @@
           }
         }
       }
+    },
+    "Add to favorites" : {
+
     },
     "Apply" : {
       "extractionState" : "manual",
@@ -135,7 +120,7 @@
         }
       }
     },
-    "Are you sure you want to remove this product from your cart?" : {
+    "Are you sure you want to permanently remove this product from your cart? This action cannot be undone." : {
 
     },
     "Bottom Safe Area" : {
@@ -158,6 +143,9 @@
         }
       }
     },
+    "By clicking continue, you accept the " : {
+
+    },
     "Call us on phone 123456" : {
 
     },
@@ -165,6 +153,9 @@
 
     },
     "Camera" : {
+
+    },
+    "Cancel" : {
 
     },
     "Card" : {
@@ -253,6 +244,12 @@
         }
       }
     },
+    "Collapse Features" : {
+
+    },
+    "Collapse Product Details" : {
+
+    },
     "Confirm Password" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -331,9 +328,6 @@
         }
       }
     },
-    "Create Account" : {
-
-    },
     "Cups & Mugs" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -344,12 +338,6 @@
           }
         }
       }
-    },
-    "Delete" : {
-
-    },
-    "Delete Product" : {
-
     },
     "Discount Products" : {
       "extractionState" : "manual",
@@ -396,10 +384,13 @@
         }
       }
     },
-    "Enter the 6-digit code sent to your registered email." : {
+    "Error" : {
 
     },
-    "Error" : {
+    "Expand Features" : {
+
+    },
+    "Expand Product Details" : {
 
     },
     "FAQ’s" : {
@@ -437,6 +428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "Feature %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feature %1$lld: %2$@"
           }
         }
       }
@@ -553,6 +554,9 @@
       }
     },
     "Looks like you haven't added anything to your cart yet. Start exploring our amazing products!" : {
+
+    },
+    "Looks like your order history is empty. Start exploring our wide range of products and find something you love!" : {
 
     },
     "Main Content" : {
@@ -728,6 +732,9 @@
         }
       }
     },
+    "My Orders" : {
+
+    },
     "New Arrivals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -745,16 +752,16 @@
         }
       }
     },
-    "New Password" : {
-
-    },
-    "No %@ banners available." : {
-
-    },
     "No Address Added" : {
 
     },
+    "No categories available" : {
+
+    },
     "No Favorites Yet" : {
+
+    },
+    "No Orders Placed Yet!" : {
 
     },
     "Notice" : {
@@ -791,9 +798,6 @@
         }
       }
     },
-    "OK" : {
-
-    },
     "OR" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -828,6 +832,16 @@
         }
       }
     },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Password" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -845,16 +859,10 @@
         }
       }
     },
-    "Phone number" : {
-
-    },
     "Photo Library" : {
 
     },
     "Please add your address to proceed." : {
-
-    },
-    "Please enter and confirm your new password for your account." : {
 
     },
     "Price (%@ Items)" : {
@@ -885,8 +893,21 @@
         }
       }
     },
+    "Privacy Policy" : {
+
+    },
     "Product Details" : {
 
+    },
+    "Product image %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Product image %1$lld of %2$lld"
+          }
+        }
+      }
     },
     "Profile" : {
       "extractionState" : "manual",
@@ -904,9 +925,6 @@
           }
         }
       }
-    },
-    "Qty - %lld" : {
-
     },
     "Read More" : {
 
@@ -927,6 +945,12 @@
           }
         }
       }
+    },
+    "Remove \"%@\"?" : {
+
+    },
+    "Remove from favorites" : {
+
     },
     "Resend Code" : {
 
@@ -957,6 +981,16 @@
         }
       }
     },
+    "Select %@ for %@, %@, at index %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Select %1$@ for %2$@, %3$@, at index %4$lld"
+          }
+        }
+      }
+    },
     "Select an item" : {
 
     },
@@ -975,9 +1009,6 @@
       }
     },
     "Select Photo" : {
-
-    },
-    "Set New Password" : {
 
     },
     "Show Less" : {
@@ -999,9 +1030,6 @@
           }
         }
       }
-    },
-    "Skip" : {
-
     },
     "Soft Plush Bear Toy" : {
 
@@ -1030,6 +1058,9 @@
 
     },
     "Submit" : {
+
+    },
+    "Terms  Conditions" : {
 
     },
     "Terms & Conditions" : {
@@ -1082,10 +1113,10 @@
         }
       }
     },
-    "Your Cart is Empty!" : {
+    "Yes, Remove It" : {
 
     },
-    "Your Profile" : {
+    "Your Cart is Empty!" : {
 
     }
   },

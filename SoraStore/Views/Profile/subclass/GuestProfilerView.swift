@@ -7,45 +7,37 @@ struct GuestProfilerView: View {
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
-        VStack {
-            HStack(spacing: w * 0.05) {
-                // ✅ Centered system image inside a circle
-                ZStack {
-                    Circle()
-                        .stroke(AppColors.primary, lineWidth: 2)
-                        .frame(width: w * 0.18, height: w * 0.18)
-
-                    Image(systemName: "person.crop.circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: w * 0.14, height: w * 0.14)
-                        .foregroundColor(.gray.opacity(0.7))
+        HStack(spacing:8) {
+            Image(ImageUtils.wellcomeImages.dummy) // Replace with your image asset
+                .resizable()
+                .scaledToFill()
+                .frame(width: w * 0.11, height: w * 0.11)
+                .clipShape(Circle())
+               // .overlay(Circle().stroke(AppColors.primary, lineWidth: 2))
+                .onTapGesture {
+                   
                 }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Your Profile")
-                        .font(TextStyle.Small18.font)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.black)
-
-                    Text("(+000) 000-0000")
-                        .font(TextStyle.Small12.font)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.black)
-                }
-
-                Spacer()
-
-                Button(action: {
-                    router.navigate(to: .signup)
-                }) {
-                    Text("Create Account")
-                        .font(TextStyle.Small12.font)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.black)
-                }
+            
+                MyMontserratText(text: "Visitor"
+                                 ,fontSize: w * 0.0427,
+                                 color: .black,
+                                 fontWeight: .medium)
+         
+            
+            Spacer()
+            
+            Button(action: {
+                // Edit profile action
+                router.navigate(to: .signup)
+            }) {
+                
+                MyMontserratText(text: "Create account"
+                                 ,fontSize: w * 0.032,
+                                 color: AppColors.primary,
+                                 fontWeight: .bold)
+             
             }
-            .padding(.horizontal, w * 0.04)
         }
+        .padding(.top , 5)
     }
 }

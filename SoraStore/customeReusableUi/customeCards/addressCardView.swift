@@ -18,7 +18,7 @@ struct AddressCardView: View {
               
                MyMontserratText(
                 text: address?.name ?? "",
-                   fontSize: w * 0.042,
+                   fontSize:  w * 0.0374,
                    fontWeight: .bold
                )
                Spacer()
@@ -40,24 +40,28 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                    text: "House \(address?.houseNo ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    text: "House \(address?.house_no ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                    MyMontserratText(
                     text: address?.area ?? "",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                    MyMontserratText(
                     text: address?.city ?? "",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                    MyMontserratText(
-                    text: address?.additionalDetails ?? "",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    text: address?.additional_details ?? "",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                }
            }
@@ -69,19 +73,22 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                    .foregroundColor(AppColors.primary)
                MyMontserratText(
-                text: "\(address?.countryCode ?? "") \(address?.phoneNumber ?? "")",
-                   fontSize: w * 0.034,
-                   fontWeight: .medium
+                text: "\(address?.country_code ?? "") \(address?.phone_number ?? "")",
+                fontSize: w * 0.0374,
+                color: AppColors.threeText,
+                fontWeight: .regular
                )
            }
        }
-       .padding()
+       .padding(w * 0.0427)
        .background(Color.white)
-       .cornerRadius(16)
-       .overlay(
-           RoundedRectangle(cornerRadius: 16)
-               .stroke(Color(.systemGray5), lineWidth: 1)
-       )
+       .cornerRadius(w * 0.0427)
+       .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
+       .overlay {
+           RoundedRectangle(cornerRadius: w * 0.0427)
+               .stroke(AppColors.cartBorderColor, lineWidth: 1)
+              
+       }
    }
 }
 

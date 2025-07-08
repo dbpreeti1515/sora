@@ -13,27 +13,30 @@ struct ProfileHeaderView: View {
     var body: some View {
         VStack {
             if let profileData = viewModel.profile?.data {
-                HStack(spacing: w * 0.05) {
+                HStack(spacing: w * 0.02134) {
                   
-                    ImageView(urlString: profileData.profilePicture).scaledToFill()
-                        .frame(width: w * 0.18, height: w * 0.18)
+                    ImageView(urlString: profileData.profilePicture ?? "").scaledToFill()
+                        .frame(width: w * 0.11, height: w * 0.11)
                         .background(AppColors.buttonBgLightColor)
                         .clipShape(Circle())
-                        .shadow(radius: 2)
-                   // .overlay(Circle().stroke(AppColors.primary, lineWidth: 2)) // Apply border always
+                       
+                 
          
                     
-                    VStack(alignment: .leading, spacing: h * 0.005) {
-                        Text(profileData.name)
-                            .font(TextStyle.Small18.font)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.black)
+                    VStack(alignment: .leading, spacing: h * 0.02134) {
                         
-                        Text(profileData.phoneNumber)
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
+                        MyMontserratText(text: profileData.name ?? ""
+                                         ,fontSize: w * 0.0427,
+                                         color: .black,
+                                         fontWeight: .medium)
+                        if let phoneNumber = profileData.phoneNumber, !phoneNumber.isEmpty {
+                            MyMontserratText(text: phoneNumber
+                                             ,fontSize: w * 0.0374,
+                                             color: .black,
+                                             fontWeight: .medium)
+                        }
                     
+                    }
                     Spacer()
                     
                     Button(action: {
@@ -43,11 +46,11 @@ struct ProfileHeaderView: View {
                         Image(ImageUtils.ProfileScreen.pensil)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: w * 0.08, height: h * 0.07)
+                            .frame(width: w * 0.0535, height: h * 0.0247)
                             .foregroundColor(AppColors.primary)
                     }
                 }
-                .padding(.horizontal, w * 0.04)
+               
             } else {
                 ShimmerProfileHeaderView()
             }

@@ -6,47 +6,51 @@
 //
 
 import Foundation
+import ObjectMapper
 
 // MARK: - Top-level API Response for Products
-struct ProductAPIResponseModel: Decodable {
-    let status: Bool
-    let message: String
-    let data: [ProductModel]?
+struct ProductAPIResponseModel: Mappable {
+    var status: Bool?
+    var message: String?
+    var data: [ProductModel]?
+   
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+        
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
 }
 
 // MARK: - Product Data Model
-struct ProductModel: Identifiable,  Codable {
-    let id : Int?
-    let name : String?
-    let images : String?
-    let background_image : String?
-    let price : String?
-    let discounted_price : String?
-    let discount_percentage : String?
-    let quantity : Int?
+struct ProductModel: Mappable ,  Identifiable {
+    var id : Int?
+    var name : String?
+    var price : String?
+    var discounted_price : String?
+    var discount_percentage : String?
+    var image : String?
+    var background_image : String?
+    var quantity :Int?
 
-    enum CodingKeys: String, CodingKey {
+    init?(map: Map) {
 
-        case id = "id"
-        case name = "name"
-        case images = "image"
-        case background_image = "background_image"
-        case price = "price"
-        case discounted_price = "discounted_price"
-        case discount_percentage = "discount_percentage"
-        case quantity = "quantity"
     }
 
-    init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        id = try values.decodeIfPresent(Int.self, forKey: .id)
-        name = try values.decodeIfPresent(String.self, forKey: .name)
-        images = try values.decodeIfPresent(String.self, forKey: .images)
-        background_image = try values.decodeIfPresent(String.self, forKey: .background_image)
-        price = try values.decodeIfPresent(String.self, forKey: .price)
-        discounted_price = try values.decodeIfPresent(String.self, forKey: .discounted_price)
-        discount_percentage = try values.decodeIfPresent(String.self, forKey: .discount_percentage)
-        quantity = try values.decodeIfPresent(Int.self, forKey: .quantity)
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        name <- map["name"]
+        price <- map["price"]
+        discounted_price <- map["discounted_price"]
+        discount_percentage <- map["discount_percentage"]
+        image <- map["image"]
+        background_image <- map["background_image"]
+        quantity <- map["quantity"]
     }
 }
 

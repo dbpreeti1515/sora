@@ -11,167 +11,177 @@ import AuthenticationServices
 
 struct LoginView: View {
 
-
     @EnvironmentObject var router: AppRouter
     let width = UIScreen.main.bounds.width
     @StateObject private var viewModel = LoginViewModel()
-    @State private var showAlert = false
+    @State private var showAlert = false // You can use this for a native SwiftUI alert if needed
     @State private var email: String = ""
     @State private var password: String = ""
+    
+    @StateObject var localizationManager = LocalizationManager.shared
+    // SnackBarManager is external, so no @StateObject here, just call it directly.
 
     var body: some View {
         ZStack {
             Image("imgLoginBg")
                 .resizable()
-                .ignoresSafeArea()
+                .ignoresSafeArea() // Background image should ignore all safe areas
 
-            VStack(alignment: .leading) {
-                HeaderView(title: "")
-                SignInTitleView()
-                
+            
+            // --- Key Fix: Wrap content in ScrollView ---
+          // Allows content to scroll
                 VStack {
+                    HeaderView(title: "Sign in") // Assuming HeaderView is outside the main scrollable area or properly sized
+                    ScrollView(.vertical, showsIndicators: false) {                       // If HeaderView should scroll with content, keep it inside this VStack.
+                        Spacer(minLength: width * 0.13)
+                      SignInTitleView()
 
-                    InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email)
-                    
-                    InputField(icon: "", placeholder: TextUtils.AuthKey.kPassword, text: $password,isSecure: true).padding(.bottom ,10)
-                    
-                    HStack {
-                        Spacer()
-                        Button {
-                            router.navigate(to: .forgetPassword)
-                        } label: {
-                            MyMontserratText(text: "Forget Password?", fontSize: width * 0.04, color: .black, fontWeight: .regular)
+                    VStack {
+                        InputField(
+                            icon: "imgEmail",
+                            placeholder: TextUtils.AuthKey.kemail,
+                            fieldType: .email,
+                            text: $email,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
+                        .padding(.bottom, 12) // Small padding between fields
+
+                        InputField(
+                            icon: "", // Assuming empty string for icon means no icon for password
+                            placeholder: TextUtils.AuthKey.kPassword,
+                            fieldType: .password,
+                            text: $password,
+                            isSecure: true,
+                            validationMessage: $viewModel.validationMessage,
+                            validationField: $viewModel.validationField
+                        )
+                        .padding(.bottom, 12)
+
+                        HStack {
+                            
+                            Button {
+                                router.navigate(to: .forgetPassword)
+                            } label: {
+                                MyMontserratText(text: "Forget Password?",fontSize: width * 0.032, color: AppColors.primary, fontWeight: .bold)
+                            }
+                            Spacer()
                         }
+                        .padding(.bottom, 8)
 
-                    }.padding(.bottom , 8)
-
-                    // Login Button or Loader
-                    CustomButton(title: TextUtils.AuthKey.kLogin, height: width * 0.16, fontWeight: .bold) {
+                        CustomButton(title: TextUtils.AuthKey.kSignin, height: width * 0.16, fontWeight: .bold) {
                             Task {
                                 await viewModel.login(email: email, password: password) { status in
                                     if status {
+                                        SnackBarManager.shared.show(
+                                            title: "Login Successful",
+                                            message: viewModel.errorMessage, // Or a generic success message
+                                            type: .success
+                                        )
                                         router.setRoot(.mainApp)
+                                    } else {
+                                        SnackBarManager.shared.show(
+                                            title: "Login Failed",
+                                            message: viewModel.errorMessage,
+                                            type: .warning
+                                        )
                                     }
                                 }
                             }
                         }
 
-                    // OR Section
-                    HStack {
-                        Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
-                        MyMontserratText(text: "OR", fontSize: width * 0.046, color: .black, fontWeight: .medium)
-                        Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
-                    }
-                    .padding(.vertical)
-
-                    // Social Icons
-                    HStack(spacing: width * 0.028) {
-                        Image("imgGo")
-                        Image("imgFb")
-                        Button {
-                            startSignInWithAppleFlow()
-                        } label: {
-                            Image("imgApp")
+                        // OR Section
+                        HStack {
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                .frame(width: width * 0.34)
+                            MyMontserratText(text: "OR", fontSize: width * 0.032, color: AppColors.secondaryText, fontWeight: .regular)
+                            Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                .frame(width: width * 0.34)
                         }
-                    }
-                    .frame(height: width * 0.12)
+                        .padding(.vertical)
 
-
-                    // Register Option
-                    HStack {
-                        MyMontserratText(text: TextUtils.AuthKey.kDonthave, fontSize: width * 0.04, color: .black, fontWeight: .regular)
-                        Button(action: {
-                            router.navigate(to: .signup)
-                        }) {
-                            MyMontserratText(text: TextUtils.AuthKey.kRegisterNow, fontSize: width * 0.046, color: AppColors.primary, fontWeight: .bold)
+                        // Social Icons
+                        HStack(spacing: width * 0.028) {
+                            Image("imgGo")
+                                .resizable()
+                                .frame(width: width * 0.19,height: width * 0.128)
+                            
+                            Image("imgFb")
+                                .resizable()
+                                .frame(width: width * 0.19,height: width * 0.128)
+                            Button {
+                               
+                            } label: {
+                                Image("imgApp")
+                                    .resizable()
+                                    .frame(width: width * 0.19,height: width * 0.128)
+                            }
                         }
+                        .frame(height: width * 0.128)
+                      //  .padding(.bottom, 10) // Add some space below social icons
+
+                        // Register Option
+                        HStack {
+                            MyMontserratText(text: TextUtils.AuthKey.kDonthave, fontSize: width * 0.038, color: .black, fontWeight: .regular)
+                            Button(action: {
+                                router.navigate(to: .signup)
+                            }) {
+                                MyMontserratText(text: TextUtils.AuthKey.kRegisterNow, fontSize: width * 0.038, color: AppColors.primary, fontWeight: .bold)
+                            }
+                        }
+                        .padding(.top, 16)
                     }
-                    .padding(.top, 16)
+                   
+                    .padding(.bottom, 20)
                 }
-                Spacer()
-            }.padding()
-            
-            if viewModel.isLoading {
-                LoaderView()
+                .padding(.horizontal, 20)
+
             }
-           
+            .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
         }
-         .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true)
-         
-//        .onAppear {
-//            email = "pramodb@gmail.com"
-//            password  = "Pramod@123"
-//        }
-        
-        .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = ""
-                showAlert = false
-            }
-        }, message: {
-            Text(viewModel.errorMessage)
+        .onAppear(perform: {
+//            email = "Pramodb@gmail.com" // Pre-fill for testing
+//            password = "Pramod@123"     // Pre-fill for testing
+            localizationManager.changeLanguage(to: "en")
+            // Set up the delegate's completion handler to update this view's state
+            viewModel.appleSignInDelegate.didCompleteSignIn = { success, userDetails, error in
+                           DispatchQueue.main.async {
+                               if success, let details = userDetails {
+//                                   self.isAuthenticated = true
+//                                   self.userName = details.fullName
+//                                   self.userEmail = details.email
+//                                   self.userIdentifier = details.userIdentifier
+//                                   self.authenticationError = nil
+                               } else {
+//                                   self.isAuthenticated = false
+//                                   self.userName = nil
+//                                   self.userEmail = nil
+//                                   self.userIdentifier = nil
+//                                   self.authenticationError = error?.localizedDescription ?? "Authentication failed."
+                               }
+                           }
+                       }
+            print("View appeared. In a production app, checking for existing Sign In with Apple credentials here.")
         })
-        .onChange(of: viewModel.errorMessage) {
-            if !viewModel.errorMessage.isEmpty {
-                showAlert = true
-            }
-        }
-
-    }
-    private func startSignInWithAppleFlow() {
-           let request = ASAuthorizationAppleIDProvider().createRequest()
-           request.requestedScopes = [.fullName, .email]
-
-           let controller = ASAuthorizationController(authorizationRequests: [request])
-           controller.delegate = AppleSignInCoordinator.shared
-           controller.presentationContextProvider = AppleSignInCoordinator.shared
-           controller.performRequests()
-       }
-}
-
-class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
-    static let shared = AppleSignInCoordinator()
-
-    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        return UIApplication.shared.windows.first { $0.isKeyWindow } ?? UIWindow()
-    }
-
-    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
-        if let credential = authorization.credential as? ASAuthorizationAppleIDCredential {
-            let userID = credential.user
-            let email = credential.email
-            let fullName = credential.fullName
-            print("Apple ID: \(userID), Email: \(email ?? "N/A"), Name: \(fullName?.givenName ?? "")")
-        }
-    }
-
-    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        print("Sign in with Apple failed: \(error.localizedDescription)")
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
+        // safeAreaInset is generally for custom bars at the edges, less common for keyboard handling.
+        // The .ignoresSafeArea(.keyboard, edges: .bottom) on the ScrollView is the primary fix.
     }
 }
+
+
+
 struct SignInTitleView: View {
     let width = UIScreen.main.bounds.width
     var body: some View {
-        VStack(alignment: .leading,spacing: 0) {
-            HStack {
-                
-                MyMontserratText(text:TextUtils.AuthKey.kSignin, fontSize: width * 0.099, color: AppColors.primary , fontWeight: .bold)
-                
-                MyMontserratText(text:TextUtils.AuthKey.ktoyour, fontSize: width * 0.099, color: .black , fontWeight: .regular)
-                   
-       
-            }
-            MyMontserratText(text:TextUtils.AuthKey.kAccount, fontSize: width * 0.099, color: .black , fontWeight: .regular)
-            
-            MyMontserratText(text:TextUtils.AuthKey.kLoginWith, fontSize: width * 0.045, color: .gray , fontWeight: .regular)
-                     
+        HStack(alignment: .top,spacing: 0) {
+            MyMontserratText(text:"Login by your Email", fontSize: width * 0.043, color: AppColors.primary , fontWeight: .medium)
+            Spacer()
         }
-        .multilineTextAlignment(.leading)
-        .padding(.leading,8)
-        .padding(.bottom, 24)
     }
 }
+
 
 #Preview {
     LoginView()

@@ -6,28 +6,52 @@
 //
 
 import Foundation
-
+import ObjectMapper
 // MARK: - LoginResponse
-struct LoginResponseModel: Codable {
-    let status: Bool
-    let message: String
-    let data: UserDataModel?
+
+
+
+struct LoginResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : UserDataModel?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
+
 
 // MARK: - UserData
-struct UserDataModel: Codable {
-    let userId: Int
-    let name: String
-  //  let role: Int
-    let token: String
-    let email: String
-   // let cartItems: [CartItemModel]?
-}
 
-// MARK: - CartItem
-struct CartItemModel: Codable {
-    let productId: String
-    let quantity: Int
+struct UserDataModel : Mappable {
+    var userId : Int?
+    var name : String?
+    var role : Int?
+    var token : String?
+    var email : String?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        userId <- map["userId"]
+        name <- map["name"]
+        role <- map["role"]
+        token <- map["token"]
+        email <- map["email"]
+    }
+
 }
 
 //{

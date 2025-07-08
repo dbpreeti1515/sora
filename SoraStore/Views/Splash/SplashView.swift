@@ -1,81 +1,70 @@
 import SwiftUI
+import Lottie
+
 struct SplashView: View {
-    
     
     @EnvironmentObject var router: AppRouter
     
     @State private var isLoggedIn = SessionManager.shared.isLoggedIn
+    @State private var isSplashFinished = false
     
     var body: some View {
-        ZStack {
-            Image("Splash")
-                .resizable()
-                .scaledToFill()
-                .clipped()
-                .background(Color.white)
-            
-        }
-        
-        .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                
+        Group {
+            if self.isSplashFinished  {
                 if SessionManager.shared.isLoggedIn {
-                    router.setRoot(.mainApp)
+                    BottomNavBar()
                 } else if SessionManager.shared.isGuest {
-                    router.setRoot(.mainApp)
+                    BottomNavBar()
                 } else {
-                    router.setRoot(.onboarding)
+                    if SessionManager.shared.isfirstTimeInstall {
+                        ChangeAccount() .preferredColorScheme(.light)
+                    } else {
+                        OnboardingView() .preferredColorScheme(.light)
+                    }
                 }
-                withAnimation {
+            } else {
+                GeometryReader {  geometry in
+                    VStack {
+                        Spacer()
+                        LottieView("splaceJ") // Replace with your Lottie animation file name
+                            .frame(width: geometry.size.width, height: geometry.size.height)
+                        Spacer()
+                    }
                     
+                }
+                .background(Color.white) // Background color of the splash screen
+                .edgesIgnoringSafeArea(.all)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                              SessionManager.shared.tabBarViewColor = "#8A4C3D"
+                            withAnimation {
+                                self.isSplashFinished = true
+                            }
+                    }
                 }
             }
         }
-    
-        .ignoresSafeArea()
 
     }
-
 }
 
 
-//
-//init() {
-//        updateRouteBasedOnSession()
-//    }
-//
-//func updateRouteBasedOnSession() {
-//  
-// }
 
-
-
-//struct SplashView: View {
-//    @State private var isActive = false
-//    @EnvironmentObject var appState: AppState
-//
-//    var body: some View {
-//        if isActive {
-//            OnboardingView() // or MainTabView() later
-//        } else {
-//            GeometryReader { geometry in
-//                ZStack {
-//                    // Background image
-//                    Image("Splash") // Use the name of the image set in your asset catalog
-//                        .resizable()
-//                        .scaledToFill() // Fill the screen with the image
-//                        .frame(width: geometry.size.width, height: geometry.size.height) // Full screen
-//                        .clipped()
-//                        .background(Color.white)// Clip any overflowing content
-//                }
-//                .onAppear {
-//                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-//                        withAnimation {
-//                            self.isActive = true
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}
+struct LottieView: UIViewRepresentable {
+    let animationName: String
+    
+        init(_ animationName: String) {
+            self.animationName = animationName
+        }
+    func makeUIView(context: Context) -> LottieAnimationView {
+        let animationView = LottieAnimationView(name: animationName)
+        animationView.contentMode = .scaleAspectFit
+        animationView.loopMode = .loop
+        animationView.play()
+        return animationView
+    }
+    
+    func updateUIView(_ uiView: LottieAnimationView, context: Context) {
+        
+    }
+}

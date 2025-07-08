@@ -12,6 +12,8 @@ class CategoriesViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
     @Published var categoryData: [CartCategory]? // Changed to store only the data array directly
+    @Published private var currentPage = 1 // Current page number
+    private let limit = 10 // Number of items per page
 
     // MARK: - State Flags
     @Published private var didLoadSuccessfullyOnce: Bool = false
@@ -26,9 +28,9 @@ class CategoriesViewModel: ObservableObject {
 
     // MARK: - Deinitialization
     deinit {
-        Task {
-            await cancelAllTasks()
-        }
+      //  Task {
+          //  await cancelAllTasks()
+        //}
         print("CategoriesViewModel deinitialized at ")
          
     }
@@ -66,13 +68,13 @@ class CategoriesViewModel: ObservableObject {
                     method: .get,
                     responseType: CategoryResponseModel.self
                 )
-                debugPrint("Category fetch success: \(response.message) at ")
-
-                if response.status {
-                    self.categoryData = response.data // Store only the data array
+                debugPrint("Category fetch success: \(response.message ?? "") at ")
+                self.isLoading = false
+                if response.status ?? false {
+                    self.categoryData = response.data  // Store only the data array
                     completion(true)
                 } else {
-                    self.errorMessage = response.message
+                    self.errorMessage = response.message ?? ""
                     completion(false)
                 }
             } catch {

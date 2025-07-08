@@ -12,43 +12,46 @@ struct ForgotPasswordView: View {
     @StateObject private var viewModel = ForgotPasswordViewModel()
 
     var body: some View {
-        ZStack {
-            Image("imgLoginBg")
-                .resizable()
-                .ignoresSafeArea()
+    
 
             VStack(spacing: 20) {
                 
                 HeaderView(title: "Forgot Password")
-                Spacer()
-
-                MyMontserratText(text: "Enter your registered email address to reset your password.", color: .gray, textAlign: .center).font(.body) .padding(.horizontal)
                 
-                InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $viewModel.email)
-                
-                CustomButton(title: "Submit", fontWeight: .bold) {
-                    Task {
-                        await viewModel.forgetPassword()
-                        
-                        if viewModel.responseForgetPassword?.status ?? false {
-                            router.navigate(to: .otpVerification(email:  viewModel.email))
-                        }
+                    ScrollView {
+                        VStack (spacing: 24) {
+                            
+                            VStack(alignment: .leading, spacing: 12) {
+                                Spacer(minLength: 1)
+                                InputField(
+                                    icon: "imgEmail",
+                                    placeholder: TextUtils.AuthKey.kemail,
+                                    fieldType: .email,
+                                    text: $viewModel.email,
+                                    validationMessage: $viewModel.validationMessage,
+                                    validationField: $viewModel.validationField
+                                )
+                           
+                                MyMontserratText(text: "We will send an OTP to your email to reset your password.",
+                                                 fontSize: w * 0.032,
+                                                 color: AppColors.secondaryText)
+                            }
+                            
+                            CustomButton(title: "Send OTP", fontWeight: .bold) {
+                                Task {
+                                    await viewModel.forgetPassword()
+                                    if viewModel.responseForgetPassword?.status ?? false {
+                                        router.navigate(to: .otpVerification(email:  viewModel.email))
+                                    }
+                                }
+                            }
+                        } .padding(.horizontal , 20)
                     }
-                }
-                
+             
                 Spacer()
             }
-            .padding()
-            .alert(isPresented: $viewModel.showAlert) {
-                Alert(title: Text(TextUtils.kNotice), message: Text(viewModel.errorMessage), dismissButton: .default(Text("OK")))
-            }
-            if viewModel.isLoading {
-                LoaderView()
-            }
-        }
-        .onAppear {
-            viewModel.email = "dbpramodtomar@gmail.com"
-        }
+            
+  
         .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                 Color.clear
@@ -57,6 +60,8 @@ struct ForgotPasswordView: View {
         }
     }
 }
+
+
 
 
 #Preview {

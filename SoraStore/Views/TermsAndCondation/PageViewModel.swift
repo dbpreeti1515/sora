@@ -15,24 +15,25 @@ class PageViewModel: ObservableObject {
 
     func fetchPage(endpoint: String) async {
         errorMessage = ""
-        isLoading = true
-        
+       // isLoading = true
+        LoaderManager.shared.show()
         do {
             let response: PageContentResponse = try await NetworkService.shared.performRequest(
                 endPoint: endpoint,
                 method: .get,
                 responseType: PageContentResponse.self
             )
-            
-            if response.status, let data = response.data {
+            LoaderManager.shared.hide()
+            if response.status ?? false, let data = response.data {
                 pageContent = data
             } else {
                 errorMessage = response.message ?? "Failed to fetch page."
             }
         } catch {
+            LoaderManager.shared.hide()
             errorMessage = error.localizedDescription
         }
         
-        isLoading = false
+       // isLoading = false
     }
 }

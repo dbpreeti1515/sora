@@ -4,11 +4,11 @@ import Combine
 @MainActor
 class HomeViewModel: ObservableObject {
     // MARK: - Data Properties
-    @Published var headerBanners: [Banner1] = []
-    @Published var middleBanners: [Banner1] = []
-    @Published var categories: [CartCategory] = []
-    @Published var homeCategoryProducts: [HomeCategoryModel] = []
-    @Published var brands: [Brand1] = []
+    @Published var headerBanners: [Banner1]?
+    @Published var middleBanners: [Banner1]?
+    @Published var categories: [CartCategory]?
+    @Published var homeCategoryProducts: [HomeCategoryModel]?
+    @Published var brands: [Brand1]?
 
     // MARK: - Loading States
     @Published var isLoading: Bool = false
@@ -18,17 +18,13 @@ class HomeViewModel: ObservableObject {
     @Published var isLoadingBrandData: Bool = false
 
     // MARK: - Error Messages
-    @Published var errorMessage: String?
-    @Published var categoryErrorMessage: String = ""
-    @Published var homeCategoryProductsErrorMessage: String?
-    @Published var brandErrorMessage: String?
+    @Published var errorMessages: String = "" // Consolidated error messages
 
     // MARK: - State Flags
     @Published private var didLoadSuccessfullyOnce: Bool = false
 
     // MARK: - Task Management
     private var tasks: Set<Task<(), Never>> = []
-    private var cancellables: Set<AnyCancellable> = []
 
     // MARK: - Initialization
     init() {
@@ -36,13 +32,11 @@ class HomeViewModel: ObservableObject {
     }
 
     // MARK: - Deinitialization
-    
     deinit {
-        Task {
-            await cancelAllTasks()
-        }
-       
-        cancellables.forEach { $0.cancel() }
+//        Task {
+//            await cancelAllTasks()
+//        }
+      
         print("HomeViewModel deinitialized")
     }
 
@@ -53,44 +47,24 @@ class HomeViewModel: ObservableObject {
             return
         }
 
-        if !forceRefresh && didLoadSuccessfullyOnce &&
-            (!headerBanners.isEmpty || !middleBanners.isEmpty) &&
-            !categories.isEmpty &&
-            !homeCategoryProducts.isEmpty &&
-            !brands.isEmpty &&
-            errorMessage == nil &&
-            categoryErrorMessage.isEmpty &&
-            homeCategoryProductsErrorMessage == nil &&
-            brandErrorMessage == nil {
+        if !forceRefresh && didLoadSuccessfullyOnce && !hasDataChanged() {
             print("All home data already loaded successfully. Skipping API calls (not forced refresh).")
             return
         }
 
-        // Cancel existing tasks before starting new ones
         cancelAllTasks()
 
         isLoading = true
-        errorMessage = nil
-        categoryErrorMessage = ""
-        homeCategoryProductsErrorMessage = nil
-        brandErrorMessage = nil
+        errorMessages = ""  // Clear all errors
 
         defer {
             isLoading = false
-            didLoadSuccessfullyOnce =
-                !headerBanners.isEmpty &&
-                !categories.isEmpty &&
-                !homeCategoryProducts.isEmpty &&
-                !brands.isEmpty &&
-                errorMessage == nil &&
-                categoryErrorMessage.isEmpty &&
-                homeCategoryProductsErrorMessage == nil &&
-                brandErrorMessage == nil
+            didLoadSuccessfullyOnce = hasDataLoadedSuccessfully()
         }
 
         let task = Task {
             await withTaskGroup(of: Void.self) { [weak self] group in
-                guard let self else { return }
+                guard let self = self else { return }
                 group.addTask { await self.getBannerData() }
                 group.addTask { await self.getCategory() }
                 group.addTask { await self.getHomeCategoryProducts() }
@@ -101,7 +75,8 @@ class HomeViewModel: ObservableObject {
     }
 
     // MARK: - Task Cancellation
-     func cancelAllTasks() {
+    func cancelAllTasks() {
+        
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
     }
@@ -110,7 +85,6 @@ class HomeViewModel: ObservableObject {
 
     private func getBannerData() async {
         isLoadingBannerData = true
-        errorMessage = nil
 
         defer { isLoadingBannerData = false }
 
@@ -121,25 +95,23 @@ class HomeViewModel: ObservableObject {
                 responseType: BannerResponse.self
             )
 
-            print("Banner Fetch Success: \(response.data.count) banners received.")
+            print("Banner Fetch Success: \(response.data?.count ?? 0) banners received.")
 
-            if response.status {
-                headerBanners = response.data.filter { $0.type == "Header" }
-                middleBanners = response.data.filter { $0.type == "Middle" }
+            if response.status ?? false {
+                headerBanners = response.data?.filter { $0.type == "Header" }
+                middleBanners = response.data?.filter { $0.type == "Middle" }
             } else {
-                errorMessage = response.message
-                print("API reported success:false for banners with message: \(response.message)")
+                errorMessages = response.message ?? ""
+                print("API reported success:false for banners with message: \(response.message ?? "")")
             }
         } catch {
-            if Task.isCancelled { return }
-            errorMessage = error.localizedDescription
+            errorMessages = error.localizedDescription
             print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
 
     private func getCategory() async {
         isLoadingCategoryData = true
-        categoryErrorMessage = ""
 
         defer { isLoadingCategoryData = false }
 
@@ -150,22 +122,19 @@ class HomeViewModel: ObservableObject {
                 responseType: CategoryResponseModel.self
             )
 
-            if response.status {
-                categories = response.data ?? []
+            if response.status ?? false {
+                categories = response.data
             } else {
-                categoryErrorMessage = response.message
-                debugPrint("API reported success:false for categories with message: \(response.message)")
+                errorMessages = response.message ?? "Error fetching categories"
             }
         } catch {
-            if Task.isCancelled { return }
-            categoryErrorMessage = error.localizedDescription
-            debugPrint("Category fetch error: \(error.localizedDescription)")
+            errorMessages = error.localizedDescription
+            print("Category fetch error: \(error.localizedDescription)")
         }
     }
 
     private func getHomeCategoryProducts() async {
         isLoadingHomeCategoryProductsData = true
-        homeCategoryProductsErrorMessage = nil
 
         defer { isLoadingHomeCategoryProductsData = false }
 
@@ -176,24 +145,21 @@ class HomeViewModel: ObservableObject {
                 responseType: HomeCategoriesResponse.self
             )
 
-            print("Home Category Products Fetch Success: \(response.data.count) home categories received.")
+            print("Home Category Products Fetch Success: \(response.data?.count ?? 0) home categories received.")
 
-            if response.status {
+            if response.status ?? false {
                 homeCategoryProducts = response.data
             } else {
-                homeCategoryProductsErrorMessage = response.message
-                print("API reported success:false for home category products with message: \(response.message)")
+                errorMessages = response.message ?? ""
             }
         } catch {
-            if Task.isCancelled { return }
-            homeCategoryProductsErrorMessage = error.localizedDescription
+            errorMessages = error.localizedDescription
             print("Home Category Products Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
 
     private func getBrands() async {
         isLoadingBrandData = true
-        brandErrorMessage = nil
 
         defer { isLoadingBrandData = false }
 
@@ -204,18 +170,34 @@ class HomeViewModel: ObservableObject {
                 responseType: BrandsResponse.self
             )
 
-            print("Brands Fetch Success: \(response.data.count) brands received.")
+            print("Brands Fetch Success: \(response.data?.count ?? 0) brands received.")
 
-            if response.status {
+            if response.status ?? false {
                 brands = response.data
             } else {
-                brandErrorMessage = response.message
-                print("API reported success:false for brands with message: \(response.message)")
+                errorMessages = response.message ?? ""
             }
         } catch {
-            if Task.isCancelled { return }
-            brandErrorMessage = error.localizedDescription
+            errorMessages = error.localizedDescription
             print("Brands Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
+    }
+
+    // MARK: - Helper Methods
+
+    private func hasDataLoadedSuccessfully() -> Bool {
+        return !(headerBanners?.isEmpty ?? true) &&
+               !(categories?.isEmpty ?? true) &&
+               !(homeCategoryProducts?.isEmpty ?? true) &&
+               !(brands?.isEmpty ?? true) &&
+               errorMessages.isEmpty
+    }
+
+    private func hasDataChanged() -> Bool {
+        return headerBanners?.isEmpty ?? true ||
+               categories?.isEmpty ?? true ||
+               homeCategoryProducts?.isEmpty ?? true ||
+               brands?.isEmpty ?? true ||
+               errorMessages.isEmpty
     }
 }

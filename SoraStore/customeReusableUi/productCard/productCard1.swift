@@ -32,161 +32,79 @@ struct ProductCard1: View {
             // Product Image Section
             ZStack {
                 AppColors.cartBgColor
-                ImageView(urlString: product?.images ?? "")
+                // Using Ternary operator for optional binding
+                Image(product?.image ?? "placeholder_image") // If product is nil, use placeholder image
+                    .resizable()
                     .scaledToFit()
-                    .padding(12)
+                    .padding(8)
+                    .frame(width: w * 0.25, height: h * 0.15)
+                    .cornerRadius(5)
             }
-            .frame(height: h * 0.16) // ✅ Controlled height
+            .frame(height: h * 0.16) // Controlled height
+            .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             .clipShape(RoundedCorner(radius: 12, corners: [.topLeft, .topRight]))
+            
            
             // Product Text Section
             VStack(alignment: .leading, spacing: 2) {
                 MyMontserratText(
                     text: product?.name ?? "",
-                    fontSize: w * 0.035,
-                    fontWeight: .semibold,
+                    fontSize: w * 0.0374,
+                    fontWeight: .bold,
                     maxLines: 2
                 )
-                .padding(.top, 8)
+                .padding(.top, 4)
+                .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 2) {
-                    MyMontserratText(
-                        text: product?.price ?? "",
-                        fontSize: w * 0.03,
-                        color: AppColors.priceColor,
-                        fontWeight: .bold
-                    )
-
-                    if let oldPrice = product?.discounted_price, !oldPrice.isEmpty {
+                    
+                    if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
                         MyMontserratText(
-                            text: oldPrice,
-                            fontSize: w * 0.03,
-                            color: AppColors.discountColor,
-                            fontWeight: .regular,
-                            decoration: .strikethrough
+                            text: discounted_price,
+                            fontSize:  w * 0.0267,
+                            color: AppColors.priceColor.opacity(0.7),
+                            fontWeight: .bold
                         )
                     }
+                    
+                    
+                    MyMontserratText(
+                        text: product?.price ?? "",
+                        fontSize: w * 0.0267,
+                        color: AppColors.discountColor.opacity(0.7),
+                        fontWeight: .medium,
+                        decoration: .strikethrough
+                    )
+
+                 
 
                     if let discount = product?.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
                             text: discount,
-                            fontSize: w * 0.03,
-                            color: AppColors.discountPreColor,
-                            fontWeight: .semibold
+                            fontSize: w * 0.0267,
+                            color: AppColors.redColor,
+                            fontWeight: .bold
                         )
                     }
                 }
             }
             .padding(.horizontal, 8)
             .padding(.bottom, 8)
+            .padding(.top, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            
             Spacer()
         }
-        .frame(width: w * 0.427, height: h * 0.28) // ✅ Fixed card size
+        .frame(width: w * 0.420, height: h * 0.25) // Fixed card size
         .background(Color.white)
-        .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
+        .shadow(color: Color.black.opacity(0.03), radius: w * 0.0427, x: 0, y: 1)
+        .cornerRadius(w * 0.0427)
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppColors.cartBorderColor, lineWidth: 1)
-               
+            RoundedRectangle(cornerRadius: w * 0.0427)
+                .stroke(AppColors.primaryLight, lineWidth: 1)
         }
     }
 }
 
-struct ProductCard12: View {
-    let product: ProductModel?
-    let onHeartTap: (() -> Void)?
-    let onCartTap: (() -> Void)?
-    private let h = UIScreen.main.bounds.height
-    private let w = UIScreen.main.bounds.width
-    var body: some View {
-
-        LazyVStack(alignment: .leading){
-            ZStack(alignment: .topLeading) {
-                // Inner ZStack centered within the outer ZStack
-               // ZStack(alignment: .center) {
-//                    ImageView(urlString: product?.background_image ?? "")
-//                        .frame(width: w*0.32, height: h*0.125)
-                    // Product Image (centered within the background)
-                    ImageView(urlString: product?.images ?? "")
-                        .scaledToFit()
-                        .frame(width: w*0.25, height: h*0.15)
-//                }
-//                .frame(maxWidth: .infinity, maxHeight: .infinity) // Ensure the ZStack
-
-                Button(action: {
-                    // Execute the onHeartTap callback if it's provided
-                    print("Heart tapped")
-                    onHeartTap?()
-                }) {
-                    Image(systemName: "heart.fill") // Heart icon
-                        .foregroundColor(.gray)
-                        .padding(w*0.018)
-                        .background(AppColors.primaryLight)
-                        .clipShape(Circle())
-                }
-            }
-
-            
-            
-            VStack(){
-                HStack {
-                    MyMontserratText(text:  product?.name ?? "",fontWeight: .medium)
-                    Spacer()
-                }
-                
-                    HStack(alignment: .top) {
-                           MyMontserratText(
-                            text: product?.price ?? "", // Format the price as a string
-                               fontSize: w * 0.025,
-                               color: AppColors.primary,
-                               fontWeight: .medium
-                           )
-                 
-
-                    
-                    Spacer()
-                    Button(action: {
-                        
-                        print(w)
-                        print(h)
-                        
-                        onCartTap?()
-                    }) {
-                        Image(systemName: "plus") // The plus icon
-                            .resizable()
-                            .scaledToFit()
-                            .foregroundColor(.white) // Icon color
-                            .padding(w*0.013)
-                            .frame(width: w*0.07, height: h*0.031) // Icon size
-
-                        // Padding around the icon
-                            .background(AppColors.primary) // Background color
-                            .cornerRadius(8) // Apply corner radius to make it rounded
-                    }
-                }
-                
-            
-            }
-            
-            
-            // Product Name
-      
-        }
-            .padding(.vertical, h * 0.012) // Vertical padding adjusted based on screen height
-            .padding(.horizontal, w * 0.025)
-            .frame(width: w * 0.43	, height: h * 0.3256) // ✅ Fixed width and height
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(17) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-              .overlay(
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
-    }
-}
 
 //#Preview {
 //    CategoryDetailView(category: nil)

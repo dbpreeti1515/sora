@@ -1,13 +1,4 @@
-//
-//  customeText.swift
-//  SoraStore
-//
-//  Created by Trilok Shivhare on 26/05/25.
-//
-
 import SwiftUI
-
-// TextDecoration enum for underline/strikethrough styles
 
 struct MyMontserratText: View {
     @StateObject private var localizationManager = LocalizationManager.shared
@@ -59,6 +50,4 @@ struct MyMontserratText: View {
         }
     }
 
-    }
-
-
+}

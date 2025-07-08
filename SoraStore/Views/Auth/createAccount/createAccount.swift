@@ -22,27 +22,52 @@ struct CreateAccountView: View {
     @EnvironmentObject var router : AppRouter
     
     var body: some View {
-        ZStack {
+        VStack {
+            HeaderView(title: TextUtils.AuthKey.kCreateAccount)
             ScrollView {
                 VStack {
                     // Header
-                    HeaderView(title: TextUtils.AuthKey.kCreateAccount)
 
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack {
 
                         // Input Fields
-                        VStack(spacing: 16) {
-                            InputField(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $viewModel.fullName)
-                               
-                            PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $mobPhoneNumber)
+                        VStack(spacing: 12) {
                             
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $viewModel.email).keyboardType(.emailAddress)
+                            InputField(
+                                icon: "imgUserName",
+                                placeholder: TextUtils.AuthKey.kFullName,
+                                fieldType: .fullName,
+                                text: $viewModel.fullName,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
+
+                           
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kemail,
+                                fieldType: .email,
+                                text: $viewModel.email,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            ).keyboardType(.emailAddress)
                             
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kPassword, text:  $viewModel.password,isSecure: true)
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kConfirmPassword, text: $viewModel.confirmPassword,isSecure: true)
-                            TermsCheckboxView(agreed: $viewModel.agreed)
+                            InputField(
+                                icon: "imgEmail",
+                                placeholder: TextUtils.AuthKey.kPassword,
+                                fieldType: .password,
+                                text: $viewModel.password,
+                                isSecure: true,
+                                validationMessage: $viewModel.validationMessage,
+                                validationField: $viewModel.validationField
+                            )
+                            
+                            
+                            TermsAndConditionsViews()
+                                .padding(.bottom , 24)
+                           
                         }
-                        .padding(.top, 10)
+                        .padding(.top, 20)
 
                         // Continue Button
                         CustomButton(
@@ -50,8 +75,9 @@ struct CreateAccountView: View {
                             height: width * 0.16,
                             fontWeight: .bold
                         ) {
-                            viewModel.countryCode = countryCode
-                            viewModel.phoneNumber = mobPhoneNumber
+
+//                            viewModel.countryCode = countryCode
+//                            viewModel.phoneNumber = mobPhoneNumber
                             Task {
                                 await viewModel.createAccount { status in
                                     if status {
@@ -61,31 +87,14 @@ struct CreateAccountView: View {
                             }
                         }
                         
-                      
+                       
 
                         Spacer()
                     }
                     .padding()
                 }
             }
-            
-            if viewModel.isLoading {
-                LoaderView(loadingText: "Loading...")
-            }
-        }
-        
-        .alert(TextUtils.kNotice, isPresented: $showAlert, actions: {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = ""
-                showAlert = false
-            }
-        }, message: {
-            Text(viewModel.errorMessage)
-        })
-        .onChange(of: viewModel.errorMessage) {
-            if !viewModel.errorMessage.isEmpty {
-                showAlert = true
-            }
+
         }
 //        .onAppear {
 //            viewModel.fullName = "Pramod tomar"
@@ -107,91 +116,44 @@ struct CreateAccountView: View {
 }
 
 
-// MARK: - InputField View
-struct InputField: View {
-    var icon: String
-    var placeholder: String
-    @Binding var text: String
-    var isSecure: Bool = false
-    var fontSize: CGFloat = 16
-    let width = UIScreen.main.bounds.width
 
-    @State private var isPasswordVisible = false
-
+struct TermsAndConditionsViews: View {
+    @EnvironmentObject var router: AppRouter
+    
     var body: some View {
-        HStack {
-            Group {
-                if isSecure && !isPasswordVisible {
-                    SecureField(placeholder, text: $text)
-                } else {
-                    TextField(placeholder, text: $text)
+        HStack(alignment: .top, spacing: 0) {
+            // First part of the text
+            Text("By clicking continue, you accept the ")
+                .font(TextStyle.small12.font)
+                .foregroundColor(AppColors.secondaryText)
+            
+            // Second part with "Terms & Conditions" as a tappable link
+            Text("Terms  Conditions")
+                .font(TextStyle.small12.font)
+                .underline()
+                .foregroundColor(AppColors.secondaryText)
+                .onTapGesture {
+                    router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
                 }
-            }
-            .font(.custom("Montserrat", size: width * 0.04))
-            .fontWeight(.medium)
-            .padding()
-
-            if isSecure {
-                Button(action: {
-                    isPasswordVisible.toggle()
-                }) {
-                    Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
-                        .foregroundColor(AppColors.primary)
+            
+            // Third part of the text
+            Text(" and ")
+                .font(TextStyle.small12.font)
+                .foregroundColor(AppColors.secondaryText)
+            
+            // Fourth part with "Privacy Policy" as a tappable link
+            Text("Privacy Policy")
+                .underline()
+                .foregroundColor(AppColors.secondaryText)
+                .onTapGesture {
+                    router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
                 }
-                .padding(.trailing, 12)
-            } else {
-                Image(icon)
-                    .foregroundColor(AppColors.primary)
-                    .scaledToFit()
-                    .frame(width: width * 0.054, height: width * 0.054)
-                    .padding(.trailing, 12)
-            }
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppColors.secondary, lineWidth: text.isEmpty ? 0 : 1 )
-        )
-        .animation(.easeInOut(duration: 0.2), value: text)
-        .background(AppColors.textFieldBgColor)
-        .frame(height: width * 0.16)
-        .cornerRadius(20)
-    }
-}
-
-struct PhoneNumberField: View {
-    @State private var selectedCountry: String = "🇩🇪" // Germany flag emoji
-    @State private var phoneNumber: String = ""
-
-    var body: some View {
-        HStack(spacing: 8) {
-            // Country Flag with Dropdown Indicator
-            Menu {
-                Button("🇮🇳 India", action: { selectedCountry = "🇮🇳" })
-                Button("🇺🇸 USA", action: { selectedCountry = "🇺🇸" })
-                Button("🇩🇪 Germany", action: { selectedCountry = "🇩🇪" })
-            } label: {
-                HStack(spacing: 4) {
-                    Text(selectedCountry)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10))
-                        .foregroundColor(.gray)
-                }
-                .padding(.horizontal, 8)
-            }
-
-            Divider()
-                .frame(height: 24)
-                .background(Color.gray.opacity(0.5))
-
-            // Phone Number TextField
-            TextField("(308) 555-0121", text: $phoneNumber)
-                .keyboardType(.phonePad)
-                .padding(.vertical, 12)
-        }
-        .padding(.horizontal)
-        .background(Color(.systemGray6))
-        .cornerRadius(14)
-        .padding(.horizontal)
+        
+        .font(TextStyle.small12.font)
+        .foregroundColor(AppColors.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+        //.padding(.horizontal, 10)
     }
 }
 

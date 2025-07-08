@@ -16,7 +16,7 @@ struct CategoryCardView: View {
         Button(action: onTap) {
             ZStack {
                 // Image background with dynamic height
-                ImageView(urlString: category.backgroundImage)
+                ImageView(urlString: category.background_image ?? "")
                     .frame(height: h * 0.15)  // Use dynamic height for background
                    // .scaleEffect(x: -1, y: 1) // Flip horizontally
                     .cornerRadius(15)
@@ -27,7 +27,7 @@ struct CategoryCardView: View {
                     // Left-side category name with dynamic width
                     VStack(alignment: .leading) {
                         Spacer()
-                        Text(category.name)
+                        Text(category.name ?? "")
                             .font(TextStyle.MediumBobble.font)
                             .fontWeight(.bold)
                             .foregroundColor(.black)
@@ -47,7 +47,7 @@ struct CategoryCardView: View {
                                         .frame(width: w * 0.22, height: w * 0.22) // Make the circle a perfect square (w * 0.25)
                                         .shadow(radius: 5) // Adding shadow to the circle
                                         .overlay(
-                                            ImageView(urlString: category.icon)  // Display image inside the circle
+                                            ImageView(urlString: category.icon ?? "")  // Display image inside the circle
                                                 .scaledToFill()  // Scale the image to fill the circle while maintaining aspect ratio
                                                 .frame(width: w * 0.22, height: w * 0.22)  // Set the image size to match the circle size
                                                 .clipShape(Circle())  // Clip the image to fit within the circle

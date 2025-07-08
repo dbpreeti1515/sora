@@ -29,7 +29,7 @@ class MyAddressViewModel: ObservableObject {
             debugPrint("address fetch success: \(response)")
             isLoading = false
             // 6. Process the API response.
-            if response.status {
+            if response.status ?? false {
                 self.addressModel = response // Assign the fetched products
           
             } else {
@@ -58,7 +58,7 @@ class MyAddressViewModel: ObservableObject {
             debugPrint("delete success: \(response)")
             isLoading = false
             // 6. Process the API response.
-            if response.status {
+            if response.status ?? false {
                 self.addressModel = response // Assign the fetched products
                 completionHandle(true)
           
