@@ -196,9 +196,8 @@ struct CouponInputView: View {
                 // Apply Button
                 Group {
                     if couponApplied {
-                        Image(systemName: "checkmark.circle.fill") // Filled checkmark circle
+                        Image("imgCheckMark") // Filled checkmark circle
                                .font(.title2) // Adjust size
-                               .foregroundColor(AppColors.buttonwhatsAppColor) // Green checkmark
                                .frame(minWidth: w * 0.24)
                                .frame(height: w * 0.1)
                                .padding(.vertical, 12)
@@ -310,16 +309,18 @@ struct CartItemCard: View {
 
 
     var body: some View {
+    
         HStack(alignment: .top, spacing: 8) {
             // MARK: Product Image
             Image(item.image)
                 .resizable()
                 .scaledToFit()
                 .padding(w * 0.0212)
-                .frame(width: w * 0.174, height: w * 0.174)
+                .frame(width: w * 0.1707, height: w * 0.1707)
                 .background(AppColors.cartBgColor)
                 .cornerRadius(w * 0.0212)
-                //.shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1) // Subtle shadow
+              
+//                .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1) // Subtle shadow
                 
 
             // MARK: Product Details
@@ -331,9 +332,11 @@ struct CartItemCard: View {
                     fontWeight: .bold,
                     maxLines:1
                 )
+                .padding(.top,4)
                // .lineLimit(1) // Limit to one line
               
                 VStack(alignment: .leading,spacing: 4) {
+                
                     HStack(spacing: 4) {
                         MyMontserratText(
                             text: " KD 1.200",
@@ -357,7 +360,9 @@ struct CartItemCard: View {
                             color: AppColors.customRed, // Use your accent color
                             fontWeight: .bold
                         )
+                        
                     }
+                    .padding(.leading , -4)
 
                     MyMontserratText(
                         text: "Size: S",
@@ -369,7 +374,8 @@ struct CartItemCard: View {
 
             
             }
-
+           // .background(Color.pink)
+            
             Spacer()
 
             // MARK: Actions (Delete & Quantity)
@@ -420,16 +426,19 @@ struct CartItemCard: View {
                 .background(AppColors.bgPriceColor)
                 .cornerRadius(15)
             }
+            
         }
-        .padding(12)
+   
+        .padding(w * 0.032)
         .background(Color.white)
-        .cornerRadius(15)
+        .cornerRadius(w * 0.04)
         .shadow(color: Color.black.opacity(0.05), radius: 15, x: 4, y: 12)
         .overlay {
-            RoundedRectangle(cornerRadius: 15)
+            RoundedRectangle(cornerRadius: w * 0.04)
                 .stroke(Color.black.opacity(0.1), lineWidth: 1)
                
         }
+    
         
     }
 }

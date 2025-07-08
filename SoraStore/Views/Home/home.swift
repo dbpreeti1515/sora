@@ -12,46 +12,51 @@ struct HomeView: View {
 
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack {
-                    CustomAppBar(
-                        logoImage: "AppLogo",
-                        notificationAction: { print("Notification clicked") },
-                        searchAction: { print("Search clicked") }
-                    )
-                    .padding(.horizontal, screenWidth * 0.045)
-                    .padding(.vertical, screenHeight * 0.008)
+            VStack {
+                CustomAppBar(
+                    logoImage: "AppLogo",
+                    notificationAction: { print("Notification clicked") },
+                    searchAction: { print("Search clicked") }
+                )
+                .padding(.horizontal, screenWidth * 0.045)
+                .padding(.bottom, screenHeight * 0.0214)
+                ScrollView {
+                    VStack(spacing: screenWidth * 0.0989) {
+                     
+                      
+                       BannerView()
+                        
+                        CategoriesSection(selectedTab: $selectedTab)
+                            .padding(.bottom, -10)
+                        
+                        ProductSection(title: TextUtils.HomeViewText.newarrival, products: newProducts)
+                           
+                        
+                        ProductSection(title: TextUtils.HomeViewText.soraDeals, products: Sora)
+                                 
+                        
+                        ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
+                                    
+                        
+                        BannerView1()
+                           
+                        
+                        ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
+                           
+    //                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
+    //                        .padding(.top , screenWidth * 0.05)
+                        
+                        ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
+                              
+                              ProductSection(title: TextUtils.HomeViewText.discountProduct, products: Discount)
+                              
+                    }
+                    .padding(.bottom , screenWidth * 0.05)
                     
-                    BannerView()
-                    
-                    CategoriesSection(selectedTab: $selectedTab)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
-                                .padding(.top , screenWidth * 0.05)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: Sora)
-                               .padding(.top , screenWidth * 0.05)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
-                                .padding(.top , screenWidth * 0.05)
-                    
-                    BannerView1()
-                       
-                    
-                    ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
-//                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
-//                        .padding(.top , screenWidth * 0.05)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
-                            .padding(.top , screenWidth * 0.05)
-                          ProductSection(title: TextUtils.HomeViewText.discountProduct, products: Discount)
-                            .padding(.top , screenWidth * 0.05)
-                    
+                    .background(Color.white)
                 }
-                .padding(.bottom , screenWidth * 0.05)
-                
-                .background(Color.white)
             }
+          
        
             
         }
@@ -74,7 +79,7 @@ struct HeadingWithSeeAll: View {
     let seeAllAction: () -> Void
     @EnvironmentObject var router: AppRouter
     var body: some View {
-        HStack {
+        HStack(spacing: UIScreen.main.bounds.width * 0.0428) {
             // Heading Text ("New Arrival")
             MyMontserratText(
                 text: headingText,
@@ -83,8 +88,7 @@ struct HeadingWithSeeAll: View {
             )
             
             Spacer()
-            
-            // See All Button with Action
+        
             Button {
                 router.navigate(to: .seeAllView)
             }label:  {
@@ -96,7 +100,7 @@ struct HeadingWithSeeAll: View {
                 )
             }
         }
-        .padding(.horizontal, UIScreen.main.bounds.width * 0.045) // Horizontal padding based on screen width
+        .padding(.horizontal, UIScreen.main.bounds.width * 0.0534) // Horizontal padding based on screen width
     }
 }
 struct HeadingWithCateSeeAll: View {
@@ -126,7 +130,7 @@ struct HeadingWithCateSeeAll: View {
                 )
             }
         }
-        .padding(.horizontal, UIScreen.main.bounds.width * 0.045) // Horizontal padding based on screen width
+        .padding(.horizontal, 20) // Horizontal padding based on screen width
     }
 }
 
@@ -136,27 +140,29 @@ struct CategoriesSection: View {
     let screenWidth = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
     var body: some View {
-        VStack {
-            HeadingWithCateSeeAll(
-                headingText: TextUtils.HomeViewText.categories,
-                seeAllAction: {
-                    selectedTab = 1
-                }
-            )
-            
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
-                    ForEach(categoriesHome) { category in
-                        CategoryItem(category: category) {
-                            
-                        }
-                        //.padding(.horizontal , w * 0.0427)
+        HStack(alignment: .top) {
+            VStack(spacing: 10) {
+                HeadingWithCateSeeAll(
+                    headingText: TextUtils.HomeViewText.categories,
+                    seeAllAction: {
+                        selectedTab = 1
                     }
+                )
+                
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 16) {
+                        ForEach(categoriesHome) { category in
+                            CategoryItem(category: category) {
+                                
+                            }
+                            //.padding(.horizontal , w * 0.0427)
+                        }
+                    }
+                   .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 16)
             }
-            
         }
+      
     }
 }
 
@@ -175,10 +181,7 @@ struct ProductSection: View {
                 HStack(spacing: 8) {
                     ForEach(products) { product in
                         
-                        
-                        
-                        Button{
-                            
+                        Button {
                             router.navigate(to: .productDetailView)
                         }label:{
                             ProductCard1(
@@ -190,7 +193,7 @@ struct ProductSection: View {
                        
                     }
                 }
-                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
+                .padding(.horizontal, UIScreen.main.bounds.width * 0.0534)
             }
         }
     }
@@ -257,7 +260,7 @@ struct BrandItem: View {
 
 
         }
-        .frame(width: w * 0.26    , height: h * 0.14) // ✅ Fixed width and height
+        .frame(width: w * 0.26 , height: h * 0.14) // ✅ Fixed width and height
         
         
         
@@ -339,7 +342,7 @@ struct BannerView: View {
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
             .frame(height: screenHeight * 0.25)
             .edgesIgnoringSafeArea(.top)
-            .padding(.bottom, 23)
+            //.padding(.bottom, 23)
             
             // Bottom Indicator
             //            HStack(spacing: 5) {
@@ -402,9 +405,9 @@ struct BannerView1: View {
                             MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
                             
                             Button(action: {
-                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
-                                    UIApplication.shared.open(url)
-                                }
+//                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
+//                                    UIApplication.shared.open(url)
+//                                }
                             }) {
                                 MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
                                     .padding(.horizontal, 15)

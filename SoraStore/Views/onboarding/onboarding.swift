@@ -127,7 +127,7 @@ struct OnboardingPageView: View {
                     Image(page.subImage)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: UIScreen.main.bounds.width * 0.9) // Use width-based scaling
+                        .frame(width: UIScreen.main.bounds.width * 0.93) // Use width-based scaling
                         .padding(.bottom, 20) // Add some spacing below the sub-image
                 }
                 

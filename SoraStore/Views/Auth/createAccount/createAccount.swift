@@ -215,7 +215,7 @@ struct TermsAndConditionsViewsMakr: View {
 
 
 
-#Preview("NewSCreen") {
+#Preview("NewScreen") {
     CreateAccountView()
 }
 

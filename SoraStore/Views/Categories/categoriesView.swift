@@ -6,6 +6,7 @@ struct Categorys: Identifiable, Hashable {
     let icon: String // Assuming this is an image asset name (String)
     let backgroundImage: String // Assuming this is an image asset name (String)
     let accentColor: Color // New property for the accent color
+    let bgColor: Color? // New property for the accent color
 }
 
 
@@ -27,19 +28,21 @@ extension Color {
       }
     // Example colors based on the screenshot, adjust to your actual AppColors
      static let primary = Color(red: 0.7, green: 0.4, blue: 0.3) // Example primary color
-     static let backgroundLight = Color(red: 0.96, green: 0.96, blue: 0.96) // Light gray background
-
-     // Specific category colors from the screenshot (approximate)
-    static let categoryYellow = Color(hex: "#FADA7A")
-    static let categoryPurple = Color(hex: "#B7B1F2")
-    static let categoryPink = Color(hex: "#FDB7EA")
-    static let categoryLightGreen = Color(hex: "#D0E8C5")
-    static let categoryLightBlue = Color(hex: "#FFE3E3")
-    static let categoryLightGray = Color(hex:"#C6E7FF")
-    static let categoryDarkGray = Color(hex: "#EDDFE0")
-    static let categoryDarkPurple = Color(hex: "#E5D9F2")
-    static let categoryDarkPink = Color(hex: "#E0E5B6")
-    static let categoryBrown = Color(hex: "#F7C8E0")
+     static let backgroundLight = Color(red: 0.96, green: 0.96, blue: 0.96) // Light gray
+    
+    
+    static let ToysYellow = Color(hex: "#FADA7A")
+    static let girlsPurple = Color(hex: "#B7B1F2")
+    static let babyPink = Color(hex: "#FDB7EA")
+    static let cupsLightGreen = Color(hex: "#D0E8C5")
+    
+    static let shoesLightBlue = Color(hex: "#FFE3E3") //#FFE3E3
+    
+    static let towelsLightGray = Color(hex:"#C6E7FF")
+    static let schoolDarkGray = Color(hex: "#EDDFE0")
+    static let accessoriesDarkPurple = Color(hex: "#E5D9F2")
+    static let giftDarkPink = Color(hex: "#E0E5B6")
+    static let specialBrown = Color(hex: "#F7C8E0")
 }
 
 

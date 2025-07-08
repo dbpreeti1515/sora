@@ -22,16 +22,16 @@ struct MyAddressesView: View {
    }
    
    let addresses = [
-       Address(name: "Leslie Alexander", address: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001", phone: "+965 9876 5432"),
-       Address(name: "Michael Thompson", address: "4321 Ocean Drive, Floor 3, Hawally, Kuwait, 15002", phone: "+965 9765 4321"),
-       Address(name: "Sophia Martinez", address: "7890 Pearl Tower, Apartment 21A, Fahaheel, Kuwait, 30010", phone: "+965 9543 6789"),
+       Address(name: "Nasser AL-Quraini", address: "1234 Palm Street, Apartment 5B, Downtown Kuwait, 13001", phone: "+965 9876 5432"),
+       Address(name: "Nasser AL-Quraini", address: "4321 Ocean Drive, Floor 3, Hawally, Kuwait, 15002", phone: "+965 9765 4321"),
+       Address(name: "Nasser AL-Quraini", address: "7890 Pearl Tower, Apartment 21A, Fahaheel, Kuwait, 30010", phone: "+965 9543 6789"),
      
    ]
    
    var body: some View {
       // NavigationStack {
            VStack {
-               HeaderView(title: "My Addresses")
+               HeaderView(title: "My Address")
                ScrollView {
                             VStack(spacing: 15) {
                                 ForEach(addresses) { address in

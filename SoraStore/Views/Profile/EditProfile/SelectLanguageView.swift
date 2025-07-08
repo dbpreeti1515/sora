@@ -139,7 +139,7 @@ struct SelectLanguageView: View {
                 // MARK: Continue Button
                 CustomButton(title: "Save", fontWeight: .bold) {
                     print("Selected language: \(selectedLanguage.rawValue)")
-                    localizationManager.changeLanguage(to: selectedLanguage.languageCode)
+                   // localizationManager.changeLanguage(to: selectedLanguage.languageCode)
                     showModal = false
                     dismiss() // Dismiss the sheet after changing language
                 }

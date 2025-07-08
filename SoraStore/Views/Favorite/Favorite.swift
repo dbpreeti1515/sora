@@ -18,7 +18,7 @@ struct Favorite: View {
                 ScrollView{
                     VStack{
                             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
-                                ForEach(products, id: \.name) { product in
+                                ForEach(favoriteList, id: \.image) { product in
                                     
                                     Button(action:{
                                         router.navigate(to: .productDetailView)

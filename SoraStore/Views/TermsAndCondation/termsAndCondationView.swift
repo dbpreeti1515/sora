@@ -23,7 +23,7 @@ struct TermsConditionsView: View {
                 .ignoresSafeArea()
             
             VStack {
-                HeaderView(title: "Terms And Condition")
+                HeaderView(title: "Terms & Conditions")
                
                 VStack (alignment: .leading){
                  
@@ -77,9 +77,7 @@ struct TermsConditionsView: View {
                             )
                             
                             MyMontserratText(
-                                text: """
-                            Welcome to the Sora Store, your trusted e-commerce platform in Kuwait. By using our mobile application, you agree to comply with these Terms and Conditions. These terms detail your rights and responsibilities while using the app, so please read them thoroughly before proceeding.
-                            """,
+                                text: "To use this application, you must be at least 18 years old. Users under 18 may only access the app with parental consent.",
                                 fontSize: w * 0.03734,
                                 color: AppColors.secondaryText,
                                 fontWeight: .regular,
@@ -148,20 +146,7 @@ struct TermsConditionsView: View {
                                 textAlign: .leading
                             )
                             
-                            MyMontserratText(
-                                text: "Account Information",
-                                fontSize: w * 0.0427,
-                                fontWeight: .bold,
-                                textAlign: .leading
-                            )
-                            
-                            MyMontserratText(
-                                text: "*  You must provide accurate and complete information during registration. You are responsible for maintaining the confidentiality of your account and password. We reserve the right to suspend or terminate accounts that violate our terms or engage in suspicious activity.",
-                                fontSize: w * 0.03734,
-                                color: AppColors.secondaryText,
-                                fontWeight: .regular,
-                                textAlign: .leading
-                            )
+                         
                             
                             MyMontserratText(
                                 text: "Resolution of Disputes",

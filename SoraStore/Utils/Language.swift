@@ -53,7 +53,7 @@ struct TextUtils {
     }
     struct ProductViewText{
         static let availableColors = "Colors"
-        static let availableSize = "Size"
+        static let availableSize = "Sizes"
         static let feature = "Features"
         static let productDetails = "Product Details"
     }
@@ -73,7 +73,7 @@ struct TextUtils {
     struct AuthKey {
         static let kemail = "Email"
         static let kPassword = "Password"
-        static let kNewPassword = "Your new passwprd"
+        static let kNewPassword = "Your new password"
         static let kLogin = "Login"
         static let kDonthave = "Don't have account?"
         static let kRegisterNow = "Register Now"

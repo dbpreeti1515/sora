@@ -7,14 +7,16 @@ struct CustomAppBar: View {
     var logoImage: String
     var notificationAction: () -> Void
     var searchAction: () -> Void
+    let screenHeight = UIScreen.main.bounds.height
+    let screenWidth = UIScreen.main.bounds.width
     
     var body: some View {
         HStack {
             // Logo
             Image(logoImage)
                 .resizable()
-                .scaledToFit()
-                .frame(height: 40)
+               
+                .frame(width: screenWidth * 0.2056,height: screenWidth * 0.096 )
 //                .padding()
             // Set a smaller height for the logo
             
@@ -30,8 +32,8 @@ struct CustomAppBar: View {
 //                     
 //            }
         }
-        .padding(.top, 3) // Adjust top padding to reduce the height of the app bar
-        .padding(.horizontal, 5) // Adjust horizontal padding for spacing
+        //.padding(.top, 3) // Adjust top padding to reduce the height of the app bar
+        .padding(.vertical, screenWidth * 0.0348)
         .background(Color.white)
         // Add shadow for better appearance
     }
@@ -420,3 +422,7 @@ struct CheckboxToggleStyle: ToggleStyle {
 //        TermsCheckboxView()
 //    }
 //}
+
+#Preview {
+    HomeView(selectedTab: .constant(0))
+}

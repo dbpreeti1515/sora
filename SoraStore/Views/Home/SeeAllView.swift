@@ -25,7 +25,7 @@ struct SeeAllView: View {
                     HStack{
                         BackButton()
                         Spacer()
-                        HeaderTitleView(title: "New Arrival")
+                        HeaderTitleView(title: "New Arrivals")
                         Spacer()
                         Button(action: {
                             router.navigate(to: .cartView(fromWare: "showBackButton"))
@@ -69,7 +69,7 @@ struct SeeAllView: View {
                     ScrollView {
                         VStack {
                             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                                ForEach(products, id: \.name) { product in
+                                ForEach(categoryProductList, id: \.price) { product in
                                     Button{
                                         router.navigate(to: .productDetailView)
                                     } label: {

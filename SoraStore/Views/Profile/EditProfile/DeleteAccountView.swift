@@ -105,6 +105,12 @@ struct DeleteAccountConfirmationView: View {
         .transition(.opacity)
         .animation(.easeInOut, value: isShowingDeleteConfirmation)
         .edgesIgnoringSafeArea(.bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity) // Make the VStack fill the screen to allow Spacer to work
+        .background(    Color.black.opacity(0.2)
+            .ignoresSafeArea()
+            .background(.ultraThinMaterial) // Adds blur
+            .transition(.opacity)
+        )
     }
 }
 

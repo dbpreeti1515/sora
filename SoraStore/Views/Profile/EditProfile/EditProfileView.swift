@@ -17,7 +17,7 @@ struct EditProfileView: View {
     @State private var name: String = ""
     @State private var email: String = ""
     @State private var phoneNumber: String = ""
-    @State private var countryCode: String = ""
+    @State private var countryCode: String = "+966"
     @StateObject private var viewModel = UserProfileVideModel()
     
     var w = UIScreen.main.bounds.size.width
@@ -159,7 +159,9 @@ struct EditProfileView: View {
                 print("Delete account action performed!")
                 router.setRoot(.changeAccount)
             }
-            .presentationBackground(.clear)
+            .presentationDetents([.height(340)]) // Customize height as needed
+            .presentationDragIndicator(.visible) // Optional drag handle
+            .interactiveDismissDisabled(false)   // Allow swipe to dismiss
         }
         
         // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)

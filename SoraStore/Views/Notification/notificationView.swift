@@ -35,7 +35,7 @@ struct notificationView: View {
     
     var body: some View {
         VStack {
-            HeaderView(title: "Notification")
+            HeaderView(title: "Notifications")
                 ScrollView {
                     VStack() {
                         

@@ -22,14 +22,14 @@ struct MyOrderCard: View {
             .fill(AppColors.primaryLight) // Your custom background color
             .frame(width: w * 0.20, height: w * 0.19) // Adjust size as needed
           //
-          Image(product.image)
+          Image(ImageUtils.HomeViewImages.toy)
             .resizable()
             .scaledToFit()
             .frame(width: w * 0.15, height: w * 0.15)
         }
         VStack(alignment: .leading, spacing: h * 0.007) {
             MyMontserratText(text: "Order #87788",fontSize: w*0.038,fontWeight: .medium)
-          MyMontserratText(text: "items :10",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+          MyMontserratText(text: "Items :10",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
           MyMontserratText(text: "KD 5.500",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
             MyMontserratText(text: product.status!, fontSize: w * 0.032, color: product.statusTextColour!, fontWeight: .regular)
             .padding(.horizontal, w * 0.04)

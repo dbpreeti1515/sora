@@ -36,9 +36,7 @@ struct PrivacyPoliciesView: View {
                                                     
                             // Eligibility Section with bullet points
                             sectionTitle("User Eligibility Requirements")
-                            sectionText("* This application is intended for users who are at least 12 years old. If you are under 18, you must obtain permission from a parent or guardian to use the application. By using the app, you confirm that you meet this age requirement and have the legal capacity to accept these terms.")
-                            
-                          
+                            sectionText("This application is intended for users who are at least 12 years old. If you are under 18, you must obtain permission from a parent or guardian to use the application. By using the app, you confirm that you meet this age requirement and have the legal capacity to accept these terms.")
                             
                         }
                         

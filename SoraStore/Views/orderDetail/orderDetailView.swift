@@ -16,14 +16,14 @@ struct OrderDetailView: View {
     @EnvironmentObject var router: AppRouter
     var body: some View {
         VStack {
-            HeaderView(title: "Order Detail")
+            HeaderView(title: "Order Details")
             ScrollView {
                 VStack() {
                     HStack(){
-                        MyMontserratText(text: "Order Detail",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
+                        MyMontserratText(text: "Order Details",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
                         Spacer()
                     }
-                    Spacer()
+                    Spacer(minLength:  w * 0.0534)
                     HStack{
                         MyMontserratText(text: "Order Status", fontSize: w * 0.035, color: .black, fontWeight: .regular)
                         Spacer()
@@ -34,21 +34,21 @@ struct OrderDetailView: View {
                             .cornerRadius(w * 0.4)
                         
                     }
-                    Spacer()
-                    VStack(spacing: 6){
+                    Spacer(minLength: w * 0.0534)
+                    VStack(spacing: w * 0.0534){
                         OrderDetailRow(label: "Order ID", value: "#SOR123456789", fontSize: w * 0.035)
                         OrderDetailRow(label: "Purchase Date", value: "March 28, 2025", fontSize: w * 0.035)
                         OrderDetailRow(label: "Transaction ID", value: "TXN9876543210", fontSize: w * 0.035)
                         OrderDetailRow(label: "Total Amount", value: "KD 49.99", fontSize: w * 0.035)
                         OrderDetailRow(label: "Delivery Method", value: "Same day delivery", fontSize: w * 0.035)
                     }
-                    Spacer()
+                    Spacer(minLength: w * 0.096)
                     
                     
 //                    DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
 //
                     SectionHeader(title: "Items", fontSize: w * 0.04)
-                    Spacer()
+                    Spacer(minLength: w * 0.0427)
                     
                     LazyVStack(spacing: 10) {
                         ForEach(0..<3) { index in
@@ -64,10 +64,11 @@ struct OrderDetailView: View {
                            
                         }
                     }
-                    Spacer(minLength: h * 0.03)
+                    
+                    Spacer(minLength: w * 0.096)
                     
                     
-                    SectionHeader(title: "Contact Details", fontSize: w * 0.04)
+                    SectionHeader(title: "Contact Details", fontSize: w * 0.0427)
                     
                     MyMontserratText(
                         text: "Fahad Alajmi",
@@ -99,7 +100,9 @@ struct OrderDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     
-                    Spacer(minLength: h * 0.029)
+                    
+                    Spacer(minLength: w * 0.096)
+                  
                     
                     HStack {
                         Image("imgWhatsApp") // WhatsApp icon
@@ -118,6 +121,8 @@ struct OrderDetailView: View {
                     .cornerRadius(20)
                     .frame(maxWidth: .infinity) // Makes the HStack take full width
                     
+                    Spacer(minLength: w * 0.0427)
+                    
                     MyMontserratText(text: "Cancel Order?",
                                      fontSize: 16,
                                      
@@ -135,7 +140,7 @@ struct OrderDetailView: View {
                     //                    .padding(.top, h * 0.02)
                 }
                 .padding(.horizontal, w * 0.05)
-                .padding(.top, h * 0.01)
+             
                 
                 
                 

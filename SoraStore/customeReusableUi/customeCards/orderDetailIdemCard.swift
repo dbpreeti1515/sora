@@ -31,7 +31,7 @@ struct OrderDetailItemCard: View {
                 }
                 VStack(alignment: .leading, spacing: h * 0.007) {
                     MyMontserratText(text: product.name,fontSize: w*0.04,fontWeight: .regular)
-                    MyMontserratText(text: "items :10",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
+                    MyMontserratText(text: "Qty: 2",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
                     MyMontserratText(text: "KD 5.500",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
                     //          MyMontserratText(text: product.status!, fontSize: w * 0.0345, color: product.statusTextColour!)
                     //            .padding(.horizontal, w * 0.04)
@@ -61,6 +61,10 @@ struct OrderDetailItemCard: View {
         //    .shadow(color: Color.black.opacity(0.1), radius: 9, x: 1, y: 5)
     }
 }
+
+
+
+
 #Preview
 {
     OrderDetailView()

@@ -27,8 +27,8 @@ struct ProductDetailView: View {
     
     let features: [String] = [
         "Ultra-soft plush fabric with premium cotton filling",
-        "Adorable unicorn design with embroidered details",
-        "Lightweight and easy to carry"
+        "Breathable mesh lining for enhanced airflow",
+        "Durable stitching designed for long-lasting use"
     ]
     let productDetails: [[String: String]] = [
         [
@@ -119,7 +119,15 @@ struct ProductDetailView: View {
                         VStack {
                             HStack(alignment: .top) {
                                 // Back button
-                                BackButton()
+                                Button(action: {
+                                    router.navigateBack()
+                                }) {
+                                    Image("imgbackArrow")
+                                        .padding(geometry.size.width * 0.03)
+                                        .background(AppColors.textFieldBgColor)
+                                        .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
+                                        .clipShape(Circle())
+                                }
                                 Spacer()
                                 
                                 VStack(spacing: 12) {
@@ -130,7 +138,7 @@ struct ProductDetailView: View {
                                             .scaledToFit() // Maintain aspect ratio
                                             .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04) // Smaller image size
                                             .padding(10) // Padding around the image
-                                            .background(AppColors.primary.opacity(0.02))
+                                            .background(AppColors.primary.opacity(0.05))
                                             .clipShape(Circle())
                                     }
                                     
@@ -141,7 +149,7 @@ struct ProductDetailView: View {
                                             .scaledToFit() // Maintain aspect ratio
                                             .frame(width: geometry.size.width * 0.07, height: geometry.size.height * 0.05) // Smaller image size
                                             .padding(10) // Padding around the image
-                                            .background(AppColors.primary.opacity(0.02))
+                                            .background(AppColors.textFieldBgColor)
                                             .clipShape(Circle())
                                     }
                                 }
@@ -165,22 +173,22 @@ struct ProductDetailView: View {
                                 .padding(.top,14)
                             
                             // Rating and Stars
-                            HStack(spacing: 4) {
-                                // Star Rating
-                                
-                                
-                                //                                MyMontserratText(text: "4 Star",fontSize: w*0.04,color: AppColors.brightYellow,fontWeight: .bold)
-                                
-                                ForEach(0..<5, id: \.self) { index in
-                                    Image(systemName: index < 4 ? "star.fill" : "star")
-                                        .foregroundColor(AppColors.brightYellow) // Yellow for filled stars, gray for empty
-                                        .font(.system(size: w*0.035))
-                                }
-                                MyMontserratText(text: "4.5",fontSize: w*0.04,color: Color.black.opacity(0.5),fontWeight: .regular)
-                                // Rating Text
-                                
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+//                            HStack(spacing: 4) {
+//                                // Star Rating
+//                                
+//                                
+//                                //                                MyMontserratText(text: "4 Star",fontSize: w*0.04,color: AppColors.brightYellow,fontWeight: .bold)
+//                                
+////                                ForEach(0..<4, id: \.self) { index in
+////                                    Image(systemName: index < 4 ? "star.fill" : "star")
+////                                        .foregroundColor(AppColors.brightYellow) // Yellow for filled stars, gray for empty
+////                                        .font(.system(size: w*0.035))
+////                                }
+////                                MyMontserratText(text: "4.5",fontSize: w*0.04,color: Color.black.opacity(0.5),fontWeight: .regular)
+//                                // Rating Text
+//                                
+//                            }
+//                            .frame(maxWidth: .infinity, alignment: .leading)
                             
                             // Price Section
                             HStack(spacing: 6) {
@@ -332,7 +340,7 @@ struct ProductDetailView: View {
                                             .frame(width: 18, height: 18)
                                             .padding(0)
                                         
-                                        MyMontserratText(text: "\(feature ) :", fontSize: geometry.size.width * 0.0374, color: AppColors.threeText , fontWeight: .medium)
+                                        MyMontserratText(text: "\(feature)", fontSize: geometry.size.width * 0.0374, color: AppColors.threeText , fontWeight: .medium)
                                  
                                         
                                     }
@@ -383,7 +391,7 @@ struct ProductDetailView: View {
                                     
                                     VStack {
                                         HStack {
-                                            MyMontserratText(text: "\(name ?? "") :", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
+                                            MyMontserratText(text: "\(name ?? "")", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
                                             Spacer()
                                             MyMontserratText(text: value ?? "", fontSize: geometry.size.width * 0.032, color: .black, fontWeight: .medium)
                                         }
@@ -442,10 +450,11 @@ struct ProductDetailView: View {
                     //                    .padding(.horizontal, 15)
                     //                    Spacer(minLength: 20)
                     
-                    DiscountProductSection(products: Discount)
+                    DiscountProductSection(products: Sora)
                     
                   
                 }
+                .padding(.bottom, 20)
 //                .padding(.horizontal, 0)
                 .padding(.top)
                 

@@ -70,7 +70,7 @@ struct CategoryDetailView: View {
                                     Image(imageName)
                                         .resizable()
                                         .scaledToFit()
-                                        .frame(width: geo.size.width * 0.048, height: geo.size.width * 0.064)
+                                        .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
                                         .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                                         .transition(.scale) // Smooth scaling transition
                                 }
@@ -102,7 +102,7 @@ struct CategoryDetailView: View {
                             Image(imageName)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: geo.size.width *  0.126, height: geo.size.width * 0.16)
+                                .frame(width: geo.size.width *  0.16, height: geo.size.width * 0.16)
                                 .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                                 //.transition(.opacity)
                                 .zIndex(4)
@@ -199,11 +199,11 @@ struct CategoryDetailView: View {
        
             }
             .onAppear {
-                if categoryDetail?.accentColor == Color(hex: "#FADA7A") {
+                if categoryDetail?.bgColor == Color(hex: "#FADA7A") {
                     accentColor =  AppColors.primary
                     imageName = "newToys"
                 } else {
-                    accentColor =  categoryDetail?.accentColor ?? .backgroundLight
+                    accentColor =  categoryDetail?.bgColor ?? .backgroundLight
                     imageName = categoryDetail?.icon  ?? "newToys"
                 }
                 SessionManager.shared.tabBarViewColor = categoryDetail?.accentColor.toHex()
