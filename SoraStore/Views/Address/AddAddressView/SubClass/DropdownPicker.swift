@@ -18,22 +18,23 @@ struct DropdownTextField: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            TextField(placeholder, text: $selectedItem)
+            TextField(text: $selectedItem) {
+               MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+             }
                 .frame(height: width * 0.08)
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))
                 .padding()
                 .background(AppColors.textFieldBgColor)
-                .cornerRadius(12)
+                .cornerRadius(width * 0.053)
                 .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: width * 0.053)
                     .stroke(
                         selectedItem.isEmpty ? Color.clear : AppColors.secondary,
                         lineWidth: selectedItem.isEmpty ? 0 : 1
                     )
                     .animation(.easeInOut(duration: 0.25), value: selectedItem)
                 )
-            
                 .overlay(
                     HStack {
                         Spacer()
@@ -64,7 +65,7 @@ struct DropdownTextField: View {
                             .padding(.horizontal)
                             .background(Color.white)
                         }
-                        Divider()
+                        Divider().foregroundStyle(AppColors.cartBorderColor)
                     }
                 }
                 .background(Color.white)
@@ -72,7 +73,6 @@ struct DropdownTextField: View {
                 .shadow(radius: 0)
                 .padding(.top, 5)
             }
-            
             
         }
        

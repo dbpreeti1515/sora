@@ -17,11 +17,15 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isLoadingProduct = false
     @Published var subCategoryResponse: SubCategoryResponseModel?
-    @Published var productResponse: ProductAPIResponseModel?
+    @Published var productResponse: [ProductModel]?
     // Add Card
     @Published var showSuccessToast: Bool = false
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
+    
+    let limit = 10
+    @Published var page: Int = 1
+    @Published  var canLoadMorePages = true
     
     func getSubCategory(category_id:String,completion: @escaping (Bool) -> Void) async {
           isLoading = true
@@ -53,9 +57,10 @@ class CategoriesDetailViewModel: ObservableObject {
       }
     
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
+        
          isLoadingProduct = true
           errorMessage = ""
-            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + subCategory_id
+            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + subCategory_id  + "&limit=\(limit)" + "&page=\(page)"
         
           do {
               let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
@@ -65,7 +70,21 @@ class CategoriesDetailViewModel: ObservableObject {
               )
 
               if response.status ?? false {
-                  self.productResponse = response
+                  
+                  if page == 1 {
+                      productResponse = response.data
+                  } else {
+                      for items in response.data ?? [] {
+                          productResponse?.append(items)
+                      }
+                  }
+                  
+                  if  response.data?.count ?? 0 < limit {
+                        canLoadMorePages = false
+                     } else {
+                         page += 1
+                     }
+                  isLoading = false
                   debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {

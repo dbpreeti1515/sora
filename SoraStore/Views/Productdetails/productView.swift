@@ -1,4 +1,6 @@
 import SwiftUI
+import CoreData
+
 struct ProductDetailView: View {
     @StateObject private var viewModel = ProductDetailViewModel()
     @State private var isFeaturesExpanded = false
@@ -7,9 +9,12 @@ struct ProductDetailView: View {
     @State private var selectedValues: [[String: String]] = [[:]]
     @State private var showValidationError: Bool = false
     let productId: Int
+    let attributesSeletedChoosen: [AttributesChoosenModel]?
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var router: AppRouter
     @State private var selectedColor = false
+    @State private var showShareSheet = false
+    @State private var downloadedImage: UIImage?
 
     private func addToCart() {
         guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
@@ -21,14 +26,18 @@ struct ProductDetailView: View {
             return
         }
 
-        guard isSelectionValid else {
+  
+        
+        if let missing = isSelectionValid {
+            let message = "Please select \(missing)"
             SnackBarManager.shared.show(
-                title: "Missing Selections",
-                message: "Please select a value for all required options (e.g., size, color) before adding to cart.",
+                title: "Missing \(missing.capitalized)",
+                message:  "\(message) before adding to cart.",
                 type: .warning
             )
             return
         }
+ 
 
         if SessionManager.shared.isGuest {
             if let quantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) {
@@ -41,8 +50,10 @@ struct ProductDetailView: View {
             } else {
                 print("First time adding")
                 self.viewModel.productDetail?.added_to_cart = "true"
-                CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1)
-                SnackBarManager.shared.show(
+                
+                CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1, price:  viewModel.productDetail?.price ?? "", attribute: selectedValues.toJSON() ?? "")
+                
+                SnackBarManager.shared.show (
                     title: "Added to Cart!",
                     message: "Item successfully added to your cart.",
                     type: .success
@@ -56,87 +67,148 @@ struct ProductDetailView: View {
         }
     }
 
+    func downloadImage(from urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+
+        URLSession.shared.dataTask(with: url) { data, _, error in
+            if let data = data, let image = UIImage(data: data) {
+                DispatchQueue.main.async {
+                    self.downloadedImage = image
+                    self.showShareSheet = true
+                }
+            } else {
+                print("❌ Failed to download image: \(error?.localizedDescription ?? "unknown error")")
+            }
+        }.resume()
+    }
  
 
     var body: some View {
-        GeometryReader { geometry in
-            VStack {
-                if let details = viewModel.productDetail {
-                    
-                HeaderButtonsView(
-                    geometry: geometry,
-                    details: details,
-                    
-                    addToCart: addToCart,
-                    addToFavorite: {
-                        if SessionManager.shared.isGuest {
-                            SnackBarManager.shared.show(
-                                title: "Login",
-                                message: "Log in to unlock this feature!",
-                                type: .warning
-                            )
-                        } else if SessionManager.shared.isLoggedIn {
-                            Task { await viewModel.addToFavorite(product_id: productId.description) }
-                        }
-                      
-                    }
-                )
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                         
-                            CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
-                            ProductInfoView(details: details, geometry: geometry)
-                            ExpandableTextView(text: details.description ?? "", lineLimit: 10)
-                            DividerView()
-                        
-                            ColorsView(colors: details.available_colors, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor)
-                        
-                            AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+        VStack {
+            GeometryReader { geometry in
+                VStack {
+                    if let details = viewModel.productDetail {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 12) {
+                            ZStack(alignment: .top) {
+                                CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
+                                
+                                HeaderButtonsView(
+                                    geometry: geometry,
+                                    details: viewModel.productDetail,
+                                    
+                                    shareProduct: {
+//                                        SnackBarManager.shared.show(
+//                                          title: "Under Development", // A more friendly title
+//                                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
+//                                          type: .info
+//                                        )
+                                        
+                                        downloadImage(from:  details.images?.first ?? "")
+                                       // showShareSheet = true
+                                    },
+                                    addToFavorite: {
+                                        if SessionManager.shared.isGuest {
+                                            SnackBarManager.shared.show(
+                                                title: "Login",
+                                                message: "Log in to unlock this feature!",
+                                                type: .warning
+                                            )
+                                        } else if SessionManager.shared.isLoggedIn {
+                                            Task { await viewModel.addToFavorite(product_id: productId.description) }
+                                        }
+                                      
+                                    }
+                                )
+                                .sheet(isPresented: $showShareSheet) {
+                                    if let image = downloadedImage {
+                                        ShareSheet(activityItems: [
+                                             details.name ?? "",
+                                             details.description ?? "",
+                                             URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
+                                             image
+                                            ])
+                                        }
+                                }
+                            }
+                                
+                            VStack(spacing: 12) {
+                                ProductInfoView(details: details, geometry: geometry)
+                                
+                                ExpandableTextView(text: details.description ?? "", lineLimit: 2)
+                                  
                             
-                            AddToCartButtonView(geometry: geometry, addToCart: addToCart)
-                            DividerView(thickness: 1.1)
-                            FeaturesSectionView(
-                                features: details.features,
-                                isExpanded: $isFeaturesExpanded
-                            )
-                            ProductDetailsSectionView(
-                                details: details,
-                                geometry: geometry,
-                                isExpanded: $isProductDetailsExpanded
-                            )
+                                ColorsView(colors: details.available_colors, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor)
+                           
+                            
+                                AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+                                if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
+                                    
+                                    CustomButton(title:  "Update to Cart",height: w * 0.16, fontWeight: .bold) {
+                                        addToCart()
+                                    }
+                                } else {
+                                    
+                                    CustomButton(title: "Add to Cart",height: w * 0.16, fontWeight: .bold) {
+                                        addToCart()
+                                    }
+                                }
+                                
+                              
+                                FeaturesSectionView(
+                                    features: details.features,
+                                    isExpanded: $isFeaturesExpanded
+                                ).padding(.top , 12)
+                                
+                                
+                                ProductDetailsSectionView(
+                                    details: details,
+                                    geometry: geometry,
+                                    isExpanded: $isProductDetailsExpanded
+                                ).padding(.top , 12)
+                            
+                          
+                            }.padding(.horizontal)
+                            
+                        }
                         
-                            SimilarProducts(
-                                title: "Similar Products" , // Provide default value for optional
-                                id: 0,
-                                products: details.similarProducts
-                            )
-                        
+                        SimilarProducts(
+                            title: "Similar Products" , // Provide default value for optional
+                            id: 0,
+                            products: details.similarProducts
+                        )
+                        .padding(.top , 12)
+                    }
+                    } else if !viewModel.errorMessage.isEmpty {
+                        ErrorMessageView(message: viewModel.errorMessage)
+                            .foregroundColor(.red)
+                            .padding()
                     }
                 }
-                } else if !viewModel.errorMessage.isEmpty {
-                    ErrorMessageView(message: viewModel.errorMessage)
-                        .foregroundColor(.red)
-                        .padding()
+                .navigationBarBackButtonHidden()
+                .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                    Color.clear
+                        .frame(height: 0)
+                        .background(AppColors.cartBgColor)
                 }
+                //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
+               // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
+                .task {
+                    await viewModel.fetchProductDetail(id: productId)
+                    for items in attributesSeletedChoosen ?? [] {
+                        selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
+                    }
+                }
+                .scrollIndicators(.hidden)
+               //
             }
-            .navigationBarBackButtonHidden()
-            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-                Color.clear
-                    .frame(height: 0)
-                    .background(Color.white)
-            }
-            //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
-           // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
-            .task {
-                await viewModel.fetchProductDetail(id: productId)
-            }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, 16)
+            
         }
+        
     }
 
-    var isSelectionValid: Bool {
-        guard let productDetail = viewModel.productDetail else { return false }
+    var isSelectionValid: String? {
+        guard let productDetail = viewModel.productDetail else { return nil }
 
         // Get all required attributes (colors + other attributes)
         var requiredAttributeNames: Set<String> = []
@@ -158,10 +230,10 @@ struct ProductDetailView: View {
                 dict["name"] == requiredName && dict["value"] != nil
             }
             if !hasSelection {
-                return false
+                return requiredName
             }
         }
-        return true
+        return nil
     }
 }
 
@@ -176,6 +248,7 @@ struct SimilarProducts: View {
     var body: some View {
         LazyVStack {
             HStack {
+              
                 Text(title ?? "")
                     .font(TextStyle.Bold16.font)
                     .foregroundColor(TextStyle.Bold16.color)
@@ -183,24 +256,26 @@ struct SimilarProducts: View {
                 Spacer()
                 
                 Button(action: {
-                    router.navigate(to: .homeCateListView(id: id, name: title))
+                    router.navigate(to: .seeAllView(id: id, name: title))
                 }) {
                     MyMontserratText(
                         text: TextUtils.HomeViewText.seeAll,
-                        fontSize: UIScreen.main.bounds.width * 0.027,
-                        color: .gray,
-                        fontWeight: .bold
+                        fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                        color: AppColors.primary,
+                        fontWeight: .semibold
                     )
                 }
             }
-            .padding(.horizontal, UIScreen.main.bounds.width * 0.045)
+            .padding(.horizontal)
+            .padding(.bottom,4)
+    
         
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: screenWidth * 0.025) {
                     ForEach(products ?? []) { product in
                         Button {
-                            router.navigate(to: .productDetailView(productId: product.id))
+                            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                         } label: {
                             ProductCard1(
                                 product: product,
@@ -219,49 +294,53 @@ struct SimilarProducts: View {
 // MARK: - Subviews
 struct HeaderButtonsView: View {
     let geometry: GeometryProxy
-    let details: ProductDetail
-    let addToCart: () -> Void
-   
+    let details: ProductDetail?
+    let shareProduct: () -> Void
+    @EnvironmentObject var router: AppRouter
     let addToFavorite: () -> Void
   
 
     var body: some View {
-        HStack(spacing: 15) {
-            BackButton()
+        HStack(alignment: .top) {
+            Button(action: {
+                router.navigateBack()
+            }) {
+                Image("imgbackArrow")
+                    .padding(geometry.size.width * 0.03)
+                    .background(AppColors.textFieldBgColor)
+                    .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
+                    .clipShape(Circle())
+            }
             Spacer()
-            Button(action: addToFavorite) {
-                Image(systemName: details.wishlist_status == "true" ? "heart.fill" : "heart") // Conditional image
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
-                                .padding(10)
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                                .foregroundColor(details.wishlist_status == "true"  ? .red : .gray) // Change color based on state
-                                .accessibilityLabel(details.wishlist_status == "true"  ? "Remove from favorites" : "Add to favorites")
-            }
-            Button(action: addToCart) {
-                Image(details.added_to_cart == "true" ? "cart" : "cart") // Conditional SF Symbol
-                                   .resizable()
-                                   .scaledToFit()
-                                   .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
+            VStack {
+                Button(action: addToFavorite) {
+                    Image(details?.wishlist_status == "true" ? "imglike" : "heartt") // Conditional image
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
+                                    .padding(10)
+                                    .background(AppColors.textFieldBgColor)
+                                    .clipShape(Circle())
+                                    .foregroundColor(details?.wishlist_status == "true"  ? .red : AppColors.primary) // Change color based on state
+                                    .accessibilityLabel(details?.wishlist_status == "true"  ? "Remove from favorites" : "Add to favorites")
+                }
                 
-                                   .padding(10) // Adjust padding if icon changes size/style
-                                   .background(AppColors.primaryLight)
-                                   .clipShape(Circle())
-                                   .foregroundColor(details.added_to_cart == "true"  ? AppColors.primary : .gray) // Different color when in cart
-                                   
-                                   .accessibilityLabel("Add to cart")
-//                Image(ImageUtils.ProductViewImage.cart)
-//                    .resizable()
-//                    .scaledToFit()
-//                    .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
-//                    .padding(10)
-//                    .background(AppColors.primaryLight)
-//                    .clipShape(Circle())
-//                    .accessibilityLabel("Add to cart")
+                Button(action: shareProduct) {
+                    Image("sharee")
+                        .resizable() // Make image scalable
+                        .scaledToFit() // Maintain aspect ratio
+                        .frame(width: geometry.size.width * 0.07, height: geometry.size.height * 0.05) // Smaller image size
+                        .padding(10) // Padding around the image
+                        .background(AppColors.textFieldBgColor)
+                        .clipShape(Circle())
+
+                }
             }
+    
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        
     }
 }
 
@@ -273,6 +352,7 @@ struct CarouselView: View {
     var body: some View {
         if let images = images, !images.isEmpty {
             VStack {
+                Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
                         ImageView(urlString: image)
@@ -283,6 +363,7 @@ struct CarouselView: View {
                             .onTapGesture {
                                 print("Tapped image at index \(index): \(image)")
                             }
+                            .tag(index)
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
@@ -290,7 +371,7 @@ struct CarouselView: View {
                 HStack(spacing: 5) {
                     ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
                         Capsule()
-                            .fill(index == currentPage ? Color.black : Color.gray)
+                            .fill(index == currentPage ? AppColors.primary : Color.gray)
                             .frame(width: index == currentPage ? 30 : 10, height: 5)
                             .accessibilityLabel("Page \(index + 1) of \(images.count)")
                             .onTapGesture {
@@ -300,7 +381,10 @@ struct CarouselView: View {
                     }
                 }
                 .padding(.bottom, 10)
+                Spacer()
             }
+            .background(AppColors.cartBgColor)
+            
         } else {
             ErrorMessageView(message: "Images not available.")
         }
@@ -312,34 +396,36 @@ struct ProductInfoView: View {
     let geometry: GeometryProxy
 
     var body: some View {
-        HStack {
-            VStack(spacing: 10) {
-                MyMontserratText(text: details.name ?? "", fontSize: geometry.size.width * 0.05, fontWeight: .medium)
+            VStack(spacing: 6) {
+                MyMontserratText(text: details.name ?? "", fontSize: w * 0.0534, fontWeight: .bold)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top,14)
+        
                 HStack(spacing: 6) {
-                    MyMontserratText(text: "Price", fontWeight: .bold)
-                    MyMontserratText(text: details.discounted_price ?? "",fontWeight: .bold)
+                
+                    MyMontserratText(text: details.discounted_price ?? "",color: AppColors.threeText,
+                                     fontWeight: .bold)
                        
-                    MyMontserratText(text: details.price ?? "", fontSize: geometry.size.width * 0.033, color: AppColors.text, fontWeight: .bold)
+                    MyMontserratText(text: details.price ?? "",fontSize: w*0.033,color: AppColors.threeText, fontWeight: .regular)
                         .strikethrough()
                     if let discount = details.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
                             text: discount,
                             fontSize: w * 0.03,
-                            color: AppColors.discountPreColor,
-                            fontWeight: .regular
+                            color: AppColors.redColor,
+                            fontWeight: .bold
                         )
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 5) {
-                    MyMontserratText(text: "Available Stock:",fontSize: geometry.size.width * 0.03, color: AppColors.primary, fontWeight: .medium)
+                    MyMontserratText(text: "Available Stock:",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
                     if (details.available_stock ?? 0) == 0 {
                         MyMontserratText(
                             text: "Out of stock",
                             fontSize: geometry.size.width * 0.04,
                             color: .red,
-                            fontWeight: .medium
+                            fontWeight: .bold
                         )
                     } else {
                         MyMontserratText(
@@ -354,8 +440,6 @@ struct ProductInfoView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 
             }
-            Spacer()
-        }
     }
 }
 
@@ -391,6 +475,7 @@ struct ColorsView: View {
                 ErrorMessageView(message: "Colors not available.")
             }
         }
+       
     }
 }
 
@@ -422,6 +507,7 @@ struct ColorsListView: View {
             }
             Spacer()
         }
+
     }
 }
 
@@ -434,12 +520,13 @@ struct ColorItemView: View {
 
     var body: some View {
         ImageView(urlString: color.image_url ?? "")
-            .scaledToFill()
-            .frame(width: 80, height: 80)
+            .scaledToFit()
+            .padding(w * 0.02)
+            .frame(width: w * 0.2134, height: w * 0.2134)
             .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: w *  0.0427))
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: w *  0.0427)
                     .stroke(isSelected ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: isSelected ? 2 : 1)
             )
             .onTapGesture(perform: onSelect)
@@ -474,6 +561,7 @@ struct AttributesView: View {
 
     var body: some View {
         if let attributes = attributes, !attributes.isEmpty {
+       
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(attributes, id: \.id) { attribute in
                     AttributeItemView(
@@ -491,6 +579,21 @@ struct AttributeItemView: View {
     let attribute: ProductAttribute
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]] // Correct type
+    // ✅ Dynamically determine grid layout
+    private var dynamicColumns: [GridItem] {
+        let count = attribute.selectedValues?.count ?? 0
+
+        switch count {
+        case 0, 1:
+            return [GridItem(.flexible())]
+        case 2:
+            return [GridItem(.flexible()), GridItem(.flexible())]
+        case 3:
+            return [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+        default:
+            return Array(repeating: GridItem(.flexible()), count: 4)
+        }
+    }
 
     private var attributeKey: String {
         attribute.name ?? ""
@@ -500,20 +603,25 @@ struct AttributeItemView: View {
         VStack(alignment: .leading, spacing: 8) {
             MyMontserratText(
                 text: attribute.name ?? "" ,
-                fontSize: 16,
+                fontSize: w * 0.0427,
                 color: .black,
                 fontWeight: .bold
             )
             if let values = attribute.selectedValues, !values.isEmpty {
-                LazyHStack(spacing: 12) {
-                    ForEach(Array(values.enumerated()), id: \.element) { valueIndex, value in
-                        AttributeValueView(
-                            value: value,
-                            valueIndex: valueIndex,
-                            attributeKey: attributeKey,
-                            geometry: geometry,
-                            selectedValues: $selectedValues
-                        )
+         
+                
+                LazyHStack(spacing: w * 0.032) {
+                    LazyVGrid(columns: dynamicColumns, alignment: .leading,
+                              spacing: geometry.size.width * 0.02) {
+                        ForEach(Array(values.enumerated()), id: \.element) { valueIndex, value in
+                            AttributeValueView(
+                                value: value,
+                                valueIndex: valueIndex,
+                                attributeKey: attributeKey,
+                                geometry: geometry,
+                                selectedValues: $selectedValues
+                            )
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -583,25 +691,28 @@ struct FeaturesSectionView: View {
                     }
                     .accessibilityLabel(isExpanded ? "Collapse Features" : "Expand Features")
             }
-            .padding(.horizontal)
-            .padding(.vertical, 10)
+            .onTapGesture {
+                withAnimation {
+                    isExpanded.toggle()
+                }
+            }
+            //.padding(.vertical, 10)
+          
             if isExpanded {
-                VStack(alignment: .leading, spacing: 10) {
-                    Divider()
-                        .padding(.horizontal)
+                VStack(alignment: .leading, spacing: 5) {
+                   
                     if let features = features, !features.isEmpty {
                         ForEach(Array(features.enumerated()), id: \.element) { index, feature in
-                            HStack {
+                            HStack(alignment: .top,spacing:10) {
                                 Image(ImageUtils.ProductViewImage.check)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 20, height: 20)
-                                    .accessibilityHidden(true)
-                                Text(feature)
-                                    .accessibilityLabel("Feature \(index + 1): \(feature)")
+                                    .frame(width: 18, height: 18)
+                                    .padding(0)
+                                MyMontserratText(text: "\(feature)", fontSize: w * 0.0374, color: AppColors.threeText , fontWeight: .medium).accessibilityLabel("Feature \(index + 1): \(feature)")
                             }
-                            .padding(.horizontal)
-                            .padding(.bottom, 10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            //.padding(.horizontal)
                         }
                     } else {
                         ErrorMessageView(message: "Features not available.")
@@ -609,7 +720,7 @@ struct FeaturesSectionView: View {
                 }
             }
         }
-        .foregroundColor(.black)
+    
         .background(Color.white)
     }
 }
@@ -635,12 +746,16 @@ struct ProductDetailsSectionView: View {
                         }
                     }
                     .accessibilityLabel(isExpanded ? "Collapse Product Details" : "Expand Product Details")
+            }.onTapGesture {
+                withAnimation {
+                    isExpanded.toggle()
+                }
             }
-            .padding(.horizontal)
+            
             .padding(.vertical, 10)
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
-                    showProductDetails("Brand",  details.brandname ?? "", geometry)
+                   // showProductDetails("Brand",  details.brandname ?? "", geometry)
                     showProductDetails("Material", details.material ?? "", geometry)
                     showProductDetails("Product Name", details.name ?? "", geometry)
                     showProductDetails("Shape", details.shape ?? "", geometry)
@@ -655,23 +770,19 @@ struct ProductDetailsSectionView: View {
      func showProductDetails(_ key: String,_ value: String?,_ geometry: GeometryProxy) -> some View {
         VStack {
             HStack {
-                Text("\(key):")
-                    .font(.headline)
-                    .foregroundColor(.gray)
-                    .frame(width: geometry.size.width * 0.4, alignment: .leading)
-                Text(value ?? "N/A")
-                    .font(.body)
-                    .foregroundColor(.black)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                MyMontserratText(text: "\(key)", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
+                
+                Spacer()
+                MyMontserratText(text: value ?? "", fontSize: geometry.size.width * 0.032, color: .black, fontWeight: .medium)
             }
-            .padding(.horizontal)
+           // .padding(.horizontal)
             .padding(.bottom, 10)
         }
     }
 }
 
 #Preview {
-    ProductDetailView(productId: 1)
+    ProductDetailView(productId: 535, attributesSeletedChoosen: nil)
 }
 
 
@@ -684,7 +795,7 @@ struct ExpandableTextView: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             Text(text)
-                .font(.custom("Montserrat-Regular", size: 14))
+                .font(.custom("Montserrat-Regular", size: 16))
                 .foregroundColor(.black)
                 .lineLimit(expanded ? nil : lineLimit)
                 .animation(.easeInOut, value: expanded)
@@ -697,7 +808,6 @@ struct ExpandableTextView: View {
                     .foregroundColor(AppColors.primary)
             }
         }
-        //            .padding(.horizontal)
     }
 }
 struct BottomSheetView: View {
@@ -777,3 +887,13 @@ struct BottomSheetView: View {
     }
 }
 
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}

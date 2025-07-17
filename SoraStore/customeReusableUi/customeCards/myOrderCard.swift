@@ -13,29 +13,13 @@ struct MyOrderCard: View {
     // Screen width and height for responsive sizing
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
-    var statusColor = OrderStatus.Canceled
-    
-    init(detail: MyOrderModels?) {
-        self.detail = detail
-        if OrderStatus.processing.rawValue == self.detail?.status {
-            statusColor  = .processing
-        } else if OrderStatus.shipped.rawValue == self.detail?.status {
-            statusColor  = .shipped
-        } else if OrderStatus.delivered.rawValue == self.detail?.status {
-            statusColor  = .delivered
-        } else if OrderStatus.returned.rawValue == self.detail?.status {
-            statusColor  = .returned
-        } else if OrderStatus.Canceled.rawValue == self.detail?.status {
-            statusColor  = .Canceled
-        }
-    }
-    
+ 
   
     
     var body: some View {
         VStack(alignment: .leading) { // spacing responsive
             // Top Row
-            HStack(alignment: .top, spacing: w * 0.04) {
+            HStack(alignment: .center, spacing: w * 0.04) {
                 // Product Image with background shape
                 
                 // Product Image with background shape
@@ -66,20 +50,23 @@ struct MyOrderCard: View {
                    
                     MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
                     
-//                    MyMontserratText(text: detail?.status ?? "",fontSize: w*0.0365,color: .white,fontWeight: .bold)
-//                        .padding(.horizontal, w * 0.04)
-//                        .padding(.vertical, h * 0.008)
-//                        .background(Color.red)
-//                        .cornerRadius(w * 0.04)
-                    MyMontserratText(text: detail?.status ?? "" , fontSize: w * 0.032, color: statusColor.textColor, fontWeight: .regular)
-                    .padding(.horizontal, w * 0.04)
-                    .padding(.vertical, h * 0.008)
-                    .background(statusColor.color)
-                    .cornerRadius(w * 0.4)
-                 
+                    if let statusString = detail?.status?.lowercased(),
+                       let orderStatus = OrderStatus(caseInsensitive: statusString) {
+                        MyMontserratText(
+                            text: statusString.capitalized,
+                            fontSize: w * 0.032,
+                            color: orderStatus.textColor,
+                            fontWeight: .regular
+                        )
+                        .padding(.horizontal, w * 0.04)
+                        .padding(.vertical, h * 0.008)
+                        .background(orderStatus.color)
+                        .cornerRadius(w * 0.4)
+                    }
                 }
                 Spacer()
             }
+            .padding(.vertical,10)
         }
         .padding(.horizontal,10)
         .background(Color.white)
@@ -91,12 +78,14 @@ struct MyOrderCard: View {
          .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)    }
 }
 
-enum OrderStatus: String {
+enum OrderStatus: String, CaseIterable {
     case processing = "Processing"
     case shipped = "Shipped"
     case delivered = "Delivered"
     case returned = "Returned"
-    case Canceled = "Canceled"
+    case canceled = "Canceled"
+    case confirmed = "Confirmed"
+
     
     var color: Color {
         switch self {
@@ -104,8 +93,10 @@ enum OrderStatus: String {
         case .shipped: return .blue.opacity(0.2)
         case .delivered: return .green.opacity(0.2)
         case .returned: return .gray.opacity(0.2)
-        case .Canceled:
+        case .canceled:
             return .red.opacity(0.2)
+        case .confirmed:
+            return .blue.opacity(0.2)
         }
     }
 
@@ -115,12 +106,20 @@ enum OrderStatus: String {
         case .shipped: return .blue
         case .delivered: return .green
         case .returned: return .gray
-        case .Canceled: return .red
+        case .canceled: return .red
+        case .confirmed:
+            return   .blue
         }
     }
 }
 
-
+extension OrderStatus {
+    init?(caseInsensitive value: String) {
+        self.init(rawValue: OrderStatus.allCases.first {
+            $0.rawValue.lowercased() == value.lowercased()
+        }?.rawValue ?? "")
+    }
+}
 struct MyOrderCardShimmer: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height

@@ -18,7 +18,7 @@ struct InputField: View {
     let width = UIScreen.main.bounds.width
     @Binding var validationMessage: String
     @Binding var validationField: FieldType
-    var validationRule: ((String) -> (Bool, String))? = nil
+
     @State private var isPasswordVisible = false
 
     var body: some View {

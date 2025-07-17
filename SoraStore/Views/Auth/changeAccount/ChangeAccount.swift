@@ -79,7 +79,18 @@ struct ChangeAccount: View {
                  //   Spacer()
                     // Skip
                     Button {
+//                        SnackBarManager.shared.show(
+//                          title: "Under Development", // A more friendly title
+//                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
+//                          type: .info
+//                        )
+                        
                         SessionManager.shared.createGuestSession()
+                        if (CoreDataManager.shared.getAllCartItemsAsJSON() != nil) {
+                            CoreDataManager.shared.clearCart()
+                        }
+                        
+                      
                         router.setRoot(.mainApp)
                     } label: {
                         MyMontserratText(
@@ -89,8 +100,6 @@ struct ChangeAccount: View {
                             fontWeight: .bold,
                             textAlign: .center
                         )
-                        
-                        
                     }  .padding(.top, 15)
 
                     //Spacer()
@@ -100,6 +109,9 @@ struct ChangeAccount: View {
                 .safeAreaPadding(.bottom)
            
         }
+        .onAppear(perform: {
+   
+        })
         //.padding(.horizontal, 20)
         .background(Color.white.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

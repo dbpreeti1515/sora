@@ -14,91 +14,71 @@ struct PaymentSuccessView: View {
     var payment:PaymentResponseModel?
     @EnvironmentObject var router:AppRouter
     
-
     @State private var navigateToChangeAccount = false
     var body: some View {
         NavigationView{
-            ScrollView {
-                VStack {
-                    ZStack {
-                        // Background image
-                        Image(ImageUtils.paymentSuccessImages.paymentBackground)
+            VStack {
+                ZStack {
+                    // Background image
+                    Image(ImageUtils.paymentSuccessImages.paymentBackground)
+                        .resizable()
+                        .ignoresSafeArea()
+                    
+                    VStack {
+                        // Payment success icon/image
+                        Image(ImageUtils.paymentSuccessImages.layer)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: w, height: h)
+                            .frame(width: w / 1.9)
+                            .padding(.top, h / 8)
                         
-                        VStack {
-                            // Payment success icon/image
-                            Image(ImageUtils.paymentSuccessImages.layer)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w / 1.9, height: h / 3.5)
-                                .padding(.top, h / 8)
+                        // "Your order has been confirmed" text
+                        MyMontserratText(text: (payment?.paymentStatus ?? "") == "success" ? TextUtils.paymentSuccesstViewText.success : "Faild Payment.", fontSize: w * 0.0534, color: (payment?.paymentStatus ?? "") == "success" ? .black : Color.red , fontWeight: .bold)
+                            .padding(.top, 16) // Adjusted padding for spacing
+                        
+                        // "Thank you" text
+                        MyMontserratText(text: TextUtils.paymentSuccesstViewText.thankyou, fontSize: w *  0.0375, color: AppColors.threeText , fontWeight: .regular)
+                            .padding(.top, 8) // Adjusted padding for spacing
+                        
+                        // Order details
+                        VStack(spacing: 15) {
+                            PriceDetailRow(label: "Order No.", value: payment?.orderId ?? "", isBold: true)
                             
-                            // "Your order has been confirmed" text
-                            Text( (payment?.paymentStatus ?? "") == "success" ? TextUtils.paymentSuccesstViewText.success : "Faild Payment.")
-                                .font(TextStyle.Medium22.font)
-                                .foregroundColor((payment?.paymentStatus ?? "") == "success" ? TextStyle.Medium22.color : Color.red)
-                                .fontWeight(.medium)
-                                .multilineTextAlignment(.center) // Center the text
-                                .padding(.vertical, 15) // Add space between the line and text
                             
-                            Divider()
-                                .padding(.horizontal, w / 5)
-                                .padding(.top, h / 100)
+                            PriceDetailRow(label: "Transaction Id.", value: payment?.transaction ?? "", isBold: true)
                             
-                            // Order details
-                            VStack(spacing: 15) {
-                                PriceDetailRow(label: "Order No.", value: payment?.orderId ?? "", isBold: true)
-                                
-                                
-                                PriceDetailRow(label: "Transaction Id.", value: payment?.transaction ?? "", isBold: true)
-                                
-                                // Delivery Charges
-                                PriceDetailRow(label: "Amount", value: payment?.amount ?? "", isBold: true)
-                                
-                                // Other Charges
-                                PriceDetailRow(label: "Product", value: "Bear Toy and \(payment?.totalProduct ?? "") more product", isBold: true)
-                            }
-                            .padding()
+                            // Delivery Charges
+                            PriceDetailRow(label: "Amount", value: payment?.amount ?? "", isBold: true)
                             
-                            .frame(maxWidth: .infinity, alignment: .leading) // Align order details to the left
                             
-                            ReusableButton(label: "Continue", action: {
-
-                                navigateToChangeAccount = true
-                                router.setRoot(.mainApp)
-                                // Your continue action logic here
-                                print("Continue Button Pressed")
-                            })
-                            Spacer()
                         }
-
-                        .background(
-//                            NavigationLink(destination: welcome(), isActive: $navigateToChangeAccount) {
-//                                EmptyView()
-//                            }
-//                                .hidden()
-                        )
-
-                        .padding(.horizontal, 16) // Add padding to the inner content
+                        .padding()
                         
+                        .frame(maxWidth: .infinity, alignment: .leading) // Align order details to the left
+                        
+                        CustomButton(title: "Done", height: w * 0.16,fontWeight: .bold) {
+                            navigateToChangeAccount = true
+                            router.setRoot(.mainApp)
+                            // Your continue action logic here
+                            print("Continue Button Pressed")
+                        }
+                        .listRowSeparator(.hidden)
+                        Spacer()
                     }
+                    .padding(.horizontal, 16) // Add padding to the inner content
+                    
                 }
-
-               
             }
         }
-        
-        
+        .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
-
-        .ignoresSafeArea(.all)
+      
     }
 }
 
 #Preview {
-    PaymentSuccessView()
+    let payment = PaymentResponseModel(orderId: "156465" , transaction: String("25d4f5dsaf"), amount: "1456", totalProduct: "45632", paymentStatus: "success")
+    PaymentSuccessView(payment: payment)
 }
 struct PriceDetailRow: View {
     let label: String
@@ -107,65 +87,12 @@ struct PriceDetailRow: View {
     
     var body: some View {
         HStack {
-            Text(label)
-                .font(TextStyle.Medium14.font)
-                .foregroundColor(.black)  // Set color to black
-//                .lineSpacing(TextStyle.Medium14.lineHeight)
-                .kerning(TextStyle.Medium14.letterSpacing)
-                .frame(width: 150, alignment: .leading) // Set fixed width for the label
+            MyMontserratText(text: label, fontSize: w *  0.032, color: AppColors.threeText , fontWeight: .medium)
+            
             
             Spacer()
             
-            Text(value)
-                .font(TextStyle.Medium14.font)
-                .foregroundColor(.black)  // Set color to black
-//                .lineSpacing(TextStyle.Medium14.lineHeight)
-                .kerning(TextStyle.Medium14.letterSpacing)
-                .fontWeight(isBold ? .bold : .regular) // Make text bold if required
-                .multilineTextAlignment(.trailing) // Align value to the right
-                .fixedSize(horizontal: false, vertical: true) // Allow text to wrap if needed
-                .lineLimit(nil) // Allow unlimited lines for long product names
-        }
-    }
-}
-struct ReusableButton: View {
-    let label: String
-    let action: () -> Void
-    let color: Color?  // Optional background color
-    let width: CGFloat?
-    let height: CGFloat?
-
-    init(
-        label: String,
-        action: @escaping () -> Void,
-        color: Color? = nil,
-        width: CGFloat? = nil,
-        height: CGFloat? = nil
-    ) {
-        self.label = label
-        self.action = action
-        self.color = color
-        self.width = width
-        self.height = height
-    }
-    
-    var body: some View {
-        Button(action: action) {
-            Text(label)
-                .fontWeight(.bold)
-                .foregroundColor(.white)
-                .frame(
-                    maxWidth: width ?? .infinity,
-                    minHeight: height,
-                    maxHeight: height
-                )
-                .padding()
-
-                .background(color ?? AppColors.primary
-                ) // Use passed color or default
-
-                .cornerRadius(20)
-                .padding(.top, 10)
+            MyMontserratText(text: value, fontSize: w *  0.0375, color: .black , fontWeight: .medium)
         }
     }
 }

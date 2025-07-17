@@ -6,7 +6,7 @@ class HomeViewModel: ObservableObject {
     // MARK: - Data Properties
     @Published var headerBanners: [Banner1]?
     @Published var middleBanners: [Banner1]?
-    @Published var categories: [CartCategory]?
+    @Published var categories: [CategoryModel]?
     @Published var homeCategoryProducts: [HomeCategoryModel]?
     @Published var brands: [Brand1]?
 
@@ -23,22 +23,7 @@ class HomeViewModel: ObservableObject {
     // MARK: - State Flags
     @Published private var didLoadSuccessfullyOnce: Bool = false
 
-    // MARK: - Task Management
-    private var tasks: Set<Task<(), Never>> = []
-
-    // MARK: - Initialization
-    init() {
-        print("HomeViewModel initialized")
-    }
-
-    // MARK: - Deinitialization
-    deinit {
-//        Task {
-//            await cancelAllTasks()
-//        }
-      
-        print("HomeViewModel deinitialized")
-    }
+ 
 
     // MARK: - Public Fetch Method (Orchestrator)
     func fetchAllData(forceRefresh: Bool = false) async {
@@ -52,7 +37,7 @@ class HomeViewModel: ObservableObject {
             return
         }
 
-        cancelAllTasks()
+        //cancelAllTasks()
 
         isLoading = true
         errorMessages = ""  // Clear all errors
@@ -62,7 +47,7 @@ class HomeViewModel: ObservableObject {
             didLoadSuccessfullyOnce = hasDataLoadedSuccessfully()
         }
 
-        let task = Task {
+
             await withTaskGroup(of: Void.self) { [weak self] group in
                 guard let self = self else { return }
                 group.addTask { await self.getBannerData() }
@@ -70,16 +55,10 @@ class HomeViewModel: ObservableObject {
                 group.addTask { await self.getHomeCategoryProducts() }
                 group.addTask { await self.getBrands() }
             }
-        }
-        tasks.insert(task)
+       
     }
 
     // MARK: - Task Cancellation
-    func cancelAllTasks() {
-        
-        tasks.forEach { $0.cancel() }
-        tasks.removeAll()
-    }
 
     // MARK: - Individual Fetch Methods
 
@@ -105,7 +84,7 @@ class HomeViewModel: ObservableObject {
                 print("API reported success:false for banners with message: \(response.message ?? "")")
             }
         } catch {
-            errorMessages = error.localizedDescription
+          //  errorMessages = error.localizedDescription
             print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
@@ -128,7 +107,7 @@ class HomeViewModel: ObservableObject {
                 errorMessages = response.message ?? "Error fetching categories"
             }
         } catch {
-            errorMessages = error.localizedDescription
+          //  errorMessages = error.localizedDescription
             print("Category fetch error: \(error.localizedDescription)")
         }
     }
@@ -153,7 +132,7 @@ class HomeViewModel: ObservableObject {
                 errorMessages = response.message ?? ""
             }
         } catch {
-            errorMessages = error.localizedDescription
+         //   errorMessages = error.localizedDescription
             print("Home Category Products Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
@@ -178,7 +157,7 @@ class HomeViewModel: ObservableObject {
                 errorMessages = response.message ?? ""
             }
         } catch {
-            errorMessages = error.localizedDescription
+           // errorMessages = error.localizedDescription
             print("Brands Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }

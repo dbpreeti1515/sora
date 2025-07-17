@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import ObjectMapper
 
 struct AddNewAddressView: View {
     
@@ -13,7 +14,7 @@ struct AddNewAddressView: View {
     
     
     @State private var phoneNumber: String = ""
-    @State private var countryCode: String = ""
+    @State private var countryCode: String = "+966"
     @EnvironmentObject var router: AppRouter
 
     @StateObject private var viewModel = AddAddressViewModel()
@@ -42,14 +43,11 @@ struct AddNewAddressView: View {
                             
                             DropdownTextField(
                                 selectedItem:  $viewModel.govervorateCity,
-                                placeholder:   "Governorate (City)",
-                                options: ["Kuwait City", "Hawally", "Salmiya", "Farwaniya"]
+                                placeholder:  "Governorate (City)",
+                                options: viewModel.cityList ?? [""]
                             )
-                            DropdownTextField(
-                                selectedItem: $viewModel.area,
-                                placeholder: "Area",
-                                options: ["Kuwait City", "Hawally", "Salmiya", "Farwaniya"]
-                            )
+                         
+                            InputField(icon: "", placeholder: "Area", fieldType: .area, text: $viewModel.area, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                        
                             InputField(icon: "", placeholder: "Block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
@@ -64,17 +62,45 @@ struct AddNewAddressView: View {
                                 viewModel.countryCodes = countryCode
                                 viewModel.mobNumber = phoneNumber
                                 Task {
-                                    
-                                    if addressEdit?.id == nil  {
-                                        await viewModel.saveAddress { status in
-                                            if status {
-                                                router.navigateBack()
-                                            }
+                                    if SessionManager.shared.isGuest {
+                                        viewModel.isErrorAlert = false
+                                        guard viewModel.validateFields() else {
+                                            viewModel.isErrorAlert = true
+                                                return // Do not proceed if validation fails
                                         }
+                                        
+                                        var addressParams = [String:Any]()
+                                        addressParams["id"] = 0
+                                        addressParams["name"] = viewModel.fullname
+                                        addressParams["country_code"] = countryCode
+                                        addressParams["phone_number"] = phoneNumber
+                                        addressParams["city"] = viewModel.govervorateCity
+                                        addressParams["area"] = viewModel.area
+                                        addressParams["block"] = viewModel.blocks
+                                        addressParams["street"] = viewModel.streets
+                                        addressParams["house_no"] = viewModel.housenumber
+                                        addressParams["additional_details"] = viewModel.additionalDetails
+                              
+                                         let JSONString = addressParams.toJSONString()
+                                            NotificationCenter.default.post(
+                                                name: .address, // Use the descriptive name
+                                                object: nil,
+                                                userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
+                                            )
+                                            router.navigateBack()
+                                      
                                     } else {
-                                        await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
-                                            if status {
-                                                router.navigateBack()
+                                        if addressEdit?.id == nil  {
+                                            await viewModel.saveAddress { status in
+                                                if status {
+                                                    router.navigateBack()
+                                                }
+                                            }
+                                        } else {
+                                            await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
+                                                if status {
+                                                    router.navigateBack()
+                                                }
                                             }
                                         }
                                     }
@@ -106,6 +132,9 @@ struct AddNewAddressView: View {
                     viewModel.streets = addressEdit?.street ?? ""
                     viewModel.housenumber = addressEdit?.house_no ?? ""
                     viewModel.additionalDetails = addressEdit?.additional_details ?? ""
+                }
+                Task {
+                    await viewModel.getcities()
                 }
             })
             .background(Color.white)

@@ -7,11 +7,17 @@
 
 import Foundation
 
+struct WhatsAppNumber {
+    static let phoneNumber = "+965 9898 1788."
+    static let whatsMessage = "Hello, I want to inquire about your product."
+}
+
 
 struct APIConstants {
     
 
     static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
+    static let shareUrl = "https://king-prawn-app-3kxio.ondigitalocean.app"
 
     struct Endpoints {
         //Auth
@@ -46,6 +52,7 @@ struct APIConstants {
         static let removeProduct = "cart/remove-product/"
         static let guestCart =      "cart/guest/get-cart"
         static let checkout     =      "cart/checkout/"
+        static let guestCheckout     =      "cart/guest-checkout"
       
         
         //Home
@@ -67,6 +74,7 @@ struct APIConstants {
         static let addressList = "address"
         static let addAddress = "address"
         static let updateAddress = "address/"
+        static let cities = "address/cities"
         
         // My order List
         static let myOrders = "orders/my-orders"
@@ -131,6 +139,7 @@ struct APIConstants {
         static let kStreet = "street"
         static let kHouseNo = "houseNo"
         static let kAdditionalDetails = "additionalDetails"
+        static let kproducts = "products"
         
     }
 }

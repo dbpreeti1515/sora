@@ -7,6 +7,7 @@
 //
 
 import Combine
+import Foundation
 
 @MainActor
 class CartVViewModel: ObservableObject {
@@ -70,9 +71,10 @@ class CartVViewModel: ObservableObject {
         errorMessage = ""
         
         var params = [String:Any]()
-        params[APIConstants.bodyParams.kCartGuestItems] = CoreDataManager.shared.convertCartItemsToJsonString()
-        
-
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.guestCart // Assuming this constant holds the correct endpoint
 
@@ -110,6 +112,37 @@ class CartVViewModel: ObservableObject {
 
         // Reset loading state after the request completes (success or failure)
         isLoading = false
+    }
+    
+    func parseDoubleEncodedJSONString(_ input: String) -> [[String: Any]]? {
+        // Step 1: Convert the outer JSON string into `Data`
+        guard let outerData = input.data(using: .utf8) else {
+            print("❌ Cannot encode input string")
+            return nil
+        }
+
+        do {
+            // Step 2: Parse outer JSON string to get the inner string
+            if let outerArray = try JSONSerialization.jsonObject(with: outerData, options: []) as? [[String: Any]] {
+                // Now decode inner JSON string inside "attribute"
+                var cleanedArray: [[String: Any]] = []
+                for var item in outerArray {
+                    if let attributeString = item["attributes_choosen"] as? String,
+                       let attributeData = attributeString.data(using: .utf8),
+                       let attributeArray = try JSONSerialization.jsonObject(with: attributeData, options: []) as? [[String: Any]] {
+                        item["attributes_choosen"] = attributeArray
+                    }
+                    cleanedArray.append(item)
+                }
+                return cleanedArray
+            } else {
+                print("❌ Not valid outer JSON array")
+                return nil
+            }
+        } catch {
+            print("❌ Failed to parse JSON: \(error)")
+            return nil
+        }
     }
     
     func updateQuantity(quantity:String, productId:String, complationHandle:@escaping (_ response:CartResponseModel?, _ error:String?) -> Void) async {
@@ -265,7 +298,7 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
         params[APIConstants.bodyParams.kTransactionId] = transactionId
         params[APIConstants.bodyParams.kAmount] = amount
-        params[APIConstants.bodyParams.kaddressId] = 34
+        params[APIConstants.bodyParams.kaddressId] = Int(address_id)
     
         LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart
@@ -306,6 +339,69 @@ class CartVViewModel: ObservableObject {
                    }
 
         } catch {
+            // Catch and handle any network or decoding errors
+            debugPrint("update quantity error: \(error.localizedDescription)")
+            complationHandle(false)
+        }
+    }
+    
+    func guestCheckoutCard(paynebtStatus:String,transactionId:String, amount:Double, address:AddressModel?,  complationHandle:@escaping (_ status:Bool) -> Void) async {
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
+        params[APIConstants.bodyParams.kTransactionId] = transactionId
+        params[APIConstants.bodyParams.kAmount] = amount
+        params[APIConstants.bodyParams.kName] = address?.name
+        params[APIConstants.bodyParams.kPhoneNumber] = (address?.country_code ?? "").removeSpaces() +  (address?.phone_number ?? "").removeSpaces()
+        params[APIConstants.bodyParams.kCity] = address?.city
+        params[APIConstants.bodyParams.kArea] = address?.area
+        params[APIConstants.bodyParams.kBlock] = address?.block
+        params[APIConstants.bodyParams.kHouseNo] = address?.house_no
+        params[APIConstants.bodyParams.kAdditionalDetails] = address?.additional_details
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
+    
+        LoaderManager.shared.show()
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.guestCheckout
+        // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
+            )
+            LoaderManager.shared.hide()
+            // Check the status from the API response
+                   if response.status ?? false {
+                       // Scenario 1: Checkout successful according to API
+                       print("Checkout API call success: \(response.message ?? "")")
+                       complationHandle(true) // Signal success
+
+                       SnackBarManager.shared.show(
+                           title: "Order Placed!",
+                           message: response.message ?? "Your order has been placed successfully. Thank you!",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
+                       let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
+                       print("Checkout API call failed: \(apiErrorMessage)")
+                       complationHandle(false) // Signal failure
+
+                       SnackBarManager.shared.show(
+                           title: "Checkout Failed",
+                           message: apiErrorMessage,
+                           type: .error
+                       )
+                   }
+
+        } catch {
+           
             // Catch and handle any network or decoding errors
             debugPrint("update quantity error: \(error.localizedDescription)")
             complationHandle(false)

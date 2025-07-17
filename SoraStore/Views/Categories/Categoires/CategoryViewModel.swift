@@ -11,29 +11,13 @@ import Combine
 class CategoriesViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
-    @Published var categoryData: [CartCategory]? // Changed to store only the data array directly
+    @Published var categoryData: [CategoryModel]? // Changed to store only the data array directly
     @Published private var currentPage = 1 // Current page number
     private let limit = 10 // Number of items per page
 
     // MARK: - State Flags
     @Published private var didLoadSuccessfullyOnce: Bool = false
 
-    // MARK: - Task Management
-    private var tasks: Set<Task<Void, Never>> = []
-
-    // MARK: - Initialization
-    init() {
-        print("CategoriesViewModel initialized at ")
-    }
-
-    // MARK: - Deinitialization
-    deinit {
-      //  Task {
-          //  await cancelAllTasks()
-        //}
-        print("CategoriesViewModel deinitialized at ")
-         
-    }
 
     func getCategory(forceRefresh: Bool = false, completion: @escaping (Bool) -> Void) async {
         // 1. Check if data was already loaded successfully and no force refresh is requested
@@ -52,16 +36,15 @@ class CategoriesViewModel: ObservableObject {
         isLoading = true
         errorMessage = ""
 
-        defer {
-            self.isLoading = false
-            if self.categoryData != nil && self.errorMessage.isEmpty {
-                self.didLoadSuccessfullyOnce = true
-            } else {
-                self.didLoadSuccessfullyOnce = false
+            defer {
+                self.isLoading = false
+                if self.categoryData != nil && self.errorMessage.isEmpty {
+                    self.didLoadSuccessfullyOnce = true
+                } else {
+                    self.didLoadSuccessfullyOnce = false
+                }
             }
-        }
 
-        let task = Task {
             do {
                 let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
                     endPoint: APIConstants.Endpoints.categories,
@@ -82,19 +65,7 @@ class CategoriesViewModel: ObservableObject {
                 debugPrint("Category fetch error: \(error.localizedDescription) at ")
                 completion(false)
             }
-        }
-        tasks.insert(task)
     }
 
-    /// Cancels all active tasks and clears data if needed.
-    ///
-    @MainActor
-    func cancelAllTasks() {
-        tasks.forEach { $0.cancel() }
-        tasks.removeAll()
-        if !didLoadSuccessfullyOnce { // Clear data only if not a successful load
-            categoryData = nil
-        }
-        print("All tasks cancelled and data cleared (if applicable) at ")
-    }
+  
 }

@@ -33,8 +33,7 @@ struct ProductCard1: View {
             ZStack {
                 AppColors.cartBgColor
                 // Using Ternary operator for optional binding
-                Image(product?.image ?? "placeholder_image") // If product is nil, use placeholder image
-                    .resizable()
+                ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
                     .scaledToFit()
                     .padding(8)
                     .frame(width: w * 0.25, height: h * 0.15)

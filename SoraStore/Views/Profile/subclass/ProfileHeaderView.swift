@@ -23,7 +23,7 @@ struct ProfileHeaderView: View {
                  
          
                     
-                    VStack(alignment: .leading, spacing: h * 0.02134) {
+                    VStack(alignment: .leading, spacing: w * 0.02134) {
                         
                         MyMontserratText(text: profileData.name ?? ""
                                          ,fontSize: w * 0.0427,

@@ -12,7 +12,7 @@ import ObjectMapper
 struct CategoryResponseModel : Mappable {
     var status : Bool?
     var message : String?
-    var data : [CartCategory]?
+    var data : [CategoryModel]?
 
     init?(map: Map) {
 
@@ -28,12 +28,14 @@ struct CategoryResponseModel : Mappable {
 }
 
 // Individual category item
-struct CartCategory : Mappable, Hashable, Identifiable {
+struct CategoryModel : Mappable, Hashable, Identifiable {
     var id : Int?
     var icon : String?
     var name : String?
     var background_image : String?
     var color_code : String?
+    var color_code_dark:String?
+    
 
     init?(map: Map) {
 
@@ -46,6 +48,7 @@ struct CartCategory : Mappable, Hashable, Identifiable {
         name <- map["name"]
         background_image <- map["background_image"]
         color_code <- map["color_code"]
+        color_code_dark <- map["color_code_dark"]
     }
 
 }

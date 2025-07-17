@@ -14,7 +14,6 @@ class AppRouter: ObservableObject {
     // For our distinct phases (splash, onboarding, mainApp), we'll update the 'root'
     // This is more flexible for the initial transitions.
     @Published var currentRoot: AppRoute = .splash // The very first state
-  
 
     // For programmatic pushes/pops within a flow (e.g., within MainApp)
     @Published var path = NavigationPath()
@@ -89,8 +88,8 @@ class AppRouter: ObservableObject {
         case .myOrderView:
             MyOrderView()
                 .environmentObject(self)
-        case .myAddressView:
-            MyAddressesView()
+        case .myAddressView(fromWare: let fromWare):
+            MyAddressesView(fromWare: fromWare)
                 .environmentObject(self)
         case .termsAndcondationView(endPoints: let endPoints):
             TermsConditionsView(endpoints: endPoints)
@@ -104,8 +103,8 @@ class AppRouter: ObservableObject {
         case .addaddressView(addressEdit: let address):
             AddNewAddressView(addressEdit: address)
                 .environmentObject(self)
-        case .productDetailView(productId: let productID):
-            ProductDetailView(productId: productID ?? 0)
+        case .productDetailView(productId: let productID, let attributesSeletedChoosen):
+            ProductDetailView(productId: productID ?? 0,attributesSeletedChoosen: attributesSeletedChoosen)
                 .environmentObject(self)
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)
@@ -132,8 +131,8 @@ class AppRouter: ObservableObject {
             notificationView().environmentObject(self)
         case .searchScreen:
             SearchScreen().environmentObject(self)
-        case .homeCateListView(id: let id, name: let name):
-            HomeCateListView(categoriesId: id,categoriesName:name)
+        case .seeAllView(id: let id, name: let name):
+            SeeAllView(categoriesId: id,categoriesName: name)
                 .environmentObject(self)
         }
     }

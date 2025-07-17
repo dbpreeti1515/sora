@@ -64,7 +64,7 @@ class UserProfileVideModel : ObservableObject {
                )
              self.isLoading = false
              
-             if response.status ?? false {
+                if response.status ?? false {
                       // Scenario 1: API reports successful logout
                       debugPrint("Logout success: \(response.message ?? "")")
                       completion(true) // Signal success
@@ -77,21 +77,25 @@ class UserProfileVideModel : ObservableObject {
                       )
                       
                       // Crucial: Clear session data after successful logout
-                    SessionManager.shared.logout() // Call a method to clear user defaults, tokens, user ID etc.
+                     // Call a method to clear user defaults, tokens, user ID etc.
+                    SessionManager.shared.logout()
 
                   } else {
                       // Scenario 2: API reported a logical failure (e.g., session already invalid)
                       logoutErrorMessage = true // Set flag for internal use
                       let apiErrorMessage = response.message ?? "Couldn't log you out. Please try again."
                       self.errorMessage = apiErrorMessage // Set error message from API
-                      completion(false) // Signal failure
-
+                     // Signal failure
+                   
                       // Display an error message from the API or a friendly default
                       SnackBarManager.shared.show(
                           title: "Logout Failed", // Clear title indicating the failure
                           message: apiErrorMessage,
                           type: .error // This is a specific error reported by the API
                       )
+                      SessionManager.shared.logout()
+                      
+                      completion(false)
                   }
            } catch {
                logoutErrorMessage = true

@@ -7,6 +7,13 @@
 
 
 import SwiftUI
+import Foundation
+
+extension Notification.Name {
+    static let address = Notification.Name("com.sorastore.address")
+    static let userDidLogin = Notification.Name("com.yourapp.userDidLogin")
+    static let profileUpdated = Notification.Name("com.yourapp.profileUpdated")
+}
 
 struct ErrorMessageView: View {
     let message: String

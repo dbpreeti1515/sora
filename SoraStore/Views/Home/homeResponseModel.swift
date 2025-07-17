@@ -33,8 +33,8 @@ struct Banner1: Mappable, Identifiable {
     var id: Int?
     var title: String?
     var subtitle: String?
-    var image: String?
-    var subcategoriesId: Int?
+    var image: ImageModel?
+    var category: CategoryModel?
     var type: String?
     var status: String?
     
@@ -51,9 +51,27 @@ struct Banner1: Mappable, Identifiable {
         subtitle <- map["subtitle"]
         
         image <- map["image"]
-        subcategoriesId <- map["subcategories_id"]
+        category <- map["category"]
         type <- map["type"]
         status <- map["status"]
+    }
+}
+
+
+struct ImageModel: Mappable {
+    var arImage: String?
+    var enImage: String?
+ 
+    
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        arImage <- map["ar"]
+        enImage <- map["en"]
+   
     }
 }
 

@@ -19,6 +19,7 @@ struct AddressCardView: View {
                MyMontserratText(
                 text: address?.name ?? "",
                    fontSize:  w * 0.0374,
+                    color: .black,
                    fontWeight: .bold
                )
                Spacer()
@@ -28,7 +29,7 @@ struct AddressCardView: View {
                } label: {
                    Image("imgEditAddress")
                        .padding(10)
-                       .background(AppColors.primary.opacity(0.15))
+                       .background(AppColors.primary.opacity(0.05))
                        .clipShape(Circle())
                }
            }

@@ -114,8 +114,10 @@ struct EditProfileView: View {
                                             validationMessage: $viewModel.validationMessage,
                                             validationField: $viewModel.validationField)
                             
-                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
-                                .keyboardType(.emailAddress)
+                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
+                            
+//                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
+//                                .keyboardType(.emailAddress)
                         }
                         
                         // IMPORTANT: Add padding to the bottom of the ScrollView's content
@@ -133,6 +135,7 @@ struct EditProfileView: View {
             // --- Fixed Buttons at the bottom - Layered on top in ZStack ---
             VStack(spacing: 16) {
                 CustomButton(title: "Update", height: w * 0.18, fontWeight: .bold) {
+                    ValidationManager.shared.hideKeyboard()
                     Task {
                         // Corrected call to uploadImage for ViewModel usage
                         uploadImage() // Calls the wrapper function which interacts with ViewModel
@@ -140,29 +143,14 @@ struct EditProfileView: View {
                 }
                 
                 CustomButton(title: "Delete account?", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
+                    ValidationManager.shared.hideKeyboard()
                     showModal = true
                 }
                 .buttonStyle(PlainButtonStyle())
-                .sheet(isPresented: $showModal) {
-                    DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
-                        print("Delete account action performed!")
-                        Task {
-                            await viewModel.deleteAccount { status in
-                                if status {
-                                    SessionManager.shared.logout()
-                                    router.setRoot(.changeAccount)
-                                } else {
-                                    // Handle deletion failure, e.g., show a SnackBar
-                                    SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
-                                }
-                            }
-                        }
-                    }
-                    .presentationDetents([.height(340)]) // Customize height as needed
-                    .presentationDragIndicator(.visible) // Optional drag handle
-                    .interactiveDismissDisabled(false)   // Allow swipe to dismiss
-                    
-                }
+//                .sheet(isPresented: $showModal) {
+//               
+//                    
+//                }
             }
             .padding(.horizontal) // Apply horizontal padding to the button container
             .padding(.bottom, 20) // Padding from the bottom safe area
@@ -171,6 +159,25 @@ struct EditProfileView: View {
             .frame(maxWidth: .infinity) // Make the button area span the full width
             .frame(maxHeight: .infinity, alignment: .bottom) // Pin this VStack to the bottom of the ZStack
             .ignoresSafeArea(.keyboard, edges: .bottom) // THIS IS KEY: Make the buttons move up with the keyboard
+            
+            if showModal {
+                DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
+                    print("Delete account action performed!")
+                    Task {
+                        await viewModel.deleteAccount { status in
+                            if status {
+                                SessionManager.shared.logout()
+                                router.setRoot(.changeAccount)
+                            } else {
+                                // Handle deletion failure, e.g., show a SnackBar
+                                SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
+                            }
+                        }
+                    }
+                }
+                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+            }
+            
         }
         
         // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)

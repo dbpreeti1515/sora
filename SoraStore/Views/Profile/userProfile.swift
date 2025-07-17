@@ -16,7 +16,6 @@ struct userProfile: View {
 
     var body: some View {
         
-        NavigationView {
             VStack {
                 HeaderTitleView(title: "Settings")
                 ScrollView{
@@ -60,7 +59,7 @@ struct userProfile: View {
                                     
                                     Button(action: {
                                         if SessionManager.shared.isLoggedIn {
-                                            router.navigate(to: .myAddressView)
+                                            router.navigate(to: .myAddressView(fromWare: 0))
                                         } else if SessionManager.shared.isGuest {
                                             router.navigate(to: .login)
                                         }
@@ -204,7 +203,7 @@ struct userProfile: View {
                         VStack(spacing: 16){
                             if SessionManager.shared.isLoggedIn {
                                 CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
-                                    router.navigate(to: .changeAccount)
+                                    ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
                                 }
                                 
                                 CustomButton(title: "Logout",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
@@ -226,11 +225,10 @@ struct userProfile: View {
                                 }
                                 
                                 CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
-                                    router.navigate(to: .changeAccount)
+                                    ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
                                 }
                             }
                         }
-                     
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom , w * 0.05)
@@ -245,14 +243,11 @@ struct userProfile: View {
                     .frame(height: 0)
                     .background(Color.white)
             }
-         
-        }
       
         .sheet(isPresented: $showLanguageSheet) {
             SelectLanguageView(showModal: $showLanguageSheet)
-                .presentationDetents([.height(360)]) // Customize height as needed
-                .presentationDragIndicator(.visible) // Optional drag handle
-                .interactiveDismissDisabled(false)   // Allow swipe to dismiss
+                .presentationBackground(AppColors.presentViewColor.opacity(0.8))
+                .transition(.opacity.animation(.easeOut(duration: 0.2)))
         }
           .environmentObject(localizationManager)
 

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SDWebImageSwiftUI
+import SDWebImage
 
 /// A custom image view that loads images from a URL, caches them, and displays a shimmer effect while loading.
 struct ImageView: View {
@@ -20,45 +21,34 @@ struct ImageView: View {
     @State private var hasError: Bool = false
     @State private var retryCount: Int = 0
     private let maxRetries: Int = 2
-
+    let imageLoadingContext: [SDWebImageContextOption: Any] = [
+        .imageTransformer: SDImageResizingTransformer(size: CGSize(width: w, height:  h / 2), scaleMode: .aspectFit),
+        .imageScaleFactor: UIScreen.main.scale,
+        .storeCacheType: SDImageCacheType.all.rawValue
+    ]
+    
+        
     var body: some View {
-        Group {
-//            WebImage(url: URL(string: urlString)) { image in
-//                   image.resizable()
-//                scaledToFill()
-//                .frame(width: targetSize?.width, height: targetSize?.height)// Control layout like SwiftUI.AsyncImage, you must use this modifier or the view will use the image bitmap size
-//               } placeholder: {
-//                   ShimmerView()
-//                       .frame(width: shimmerWidth ?? targetSize?.width ?? .infinity,
-//                              height: shimmerHeight ?? targetSize?.height ?? .infinity)
-//               }
-//               // Supports options and context, like `.delayPlaceholder` to show placeholder only when error
-//               .onSuccess { image, data, cacheType in
-//                   // Success
-//                   // Note: Data exist only when queried from disk cache or network. Use `.queryMemoryData` if you really need data
-//               }
-//               .indicator(.activity) // Activity Indicator
-//               .transition(.fade(duration: 0.5)) // Fade Transition with duration
-//               .scaledToFit()
-//               .frame(width: shimmerWidth ?? targetSize?.width ?? .infinity, height: shimmerHeight ?? targetSize?.height ?? .infinity, alignment: .center)
-            
-            if let uiImage = loadedImage {
-                Image(uiImage: uiImage)
+       // Group {
+       
+            WebImage(url: URL(string: urlString),options: [.highPriority, .retryFailed], context: imageLoadingContext) { image in
+                image
                     .resizable()
                     .scaledToFill()
-                    .frame(width: targetSize?.width, height: targetSize?.height)
-            } else if hasError {
-                Color.gray.opacity(0.5) // Fallback for errors
-                    .overlay(Text("Error").foregroundColor(.white).font(.caption))
-            } else {
+                   // .interpolation(Image.Interpolation.high)
+                
+                // Or .scaledToFit(), depending on your layout needs
+            } placeholder: {
                 ShimmerView()
-                    .frame(width: shimmerWidth ?? targetSize?.width ?? .infinity,
-                           height: shimmerHeight ?? targetSize?.height ?? .infinity)
             }
-        }
-        .task(id: urlString) {
-            await loadImage()
-        }
+            .onSuccess { image, data, cacheType in
+                // Success handling
+                
+            }
+            .indicator(.activity) // Activity Indicator
+            .transition(.fade(duration: 0.2))
+           // .frame(width: w, height: h / 2)
+        // Fade Transition with duration
     }
     
 

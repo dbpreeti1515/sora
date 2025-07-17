@@ -4,7 +4,7 @@ import Lottie
 struct SplashView: View {
     
     @EnvironmentObject var router: AppRouter
-    
+    @EnvironmentObject var localizationManager: LocalizationManager
     @State private var isLoggedIn = SessionManager.shared.isLoggedIn
     @State private var isSplashFinished = false
     
@@ -13,6 +13,7 @@ struct SplashView: View {
             if self.isSplashFinished  {
                 if SessionManager.shared.isLoggedIn {
                     BottomNavBar()
+                       
                 } else if SessionManager.shared.isGuest {
                     BottomNavBar()
                 } else {
@@ -32,6 +33,7 @@ struct SplashView: View {
                     }
                     
                 }
+             
                 .background(Color.white) // Background color of the splash screen
                 .edgesIgnoringSafeArea(.all)
                 .onAppear {
@@ -44,9 +46,12 @@ struct SplashView: View {
                 }
             }
         }
-
+        //.environment(localizationManager)
     }
+
 }
+
+
 
 
 

@@ -1,8 +1,8 @@
 
 import SwiftUI
 struct CartView: View {
-    @State private var couponCode: String = ""
-    
+    @State private var couponCodes: String = ""
+    @State private var userAddress: AddressModel? = nil
     @StateObject private var viewModel = CartVViewModel()
     
     var fromWare: String
@@ -29,29 +29,45 @@ struct CartView: View {
     @State private var productToDelete: CartProductModel?
     
     var body: some View {
-        // Use a ZStack to layer the header on top of the scrollable content
-        ZStack(alignment: .top) {
-            // MARK: Scrollable Content
-            ScrollView {
+  
+        // MARK: Scrollable Content
+            VStack {
+                Group {
+                    if fromWare == "showBackButton" {
+                        HeaderView(title: "Cart")
+                        
+                    } else {
+                        HeaderTitleView(title: "Cart")
+                    }
+                }
+                
+             ScrollView {
                 VStack(spacing: 0) { // Remove top padding from this VStack
-                    // Add padding to push content below the fixed header
-                    // This creates space for the header that is *not* part of the scroll view's content.
-                    Spacer()
-                        .frame(height: h * 0.10) // Adjust this height based on your header's actual height
                     
                     if viewModel.isLoading {
-                        ForEach(0..<8, id: \.self) { index in
-                            CartItemView { _, _ in } onDelete: {_ in}
+                        VStack(spacing: 12) {
+                            ForEach(0..<8, id: \.self) { index in
+                                CartItemView { _, _ in } onDelete: {_ in}
+                            }
                         }
+                      
                     } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
                         // Combined empty cart conditions
                         CardEmptyView()
                     } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
                         // Cart Items List
-                        VStack {
+                        VStack(spacing: 24) {
+                       
+                            
+                            VStack {
+                                HStack {
+                                    MyMontserratText(text: "Products", fontSize: w * 0.0427, color: TextStyle.Medium24.color, fontWeight: .bold)
+                                    Spacer()
+                                }
+                                
                             ForEach(cardList, id: \.id) { product in
                                 Button {
-                                    router.navigate(to: .productDetailView(productId: product.id))
+                                    router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: product.attributes_choosen))
                                 } label: {
                                     CartItemView(
                                         product: product,
@@ -74,7 +90,8 @@ struct CartView: View {
                                                 if SessionManager.shared.isGuest {
                                                     Task {
                                                         let isDeleted = CoreDataManager.shared.deleteCardProduct(productId: productId.description)
-                                                        if isDeleted {
+                                                        
+                                                     if isDeleted  {
                                                             print("Product deleted successfully (Guest).")
                                                             viewModel.cartResponseModel?.data?.products?.remove(at: index)
                                                             await viewModel.getGuestCartList()
@@ -88,122 +105,100 @@ struct CartView: View {
                                                     }
                                                 }
                                                 
-//                                                self.productToDelete =  self.viewModel.cartResponseModel?.data?.products?[index]
-//                                                selectedIndex = index
-//                                                showCustomDeleteConfirmation = true
+                                                //                                                self.productToDelete =  self.viewModel.cartResponseModel?.data?.products?[index]
+                                                //                                                selectedIndex = index
+                                                //                                                showCustomDeleteConfirmation = true
                                             }
                                         }
                                     )
                                 }
                             }
-                            // .onDelete is for List, not VStack directly. Swipe actions are preferred.
-                            // .onDelete(perform: { indexSet in
-                            //    viewModel.cartResponseModel?.data?.products?.remove(atOffsets: indexSet)
-                            // })
-                            // .listRowSeparator(.hidden) // This is for List, not VStack
                         }
-                        
-                        // Coupon Code Section
-                        couponCodeApply()
-                            .padding(.top, 16) // Add some space above coupon section
-                        
-                        // Price Summary Section
-                        if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
-                            priceSummaryView(cardInfo)
-                                .padding(.vertical, 16) // Add some space around price summary
-                        }
-                        
-                        // Continue Button
-                        CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .medium) {
-                           // showPayment = true
-                            Task {
-                                 paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
+                            // Address Section
+                            AddressSectionView(addressToEdit: $userAddress)
+                            
+                            if let calculations = cardResponse.calculations {
+                                // Coupon Code Section
+                                CouponInputView(couponCode: $couponCodes,calculation: calculations) {
+                                    Task {
+                                        await viewModel.applyCouponCode(couponCode: couponCodes) { response, error in
+                                            
+                                        }
+                                    }
+                                }
                             }
+                           
+                            
+                            // Price Summary Section
+                            if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
+                                priceSummaryView(cardInfo)
+                                 
+                            }
+                            
+                            // Continue Button
+                            CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
+                                // showPayment = true
+                                if userAddress?.id == nil {
+                                    SnackBarManager.shared.show(
+                                        title: "Address Required", // Clear, concise title
+                                        message: "Please select an address to continue.", // Action-oriented and polite message
+                                        type: .warning
+                                    )
+                                    return
+                                }
+                                
+                                if SessionManager.shared.isGuest {
+                                    Task {
+                                        await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status in
+                                            let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
+                                            if status {
+                                                router.navigate(to: .paymentSuccess(payment: payment))
+                                                CoreDataManager.shared.clearCart()
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Task {
+                                        paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
+                                    }
+                                }
+                                
+                             
+                            }
+                            
+                            
                         }
-                        .padding(.vertical, 20) // Padding for the button
+                         
                     } else {
                         // Fallback for any other empty state
                         CardEmptyView()
                     }
+                   
                 }
-                .padding(.horizontal, h * 0.02) // Apply horizontal padding to the scrollable content
-                .scrollIndicators(.hidden)
+                .padding(.horizontal, 20)
+                .padding(.bottom , w * 0.05)
+               
             }
-            
-            // MARK: Fixed Header
-            VStack(spacing: 0) { // Ensures no extra space within header
-                HStack {
-                    if fromWare == "showBackButton" {
-                        BackButton()
-                        Spacer()
-                    }
-                    
-                    MyMontserratText(text: "Cart", fontSize: w * 0.05, color: .black, fontWeight: .bold)
-                    
-                    Spacer()
-                    
-                    Button(action: {
-                        router.navigate(to: .notificationView)
-                    }) {
-                        Image(systemName: "bell")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: w * 0.07, height: h * 0.04)
-                            .foregroundColor(.black)
-                            .padding(13)
-                            .background(AppColors.primaryLight)
-                            .clipShape(Circle())
-                    }
-                }
-                .padding(.top, 10)
-                .padding(.horizontal, h * 0.02) // Match horizontal padding of main content
-                .background(Color.white.ignoresSafeArea(.container, edges: .top)) // Extend background into safe area
-            }
-            .frame(maxWidth: .infinity) // Ensures header stretches across width
-            
-            if showCustomDeleteConfirmation {
-                CustomDeleteConfirmationView(
-                    isShowing: $showCustomDeleteConfirmation,
-                    productName: productToDelete?.name ?? "this product"
-                ) {
-                    // This closure is called when 'Yes, Remove It' is tapped
-                    if let id = productToDelete?.id, let index = selectedIndex {
-                        if SessionManager.shared.isGuest {
-                            Task {
-                                let isDeleted = CoreDataManager.shared.deleteCardProduct(productId: id.description)
-                                if isDeleted {
-                                    print("Product deleted successfully (Guest).")
-                                    viewModel.cartResponseModel?.data?.products?.remove(at: index)
-                                    await viewModel.getGuestCartList()
-                                } else {
-                                    print("Failed to delete the product (Guest).")
-                                }
-                            }
-                        } else if SessionManager.shared.isLoggedIn {
-                            Task {
-                                await deleteProduct(id: id, index: index)
-                            }
-                        }
-                    }
-                }
-            }
+             .scrollIndicators(.hidden)
         }
-        .onAppear {
-            Task {
+            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                        Color.clear
+                            .frame(height: 0)
+                            .background(Color.white)
+                }
+            .background(Color.white)
+            .navigationBarBackButtonHidden(true) // Hide the back button
+            .navigationBarHidden(true)
+  
+        .task {
+           // Task {
                 if SessionManager.shared.isGuest {
                     await viewModel.getGuestCartList()
                 } else if SessionManager.shared.isLoggedIn {
                     await viewModel.getCartList()
                 }
-            }
+            //}
         }
-        .navigationBarBackButtonHidden(true) // Hide SwiftUI's default back button if present
-        // .safeAreaInset(edge: .top, alignment: .center, spacing: 0) { // This is no longer needed in this setup
-        //     Color.white
-        //         .frame(height: 0)
-        //         .background(Color.white)
-        //         .padding(.horizontal, h * 0.02)
-        // }
 
         .sheet(isPresented: $showPayment) {
             MyFatoorahPaymentView(
@@ -243,12 +238,13 @@ struct CartView: View {
     
     func updateGuestCard(productId:String, index:Int, newQuantity:Int) {
         // ... (existing logic) ...
-        if let quantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) {
+        if let quantity = CoreDataManager.shared.getCartItemQuantity(productId:  productId) {
             print("Already in cart: quantity = \(quantity)")
-            CoreDataManager.shared.updateCartItemQuantity(productId: productId.description, quantity: newQuantity) // Use newQuantity directly
+            CoreDataManager.shared.updateCartItemQuantity(productId: productId, quantity: newQuantity)
+            // Use newQuantity directly
         } else {
             print("First time adding")
-            CoreDataManager.shared.addCartItem(productId: productId.description, quantity: newQuantity) // Use newQuantity directly
+           // CoreDataManager.shared.addCartItem(productId: productId.description, quantity: newQuantity) // Use newQuantity directly
         }
         viewModel.cartResponseModel?.data?.products?[index].quantity = newQuantity.description
         Task { await viewModel.getGuestCartList() } // Refresh cart after local update
@@ -280,7 +276,7 @@ struct CartView: View {
             isAddProductStatus = true
             if response?.status ?? false {
                 errorMessage = response?.message ?? ""
-                self.couponCode = ""
+                self.couponCodes = ""
                 viewModel.cartResponseModel?.data?.calculations = response?.data?.calculations
                // Task { await viewModel.getCartList() } // Refresh cart after coupon applied
             } else {
@@ -327,21 +323,12 @@ struct CartView: View {
     }
     
     fileprivate func CardEmptyView() -> EmptyCartView {
-        return EmptyCartView {
-            if fromWare == "showBackButton" {
-                router.navigateBack()
-                // router.navigateBack() // Only navigate back once unless explicitly needed
-                selectedTab = 0
-            } else {
-                selectedTab = 0
-            }
-            
-        }
+        return EmptyCartView()
     }
     
     func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
         return Task {
-            await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "1") { status in
+            await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status in
                 let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
                 router.navigate(to: .paymentSuccess(payment: payment))
             }
@@ -350,121 +337,29 @@ struct CartView: View {
     
     //UI Cart
     fileprivate func priceSummaryView(_ cardInfo: CartCalculationsModel) -> some View {
-        return VStack(spacing: 10) {
-            HStack {
-                CartPriceView(text: "Price (\(cardInfo.totalItems ?? "") Items)")
-                Spacer()
-                CartPriceView(text: cardInfo.subTotal ?? "0.00") // Provide default
-            }
+        return VStack(spacing: w * 0.028) {
             
-            HStack {
-                CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))")
-                Spacer()
-                CartPriceView(text: cardInfo.discount ?? "0.00") // Provide default
-            }
+            CartPriceView(text: "Price (\(cardInfo.totalItems ?? "") Items)", value: cardInfo.subTotal ?? "0.00")
             
-            HStack {
-                CartPriceView(text: "Delivery Charges")
-                Spacer()
-                CartPriceView(text: cardInfo.deliveryCharges ?? "0.00") // Provide default
-            }
-            Divider()
+            CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))", value: cardInfo.discount ?? "0.00")
+         
+            CartPriceView(text: "Delivery Charges", value: cardInfo.deliveryCharges ?? "0.00")
+        
             
             HStack {
                 MyMontserratText(text: "Total Amount", color: .black, fontWeight: .bold)
                 Spacer()
                 MyMontserratText(text: cardInfo.totalAmount ?? "0.0", color: .black, fontWeight: .bold)
             }
-            Divider()
-            
-            HStack {
-                MyMontserratText(text: cardInfo.discountMessage ?? "", fontSize: w * 0.04, color: AppColors.successColour, fontWeight: .medium, isItalic: true)
-                    .lineSpacing(TextStyle.Medium14.lineHeight)
-                    .kerning(TextStyle.Medium14.letterSpacing)
-                Spacer()
-            }
+           
+       
         }
+        .listRowSeparator(.hidden)
         .padding(.top , 8)
     }
-    
-    
-    fileprivate func couponCodeApply() -> VStack<TupleView<(some View, some View)>> {
-        return VStack(alignment: .leading) {
-            MyMontserratText(text: "Coupon Code", fontSize: w * 0.043, color: TextStyle.Medium24.color, fontWeight: .bold , textAlign: .leading)
-                .kerning(TextStyle.Medium24.letterSpacing)
-                .foregroundColor(TextStyle.Medium24.color)
-                // .listRowSeparator(.hidden) // This is for List, not VStack
-            
-            
-            HStack {
-                // Coupon Code Text Field
-                TextField("Code (Optional)", text: $couponCode)
-                    .onChange(of: couponCode) { oldvalue ,newValue in
-                        // Convert the input text to uppercase
-                        couponCode = newValue
-                    }
-                    .padding(15)
-                    .cornerRadius(10)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(.black)
-                    .frame(height: 60)
-                
-                // Apply Button
-                Button(action: {
-                    print("Applying coupon code: \(couponCode)")
-                    Task {
-                        await applyCouponCode(couponCode: couponCode)
-                        
-                    }
-                    
-                }) {
-                    MyMontserratText(text: "Apply", fontSize: w * 0.04, color: .white, fontWeight: .bold, heights: 60, widths: w * 0.25)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 1)
-                        .background(AppColors.primary)
-                        .cornerRadius(25)
-                }
-            }
-            .background(Color.gray.opacity(0.2))
-            .cornerRadius(25)
-        }
-    }
-}
-struct AddressSectionView: View {
-    // State to simulate adding/editing an address
-     @State private var showingAddEditAddressSheet = false
-     @State private var addressToEdit: AddressModel?
-   
-    @Environment(\.presentationMode) var presentationMode
-    
-    var body: some View {
-        VStack(alignment: .leading) {
-            MyMontserratText(text: "Address", fontSize: w * 0.043, color: TextStyle.Medium24.color, fontWeight: .bold , textAlign: .leading)
-              
 
-            if let address = addressToEdit {
-                AddressCardView(address: address, editAction: {
-                    showingAddEditAddressSheet = true
-                })
-            } else {
-                CustomButton(title: "Add your address",imageName:"imgLocation") {
-                    
-                }
-            }
-        }
-        .sheet(isPresented: $showingAddEditAddressSheet) {
-                     // This would be your AddEditAddressView
-            MyAddressesView { updatedAddress in
-                if let updatedAddress = updatedAddress {
-                    addressToEdit = updatedAddress
-                }
-                showingAddEditAddressSheet = false
-               // addressToEdit = nil
-            }
-        }
-        
-    }
 }
+
 
 
 struct CartItemView: View {
@@ -477,134 +372,151 @@ struct CartItemView: View {
 
     var body: some View {
         if let product = product {
-            HStack(alignment: .center, spacing: 15) {
+            HStack(alignment: .top, spacing: 8) {
                 // MARK: - Product Image
-                ZStack {
                     AsyncImage(url: URL(string: product.images ?? "")) { phase in
                         switch phase {
                         case .empty:
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(Color.gray.opacity(0.3))
-                                .frame(width: 80, height: 70)
+                                .frame(width: w * 0.1707, height: w * 0.1707)
                                 .shimmer()
                         case .success(let image):
                             image
                                 .resizable()
-                                .scaledToFit()
+                               
                         case .failure:
                             Image(systemName: "photo")
                                 .resizable()
-                                .scaledToFit()
-                                .foregroundColor(.gray)
+                              
+                          
                         @unknown default:
                             EmptyView()
                         }
                     }
-                    .frame(width: 80, height: 70)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+                    .scaledToFit()
+                    .padding(w * 0.0212)
+                    .frame(width: w * 0.1707, height: w * 0.1707)
+                    .background(AppColors.cartBgColor)
+                    .cornerRadius(w * 0.0212)
+              
 
                 // MARK: - Product Info
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack {
-                        MyMontserratText(
-                            text: product.name ?? "",
-                            fontSize: 16,
-                            color: .primary,
-                            fontWeight: .medium
-                        )
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Spacer()
-
-                        Button {
-                            onDelete?(product.id ?? 0)
-                        } label: {
-                            Image("imgDelete")
-                                .resizable()
-                                .frame(width: 24, height: 24)
-                                .foregroundColor(.primary)
+                VStack(alignment: .leading, spacing: 4) {
+                    
+                    MyMontserratText(
+                        text: product.name ?? "",
+                        fontSize: w * 0.032,
+                        color: .black,
+                        fontWeight: .bold,
+                        maxLines:1
+                    ) .padding(.top,4)
+                    
+                    VStack(alignment: .leading,spacing: 4) {
+                        HStack(spacing: 6) {
+                            MyMontserratText(
+                                text: product.discounted_price ?? "",
+                                fontSize: w * 0.032,
+                                color: AppColors.threeText,
+                                fontWeight: .bold
+                            )
+                            
+                            
+                            MyMontserratText(
+                                text: product.price ?? "",
+                                fontSize: w * 0.032,
+                                color: AppColors.secondaryText,
+                                fontWeight: .medium // Or .light
+                            ).strikethrough()
+                            
+                            MyMontserratText(
+                                text: product.discount_percentage ?? "",
+                                fontSize: w * 0.032,
+                                color: AppColors.customRed, // Use your accent color
+                                fontWeight: .bold
+                            )
+                        }
+                        .padding(.leading , -4)
+                        if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
+                            VStack(alignment: .leading) {
+                                ForEach(attributes_choosen, id: \.name) { attributes in
+                                    if let name = attributes.name, !name.isEmpty {
+                                        MyMontserratText(
+                                            text: "\(name): \(attributes.value ?? "") ",
+                                            fontSize: w * 0.032,
+                                            color: AppColors.secondaryText,
+                                            fontWeight: .medium
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
-
-                    HStack(spacing: 6) {
-                        MyMontserratText(
-                            text: product.discounted_price ?? "",
-                            color: AppColors.primary,
-                            fontWeight: .bold
-                        )
-                       
-
-                        MyMontserratText(
-                            text: product.price ?? "",
-                            color: Color.gray,
-                            fontWeight: .regular
-                        ) .strikethrough()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
+                }
+                Spacer()
                     // MARK: - Quantity Controls
+                VStack(alignment: .center, spacing: 4) {
+                    Button(action: {
+                        onDelete?(product.id ?? 0)
+                    }) {
+                        Image("imgDelete")
+                            .frame(width: w * 0.043, height: w * 0.043)
+                    }
+                    
                     HStack(spacing: 0) {
                         Button(action: {
                             if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
                                 onQuantityChange?(product.id ?? 0, currentQty - 1)
                             }
                         }) {
-                            MyMontserratText(text: "-", color: .white, fontWeight: .medium)
-                                .frame(width: 26, height: 26)
-                                .background(AppColors.categoryYellow)
-                                .clipShape(Circle())
-                                .font(.system(size: 20, weight: .bold))
-                                .padding(.vertical, 2)
+                            Image("imgMin")
+                                .resizable()
+                                .frame(width: w * 0.0534 , height: w * 0.0534)
+                                .padding(2)
                         }
                         .disabled((Int(product.quantity ?? "0") ?? 0) <= 1)
-
+                        
                         MyMontserratText(
                             text: product.quantity ?? "0",
-                            color: .white,
-                            fontWeight: .medium
+                            fontSize:  w * 0.032,
+                            color: .black,
+                            fontWeight: .semibold
                         )
-                        .font(.body)
-                        .frame(minWidth: 30, alignment: .center)
-                        .background(AppColors.primary)
-                        .cornerRadius(5)
-
+                     
+                        
                         Button(action: {
                             if let currentQty = Int(product.quantity ?? "0") {
                                 if Int(product.available_stock ?? "0") ?? 0 <= currentQty {
                                     SnackBarManager.shared.show(
-                                           title: "Quantity Limit Reached",
-                                           message: "Only \(product.available_stock ?? "0") items are available for this product.", // Changed message to indicate stock limit
-                                           type: .error // Assuming a .error type exists for visual indication of a problem
-                                       )
+                                        title: "Quantity Limit Reached",
+                                        message: "Only \(product.available_stock ?? "0") items are available for this product.", // Changed message to indicate stock limit
+                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                    )
                                 } else {
                                     onQuantityChange?(product.id ?? 0, currentQty + 1)
                                 }
                             }
                         }) {
-                            MyMontserratText(text: "+", color: .white, fontWeight: .medium)
-                                .frame(width: 26, height: 26)
-                                .background(AppColors.categoryYellow)
-                                .clipShape(Circle())
-                                .font(.system(size: 20, weight: .bold))
-                                .padding(.vertical, 2)
+                            Image("imgAdd")
+                                .resizable()
+                                .frame(width: w * 0.0534 , height: w * 0.0534)
+                                .padding(2)
                         }
                     }
-                    .padding(.horizontal, 5)
-                    .background(AppColors.primary)
-                    .cornerRadius(25)
+                    .padding(.horizontal, 2)
+                    .background(AppColors.bgPriceColor)
+                    .cornerRadius(15)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding()
+            .padding(w * 0.032)
             .background(Color.white)
-            .cornerRadius(12)
-            .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-            )
+            .cornerRadius(w * 0.04)
+            .shadow(color: Color.black.opacity(0.05), radius: 15, x: 4, y: 12)
+            .overlay {
+                RoundedRectangle(cornerRadius: w * 0.04)
+                    .stroke(Color.black.opacity(0.1), lineWidth: 1)
+                   
+            }
         } else {
             ShimmerPlaceholderView()
         }

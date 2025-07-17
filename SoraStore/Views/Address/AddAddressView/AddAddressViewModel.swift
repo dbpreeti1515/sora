@@ -30,6 +30,7 @@ class AddAddressViewModel:ObservableObject {
     
     @Published var validationMessage:String = ""
     @Published var validationField: FieldType = .none
+    @Published var cityList: [String]?
 
     // MARK: - Validation Check
      func validateFields() -> Bool {
@@ -240,5 +241,42 @@ class AddAddressViewModel:ObservableObject {
             completionHandle(false)
            // completion(false) // Signal failure
         }
+    }
+    
+    func getcities() async {
+        isLoading = true
+        errorMessage = ""
+        
+            // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.cities
+            // Assuming this constant holds the correct endpoint
+
+            do {
+                // Perform the network request to get cart details
+                let response: CategoryHomeResponseModel = try await NetworkService.shared.performRequest(
+                    endPoint: endUrl,
+                    method: .get,
+                    responseType: CategoryHomeResponseModel.self // Ensure this matches your model struct name
+                )
+                isLoading = false
+                if response.status ?? false {
+                    //categoryList?.append(CategoryListModel(JSON: ["id":10000,"type":"All"])!)
+                    cityList = response.data?.map({ cityName in
+                        return cityName.name ?? ""
+                    })
+//                    let cityNames: [String] = response.data.map { $0.name }
+                    
+                } else {
+                    cityList = []
+                    errorMessage = response.message ?? ""
+                }
+               
+            } catch {
+                isLoading = false
+                // Catch and handle any network or decoding errors
+                debugPrint("update quantity error: \(error.localizedDescription)")
+                errorMessage = error.localizedDescription
+               
+            }
     }
 }

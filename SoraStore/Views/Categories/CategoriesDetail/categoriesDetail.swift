@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct CategoryDetailView: View {
-    var category: CartCategory?
+    var category: CategoryModel?
     @StateObject private var viewModel = CategoriesDetailViewModel()
     @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
@@ -14,6 +14,8 @@ struct CategoryDetailView: View {
     @Namespace private var teddyNamespace
 
     @EnvironmentObject var router: AppRouter
+    @State private var accentColor: Color = .yellow
+    @State private var imageName: String = "newToys"
 
     var body: some View {
         GeometryReader { geo in
@@ -21,127 +23,129 @@ struct CategoryDetailView: View {
             let maxNavBarHeight = geo.size.height * maxNavBarHeightFactor
             let minNavBarHeight = geo.size.height * minNavBarHeightFactor
             let expandedExtraHeight = geo.size.width * 0.25 + geo.size.width * 0.025 * 2 + geo.size.height * 0.065
-
+            let delta = maxNavBarHeight - minNavBarHeight
             let rawHeight = maxNavBarHeight - scrollOffset
             let clampedHeight = min(max(rawHeight, minNavBarHeight), maxNavBarHeight)
+            let navHeight = max(minNavBarHeight, min(maxNavBarHeight, maxNavBarHeight - scrollOffset)) + safeAreaTop
+            
             let navBarHeight = clampedHeight + safeAreaTop
 
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    HStack {
-                        BackButton()
+                    headerBar(geo: geo, navHeight: navHeight, safeTop: safeAreaTop, delta: delta)
 
-                        Spacer()
-
-                        HStack(spacing: geo.size.width * 0.02) {
-                            let iconSize = (navBarHeight - safeAreaTop) / maxNavBarHeight * (geo.size.width * 0.12)
-
-                            if scrollOffset >= (maxNavBarHeight - minNavBarHeight) {
-                                AsyncImage(url: URL(string: category?.icon ?? "")) { phase in
-                                    switch phase {
-                                    case .empty:
-                                        //ShimmerView().frame(width: iconSize, height: iconSize)
-                                        Image(ImageUtils.HomeViewImages.tedy)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: iconSize, height: iconSize)
-                                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                    case .success(let image):
-                                        image
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(width: iconSize, height: iconSize)
-                                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                            .cornerRadius(10)
-                                            .shadow(radius: 5)
-                                    case .failure:
-                                        Image(ImageUtils.HomeViewImages.tedy)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: iconSize, height: iconSize)
-                                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                    @unknown default:
-                                        EmptyView()
-                                    }
-                                }
-                            }
-
-                            MyMontserratText(text: category?.name ?? "Demo", fontSize: w * 0.052, fontWeight: .bold)
-                        }
-
-                        Spacer()
-
-                        Button(action: {
-                            router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
-                        }) {
-                            Image(ImageUtils.ProductViewImage.cart)
-                                .resizable()
-                                .scaledToFit()
-                                .padding(geo.size.width * 0.03)
-                                .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
-                                .foregroundStyle(Color.white)
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
-                    }
-                    .padding(.top, safeAreaTop)
-                    .padding(.horizontal, w * 0.045)
-
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 5)
 
                     if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
-                        AsyncImage(url: URL(string: category?.icon ?? "")) { phase in
-                            switch phase {
-                            case .empty:
-                                ShimmerView().frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
-                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                    .transition(.opacity)
-                                    .scaleEffect(1)
-                            case .failure:
-                                Image(ImageUtils.HomeViewImages.tedy)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
-                                    .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                                    .transition(.opacity)
-                                    .scaleEffect(1)
-                            @unknown default:
-                                EmptyView()
-                            }
-                        }
-                        .padding(.bottom)
-                    }
-
+                        ImageView(urlString:  imageName)
+                            .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
+                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                            .zIndex(4)
+                            .padding(.bottom)
+                    } 
+                    
                     subcategoryTabBar(geo: geo)
                         .onAppear {
-                            Task { await getSubCategoryApi() }
-                        }
+                            Task {
+                                await getSubCategoryApi()
+                            }
+                    }
+                    
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
-                .background(Color(hex: category?.color_code ?? "#FF5733"))
+                .background(Color.clear)
 
                 productListView(geo: geo)
             }
+         
             .edgesIgnoringSafeArea(.top)
-            .navigationBarHidden(true)
             .navigationBarBackButtonHidden(true)
-            .toolbar(.visible, for: .tabBar)
+            .navigationBarHidden(true)
+     
         }
+        .onAppear {
+            accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+                imageName = category?.icon  ?? "newToys"
+             SessionManager.shared.tabBarViewColor = category?.color_code_dark
+        }
+     
+      
+        .background(
+             // MARK: Example 3: Horizontal Gradient with Color Stops
+             LinearGradient(
+                 gradient: Gradient(stops: [
+                    .init(color: accentColor, location: 0.0),
+                    .init(color: .white, location: 0.5),
+                     .init(color: .white, location: 1.0)
+                 ]),
+                 startPoint: .top, // Starts green on the left
+                 endPoint: .bottom   // Ends blue on the right
+             )
+         )
+        //.navigationBarHidden(true)
+       // .edgesIgnoringSafeArea(.top)
+
        
     }
+    
+    // MARK: - Header
+      func headerBar(geo: GeometryProxy, navHeight: CGFloat, safeTop: CGFloat, delta: CGFloat) -> some View {
+          HStack {
+              Button(action: {
+                  SessionManager.shared.tabBarViewColor = nil
+                  router.navigateBack()
+              }) {
+                  Image("imgbackArrowCategory")
+                      .padding(geo.size.width * 0.03)
+                      .background(Color.white.opacity(0.5))
+                      .foregroundStyle(accentColor)
+                      .frame(width: geo.size.width * 0.11, height: geo.size.width * 0.11)
+                      .clipShape(Circle())
+              }
+              
+              Spacer()
+              
+              HStack(spacing: geo.size.width * 0.02) {
+                  let iconSize = (navHeight - safeTop) / (geo.size.height * 0.08) * (geo.size.width * 0.12)
+                  
+                  if scrollOffset >= delta {
+                      ImageView(urlString: imageName)
+                          .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
+                          .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+                  }
+                  
+                  MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.052, fontWeight: .bold)
+              }
+              
+              Spacer()
+              
+              Button(action: {
+                  router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
+              }) {
+                  Image(ImageUtils.ProductViewImage.cart)
+                      .resizable()
+                      .scaledToFit()
+                      .foregroundStyle(accentColor)
+                      .padding(geo.size.width * 0.03)
+                      .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
+                      .background(Color.white.opacity(0.5))
+                      .clipShape(Circle())
+              }
+          }
+          .padding(.top, safeTop)
+          .padding(.horizontal, geo.size.width * 0.045)
+      }
 
     @ViewBuilder
     func subcategoryTabBar(geo: GeometryProxy) -> some View {
         VStack {
             if viewModel.isLoading {
-                HStack(spacing: 16) {
+                HStack(spacing: w * 0.03) {
                     ForEach(0..<6, id: \.self) { _ in
-                        ShimmerView().frame(width: geo.size.width * 0.08, height: geo.size.width * 0.08)
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 100,height: 30)
+                            .shimmer()
                     }
                 }
             } else if !viewModel.errorMessage.isEmpty {
@@ -153,50 +157,52 @@ struct CategoryDetailView: View {
                             Button(action:  {
                                 selectedTab = category
                                 Task {
+                                    viewModel.page = 1
+                                    viewModel.canLoadMorePages = true
+                                    viewModel.isLoadingProduct = true
                                     await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                 }
                             }) {
-                                MyMontserratText(
-                                    text: category.name ?? "",
-                                    fontSize: w * 0.028,
-                                    color: selectedTab?.name == category.name ? .black : .white,
-                                    fontWeight: .medium
-                                )
-                                .padding(.vertical, geo.size.height * 0.01)
-                                .padding(.horizontal, geo.size.width * 0.03)
-                                .background(selectedTab?.name == category.name ? .white : AppColors.lightYelloColour)
+                                
+                                MyMontserratText(text:  category.name ?? "", fontSize: geo.size.width * 0.028,
+                                                 color: selectedTab?.name == category.name ? Color.white : Color.black, fontWeight: selectedTab?.name == category.name ? .bold : .medium)
+                                .padding(.vertical, geo.size.height * 0.015)
+                                .padding(.horizontal, geo.size.width * 0.04)
+                                .background(selectedTab?.name == category.name ? accentColor : AppColors.lightYelloColour)
                                 .cornerRadius(geo.size.height * 0.020)
                             }
                         }
                     }
-                    .padding(.horizontal, geo.size.width * 0.01)
-                    .padding(.bottom, geo.size.height * 0.02)
+                   // .padding(.horizontal, geo.size.width * 0.01)
+                    .padding(.bottom, geo.size.height * 0.01)
                 }
+                .zIndex(2)
                 .padding(.leading, w * 0.045)
             }
         }
+        .background(.clear)
     }
 
     @ViewBuilder
     func productListView(geo: GeometryProxy) -> some View {
         VStack {
             if viewModel.isLoadingProduct {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
                     ForEach(0..<6, id: \.self) { _ in
                         ProductCardShimmer()
                     }
                 }.padding(.horizontal, 12)
             } else if !viewModel.errorMessage.isEmpty {
                 ErrorMessageView(message: viewModel.errorMessage)
-            } else if let productList = viewModel.productResponse?.data, productList.isEmpty {
-                ErrorMessageView(message: viewModel.productResponse?.message ?? "")
-            } else if let productList = viewModel.productResponse?.data, !productList.isEmpty {
-                ScrollView {
+            } else if let productList = viewModel.productResponse, productList.isEmpty {
+                ErrorMessageView(message: viewModel.errorMessage)
+            } else if let productList = viewModel.productResponse, !productList.isEmpty {
+                ScrollView(showsIndicators: false) {
                     VStack {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                             ForEach(productList) { productDetail in
                                 Button(action: {
-                                    router.navigate(to: .productDetailView(productId: productDetail.id))
+                                    router.navigate(to: .productDetailView(productId: productDetail.id, attributesSeletedChoosen: nil))
                                 }) {
                                     ProductCard1(
                                         product: productDetail,
@@ -205,11 +211,19 @@ struct CategoryDetailView: View {
                                         },
                                         onCartTap: {
                                             Task {
-                                                await addtoCardApiCall(product_id: productDetail.id ?? 0)
+                                             //   await addtoCardApiCall(product_id: productDetail.id ?? 0)
                                             }
                                         }
                                     )
                                     .padding(.bottom, w * 0.012)
+                                }
+                                .onAppear {
+                                    // Check if this is the last product, and if we can and should load more
+                                    if productDetail.id == productList.last?.id && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
+                                        Task {
+                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -221,7 +235,7 @@ struct CategoryDetailView: View {
                             let offset = -proxy.frame(in: .named("scroll")).origin.y
                             DispatchQueue.main.async {
                                 if abs(offset - lastScrollOffset) > 5 {
-                                    withAnimation(.easeInOut(duration: 0.25)) {
+                                    withAnimation(.spring()) {
                                         scrollOffset = offset
                                     }
                                     lastScrollOffset = offset
@@ -231,6 +245,7 @@ struct CategoryDetailView: View {
                         }
                     )
                 }
+                .scrollDisabled(productList.count <= 4)
                 .coordinateSpace(name: "scroll")
             }
         }

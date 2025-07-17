@@ -18,7 +18,8 @@ final class NetworkService {
 
     // MARK: - Private Initializer
     // Private init to enforce the singleton pattern.
-    @StateObject var localizationManager = LocalizationManager.shared
+   // @StateObject var localizationManager = LocalizationManager.shared
+    //@EnvironmentObject var localizationManager: LocalizationManager
 
     // MARK: - Generic Request Method
     
@@ -78,6 +79,7 @@ final class NetworkService {
         
         // Step 0: Check internet connection
         guard hasInternetConnection() else {
+            LoaderManager.shared.hide()
             SnackBarManager.shared.show(
                 title: "Connection Error", // You might want a more user-friendly title too
                 message: "No internet connection. Please check your network settings.", // Or your preferred message
@@ -90,7 +92,10 @@ final class NetworkService {
         
        // let endpoint = addLanguageFromQuery(endPoint)
         // Step 1: Construct full URL
+     //   let addingLang = endPoint + "?lang=\(LocalizationManager.shared.currentLanguage)"
+        
         guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
+            LoaderManager.shared.hide()
             SnackBarManager.shared.show(
                    title: "App Error", // More user-friendly title
                    message: "Something went wrong. Please try again later.", // Use your preferred user-friendly message
@@ -106,6 +111,8 @@ final class NetworkService {
 //        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
 
         // Step 3: Configure request
+      
+        
 
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
@@ -163,7 +170,7 @@ final class NetworkService {
                     userTitle = "Something Went Wrong"
                     userMessage = "An unexpected error occurred. Please try again."
                 }
-
+                LoaderManager.shared.hide()
                 SnackBarManager.shared.show(
                     title: userTitle,
                     message: userMessage,
@@ -203,6 +210,7 @@ final class NetworkService {
     ) {
         // Step 0: Internet Check
             guard hasInternetConnection() else {
+                LoaderManager.shared.hide()
                 SnackBarManager.shared.show(
                     title: "Connection Error", // You might want a more user-friendly title too
                     message: "No internet connection. Please check your network settings.", // Or your preferred message
@@ -214,10 +222,11 @@ final class NetworkService {
                 completion(.failure(error))
                 return
             }
-
+       // let addingLang = endPoint + "?lang=\(LocalizationManager.shared.currentLanguage)"
             // Step 1: URL
             guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
                 let error = AFError.invalidURL(url: AppEnvironment.baseURL + endPoint)
+                LoaderManager.shared.hide()
                  SnackBarManager.shared.show(
                        title: "App Error", // More user-friendly title
                        message: "Something went wrong. Please try again later.", // Use your preferred user-friendly message
@@ -263,7 +272,7 @@ final class NetworkService {
                             // Scenario 1: JSON valid, but mapping to model failed
                             print("Mapping failed: \(String(data: data, encoding: .utf8) ?? "No readable content")")
                             let error = AFError.responseSerializationFailed(reason: .inputDataNilOrZeroLength) // Consider a more specific AFError reason if available
-                            
+                            LoaderManager.shared.hide()
                             SnackBarManager.shared.show(
                                 title: "App Error", // User-friendly title
                                 message: "We couldn't understand the information received. Please try again later.", // Actionable/informative message
@@ -274,7 +283,7 @@ final class NetworkService {
                     } catch {
                         // Scenario 2: JSON serialization itself failed
                         print("JSON serialization error: \(error)")
-                        
+                        LoaderManager.shared.hide()
                         SnackBarManager.shared.show(
                             title: "Server Response Error", // More descriptive title
                             message: "We received unexpected data from the server. Please try again later.", // Explains the issue without jargon
@@ -331,6 +340,7 @@ final class NetworkService {
                          print("Server error response data: \(String(data: data, encoding: .utf8) ?? "Unreadable error body")")
                     }
 
+                    LoaderManager.shared.hide()
                     SnackBarManager.shared.show(
                         title: userTitle,
                         message: userMessage,

@@ -15,8 +15,17 @@ struct DeleteAccountView: View {
     var onDeleteAccount: () -> Void
 
     var body: some View {
-        VStack {
-            Spacer() // Pushes the content to the bottom
+        ZStack(alignment: .bottom) {
+            // Dimmed background
+            AppColors.presentViewColor.opacity(0.8)
+                         .ignoresSafeArea() // Extends across safe areas
+                         .onTapGesture {
+                             // Optionally dismiss when tapping outside the modal
+                             withAnimation {
+                                 isShowingDeleteConfirmation = false
+                             }
+                         }
+          //  Spacer() // Pushes the content to the bottom
 
             VStack(spacing: 20) {
                 MyMontserratText(text: "Delete your account?", fontWeight: .bold)
@@ -31,7 +40,7 @@ struct DeleteAccountView: View {
                         isShowingDeleteConfirmation = false // Dismiss the modal
                     }
 
-                } .padding(.horizontal)
+                }
 
                 // Delete Account Button
                 // Delete account
@@ -43,14 +52,20 @@ struct DeleteAccountView: View {
                         isShowingDeleteConfirmation = false // Dismiss the modal after action
                     }
                 }
-                .padding(.horizontal)
+               
                 
             }
+            .padding(.bottom,44)
+            .padding(.top,20)
+            .padding(.horizontal)
+            .background(Color.white)
+            .cornerRadius(25)
+
+      
         }
-          .presentationDetents([.fraction(0.4)]) // iOS 16+ sheet height control
-          .background(Color.white)
-          .cornerRadius(25)
-          .padding()
+        .edgesIgnoringSafeArea(.bottom)
+     
+        
     }
 }
 

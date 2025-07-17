@@ -75,7 +75,7 @@ struct CreateAccountView: View {
                             height: width * 0.16,
                             fontWeight: .bold
                         ) {
-
+                            ValidationManager.shared.hideKeyboard()
 //                            viewModel.countryCode = countryCode
 //                            viewModel.phoneNumber = mobPhoneNumber
                             Task {
@@ -121,33 +121,40 @@ struct TermsAndConditionsViews: View {
     @EnvironmentObject var router: AppRouter
     
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             // First part of the text
-            Text("By clicking continue, you accept the ")
-                .font(TextStyle.small12.font)
-                .foregroundColor(AppColors.secondaryText)
-            
-            // Second part with "Terms & Conditions" as a tappable link
-            Text("Terms  Conditions")
-                .font(TextStyle.small12.font)
-                .underline()
-                .foregroundColor(AppColors.secondaryText)
-                .onTapGesture {
-                    router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
-                }
-            
-            // Third part of the text
-            Text(" and ")
-                .font(TextStyle.small12.font)
-                .foregroundColor(AppColors.secondaryText)
-            
+            HStack(spacing: 0)  {
+                Text("By clicking continue, you accept the ")
+                    .font(TextStyle.small12.font)
+                    .foregroundColor(AppColors.secondaryText)
+                
+                // Second part with "Terms & Conditions" as a tappable link
+                Text("Terms  Conditions")
+                    .font(TextStyle.small12.font)
+                    .underline()
+                    .foregroundColor(AppColors.secondaryText)
+                    .onTapGesture {
+                        router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
+                    }
+                
+                // Third part of the text
+             
+            }
+
+            HStack(spacing: 0) {
+                Text(" and ")
+                    .font(TextStyle.small12.font)
+                    .foregroundColor(AppColors.secondaryText)
+                
+                Text("Privacy Policy.")
+                    .underline()
+                    .foregroundColor(AppColors.secondaryText)
+                    .onTapGesture {
+                        router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
+                    }
+            }
             // Fourth part with "Privacy Policy" as a tappable link
-            Text("Privacy Policy")
-                .underline()
-                .foregroundColor(AppColors.secondaryText)
-                .onTapGesture {
-                    router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
-                }
+       
         }
         
         .font(TextStyle.small12.font)

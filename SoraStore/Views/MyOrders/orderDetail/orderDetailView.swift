@@ -14,111 +14,135 @@ struct OrderDetailView: View {
     private let w = UIScreen.main.bounds.width
     @State private var showCancelOrderSheet = false
     @StateObject private var viewModel = OrderDetailViewModel()
-    
+    @EnvironmentObject var router: AppRouter
     var orderId:String?
-    
+
 
     var body: some View {
         VStack {
+            HeaderView(title: "Order Details")
+            Spacer()
           if let orderDetails = viewModel.orderDetail?.data {
-                VStack {
-                    headerView
+              
+
                     ScrollView {
-                        VStack() {
-                            OrderDetailRow(label: "Order ID", value: orderDetails.orderDetails?.order_id ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Purchase Date", value: orderDetails.orderDetails?.purchase_date ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Transaction ID", value: orderDetails.orderDetails?.transaction_id ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Delivery Charge", value: orderDetails.orderDetails?.delivery_charge ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Total Amount", value: orderDetails.orderDetails?.total_amount ?? "", fontSize: w * 0.035)
-                            OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
-                            SectionHeader(title: "Contact Details", fontSize: w * 0.04)
-                            
-                            MyMontserratText(
-                                text: orderDetails.contactDetails?.name ?? "",
-                                fontSize: w * 0.035,
-                                fontWeight: .bold,
-                                maxLines: 1,
-                                textAlign: .leading,
-                                isItalic: true
-                            )
-                            .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
-                            
-                            VStackLayout {
-                                MyMontserratText(
-                                    text: orderDetails.contactDetails?.addressDetails ?? "",
-                                    fontSize: w * 0.035,
-                                    textAlign: .leading,
-                                    isItalic: true
-                                ).frame(maxWidth: .infinity,alignment: .leading)
-                                MyMontserratText(
-                                    text: (orderDetails.contactDetails?.country_code ?? "") +  (orderDetails.contactDetails?.phone_number ?? ""),
-                                    fontSize: w * 0.035,
-                                    textAlign: .leading,
-                                    isItalic: true
-                                ).frame(maxWidth: .infinity,alignment: .leading)
+                        VStack {
+                            HStack {
+                                MyMontserratText(text: "Order Details",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
+                                Spacer()
                             }
+                            Spacer(minLength:  w * 0.0534)
+                            HStack{
+                                MyMontserratText(text: "Order Status", fontSize: w * 0.035, color: .black, fontWeight: .regular)
+                                Spacer()
+                                
+                                if let statusString = orderDetails.orderDetails?.order_status?.lowercased(),
+                                   let orderStatus = OrderStatus(caseInsensitive: statusString) {
+                                    MyMontserratText(
+                                        text: statusString.capitalized,
+                                        fontSize: w * 0.035,
+                                        color: orderStatus.textColor,
+                                        fontWeight: .regular
+                                    )
+                                    .padding(.horizontal, w * 0.04)
+                                    .padding(.vertical, h * 0.008)
+                                    .background(orderStatus.color)
+                                    .cornerRadius(w * 0.4)
+                                }
+                               
+                                
+                            }
+                            Spacer(minLength: w * 0.0534)
                             
-                          
+                            VStack(spacing: w * 0.0267){
+                                OrderDetailRow(label: "Order ID", value: orderDetails.orderDetails?.order_id ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "Purchase Date", value: orderDetails.orderDetails?.purchase_date ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "Transaction ID", value: orderDetails.orderDetails?.transaction_id ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "Delivery Charge", value: orderDetails.orderDetails?.delivery_charge ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "Total Amount", value: orderDetails.orderDetails?.total_amount ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
+                            }
+                            Spacer(minLength: w * 0.096)
                             
-                            DividerWithPadding(horizontalPadding: w * 0.012, verticalPadding: h * 0.01)
                             
                             SectionHeader(title: "Items", fontSize: w * 0.04)
+                            Spacer(minLength: w * 0.0427)
                             
                             LazyVStack(spacing: 10) {
                                 ForEach(orderDetails.items ?? [], id: \.id) { product in
                                     OrderDetailItemCard(itemsDetails: product) {
                                         print("\(product.name ?? "") added to cart")
+                                        router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                                     }
                                 }
                             }
+                            Spacer(minLength: w * 0.096)
                             
-//                            CustomButton(
-//                                title: "Cancel Order",
-//                                backgroundColor: AppColors.customRed,
-//                                action: {
-//                                    showCancelOrderSheet = true
-//
-//                                    print("Cancel Order")
-//                                    
-//                                    
-//                                }
-//                            )
-//                            .padding(.top, h * 0.02)
+                            SectionHeader(title: "Contact Details", fontSize: w * 0.0427)
                             
-//                            Divider()
-//                                .padding(.horizontal, 40)
-//                                .frame(height: 1.1)
-//                                .background(Color.gray.opacity(0.3))
-//                                .padding(10)
+     
                             
-                          //  Spacer()
-                        }
+                            VStack(alignment: .leading) {
+                                MyMontserratText(
+                                    text: orderDetails.contactDetails?.name ?? "",
+                                    fontSize: w * 0.035,
+                                    fontWeight: .bold,
+                                    maxLines: 1
+                                )
+                                .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
+                                
+                                MyMontserratText(
+                                    text: (orderDetails.contactDetails?.country_code ?? "") +  (orderDetails.contactDetails?.phone_number ?? ""),
+                                    fontSize: w * 0.035,
+                                    color:AppColors.threeText
+                                ).padding(.bottom,2)
+                                
+                                
+                                Text(orderDetails.contactDetails?.addressDetails ?? "")
+                                    .font(.custom("Montserrat", size:  w * 0.032))
+                                    .fontWeight(.regular)
+                                    .foregroundColor(AppColors.threeText)
+                           
+                            }
+                            
+                            Spacer(minLength: w * 0.096)
+                          
+                            CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
+                                ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
+                            }
                      
-                        .padding(.top, h * 0.01)
-                        
-                        
-                        
-                        
-                        .sheet(isPresented: $showCancelOrderSheet) {
-                            CancelOrderConfirmationView(
-                                orderId: "#SOR123456789",
-                                onConfirm: {
-                                    // Your cancel order logic here
-                                    print("Order Cancelled")
-                                    showCancelOrderSheet = false
-                                },
-                                onCancel: {
-                                    showCancelOrderSheet = false
-                                }
-                            )
+                            
+                            Spacer(minLength: w * 0.0427)
+                            
+                            
+//                            if let statusString = orderDetails.orderDetails?.order_status?.lowercased(),
+//                               let orderStatus = OrderStatus(caseInsensitive: statusString) {
+//                                
+//                                
+//                            }
+                            
+//                            MyMontserratText(text: "Cancel Order?",
+//                                             fontSize: 16,
+//                                             
+//                                             color:  Color.red, fontWeight: .bold)
+//                          
+//                            .padding(.horizontal,w * 0.20  )
+//                                .frame(height: h * 0.075 )
+//                                .frame(maxWidth: .infinity)
+//                                .background(AppColors.primaryLight)
+//                                .cornerRadius(20)
                         }
+                        .padding(.horizontal, w * 0.05)
+                   
                     }
-                    .navigationBarBackButtonHidden(true)
-                    .navigationBarHidden(true)
-                }.padding(.horizontal, w * 0.05)
-            }
-       
+               
+          } else {
+              ErrorMessageView(message: viewModel.errorMessage)
+              Spacer()
+          }
         }
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
         .onAppear {
             Task {
                 await viewModel.fetchOrderDetails(orderId: orderId ?? "")
@@ -126,25 +150,14 @@ struct OrderDetailView: View {
         }
        
     }
-    
-    private var headerView: some View {
-        ZStack {
-            MyMontserratText(
-                text: "Order Details",
-                fontSize: w * 0.05,
-                fontWeight: .bold,
-                textAlign: .center
-            )
-            
-            HStack {
-                
-                
-                BackButton()
-                Spacer()
-            }
-        }
-    }
 }
+
+
+
+#Preview(body: {
+    OrderDetailView(orderId: "250")
+})
+
 
 // MARK: - Reusable components
 
@@ -163,11 +176,7 @@ struct OrderDetailRow: View {
                 Spacer()
                 MyMontserratText(text: value, fontSize: fontSize, color: .black, fontWeight: .medium)
             }
-            Rectangle()
-                .fill(Color.gray)
-                .frame(height: 1)
-                .padding(.horizontal, w * 0.013)
-                .padding(.vertical, h * 0.016)
+            Spacer()
         }
     }
 }
@@ -252,6 +261,3 @@ struct CancelOrderConfirmationView: View {
 }
 
 
-#Preview {
-    OrderDetailView()
-}

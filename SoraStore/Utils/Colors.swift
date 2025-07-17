@@ -5,6 +5,7 @@ struct AppColors {
     // Primary color
     
     static let primary = Color(#colorLiteral(red: 0.541, green: 0.298, blue: 0.243, alpha: 1)) // #8A4C3D
+    static let presentViewColor = Color(hex: "#1C0F0C").opacity(0.7) // #8A4C3D
     static let primaryLight = Color(.sRGB, red: 138/255, green: 76/255, blue: 61/255, opacity: 26/255) // #8A4C3D1A
     
     // Secondary color (example gold)

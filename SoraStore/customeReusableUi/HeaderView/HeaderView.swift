@@ -14,16 +14,18 @@ struct HeaderView: View {
         ZStack {
             MyMontserratText(
                 text: title ?? "Sora Store",
-                fontSize: width * 0.05,
+                fontSize: width * 0.043,
                 fontWeight: .bold,
                 textAlign: .center
             )
+            
 
             HStack {
-                BackButton().padding(.leading, 10)
+                BackButton().padding(.leading, 12)
                 Spacer()
             }
         }
+        .frame(height: width * 0.16)
     }
 }
 
@@ -47,9 +49,8 @@ struct HeaderTitleView: View {
     }
 }
 
-
 struct HeaderView_Previews: PreviewProvider {
     static var previews: some View {
-        HeaderView(title: "SoraStore") // You can replace with your screen width
+        CartView(fromWare: "red", selectedTab: .constant(0))
     }
 }

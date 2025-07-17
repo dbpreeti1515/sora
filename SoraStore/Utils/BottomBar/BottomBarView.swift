@@ -16,20 +16,20 @@ struct BottomNavBar: View {
 
     var body: some View {
         // Wrap the entire TabView in a single NavigationStack to keep navigation consistent across tabs
-        // NavigationStack(path: $router.path) {
+       // NavigationStack(path: $router.path) {
             TabView(selection: $selectedTab) {
                 // Home Tab Content
                 HomeTab()
-
+                
                 // Categories Tab Content
                 CategoryTab()
-
+                
                 // Cart Tab Content
                 CartTab()
-
+                
                 // Favorite Tab Content
                 FavoriteTab()
-
+                
                 // Profile/Settings Tab Content
                 ProfileTab()
             }
@@ -64,71 +64,49 @@ struct BottomNavBar: View {
                     }
                 }
                 .frame(height: h * 0.1)
-                .background(Color(UIColor.systemBackground).shadow(radius: 1))
+                .padding(.bottom, 12)
+                .background(Color.white.shadow(radius: 1))
                 .edgesIgnoringSafeArea(.bottom)
             }
             // TabView's own tab bar is hidden
             .toolbar(.visible, for: .tabBar)
             .animation(.easeInOut, value: selectedTab)
             .edgesIgnoringSafeArea([.bottom])
-       }
-
+        //}
+    }
     
     
 
     @ViewBuilder
     private func HomeTab() -> some View {
-        NavigationStack(path: $router.path) {
+      
             HomeView(selectedTab: $selectedTab)
-                         .navigationDestination(for: AppRoute.self) { route in
-                             router.view(for: route)
-                         }
-                 }
                  .tabItem { EmptyView() }.tag(0)
     }
 
     @ViewBuilder
     private func CategoryTab() -> some View {
-        NavigationStack(path: $router.path) {
+    
             CategoryView()
-                .navigationDestination(for: AppRoute.self) { route in
-                    router.view(for: route)
-                }
-        }
-        .tabItem { EmptyView() }.tag(1)
+            .tabItem { EmptyView() }.tag(1)
     }
 
     @ViewBuilder
     private func CartTab() -> some View {
-        NavigationStack(path: $router.path) {
             CartView(fromWare: "bottomBar", selectedTab: $selectedTab)
-                            .navigationDestination(for: AppRoute.self) { route in
-                                router.view(for: route)
-                            }
-                    }
                     .tabItem { EmptyView() }.tag(2)
     }
 
     @ViewBuilder
     private func FavoriteTab() -> some View {
-        NavigationStack(path: $router.path) {
                         Favorite()
-                            .navigationDestination(for: AppRoute.self) { route in
-                                router.view(for: route)
-                            }
-                    }
                     .tabItem { EmptyView() }.tag(3)
     }
 
     @ViewBuilder
     private func ProfileTab() -> some View {
-        NavigationStack(path: $router.path) {
                         userProfile()
-                            .navigationDestination(for: AppRoute.self) { route in
-                                router.view(for: route)
-                            }
-                    }
-                    .tabItem { EmptyView() }.tag(4)
+                       .tabItem { EmptyView() }.tag(4)
     }
 }
 

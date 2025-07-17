@@ -5,13 +5,13 @@ struct CategoryView: View {
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
+
         VStack {
-            MyMontserratText(text: "Categories", fontSize: 18, color: .black, fontWeight: .black)
-                .padding(10)
+            HeaderTitleView(title: "Categories")
             ScrollView {
                 VStack {
                     if viewModel.isLoading {
-                        VStack(spacing: 16) {
+                        VStack(spacing: 15) {
                             ForEach(0..<6, id: \.self) { _ in
                                 ShimmerView().frame(height: h * 0.15)
                                     .padding(.horizontal)
@@ -21,15 +21,17 @@ struct CategoryView: View {
                         ErrorMessageView(message: viewModel.errorMessage)
                     } else if let data = viewModel.categoryData, !data.isEmpty {
                         LazyVStack(spacing: 15) {
-                            ForEach(data, id: \.name) { category in
-                                CategoryCardView(category: category) {
+                            ForEach(data) { category in
+                                Button {
                                     router.navigate(to: .categoryDetailview(category: category))
-                                  //  router.setRoot(.mainApp)
+                                } label: {
+                                    CategoryCardView(category: category)
                                 }
+
                             }
                         }
                     } else {
-                        VStack(spacing: 16) {
+                        VStack(spacing: 15) {
                             ForEach(0..<6, id: \.self) { _ in
                                 ShimmerView().frame(height: h * 0.15)
                                     .padding(.horizontal)
@@ -37,10 +39,9 @@ struct CategoryView: View {
                         }
                     }
                 }
+                .padding(.bottom , w * 0.05)
             }
-            .refreshable {
-                await apiCall(forceRefresh: true)
-            }
+        
         }
         .background(ignoresSafeAreaEdges: .top)
         .frame(alignment: .center)
@@ -49,15 +50,17 @@ struct CategoryView: View {
                 .frame(height: 0)
                 .background(Color.white)
         }
+        .refreshable {
+           // viewModel.categoryData = nil
+            Task {
+                await apiCall(forceRefresh: true)
+            }
+           
+        }
         .task {
             await apiCall()
         }
-        .onDisappear {
-            Task {
-                viewModel.cancelAllTasks()
-                print("CategoryView disappeared, memory released at \(Date())")
-            }
-        }
+
     }
 
     func apiCall(forceRefresh: Bool = false) async {

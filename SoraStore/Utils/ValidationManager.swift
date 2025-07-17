@@ -31,7 +31,22 @@ final class ValidationManager {
         let predicate = NSPredicate(format: "SELF MATCHES %@", regex)
         return predicate.evaluate(with: password)
     }
-
+    
+    func openWhatsApp(phoneNumber: String, message: String) {
+           let baseURL = "https://wa.me/\(phoneNumber)"
+           let encodedMessage = message.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+           let fullURLString = "\(baseURL)?text=\(encodedMessage)"
+           
+           if let url = URL(string: fullURLString), UIApplication.shared.canOpenURL(url) {
+               UIApplication.shared.open(url)
+           } else {
+               print("❌ WhatsApp is not installed or URL is invalid.")
+           }
+       }
+    
+    func hideKeyboard() {
+       UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+   }
     
 
 }

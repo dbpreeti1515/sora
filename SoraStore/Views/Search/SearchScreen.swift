@@ -56,7 +56,7 @@ struct SearchScreen: View {
                     LazyVStack {
                         ForEach(viewModel.products ?? [], id: \.id) { product in
                             SearchCart(product: product).onTapGesture {
-                                router.navigate(to: .productDetailView(productId: product.id))
+                                router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                             }
                         }
                     }

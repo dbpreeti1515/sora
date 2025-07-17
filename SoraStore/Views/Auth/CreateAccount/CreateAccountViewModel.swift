@@ -84,9 +84,9 @@ class CreateAccountViewModel: ObservableObject {
        
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
-        let cartItems =  CoreDataManager.shared.convertCartItemsToJsonString()
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
         if !cartItems!.isEmpty {
-            params[APIConstants.bodyParams.kCartItems] = cartItems
+            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
         }
         LoaderManager.shared.show(message: "Signing in...")
         
@@ -107,7 +107,7 @@ class CreateAccountViewModel: ObservableObject {
                   SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                   SessionManager.shared.saveToken(response.data?.token ?? "N/A")
                   debugPrint("Account creation success: \(response.message ?? "")")
-                  completion(true)
+                  CoreDataManager.shared.clearCart()
 
                   // Display a success message to the user
                   SnackBarManager.shared.show(
@@ -115,6 +115,7 @@ class CreateAccountViewModel: ObservableObject {
                       message: response.message ?? "Your account has been created successfully! Welcome.",
                       type: .success // Explicitly a success message
                   )
+                  completion(true)
               } else {
                   // Scenario 2: API reports a failure (e.g., email already exists, weak password)
                   self.errorMessage = response.message ?? "" // This is for internal display or debug
@@ -133,5 +134,36 @@ class CreateAccountViewModel: ObservableObject {
                self.isLoading = false // Show the alert for any error.
                completion(false)
            }
+    }
+    
+    func parseDoubleEncodedJSONString(_ input: String) -> [[String: Any]]? {
+        // Step 1: Convert the outer JSON string into `Data`
+        guard let outerData = input.data(using: .utf8) else {
+            print("❌ Cannot encode input string")
+            return nil
+        }
+
+        do {
+            // Step 2: Parse outer JSON string to get the inner string
+            if let outerArray = try JSONSerialization.jsonObject(with: outerData, options: []) as? [[String: Any]] {
+                // Now decode inner JSON string inside "attribute"
+                var cleanedArray: [[String: Any]] = []
+                for var item in outerArray {
+                    if let attributeString = item["attributes_choosen"] as? String,
+                       let attributeData = attributeString.data(using: .utf8),
+                       let attributeArray = try JSONSerialization.jsonObject(with: attributeData, options: []) as? [[String: Any]] {
+                        item["attributes_choosen"] = attributeArray
+                    }
+                    cleanedArray.append(item)
+                }
+                return cleanedArray
+            } else {
+                print("❌ Not valid outer JSON array")
+                return nil
+            }
+        } catch {
+            print("❌ Failed to parse JSON: \(error)")
+            return nil
+        }
     }
 }

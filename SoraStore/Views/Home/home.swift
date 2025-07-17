@@ -5,10 +5,13 @@ struct HomeView: View {
     @Binding var selectedTab: Int
     @EnvironmentObject var router: AppRouter
     @StateObject var localizationManager = LocalizationManager.shared
-
+    @EnvironmentObject var pushManager: PushNotificationManager
+    
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
 
+    @State private var hasLoaded = false
+    
     var body: some View {
         VStack {
             CustomAppBar(
@@ -16,93 +19,119 @@ struct HomeView: View {
                 notificationAction: { print("Notification clicked") },
                 searchAction: { router.navigate(to: .searchScreen) }
             )
+            
             .padding(.horizontal, screenWidth * 0.045)
             .padding(.bottom, screenHeight * 0.0214)
-        ScrollView {
-            
-            // Header Banner
-            BannerView(
-                viewModel: homeViewModel,
-                bannerType: "Header",
-                screenHeight: screenHeight,
-                screenWidth: screenWidth
-            )
-            
-            // Categories
-            CategoriesSection(
-                selectedTab: $selectedTab,
-                homeViewModel: homeViewModel
-            )
-            
-            // Home Category Products Section
-            // Group {
-            if homeViewModel.isLoadingHomeCategoryProductsData {
-                // Show shimmer placeholders
-                ForEach(0..<3, id: \.self) { _ in
-                    ProductSectionShimmerView(
-                        screenWidth: screenWidth,
-                        screenHeight: screenHeight
+            ScrollView {
+                VStack(spacing: screenWidth * 0.0989) {
+                    // Header Banner
+                    BannerView(
+                        viewModel: homeViewModel,
+                        bannerType: "Header",
+                        screenHeight: screenHeight,
+                        screenWidth: screenWidth
                     )
-                }
-            } else if !homeViewModel.errorMessages.isEmpty {
-                // Show error banners or fallback UI
-                fallbackSection()
-            } else {
-                // Show actual sections
-                //LazyVStack {
-                // Ensure that homeCategoryProducts is not nil and contains elements
-                if let homeCategoryProducts = homeViewModel.homeCategoryProducts {
-                    ForEach(Array(homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                        ProductSection(
-                            title: homeCategory.type ?? "", // Provide default value for optional
-                            id: homeCategory.id,
-                            products: homeCategory.products
-                        )
-                        // Add middle banner after the second section
-                        if index == 1 {
-                            middleBanner()
+                    
+                    // Categories
+                    CategoriesSection(
+                        selectedTab: $selectedTab,
+                        homeViewModel: homeViewModel
+                    )
+                    .padding(.bottom, -10)
+                    
+                    // Home Category Products Section
+                    // Group {
+                    if homeViewModel.isLoadingHomeCategoryProductsData {
+                        // Show shimmer placeholders
+                        ForEach(0..<3, id: \.self) { _ in
+                            ProductSectionShimmerView(
+                                screenWidth: screenWidth,
+                                screenHeight: screenHeight
+                            )
                         }
+                    } else if !homeViewModel.errorMessages.isEmpty {
+                        // Show error banners or fallback UI
+                        fallbackSection()
+                    } else {
+                        // Show actual sections
+                        //LazyVStack {
+                        // Ensure that homeCategoryProducts is not nil and contains elements
+                        if let homeCategoryProducts = homeViewModel.homeCategoryProducts {
+                            ForEach(Array(homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                                if let products = homeCategory.products, !products.isEmpty {
+                                    ProductSection(
+                                        title: homeCategory.type ?? "", // Provide default value for optional
+                                        id: homeCategory.id,
+                                        products: products
+                                    )
+                                }
+                                // Add middle banner after the second section
+                                if index == 1 {
+                                    middleBanner()
+                                }
+                            }
+                        } else {
+                            Text("No categories available")
+                                .foregroundColor(.gray)
+                                .padding()
+                        }
+                        //}
                     }
-                } else {
-                    Text("No categories available")
-                        .foregroundColor(.gray)
-                        .padding()
                 }
-                //}
+                .padding(.bottom , screenWidth * 0.05)
             }
-            //  }
-            //.background(Color.white)
-            //
-            //                    Spacer()
-            //                }
-            //.background(Color.white)
+            
         }
-    }
-           
-            .onDisappear {
-                homeViewModel.cancelAllTasks()
+        // push Notification Handle
+        .onChange(of: pushManager.payload) {oldValue, newValue in
+            guard let payload = newValue else { return }
+            
+            if payload.screen == "productDetail" {
+                router.navigate(to: .orderDetailView(orderId: payload.orderId))
             }
-           // .navigationBarHidden(true)
-       // }
-        .toolbar(.hidden, for: .navigationBar)
+            
+            // Reset to prevent repeated navigation
+            pushManager.payload = nil
+        }
+        // share Product 
+        .onOpenURL(perform: { urls in
+            handleDeepLink(url: urls)
+        })
+        
+        // .toolbar(.hidden, for: .navigationBar)
         .refreshable {
             Task {
                 await homeViewModel.fetchAllData(forceRefresh: true)
             }
         }
         .task {
+            guard !hasLoaded else { return }
+            self.hasLoaded = true
+            
             Task {
                 await homeViewModel.fetchAllData()
             }
         }
+  
+        
         .navigationBarBackButtonHidden()
         .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
             Color.clear
                 .frame(height: 0)
                 .background(Color.white)
         }
+        
     }
-
+    
+    func handleDeepLink(url: URL) {
+        let path = url.path
+        if path.starts(with: "/product/") {
+            let productId = path.replacingOccurrences(of: "/product/", with: "")
+            print("Navigate to product with ID: \(productId)")
+            // Navigate or update view accordingly
+            router.navigate(to: .productDetailView(productId: Int(productId), attributesSeletedChoosen: nil))
+        }
+    }
     // MARK: - Reusable Banner + Brand Section
     @ViewBuilder
     func fallbackSection() -> some View {
@@ -114,14 +143,14 @@ struct HomeView: View {
                 screenWidth: screenWidth
             )
             .padding(.top, screenHeight * 0.02)
-
+            
             BrandSection(
                 headingText: TextUtils.HomeViewText.brands,
                 brands: homeViewModel.brands
             )
         }
     }
-
+    
     @ViewBuilder
     func middleBanner() -> some View {
         BannerView(
@@ -145,18 +174,18 @@ struct ProductSection: View {
     var body: some View {
         LazyVStack {
             HeadingWithSeeAll(
-                headingText: title ?? "",
+                headingText: title?.capitalized ?? "",
                 seeAllAction: {
-                    router.navigate(to: .homeCateListView(id: id, name: title))
+                    router.navigate(to: .seeAllView(id: id, name: title))
                 }
             )
-            .padding(.top, screenHeight * 0.015)
+            
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: screenWidth * 0.025) {
                     ForEach(products ?? []) { product in
                         Button {
-                            router.navigate(to: .productDetailView(productId: product.id))
+                            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                         } label: {
                             ProductCard1(
                                 product: product,
@@ -166,7 +195,7 @@ struct ProductSection: View {
                         }
                     }
                 }
-                .padding(.horizontal, screenWidth * 0.04)
+                .padding(.horizontal, UIScreen.main.bounds.width * 0.0534)
             }
         }
     }
@@ -178,7 +207,8 @@ struct BannerView: View {
     let screenHeight: CGFloat
     let screenWidth: CGFloat
     @State private var currentPage = 0
-    
+    @EnvironmentObject var router: AppRouter
+    @StateObject var localizationManager = LocalizationManager.shared
     private var bannersToShow: [Banner1] {
         if bannerType == "Header" {
             return viewModel.headerBanners ?? []
@@ -187,7 +217,7 @@ struct BannerView: View {
         }
         return []
     }
-
+    
     fileprivate func  bannersLoaderView() -> some View {
         return TabView(selection: $currentPage) {
             ForEach(0..<1) { _ in
@@ -211,56 +241,107 @@ struct BannerView: View {
                     .padding()
                     .frame(height: screenHeight * 0.25)
             } else if !bannersToShow.isEmpty {
-                TabView(selection: $currentPage) {
-                    ForEach(bannersToShow, id: \.id) { bannerData in
-                        
-                        let banner = bannerData
-                        
-                        ZStack(alignment: .leading) {
-                            ImageView(urlString: banner.image ?? "")
-                                .frame(maxWidth: screenWidth , maxHeight: .infinity)
-                                .cornerRadius(10)
-                                .clipShape(Rectangle())
-                            
-                            VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-                                MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
-                                MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
-                                Button(action: {
-                                    print("Banner tapped! Navigating to subcategory: \(banner.subcategoriesId ?? 0)")
-                                    // Add your navigation logic here
-                                }) {
-                                    MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-                                        .padding(.horizontal, 15)
-                                        .padding(.vertical, 8)
-                                        .background(AppColors.primary)
-                                        .cornerRadius(35)
+                Group {
+                    if  bannerType == "Header" {
+                        TabView(selection: $currentPage) {
+                            ForEach(bannersToShow, id: \.id) { bannerData in
+                                
+                                let banner = bannerData
+                                
+                                ZStack(alignment: .leading) {
+                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                        .frame(maxWidth: screenWidth , maxHeight: .infinity)
+                                        .cornerRadius(10)
+                                        .clipShape(Rectangle())
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                                            MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
+                                            MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
+                                            Button(action: {
+                                               // print("Banner tapped! Navigating to subcategory: \(banner.c ?? 0)")
+                                                router.navigate(to: .categoryDetailview(category: banner.category))
+                                                // Add your navigation logic here
+                                            }) {
+                                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                                    .padding(.horizontal, 15)
+                                                    .padding(.vertical, 8)
+                                                    .background(AppColors.primary)
+                                                    .cornerRadius(35)
+                                            }
+                                        }
+                                        
+                                        .padding(.horizontal, screenWidth * 0.0534)
+                                        
+                                        Spacer(minLength: w / 3)
+                                    }
+                                    
                                 }
+                                //.tag(index)
                             }
-                            .frame(width: screenWidth * 0.5)
-                            .padding(.horizontal, screenWidth * 0.05)
                         }
-                        //.tag(index)
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: screenHeight * 0.25)
+                        .edgesIgnoringSafeArea(.top)
+                        
+                    } else {
+                        TabView(selection: $currentPage) {
+                            ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                
+                                let banner = bannersToShow[index]
+                                
+                                ZStack(alignment: .leading) {
+                                    ImageView(urlString:  localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        .cornerRadius(10)
+                                        .clipShape(Rectangle())
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                                            MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
+                                            MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
+                                            Button(action: {
+                                               // print("Banner tapped! Navigating to subcategory: \(banner.category.id ?? 0)")
+                                                // Add your navigation logic here.
+                                                router.navigate(to: .categoryDetailview(category: banner.category))
+                                            }) {
+                                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                                    .padding(.horizontal, 15)
+                                                    .padding(.vertical, 8)
+                                                    .background(AppColors.primary)
+                                                    .cornerRadius(35)
+                                            }
+                                        }
+                                        .padding(.horizontal, screenWidth * 0.0534)
+                                        
+                                        Spacer(minLength: w / 3)
+                                        
+                                    }
+                                    
+                                }
+                                .tag(index)
+                            }
+                            
+                        }
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: screenHeight * 0.25)
+                        .cornerRadius(screenWidth * 0.0534)
+                        .padding(.bottom,screenWidth * 0.0374)
+                        .padding(.horizontal, screenWidth * 0.0534)
+                        
+                        
+                        HStack(spacing: 5) {
+                            ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                Capsule() // Use Capsule for a more elongated shape
+                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                    .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                                    .animation(.easeInOut, value: currentPage)
+                            }
+                        }
                     }
+                    
                 }
-                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                .frame(height: screenHeight * 0.25)
-                .clipped()
-
-                HStack(spacing: 5) {
-                    ForEach(0..<bannersToShow.count, id: \.self) { index in
-                        Capsule()
-                            .fill(index == currentPage ? Color.black : Color.gray)
-                            .frame(width: index == currentPage ? 30 : 10, height: 5)
-                            .animation(.easeInOut, value: currentPage)
-                    }
-                }
-                .padding(.bottom, 10)
+                
             } else {
                 bannersLoaderView()
-//                Text("No \(bannerType.lowercased()) banners available.")
-//                    .foregroundColor(.gray)
-//                    .padding()
-//                    .frame(height: screenHeight * 0.25)
             }
         }
     }
@@ -271,25 +352,28 @@ struct HeadingWithSeeAll: View {
     let seeAllAction: () -> Void
     
     var body: some View {
-        HStack {
+        HStack(spacing: UIScreen.main.bounds.width * 0.0428) {
+            // Heading Text ("New Arrival")
             MyMontserratText(
                 text: headingText,
-                fontSize: UIScreen.main.bounds.width * 0.048,
+                fontSize: UIScreen.main.bounds.width * 0.048, // Directly using the value
                 fontWeight: .black
             )
             
             Spacer()
             
-            Button(action: seeAllAction) {
+            Button {
+                seeAllAction()
+            }label:  {
                 MyMontserratText(
                     text: TextUtils.HomeViewText.seeAll,
-                    fontSize: UIScreen.main.bounds.width * 0.027,
-                    color: .gray,
-                    fontWeight: .bold
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
                 )
             }
         }
-        .padding(.horizontal, UIScreen.main.bounds.width * 0.045)
+        .padding(.horizontal, UIScreen.main.bounds.width * 0.0534) // Horizontal padding based on screen width}
     }
 }
 
@@ -297,55 +381,92 @@ struct CategoriesSection: View {
     @Binding var selectedTab: Int
     @ObservedObject var homeViewModel: HomeViewModel
     @EnvironmentObject var router: AppRouter
-
+    
     var body: some View {
-        if homeViewModel.isLoadingCategoryData {
-            HeadingWithSeeAll(
-                headingText: TextUtils.HomeViewText.categories,
-                seeAllAction: {
-                    selectedTab = 1
-                }
-            )
-            AnyView(
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: UIScreen.main.bounds.width * 0.025) {
-                        ForEach(0..<5) { _ in
-                            HomeCategoryCardShimmerView()
+        HStack(alignment: .top) {
+            VStack(spacing: 10) {
+                if homeViewModel.isLoadingCategoryData {
+                    
+                    HeadingWithCateSeeAll(
+                        headingText: TextUtils.HomeViewText.categories,
+                        seeAllAction: {
+                            selectedTab = 1
                         }
-                    }
-                    .padding(.horizontal, 15)
-                }
-            )
-        } else if !homeViewModel.errorMessages.isEmpty {
-            // Handle error state for categories
-        }  else {
-            HeadingWithSeeAll(
-                headingText: TextUtils.HomeViewText.categories,
-                seeAllAction: {
-                    selectedTab = 1
-                }
-            )
-           // AnyView(
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: UIScreen.main.bounds.width * 0.025) {
-                        ForEach(homeViewModel.categories ?? []) { category in
-                            HomeCategoryCardView(category: category) {
-                                router.navigate(to: .categoryDetailview(category: category))
+                    )
+                    AnyView(
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: UIScreen.main.bounds.width * 0.025) {
+                                ForEach(0..<5) { _ in
+                                    HomeCategoryCardShimmerView()
+                                }
+                            }
+                            .padding(.horizontal, 15)
+                        }
+                    )
+                } else if !homeViewModel.errorMessages.isEmpty {
+                    // Handle error state for categories
+                }  else {
+                    
+                    HeadingWithCateSeeAll(
+                        headingText: TextUtils.HomeViewText.categories,
+                        seeAllAction: {
+                            selectedTab = 1
+                        }
+                    )
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: w * 0.0427) {
+                            ForEach(homeViewModel.categories ?? []) { category in
+                                HomeCategoryCardView(category: category) {
+                                    router.navigate(to: .categoryDetailview(category: category))
+                                }
                             }
                         }
+                        .padding(.horizontal, w * 0.0534)
                     }
-                    .padding(.top ,8)
-                    .padding(.horizontal, UIScreen.main.bounds.width * 0.04)
+                    
                 }
-           // )
+            }
         }
+        
+        
+    }
+}
+
+struct HeadingWithCateSeeAll: View {
+    let headingText: String
+    let seeAllAction: () -> Void
+    
+    var body: some View {
+        HStack {
+            // Heading Text ("New Arrival")
+            MyMontserratText(
+                text: headingText,
+                fontSize: UIScreen.main.bounds.width * 0.048, // Directly using the value
+                fontWeight: .black
+            )
+            
+            Spacer()
+            
+            // See All Button with Action
+            Button {
+                seeAllAction()
+            }label:  {
+                MyMontserratText(
+                    text: TextUtils.HomeViewText.seeAll,
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
+                )
+            }
+        }
+        .padding(.horizontal, 20) // Horizontal padding based on screen width
     }
 }
 
 struct BrandSection: View {
     let headingText: String
     let brands: [Brand1]?
-
+    
     var body: some View {
         VStack {
             HeadingWithSeeAll(
@@ -355,7 +476,7 @@ struct BrandSection: View {
                 }
             )
             .padding(.top, UIScreen.main.bounds.height * 0.015)
-
+            
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: UIScreen.main.bounds.width * 0.025) {
                     ForEach(brands ?? []) { brand in
@@ -373,7 +494,7 @@ struct BrandSection: View {
 struct BrandItem: View {
     let brand: Brand1
     let action: () -> Void
-
+    
     var body: some View {
         VStack {
             Button(action: {
@@ -396,7 +517,7 @@ struct BrandItem: View {
                 .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2))
                 .shadow(radius: 7)
             }
-
+            
             MyMontserratText(
                 text: brand.name ?? "",
                 fontSize: UIScreen.main.bounds.width * 0.03,

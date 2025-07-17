@@ -86,7 +86,7 @@ struct CartProductModel : Mappable, Identifiable {
 
 }
 
-struct AttributesChoosenModel : Mappable {
+struct AttributesChoosenModel : Mappable, Hashable {
     var name : String?
     var value : String?
 

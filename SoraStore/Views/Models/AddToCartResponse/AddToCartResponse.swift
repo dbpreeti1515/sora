@@ -11,7 +11,8 @@ import ObjectMapper
 struct AddToCartResponse : Mappable {
     var status : Bool?
     var message : String?
-   
+    var data:CheckoutModel?
+    
 
     init?(map: Map) {
 
@@ -21,6 +22,25 @@ struct AddToCartResponse : Mappable {
 
         status <- map["status"]
         message <- map["message"]
+        data <- map["data"]
+ 
+    }
+
+}
+
+struct CheckoutModel : Mappable {
+    var orderId : String?
+    var orderStatus : String?
+
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        orderId <- map["orderId"]
+        orderStatus <- map["orderStatus"]
  
     }
 

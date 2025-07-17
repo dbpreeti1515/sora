@@ -9,135 +9,163 @@ import SwiftUI
 
 
 struct SelectLanguageView: View {
+   
     @Binding var showModal: Bool
-    let h = UIScreen.main.bounds.height
-    @Environment(\.dismiss) private var dismiss
-    @StateObject var localizationManager = LocalizationManager.shared
-    @State private var selectedLanguage: Language = .english
-    
-    @StateObject private var viewModel = UserProfileVideModel()
-    
-   // private let w = UIScreen.main.bounds.width
+    @Environment(\.dismiss) private var dismiss // For dismissing the sheet/modal
+
     // Access screen dimensions for proportional sizing
     private let screenWidth = UIScreen.main.bounds.width
     private let screenHeight = UIScreen.main.bounds.height
-    
+    @StateObject private var viewModel = UserProfileVideModel()
+
+    @StateObject var localizationManager = LocalizationManager.shared // Assuming this is correctly set up
+    @State private var selectedLanguage: Language // Initialize in init based on current language
+
+    // MARK: Language Enum
     enum Language: String, CaseIterable, Identifiable {
         case english = "English"
-        case arabic = "عربي"
-        
+        case arabic = "العربية"
+
         var id: String { rawValue }
-        
+
         var flagImageName: String {
             switch self {
             case .english:
-                return ImageUtils.CountryFlag.English_flag  // Add this asset in your project
+                return ImageUtils.CountryFlag.English_flag // Ensure this asset is in your project
             case .arabic:
-                return ImageUtils.CountryFlag.United_Arab_Emirates // Add this asset in your project
+                return ImageUtils.CountryFlag.United_Arab_Emirates // Ensure this asset is in your project
             }
         }
-        
+
         var languageCode: String {
             switch self {
             case .english:
-                return "en" // Add this asset in your project
+                return "en"
             case .arabic:
-                return "ar" // Add this asset in your project
+                return "ar"
             }
         }
-        
     }
-    
+
     init(showModal: Binding<Bool>) {
         let initialLang = LocalizationManager.shared.currentLanguage == "ar" ? Language.arabic : Language.english
         _selectedLanguage = State(initialValue: initialLang)
         self._showModal = showModal
     }
 
-    
+    // MARK: Body
     var body: some View {
-        VStack(spacing: 20) {
-            // Header with title and close button
-            HStack {
-                MyMontserratText(text: "Select Language",
-                                 fontSize: w * 0.045,
-                                 color: AppColors.primary,fontWeight: .bold )
-                
-                Spacer()
-                
-                Button(action: {
-                    dismiss()
-                }) {
-                    Image(systemName: "xmark")
-                        .foregroundColor(.gray)
-                        .font(.system(size: screenWidth * 0.06, weight: .semibold))
-                }
-            }
-            .padding(.horizontal)
-            .padding(.top, 10)
-            
-            Divider()
-            
-            // Language options
-            VStack(spacing: 15) {
-                ForEach(Language.allCases) { language in
-                    Button(action: {
-                        selectedLanguage = language
-                    }) {
-                        HStack {
-                            Image(language.flagImageName) // Flag image
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: screenWidth * 0.064)
-                                .padding(.bottom , screenWidth * 0.0427)
-                                .padding(.top , screenWidth * 0.0427)
-                           // MyMontserratText(text:language.rawValue,fontWeight: .medium)
+        ZStack(alignment: .bottom) {
+            AppColors.presentViewColor.opacity(0.8)
+                         .ignoresSafeArea() // Extends across safe areas
+                         .onTapGesture {
+                             // Optionally dismiss when tapping outside the modal
+                             withAnimation {
+                                 showModal = false
+                             }
+                         }
+            // Pushes the content (VStack below) to the bottom of the screen
+          //  Spacer()
+            VStack { // Spacing between header, language options, and button
+               
+                HStack {
+                    MyMontserratText(
+                        text: "Select Language",
+                        fontSize: screenWidth * 0.045, // Proportional font size
+                        color: AppColors.primary, // Using your AppColors.primary
+                        fontWeight: .bold
+                    )
 
-                            Spacer()
-                            
-                            if selectedLanguage == language {
-                                Image("imgCheckLang") // Checkmark icon
-                                    .foregroundColor(AppColors.primary) // Use your primary color for checkmark
-                                    .font(.system(size: screenWidth * 0.05)) //
+                    Spacer() // Pushes the title to the left and button to the right
+
+                    Button(action: {
+                        dismiss() // Dismiss the sheet/modal
+                        showModal = false
+                    }) {
+                        Image("imgCancel") // SF Symbol for close
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: screenWidth * 0.06, height: screenWidth * 0.06, alignment: .center) // Proportional size
+                    }
+                }
+                .padding(.top, 20)
+                // Top padding for the header (adjust as needed)
+
+
+                // MARK: Language Options List
+                VStack(spacing: 0) { // Set spacing to 0 here to make dividers abut items
+                    ForEach(Language.allCases) { language in
+                        Button(action: {
+                            selectedLanguage = language // Update selected language
+                        }) {
+                            HStack {
+                                Image(language.flagImageName) // Flag image
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(height: screenWidth * 0.064)
+                                    .padding(.bottom , screenWidth * 0.0427)
+                                    .padding(.top , screenWidth * 0.0427)
+                                    
+//                                MyMontserratText(
+//                                    text: selectedLanguage == "English" ? "🇺🇸" : "🇰🇼",
+//                                    fontSize: screenWidth * 0.064, // Adjust font size for language names
+//                                    color: .black, // Language text color
+//                                    fontWeight: .medium
+//                                )
+//
+//                                MyMontserratText(
+//                                    text: language.rawValue,
+//                                    fontSize: screenWidth * 0.064, // Adjust font size for language names
+//                                    color: .black, // Language text color
+//                                    fontWeight: .medium
+//                                )
+
+                                Spacer() // Pushes text to left, checkmark to right
+
+                                if selectedLanguage == language {
+                                    Image("imgCheckLang") // Checkmark icon
+                                        .foregroundColor(AppColors.primary) // Use your primary color for checkmark
+                                        .font(.system(size: screenWidth * 0.05)) // Proportional size
+                                }
                             }
+                            //.padding(.horizontal, 20) // Horizontal padding for each language row
+                            .padding(.vertical, 12) // Vertical padding for each language row
+                            .contentShape(Rectangle()) // Make entire row tappable
                         }
-                        .padding(.horizontal)
-                        .padding(.vertical, 10)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    
-                    if language != Language.allCases.last {
-                        Divider()
-                            .padding(.leading, 50)
-                    }
-                }
-            }
-            
-            Spacer()
-            
-            // Continue button
-            
-            CustomButton(title: "Continue") {
-                print("Selected language: \(selectedLanguage.rawValue)")
-                if selectedLanguage == .english {
-                    localizationManager.changeLanguage(to: "en")
-                    Task {
-                        await viewModel.updateLanguage(to: "en") { status, message in
-                            print(message)
-                        }
-                    }
-                } else {
-                    localizationManager.changeLanguage(to: "ar")
-                    Task {
-                        await viewModel.updateLanguage(to: "ar") { status, message in
-                            print(message)
+                        .buttonStyle(PlainButtonStyle()) // To remove default button styling effects
+
+                        // Divider between language options, but not after the last one
+                        if language != Language.allCases.last {
+                            Divider()
+                                .frame(height: 0.5) // Set height
+                                .background(AppColors.cartBorderColor)
                         }
                     }
                 }
-                dismiss()
+            
+
+                // MARK: Continue Button
+                CustomButton(title: "Save", fontWeight: .bold) {
+                    print("Selected language: \(selectedLanguage.rawValue)")
+                     localizationManager.changeLanguage(to: selectedLanguage.languageCode)
+                    Task {
+                        await viewModel.updateLanguage(to:selectedLanguage.languageCode) { status, mesage in
+                            
+                        }
+                    }
+                    showModal = false
+                    dismiss() // Dismiss the sheet after changing language
+                }
+                .padding(.bottom, 20)
+              
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 20)
+            .frame(width: UIScreen.main.bounds.width) // Adjust width as needed
+            .background(Color.white)
+            .cornerRadius(40)
+            .shadow(radius: 10)
         }
-      
         .onTapGesture {
             dismiss()
         }
@@ -145,17 +173,12 @@ struct SelectLanguageView: View {
                 //.animation(.easeInOut, value: isShowingDeleteConfirmation)
         .edgesIgnoringSafeArea(.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity) // Make the VStack fill the screen to allow Spacer to work
-        .background(    Color.black.opacity(0.2)
-            .ignoresSafeArea()
-            .background(.ultraThinMaterial) // Adds blur
-            .transition(.opacity)
-        )
-        
+     
 
     }
-    
-    func updateLanguage() {
-      
-    }
- 
+}
+
+
+#Preview {
+    SelectLanguageView(showModal: .constant(true))
 }
