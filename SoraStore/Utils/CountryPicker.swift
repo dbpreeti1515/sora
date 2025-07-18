@@ -63,7 +63,7 @@ struct PhoneNumberView: View {
                         
                         Group {
                             TextField(text: $mobPhoneNumber) {
-                               MyMontserratText(text: "Phone number", fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+                               MyMontserratText(text: "phoneNumber", fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
                             }
                                 .keyboardType(.numbersAndPunctuation)
                                 .focused($keyIsFocused)

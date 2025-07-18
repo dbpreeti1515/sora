@@ -56,7 +56,7 @@ class CreateAccountViewModel: ObservableObject {
         } else if !agreed {
             //validationField = .password
             SnackBarManager.shared.show(
-                title: "Action Required", // A clear title indicating something needs to be done
+                title: "actionRequired", // A clear title indicating something needs to be done
                 message: TextUtils.validation.messages.kAcceptCondition, // Assuming this message is user-friendly, e.g., "Please accept the terms and conditions to proceed."
                 type: .warning // Using .warning to indicate an unmet requirement before proceeding
             )
@@ -111,7 +111,7 @@ class CreateAccountViewModel: ObservableObject {
 
                   // Display a success message to the user
                   SnackBarManager.shared.show(
-                      title: "Success",
+                      title: "success",
                       message: response.message ?? "Your account has been created successfully! Welcome.",
                       type: .success // Explicitly a success message
                   )
@@ -123,7 +123,7 @@ class CreateAccountViewModel: ObservableObject {
 
                   // Display an error message from the API or a friendly default
                   SnackBarManager.shared.show(
-                      title: "Signup Failed", // Clear title for account creation failure
+                      title: "signupFailed", // Clear title for account creation failure
                       message: response.message ?? "We couldn't create your account. Please check your details and try again.",
                       type: .error // This is a definite error from the API
                   )

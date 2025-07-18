@@ -51,10 +51,6 @@ struct SoraStoreApp: App {
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
 
-                /// 🔥 This now overlays over the entire ZStack — not just NavigationStack
-                ///
-                
-                
                 AppSnackBarView()
                 
                 GlobalLoaderView()
@@ -101,9 +97,9 @@ class PushNotificationManager: NSObject, ObservableObject, UNUserNotificationCen
         
         if let screen = userInfo["screen"] as? String,
            let orderId = userInfo["orderId"] as? String {
-            DispatchQueue.main.async {
-                self.payload = NotificationPayload(screen: screen, orderId: orderId)
-            }
+//            DispatchQueue.main.async {
+//                self.payload = NotificationPayload(screen: screen, orderId: orderId)
+//            }
         }
         completionHandler([.banner, .sound, .badge])
     }

@@ -121,38 +121,70 @@ struct TermsAndConditionsViews: View {
     @EnvironmentObject var router: AppRouter
     
     var body: some View {
+     
         VStack(alignment: .leading, spacing: 0) {
             // First part of the text
-            HStack(spacing: 0)  {
-                Text("By clicking continue, you accept the ")
-                    .font(TextStyle.small12.font)
-                    .foregroundColor(AppColors.secondaryText)
-                
-                // Second part with "Terms & Conditions" as a tappable link
-                Text("Terms  Conditions")
-                    .font(TextStyle.small12.font)
-                    .underline()
-                    .foregroundColor(AppColors.secondaryText)
-                    .onTapGesture {
-                        router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
-                    }
-                
-                // Third part of the text
-             
-            }
+            if LocalizationManager.shared.currentLanguage == "en" {
+                HStack(spacing: 0)  {
+                    Text("By clicking continue, you accept the")
+                        .font(TextStyle.small12.font)
+                        .foregroundColor(AppColors.secondaryText)
+                    
+                    // Second part with "Terms & Conditions" as a tappable link
+                    Text("Terms  Conditions")
+                        .font(TextStyle.small12.font)
+                        .underline()
+                        .foregroundColor(AppColors.secondaryText)
+                        .onTapGesture {
+                            router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
+                        }
+                    
+                    // Third part of the text
+                 
+                }
 
-            HStack(spacing: 0) {
-                Text(" and ")
-                    .font(TextStyle.small12.font)
-                    .foregroundColor(AppColors.secondaryText)
-                
-                Text("Privacy Policy.")
-                    .underline()
-                    .foregroundColor(AppColors.secondaryText)
-                    .onTapGesture {
-                        router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
-                    }
+                HStack(spacing: 0) {
+                    Text(" and ")
+                        .font(TextStyle.small12.font)
+                        .foregroundColor(AppColors.secondaryText)
+                    
+                    Text("Privacy Policy.")
+                        .underline()
+                        .foregroundColor(AppColors.secondaryText)
+                        .onTapGesture {
+                            router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
+                        }
+                }
+            } else {
+                HStack(spacing: 0)  {
+                    Text("CreateclickTandP")
+                        .font(TextStyle.small12.font)
+                        .foregroundColor(AppColors.secondaryText)
+                    
+                    // Second part with "Terms & Conditions" as a tappable link
+                    Text("Terms  Conditions")
+                        .font(TextStyle.small12.font)
+                        .underline()
+                        .foregroundColor(AppColors.secondaryText)
+                        .onTapGesture {
+                            router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
+                        }
+                    
+                    Text(" and ")
+                        .font(TextStyle.small12.font)
+                        .foregroundColor(AppColors.secondaryText)
+                    
+                    Text("Privacy Policy.")
+                        .underline()
+                        .foregroundColor(AppColors.secondaryText)
+                        .onTapGesture {
+                            router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
+                        }
+                 
+                    Spacer()
+                }
             }
+    
             // Fourth part with "Privacy Policy" as a tappable link
        
         }

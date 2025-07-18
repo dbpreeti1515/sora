@@ -21,7 +21,7 @@ struct ResetPasswordView: View {
     var body: some View {
       
         VStack {
-            HeaderView(title: "New Password")
+            HeaderView(title: "newPassword")
             
             ScrollView {
                 VStack(spacing: 24) {
@@ -49,7 +49,7 @@ struct ResetPasswordView: View {
                     }
                     
                     // Set New Password Button
-                    CustomButton(title: "Change Password", fontWeight: .bold) {
+                    CustomButton(title: "changePassword", fontWeight: .bold) {
                         setNewPassword()
                     }
                     

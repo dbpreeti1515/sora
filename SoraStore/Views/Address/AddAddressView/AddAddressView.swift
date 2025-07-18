@@ -25,14 +25,14 @@ struct AddNewAddressView: View {
        // NavigationStack {
             VStack {
                 // Header
-                HeaderView(title:addressEdit?.id == nil ? "Add New Address" :  "Edit Address")
+                HeaderView(title:addressEdit?.id == nil ? "addNewAddress" :  "editAddress")
 
                 
                 ZStack {
                     ScrollView {
                         VStack(spacing: 12) {
                             
-                            InputField(icon: "Name", placeholder: "Name", fieldType: .fullName, text: $viewModel.fullname, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "Name", placeholder: "Full Name", fieldType: .fullName, text: $viewModel.fullname, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
                                 PhoneNumberView(countryCode: $countryCode,
                                                 fieldType: .phoneNumber,
@@ -43,22 +43,26 @@ struct AddNewAddressView: View {
                             
                             DropdownTextField(
                                 selectedItem:  $viewModel.govervorateCity,
-                                placeholder:  "Governorate (City)",
-                                options: viewModel.cityList ?? [""]
+                                placeholder:  "governoratecity",
+                                options: viewModel.cityList ?? [""],
+                                validationMessage: $viewModel.validationMessage,
+                                validationField:  $viewModel.validationField,
+                                fieldType: .govervorateCity
+                                
                             )
                          
-                            InputField(icon: "", placeholder: "Area", fieldType: .area, text: $viewModel.area, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "", placeholder: "area", fieldType: .area, text: $viewModel.area, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                        
-                            InputField(icon: "", placeholder: "Block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "", placeholder: "block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
-                            InputField(icon: "", placeholder: "Street", fieldType: .streets, text: $viewModel.streets, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "", placeholder: "street", fieldType: .streets, text: $viewModel.streets, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
-                            InputField(icon: "", placeholder: "House No", fieldType: .housenumber, text: $viewModel.housenumber, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "", placeholder: "houseNo", fieldType: .housenumber, text: $viewModel.housenumber, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
-                            InputField(icon: "", placeholder: "Any additional details", fieldType: .additionalDetails, text: $viewModel.additionalDetails, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "", placeholder: "anyAdditionalDetails", fieldType: .additionalDetails, text: $viewModel.additionalDetails, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                    
                             
-                            CustomButton(title:addressEdit?.id == nil ? "Save" : "Update"  , height: width * 0.16 , fontWeight: .bold) {
+                            CustomButton(title:addressEdit?.id == nil ? "Save" : "update"  , height: width * 0.16 , fontWeight: .bold) {
                                 viewModel.countryCodes = countryCode
                                 viewModel.mobNumber = phoneNumber
                                 Task {

@@ -16,6 +16,7 @@ struct CategoryDetailView: View {
     @EnvironmentObject var router: AppRouter
     @State private var accentColor: Color = .yellow
     @State private var imageName: String = "newToys"
+    @State private var hasLoaded = false
 
     var body: some View {
         GeometryReader { geo in
@@ -42,14 +43,10 @@ struct CategoryDetailView: View {
                             .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                             .zIndex(4)
                             .padding(.bottom)
-                    } 
+                    }
                     
                     subcategoryTabBar(geo: geo)
-                        .onAppear {
-                            Task {
-                                await getSubCategoryApi()
-                            }
-                    }
+                       
                     
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
@@ -67,6 +64,12 @@ struct CategoryDetailView: View {
             accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
                 imageName = category?.icon  ?? "newToys"
              SessionManager.shared.tabBarViewColor = category?.color_code_dark
+            
+            guard !hasLoaded else { return }
+            self.hasLoaded = true
+            Task {
+                await getSubCategoryApi()
+            }
         }
      
       
@@ -192,10 +195,8 @@ struct CategoryDetailView: View {
                         ProductCardShimmer()
                     }
                 }.padding(.horizontal, 12)
-            } else if !viewModel.errorMessage.isEmpty {
-                ErrorMessageView(message: viewModel.errorMessage)
             } else if let productList = viewModel.productResponse, productList.isEmpty {
-                ErrorMessageView(message: viewModel.errorMessage)
+                ErrorMessageView(message: "sorryMessage")
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
                     VStack {

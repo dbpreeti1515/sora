@@ -68,7 +68,7 @@ struct AddressCardView: View {
            }
 
            HStack(spacing: 8) {
-               Image(systemName: "phone")
+               Image("phone")
                    .scaledToFit()
                    .aspectRatio(contentMode: .fill)
                    .frame(width: w * 0.05 , height: w * 0.05)

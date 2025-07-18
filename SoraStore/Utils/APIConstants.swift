@@ -41,7 +41,7 @@ struct APIConstants {
         static let subCategory = "subcategories/"
         
         //Product
-        static let categoryAccordingProduct = "products?subcategoryId="
+        static let categoryAccordingProduct = "products?"
         static let productDetails =      "products/"
         
         //Cart

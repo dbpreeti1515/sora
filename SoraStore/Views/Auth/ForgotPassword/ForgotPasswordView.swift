@@ -16,7 +16,7 @@ struct ForgotPasswordView: View {
 
             VStack(spacing: 20) {
                 
-                HeaderView(title: "Forgot Password")
+                HeaderView(title: "forgotPassword")
                 
                     ScrollView {
                         VStack (spacing: 24) {
@@ -32,12 +32,12 @@ struct ForgotPasswordView: View {
                                     validationField: $viewModel.validationField
                                 )
                            
-                                MyMontserratText(text: "We will send an OTP to your email to reset your password.",
+                                MyMontserratText(text: "forgetScreendisPalyMessage",
                                                  fontSize: w * 0.032,
                                                  color: AppColors.secondaryText)
                             }
                             
-                            CustomButton(title: "Send OTP", fontWeight: .bold) {
+                            CustomButton(title: "forgetSsendOTP", fontWeight: .bold) {
                                 Task {
                                     await viewModel.forgetPassword()
                                     if viewModel.responseForgetPassword?.status ?? false {

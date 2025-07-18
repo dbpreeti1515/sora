@@ -20,7 +20,7 @@ struct MyAddressesView: View {
    
     var body: some View {
           VStack(spacing: 0) {
-              HeaderView(title: "My Addresses")
+              HeaderView(title: "myAddresses")
                  
 
               if viewModel.isLoading {
@@ -107,7 +107,7 @@ struct MyAddressesView: View {
                              //.clipShape(Circle())
                          
                          MyMontserratText(
-                             text: "Add new address",
+                             text: "addNewAddress",
                              fontSize: w * 0.04,
                              color: AppColors.primary,
                              fontWeight: .bold

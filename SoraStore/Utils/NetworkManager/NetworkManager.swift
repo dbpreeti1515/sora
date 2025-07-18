@@ -92,25 +92,43 @@ final class NetworkService {
         
        // let endpoint = addLanguageFromQuery(endPoint)
         // Step 1: Construct full URL
-     //   let addingLang = endPoint + "?lang=\(LocalizationManager.shared.currentLanguage)"
-        
-        guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
+        // Construct the full endpoint
+        let basePath = AppEnvironment.baseURL + endPoint
+
+        // Break into components
+        guard var components = URLComponents(string: basePath) else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                   title: "App Error", // More user-friendly title
-                   message: "Something went wrong. Please try again later.", // Use your preferred user-friendly message
-                   type: .error
-               )
-            throw NSError(domain: "NetworkServiceError", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "Invalid URL constructed from base and endpoint."
-            ])
+                title: "App Error",
+                message: "Something went wrong. Please try again later.",
+                type: .error
+            )
+            throw NSError(
+                domain: "NetworkServiceError",
+                code: 2,
+                userInfo: [NSLocalizedDescriptionKey: "Invalid URL components."]
+            )
         }
 
+        // Append language query safely
+        var queryItems = components.queryItems ?? []
+        queryItems.append(URLQueryItem(name: "lang", value: LocalizationManager.shared.currentLanguage))
+        components.queryItems = queryItems
 
-        // Step 2: Convert parameters to JSON
-//        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
-
-        // Step 3: Configure request
+        // Final URL
+        guard let url = components.url else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "App Error",
+                message: "Something went wrong. Please try again later.",
+                type: .error
+            )
+            throw NSError(
+                domain: "NetworkServiceError",
+                code: 2,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to construct final URL."]
+            )
+        }
       
         
 
@@ -222,19 +240,37 @@ final class NetworkService {
                 completion(.failure(error))
                 return
             }
-       // let addingLang = endPoint + "?lang=\(LocalizationManager.shared.currentLanguage)"
-            // Step 1: URL
-            guard let url = URL(string: AppEnvironment.baseURL + endPoint) else {
-                let error = AFError.invalidURL(url: AppEnvironment.baseURL + endPoint)
-                LoaderManager.shared.hide()
-                 SnackBarManager.shared.show(
-                       title: "App Error", // More user-friendly title
-                       message: "Something went wrong. Please try again later.", // Use your preferred user-friendly message
-                       type: .error
-                   )
-                completion(.failure(error))
-                return
-            }
+        // Construct the full endpoint
+        let basePath = AppEnvironment.baseURL + endPoint
+
+        // Break into components
+        guard var components = URLComponents(string: basePath) else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "App Error",
+                message: "Something went wrong. Please try again later.",
+                type: .error
+            )
+            return
+        }
+
+        // Append language query safely
+        var queryItems = components.queryItems ?? []
+        queryItems.append(URLQueryItem(name: "lang", value: LocalizationManager.shared.currentLanguage))
+        components.queryItems = queryItems
+
+        // Final URL
+        guard let url = components.url else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "App Error",
+                message: "Something went wrong. Please try again later.",
+                type: .error
+            )
+            return
+        }
+      
+        
 
             // Step 2: Headers
             var headers: HTTPHeaders = [:]

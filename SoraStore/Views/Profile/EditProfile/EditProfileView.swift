@@ -45,7 +45,7 @@ struct EditProfileView: View {
     var body: some View {
         ZStack { // This ZStack is crucial for layering content
             VStack(spacing: 16) { // Main content VStack for Header and ScrollView
-                HeaderView(title: "Edit Profile")
+                HeaderView(title: "editProfile")
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
@@ -134,7 +134,7 @@ struct EditProfileView: View {
             
             // --- Fixed Buttons at the bottom - Layered on top in ZStack ---
             VStack(spacing: 16) {
-                CustomButton(title: "Update", height: w * 0.18, fontWeight: .bold) {
+                CustomButton(title: "update", height: w * 0.18, fontWeight: .bold) {
                     ValidationManager.shared.hideKeyboard()
                     Task {
                         // Corrected call to uploadImage for ViewModel usage
@@ -142,7 +142,7 @@ struct EditProfileView: View {
                     }
                 }
                 
-                CustomButton(title: "Delete account?", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
+                CustomButton(title: "editDeleteAccount", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
                     ValidationManager.shared.hideKeyboard()
                     showModal = true
                 }
@@ -198,15 +198,16 @@ struct EditProfileView: View {
             ])
         }
         .confirmationDialog("Select Photo", isPresented: $showingConfirmationDialog, titleVisibility: .visible) {
-            Button("Photo Library") {
-                self.imagePickerSourceType = .photoLibrary
-                self.showingImagePicker = true
-            }
-            Button("Camera") {
-                self.imagePickerSourceType = .camera
-                self.showingImagePicker = true
-            }
+                  Button("Photo Library") {
+                      self.imagePickerSourceType = .photoLibrary
+                      self.showingImagePicker = true
+                  }
+                  Button("Camera") {
+                      self.imagePickerSourceType = .camera
+                      self.showingImagePicker = true
+                  }
         }
+  
         .navigationBarBackButtonHidden()
         // Removed the safeAreaInset from top, as the ZStack structure handles safe areas implicitly better.
         
@@ -245,7 +246,7 @@ struct EditProfileView: View {
             debugPrint("Upload status: \(status)")
             if status {
                 router.navigateBack() // Navigate back on success
-                SnackBarManager.shared.show(title: "Success", message: "Profile updated successfully!", type: .success)
+                SnackBarManager.shared.show(title: "success", message: "profileupdate", type: .success)
             } else {
                 SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
             }

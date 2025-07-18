@@ -18,7 +18,7 @@ struct userProfile: View {
         
             VStack {
                 HeaderTitleView(title: "Settings")
-                ScrollView{
+                ScrollView(showsIndicators: false){
                     VStack(spacing: 15) {
                      
                         if SessionManager.shared.isLoggedIn {
@@ -64,7 +64,7 @@ struct userProfile: View {
                                             router.navigate(to: .login)
                                         }
                                     }){
-                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "My Addresses") {
+                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "myAddresses") {
                                             NextArrowView()
                                         }
                                     }
@@ -166,7 +166,7 @@ struct userProfile: View {
                                     
                                     router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
                                 }){
-                                    ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "Privacy policies") {
+                                    ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "privacyPolicies") {
                                         NextArrowView()
                                     }
                                 }
@@ -206,7 +206,7 @@ struct userProfile: View {
                                     ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
                                 }
                                 
-                                CustomButton(title: "Logout",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                                CustomButton(title: "Log out",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
                                     showModal = true
                                 }
                                 .buttonStyle(PlainButtonStyle()) // so button looks like normal list row

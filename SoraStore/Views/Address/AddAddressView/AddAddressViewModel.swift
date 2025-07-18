@@ -38,14 +38,14 @@ class AddAddressViewModel:ObservableObject {
          validationMessage = ""
          
          if fullname.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Full name is required."
+             self.validationMessage = "msgFullName"
              validationField = .fullName
              return false
          }
          
          // Check if mobNumber is not empty and matches phone number pattern
          if mobNumber.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Mobile number is required."
+             self.validationMessage = "msgPhoneNumber"
              validationField = .phoneNumber
              return false
          }
@@ -53,55 +53,55 @@ class AddAddressViewModel:ObservableObject {
          let phoneRegex = "^[0-9]{10,15}$" // Basic phone number validation (can be modified)
          let phoneTest = NSPredicate(format: "SELF MATCHES %@", phoneRegex)
          if !phoneTest.evaluate(with: mobNumber.removeSpaces()) {
-             self.validationMessage = "Please enter a valid mobile number."
+             self.validationMessage = "msgValidMobileNumber"
              validationField = .phoneNumber
              return false
          }
          
          // Check if countryCodes is not empty
          if countryCodes.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Country code is required."
+             self.validationMessage = "msgCountryCode"
              validationField = .phoneNumber
              return false
          }
          
          // Check if govervorateCity is not empty
          if govervorateCity.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Governorate/City is required."
+             self.validationMessage = "msgGovernorate"
              validationField = .govervorateCity
              return false
          }
          
          // Check if area is not empty
          if area.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Area is required."
+             self.validationMessage = "msgArea"
              validationField = .area
              return false
          }
          
          // Check if blocks is not empty
          if blocks.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Block is required."
+             self.validationMessage = "msgblock"
              validationField = .blocks
              return false
          }
          
          // Check if streets is not empty
          if streets.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "Street is required."
+             self.validationMessage = "msgStreet"
              validationField = .streets
              return false
          }
          
          // Check if housenumber is not empty
          if housenumber.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "House number is required."
+             self.validationMessage = "msgHouse"
              validationField = .housenumber
              return false
          }
          
          if additionalDetails.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "additional Details is required."
+             self.validationMessage = "msgAdditional"
              validationField = .additionalDetails
              return false
          }
@@ -138,7 +138,7 @@ class AddAddressViewModel:ObservableObject {
                 // No need for isErrorAlert = true / self.errorMessage = ... here for success
                 
                 SnackBarManager.shared.show(
-                    title: "Address Saved!",
+                    title: "addressSaved",
                     message: response.message ?? "Your address has been successfully saved.",
                     type: .success
                 )
@@ -151,7 +151,7 @@ class AddAddressViewModel:ObservableObject {
                 isErrorAlert = true // Trigger your SwiftUI alert
                 
                 SnackBarManager.shared.show(
-                    title: "Saving Failed",
+                    title: "savingFailed",
                     message: apiErrorMessage,
                     type: .error // Indicates a specific API-reported error
                 )
@@ -211,7 +211,7 @@ class AddAddressViewModel:ObservableObject {
                 self.addressModel = response // Assign the updated address data (if your response contains it)
 
                 SnackBarManager.shared.show(
-                    title: "Address Updated!",
+                    title: "addressUpdated",
                     message: response.message ?? "Your address has been successfully updated.",
                     type: .success
                 )
@@ -224,7 +224,7 @@ class AddAddressViewModel:ObservableObject {
                 isErrorAlert = true // Trigger your SwiftUI alert
                 
                 SnackBarManager.shared.show(
-                    title: "Update Failed",
+                    title: "updateFailed",
                     message: apiErrorMessage,
                     type: .error // Indicates a specific API-reported error
                 )

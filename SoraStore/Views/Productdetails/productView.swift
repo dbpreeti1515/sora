@@ -19,8 +19,8 @@ struct ProductDetailView: View {
     private func addToCart() {
         guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
             SnackBarManager.shared.show(
-                title: "Out of Stock",
-                message: "This product is currently unavailable.",
+                title: "outofStock",
+                message: "msgProductQty",
                 type: .warning
             )
             return
@@ -29,10 +29,10 @@ struct ProductDetailView: View {
   
         
         if let missing = isSelectionValid {
-            let message = "Please select \(missing)"
+            let message = "msgAddToCart \(missing)"
             SnackBarManager.shared.show(
                 title: "Missing \(missing.capitalized)",
-                message:  "\(message) before adding to cart.",
+                message:  message,
                 type: .warning
             )
             return
@@ -43,8 +43,8 @@ struct ProductDetailView: View {
             if let quantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) {
                 print("Already in cart: quantity = \(quantity)")
                 SnackBarManager.shared.show(
-                    title: "Added to Cart!",
-                    message: "Item already added to your cart.",
+                    title: "addedtoCart",
+                    message: "msgAddToCartSuccessfully",
                     type: .warning
                 )
             } else {
@@ -54,8 +54,8 @@ struct ProductDetailView: View {
                 CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1, price:  viewModel.productDetail?.price ?? "", attribute: selectedValues.toJSON() ?? "")
                 
                 SnackBarManager.shared.show (
-                    title: "Added to Cart!",
-                    message: "Item successfully added to your cart.",
+                    title: "addedtoCart",
+                    message: "msgAddToCartSuccessfully",
                     type: .success
                 )
             }
@@ -110,8 +110,8 @@ struct ProductDetailView: View {
                                     addToFavorite: {
                                         if SessionManager.shared.isGuest {
                                             SnackBarManager.shared.show(
-                                                title: "Login",
-                                                message: "Log in to unlock this feature!",
+                                                title: "Log in",
+                                                message: "msgLoginfeature",
                                                 type: .warning
                                             )
                                         } else if SessionManager.shared.isLoggedIn {
@@ -144,7 +144,7 @@ struct ProductDetailView: View {
                                 AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
                                 if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
                                     
-                                    CustomButton(title:  "Update to Cart",height: w * 0.16, fontWeight: .bold) {
+                                    CustomButton(title:  "updateCart",height: w * 0.16, fontWeight: .bold) {
                                         addToCart()
                                     }
                                 } else {
@@ -173,7 +173,7 @@ struct ProductDetailView: View {
                         }
                         
                         SimilarProducts(
-                            title: "Similar Products" , // Provide default value for optional
+                            title: "similarProducts" , // Provide default value for optional
                             id: 0,
                             products: details.similarProducts
                         )
@@ -249,9 +249,8 @@ struct SimilarProducts: View {
         LazyVStack {
             HStack {
               
-                Text(title ?? "")
-                    .font(TextStyle.Bold16.font)
-                    .foregroundColor(TextStyle.Bold16.color)
+                MyMontserratText(text: title ?? "", fontSize: w * 0.0427,color: AppColors.threeText,
+                                 fontWeight: .bold)
                 
                 Spacer()
                 
@@ -419,10 +418,10 @@ struct ProductInfoView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 5) {
-                    MyMontserratText(text: "Available Stock:",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
+                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
                     if (details.available_stock ?? 0) == 0 {
                         MyMontserratText(
-                            text: "Out of stock",
+                            text: "outofStock",
                             fontSize: geometry.size.width * 0.04,
                             color: .red,
                             fontWeight: .bold
@@ -472,7 +471,7 @@ struct ColorsView: View {
                 MyMontserratText(text: TextUtils.ProductViewText.availableColors, fontWeight: .bold)
                 ColorsListView(colors: colors, geometry: geometry, selectedValues: $selectedValues, selected: $selected)
             } else {
-                ErrorMessageView(message: "Colors not available.")
+                ErrorMessageView(message: "msgColorNot")
             }
         }
        
@@ -530,26 +529,6 @@ struct ColorItemView: View {
                     .stroke(isSelected ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: isSelected ? 2 : 1)
             )
             .onTapGesture(perform: onSelect)
-    }
-}
-
-
-struct AddToCartButtonView: View {
-    let geometry: GeometryProxy
-    let addToCart: () -> Void
-
-    var body: some View {
-        Button(action: addToCart) {
-            Text("Add to Cart")
-                .font(.custom("Montserrat-SemiBold", size: 16))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity, maxHeight: geometry.size.height * 0.08)
-                .padding()
-                .background(AppColors.primary)
-                .cornerRadius(20)
-        }
-        //.padding(.horizontal)
-        .accessibilityLabel("Add to cart")
     }
 }
 
@@ -715,7 +694,7 @@ struct FeaturesSectionView: View {
                             //.padding(.horizontal)
                         }
                     } else {
-                        ErrorMessageView(message: "Features not available.")
+                        ErrorMessageView(message: "msgFeaturesNotAva")
                     }
                 }
             }

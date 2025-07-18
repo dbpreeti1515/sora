@@ -38,7 +38,7 @@ struct MyOrderCard: View {
                 VStack(alignment: .leading, spacing: h * 0.007) {
                     
                     HStack {
-                        MyMontserratText(text: "Order",fontSize: w*0.038,fontWeight: .medium)
+                        MyMontserratText(text: "order",fontSize: w*0.038,fontWeight: .medium)
                         MyMontserratText(text: detail?.orderNumber ?? "",fontSize: w*0.038,fontWeight: .medium)
                     }
                     

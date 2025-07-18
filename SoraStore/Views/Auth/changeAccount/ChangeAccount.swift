@@ -32,7 +32,7 @@ struct ChangeAccount: View {
 
                     // Title
                     MyMontserratText(
-                        text:  "Create an Account for a\nBetter Experience!",
+                        text:  "changeAccountTitle",
                         fontSize: w * 0.064,
                         color: AppColors.primary,
                         fontWeight: .bold,
@@ -46,7 +46,7 @@ struct ChangeAccount: View {
                     // Subtitle
                     
                     MyMontserratText(
-                        text:  "Join now to track orders, save favorites, and access exclusive deals!",
+                        text:  "changeAccountSubTitle",
                         fontSize: w * 0.04,
                         color: AppColors.secondaryText,
                         fontWeight: .regular,
@@ -68,7 +68,7 @@ struct ChangeAccount: View {
                     
                     // Sign Up Button
                     
-                    CustomButton(title: "Sign Up",titleColor: AppColors.primary,  backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                    CustomButton(title: "signup",titleColor: AppColors.primary,  backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
                         
                         router.navigate(to: .signup)
                         
@@ -94,7 +94,7 @@ struct ChangeAccount: View {
                         router.setRoot(.mainApp)
                     } label: {
                         MyMontserratText(
-                            text:  "Continue as a guest",
+                            text:  "continue_guest",
                             fontSize: w * 0.043,
                             color: AppColors.primary,
                             fontWeight: .bold,

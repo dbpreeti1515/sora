@@ -56,8 +56,8 @@ class ForgotPasswordViewModel: ObservableObject {
                 debugPrint("Send OTP success: \(response.message ?? "")")
 
                 SnackBarManager.shared.show(
-                    title: "Success", // Simple and clear title
-                    message: response.message ?? "An OTP has been sent to your registered email/phone.", // Provide a default if API message is nil
+                    title: "success", // Simple and clear title
+                    message: response.message ?? "An OTP has been sent to your registered email.", // Provide a default if API message is nil
                     type: .success
                 )
             } else {
@@ -66,7 +66,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 self.errorMessage = response.message ?? "We couldn't send the OTP. Please try again." // Default message for API failure
                 
                 SnackBarManager.shared.show(
-                    title: "OTP Failed", // Clear title for a failed OTP attempt
+                    title: "forgetOTPFailed", // Clear title for a failed OTP attempt
                     message: response.message ?? "We couldn't send the OTP. Please try again.", // Use API message or a friendly default
                     type: .warning // Changed to .error as it's a specific failure, not just a warning
                 )
@@ -105,7 +105,7 @@ class ForgotPasswordViewModel: ObservableObject {
 
                 // Display a success message
                 SnackBarManager.shared.show(
-                    title: "Success",
+                    title: "success",
                     message: response.message ?? "OTP verified successfully! You can now reset your password.",
                     type: .success
                 )
@@ -116,7 +116,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 
                 // Display an error message from the API or a generic one
                 SnackBarManager.shared.show(
-                    title: "Verification Failed", // Clear title for OTP failure
+                    title: "verificationFailed", // Clear title for OTP failure
                     message: response.message ?? "The OTP you entered is incorrect or has expired. Please try again.",
                     type: .error // It's an error, not just a warning
                 )
@@ -178,7 +178,7 @@ class ForgotPasswordViewModel: ObservableObject {
 
                 // Display a success message
                 SnackBarManager.shared.show(
-                    title: "Success",
+                    title: "success",
                     message: response.message ?? "Your password has been successfully reset. You can now log in with your new password.",
                     type: .success
                 )
@@ -190,7 +190,7 @@ class ForgotPasswordViewModel: ObservableObject {
 
                 // Display an error message from the API or a friendly default
                 SnackBarManager.shared.show(
-                    title: "Password Reset Failed", // Clear title indicating the failure
+                    title: "passwordResetFailed", // Clear title indicating the failure
                     message: response.message ?? "We couldn't reset your password. Please try again.",
                     type: .error // It's an error, not just a warning
                 )

@@ -13,6 +13,7 @@ struct SplashView: View {
             if self.isSplashFinished  {
                 if SessionManager.shared.isLoggedIn {
                     BottomNavBar()
+                      
                        
                 } else if SessionManager.shared.isGuest {
                     BottomNavBar()
@@ -33,20 +34,22 @@ struct SplashView: View {
                     }
                     
                 }
-             
+               
                 .background(Color.white) // Background color of the splash screen
                 .edgesIgnoringSafeArea(.all)
+                .environmentObject(localizationManager)
                 .onAppear {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
                               SessionManager.shared.tabBarViewColor = "#8A4C3D"
                             withAnimation {
                                 self.isSplashFinished = true
                             }
+                        localizationManager.changeLanguage(to: "en")
                     }
                 }
             }
         }
-        //.environment(localizationManager)
+       
     }
 
 }

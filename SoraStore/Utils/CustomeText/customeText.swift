@@ -14,7 +14,7 @@ struct MyMontserratText: View {
     var heights: CGFloat? = nil
     var widths: CGFloat? = nil
     var body: some View {
-        Text(localizationManager.currentLanguage == "en" ? text : Bundle.localizedString(forKey: text))
+        Text(Bundle.localizedString(forKey: text))
             .font(.custom(isItalic ? "Montserrat-Italic" : "Montserrat", size: fontSize))
             .fontWeight(fontWeight)
             .foregroundColor(color)

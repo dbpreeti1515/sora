@@ -30,7 +30,7 @@ struct TermsConditionsView: View {
                 } else if endpoints == APIConstants.Endpoints.termsAndConditions {
                     HeaderView(title: "Terms & Conditions")
                 } else if endpoints == APIConstants.Endpoints.privacyPolicy {
-                    HeaderView(title: "Privacy Policies")
+                    HeaderView(title: "privacyPolicies")
                 } else {
                     HeaderView(title: "About Us")
                 }

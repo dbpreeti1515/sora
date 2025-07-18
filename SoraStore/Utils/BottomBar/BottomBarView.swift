@@ -64,7 +64,7 @@ struct BottomNavBar: View {
                     }
                 }
                 .frame(height: h * 0.1)
-                .padding(.bottom, 12)
+                .padding(.bottom, 8)
                 .background(Color.white.shadow(radius: 1))
                 .edgesIgnoringSafeArea(.bottom)
             }

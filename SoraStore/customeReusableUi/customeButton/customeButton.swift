@@ -35,7 +35,7 @@ struct CustomButton: View {
                                 .frame(width: w * 0.064, height: w * 0.064)
                 }
              
-                Text(localizationManager.currentLanguage == "en" ? title : Bundle.localizedString(forKey: title))
+                Text(Bundle.localizedString(forKey: title))
                     .font(font)
                     .fontWeight(fontWeight)
                     .foregroundColor(titleColor)
@@ -81,7 +81,7 @@ struct CustomNavigationLink<Destination: View>: View { // Make CustomButton gene
                         .frame(width: screenWidth * 0.064, height: screenWidth * 0.064)
                 }
 
-                Text(localizationManager.currentLanguage == "en" ? title : Bundle.localizedString(forKey: title))
+                Text(Bundle.localizedString(forKey: title))
                     .font(font)
                     .fontWeight(fontWeight)
                     .foregroundColor(titleColor)

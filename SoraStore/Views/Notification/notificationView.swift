@@ -6,37 +6,38 @@ struct notificationView: View {
     @StateObject private var viewModel = NotificationViewModel()
     
     var body: some View  {
-        NavigationView {
+
         VStack {
             HeaderView(title: "Notifications")
-            ScrollView {
-                if viewModel.isLoading {
-                    VStack(spacing: 10) {
-                        // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                        ForEach(0..<8, id: \.self) { _ in
-                            ProductCardShimmer()
-                            
+            ScrollView(showsIndicators: false) {
+                VStack {
+                    if viewModel.isLoading {
+                        VStack(spacing: 10) {
+                            // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                            ForEach(0..<8, id: \.self) { _ in
+                                ProductCardShimmer()
+                                
+                            }
+                            // }
                         }
-                        // }
-                    }
-                    .padding(.horizontal, w * 0.04)
-                }  else if let notificationList = viewModel.notificationResponse?.data, notificationList.isEmpty {
-                    NotificationEmptyStateView()
-                } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
-                    ForEach(notificationList, id: \.id) { item in
-                        NotificationCard(item: item)
+                        .padding(.horizontal, w * 0.04)
+                    }  else if let notificationList = viewModel.notificationResponse?.data, notificationList.isEmpty {
+                        NotificationEmptyStateView()
+                    } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
+                        ForEach(notificationList, id: \.id) { item in
+                            NotificationCard(item: item)
+                        }
                     }
                 }
+                .padding([.horizontal, .vertical])
             }
-            
-            .padding([.horizontal, .vertical])
+           
         }
         .onAppear {
             Task {
                 await viewModel.fetchNotification { status in }
             }
         }
-     }
         .navigationBarHidden(true) // Hide the default NavigationView bar
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea()) // White background for the entire screen

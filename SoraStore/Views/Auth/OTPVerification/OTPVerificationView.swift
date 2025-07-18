@@ -174,7 +174,7 @@ struct OTPVerificationView: View {
     var body: some View {
   
             VStack(spacing: 30) {
-                HeaderView(title: "OTP")
+                HeaderView(title: "otpTitle")
                 GeometryReader { geometry in
                     VStack (spacing: 24){
                         ZStack {
@@ -183,8 +183,6 @@ struct OTPVerificationView: View {
                                 .fill(AppColors.buttonBgLightColor) // White background for the circle
                                 .frame(width: geometry.size.width *  0.171, height: geometry.size.width *  0.171) // Set the size of the circle
                                         
-                                      
-                                    
                                     // Envelope Icon
                                     Image("imgSendOTP") // You can use a system image for the envelope
                                         .resizable()
@@ -194,7 +192,7 @@ struct OTPVerificationView: View {
                                 }
                                
                         
-                        MyMontserratText(text: "We sent an OTP to your Email", fontSize: geometry.size.width * 0.043, fontWeight: .medium)
+                        MyMontserratText(text: "otpSubTitle", fontSize: geometry.size.width * 0.043, fontWeight: .medium)
 
                      
 
@@ -212,7 +210,7 @@ struct OTPVerificationView: View {
                         }
 
                         // Verify Button
-                        CustomButton(title: "Verify", backgroundColor: isOTPComplete ? AppColors.primary : Color.gray, fontWeight: .bold) {
+                        CustomButton(title: "otpverify", backgroundColor: isOTPComplete ? AppColors.primary : Color.gray, fontWeight: .bold) {
                             verifyOTP()
                         }
                         .padding(.horizontal, 40)
@@ -221,7 +219,7 @@ struct OTPVerificationView: View {
                         
                         // Resend Code Button/Timer display
                         Button(action: resendOTP) {
-                            Text(isResendActive ? "Resend code in \(resendCountdown)s" : "Resend Code")
+                            Text(isResendActive ? "Resend code in \(resendCountdown)s" : "otpresendCode")
                         }
                         .font(.subheadline)
                         // Text color changes based on timer activity

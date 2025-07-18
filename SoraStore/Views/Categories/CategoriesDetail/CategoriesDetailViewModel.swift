@@ -16,6 +16,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
     @Published var isLoadingProduct = false
+    @Published var errorMessageProduct = ""
     @Published var subCategoryResponse: SubCategoryResponseModel?
     @Published var productResponse: [ProductModel]?
     // Add Card
@@ -30,7 +31,7 @@ class CategoriesDetailViewModel: ObservableObject {
     func getSubCategory(category_id:String,completion: @escaping (Bool) -> Void) async {
           isLoading = true
           errorMessage = ""
-            let endUrl = APIConstants.Endpoints.subCategory + category_id
+            let endUrl = APIConstants.Endpoints.subCategory + category_id + "?"
         
           do {
               let response: SubCategoryResponseModel = try await NetworkService.shared.performRequest(
@@ -59,8 +60,8 @@ class CategoriesDetailViewModel: ObservableObject {
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
         
          isLoadingProduct = true
-          errorMessage = ""
-            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + subCategory_id  + "&limit=\(limit)" + "&page=\(page)"
+        errorMessageProduct = ""
+            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
         
           do {
               let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
@@ -79,21 +80,22 @@ class CategoriesDetailViewModel: ObservableObject {
                       }
                   }
                   
-                  if  response.data?.count ?? 0 < limit {
+                  if response.data?.count ?? 0 < limit {
                         canLoadMorePages = false
                      } else {
                          page += 1
                      }
                   isLoading = false
+                  self.errorMessageProduct = response.message ?? ""
                   debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  self.errorMessage = response.message ?? ""
+                  self.errorMessageProduct = response.message ?? ""
                   completion(false)
               }
 
           } catch {
-              self.errorMessage = error.localizedDescription
+              self.errorMessageProduct = error.localizedDescription
               debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
               completion(false)
           }

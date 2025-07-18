@@ -14,10 +14,12 @@ struct DropdownTextField: View {
     
     @State private var showOptions = false
     let width = UIScreen.main.bounds.width
-    
+    @Binding var validationMessage: String
+    @Binding var validationField: FieldType
+    var fieldType: FieldType
     
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading,spacing: 0) {
             TextField(text: $selectedItem) {
                MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
              }
@@ -28,11 +30,8 @@ struct DropdownTextField: View {
                 .background(AppColors.textFieldBgColor)
                 .cornerRadius(width * 0.053)
                 .overlay(
-                RoundedRectangle(cornerRadius: width * 0.053)
-                    .stroke(
-                        selectedItem.isEmpty ? Color.clear : AppColors.secondary,
-                        lineWidth: selectedItem.isEmpty ? 0 : 1
-                    )
+                    RoundedRectangle(cornerRadius: width * 0.053)
+                        .stroke(validationField == fieldType ? Color.red : (selectedItem.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (selectedItem.isEmpty ? 0 : 1))
                     .animation(.easeInOut(duration: 0.25), value: selectedItem)
                 )
                 .overlay(
@@ -72,6 +71,11 @@ struct DropdownTextField: View {
                 .cornerRadius(10)
                 .shadow(radius: 0)
                 .padding(.top, 5)
+            }
+            
+            if validationField == fieldType {
+                MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
+                    .padding(.leading, 12)
             }
             
         }

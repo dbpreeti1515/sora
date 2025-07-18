@@ -66,7 +66,7 @@ struct LoginView: View {
                             Button {
                                 router.navigate(to: .forgetPassword)
                             } label: {
-                                MyMontserratText(text: "Forget Password?",fontSize: width * 0.032, color: AppColors.primary, fontWeight: .bold)
+                                MyMontserratText(text: "LoginForgetPassword",fontSize: width * 0.032, color: AppColors.primary, fontWeight: .bold)
                             }
                             Spacer()
                         }
@@ -78,14 +78,14 @@ struct LoginView: View {
                                 await viewModel.login(email: email, password: password) { status in
                                     if status {
                                         SnackBarManager.shared.show(
-                                            title: "Login Successful",
+                                            title: "loginSuccessfulTitle",
                                             message: viewModel.errorMessage, // Or a generic success message
                                             type: .success
                                         )
                                         router.setRoot(.mainApp)
                                     } else {
                                         SnackBarManager.shared.show(
-                                            title: "Login Failed",
+                                            title: "loginFailed",
                                             message: viewModel.errorMessage,
                                             type: .warning
                                         )
@@ -160,12 +160,9 @@ struct LoginView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
         }
         .onAppear(perform: {
-            email = "dbpramodtomar@gmail.com" // Pre-fill for testing
-            password = "Pramod@123"     // Pre-fill for testing
-           // if localizationManager.currentLanguage == "" {
-                localizationManager.changeLanguage(to: "en")
-            //}
-            // Observe the notification posted by AppDelegate when FCM token is received
+            email = "dbpramodtomar@gmail.com"
+            password = "Pramod@123"
+     
             
             Messaging.messaging().token { token, error in
                 if let token = token {
@@ -209,7 +206,7 @@ struct SignInTitleView: View {
     let width = UIScreen.main.bounds.width
     var body: some View {
         HStack(alignment: .top,spacing: 0) {
-            MyMontserratText(text:"Login by your Email", fontSize: width * 0.043, color: AppColors.primary , fontWeight: .medium)
+            MyMontserratText(text:"loginSubTitle", fontSize: width * 0.043, color: AppColors.primary , fontWeight: .medium)
             Spacer()
         }
     }

@@ -20,7 +20,7 @@ struct OrderDetailView: View {
 
     var body: some View {
         VStack {
-            HeaderView(title: "Order Details")
+            HeaderView(title: "orderDetails")
             Spacer()
           if let orderDetails = viewModel.orderDetail?.data {
               
@@ -28,12 +28,12 @@ struct OrderDetailView: View {
                     ScrollView {
                         VStack {
                             HStack {
-                                MyMontserratText(text: "Order Details",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
+                                MyMontserratText(text: "orderDetails",fontSize: w*0.0535,color: AppColors.primary,fontWeight: .semibold)
                                 Spacer()
                             }
                             Spacer(minLength:  w * 0.0534)
                             HStack{
-                                MyMontserratText(text: "Order Status", fontSize: w * 0.035, color: .black, fontWeight: .regular)
+                                MyMontserratText(text: "orderStatus", fontSize: w * 0.035, color: .black, fontWeight: .regular)
                                 Spacer()
                                 
                                 if let statusString = orderDetails.orderDetails?.order_status?.lowercased(),
@@ -55,12 +55,12 @@ struct OrderDetailView: View {
                             Spacer(minLength: w * 0.0534)
                             
                             VStack(spacing: w * 0.0267){
-                                OrderDetailRow(label: "Order ID", value: orderDetails.orderDetails?.order_id ?? "", fontSize: w * 0.035)
-                                OrderDetailRow(label: "Purchase Date", value: orderDetails.orderDetails?.purchase_date ?? "", fontSize: w * 0.035)
-                                OrderDetailRow(label: "Transaction ID", value: orderDetails.orderDetails?.transaction_id ?? "", fontSize: w * 0.035)
-                                OrderDetailRow(label: "Delivery Charge", value: orderDetails.orderDetails?.delivery_charge ?? "", fontSize: w * 0.035)
-                                OrderDetailRow(label: "Total Amount", value: orderDetails.orderDetails?.total_amount ?? "", fontSize: w * 0.035)
-                                OrderDetailRow(label: "Shipping Method", value: "Same day delivery", fontSize: w * 0.035)
+                                OrderDetailRow(label: "orderId", value: orderDetails.orderDetails?.order_id ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "purchaseDate", value: orderDetails.orderDetails?.purchase_date ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "transactionID", value: orderDetails.orderDetails?.transaction_id ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "deliveryCharge", value: orderDetails.orderDetails?.delivery_charge ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "totalAmount", value: orderDetails.orderDetails?.total_amount ?? "", fontSize: w * 0.035)
+                                OrderDetailRow(label: "shippingMethod", value: "sameDayDelivery", fontSize: w * 0.035)
                             }
                             Spacer(minLength: w * 0.096)
                             
@@ -78,7 +78,7 @@ struct OrderDetailView: View {
                             }
                             Spacer(minLength: w * 0.096)
                             
-                            SectionHeader(title: "Contact Details", fontSize: w * 0.0427)
+                            SectionHeader(title: "orderDetails", fontSize: w * 0.0427)
                             
      
                             
