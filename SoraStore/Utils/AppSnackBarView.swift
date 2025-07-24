@@ -35,7 +35,7 @@ struct AppSnackBarView: View {
                         
                         // Title and Optional Message
                         VStack(alignment: .leading, spacing: 2) {
-                            MyMontserratText(text: snack.title, fontSize: w *  0.0428,color: .black, fontWeight: .bold)
+                            MyMontserratText(text: snack.title, fontSize: w *  0.0428,color:  AppColors.primary, fontWeight: .bold)
 //                            Text(Bundle.localizedString(forKey: snack.title))
 //                                .font(.custom( "Montserrat", size: w *  0.0428))
 //                                .fontWeight(.bold)
@@ -48,15 +48,29 @@ struct AppSnackBarView: View {
                         }
                         
                         Spacer()
+                        Button {
+                            snack.isShowing = false
+                        } label: {
+                            Image("imgCancelSnackBar")
+                                .resizable()
+                                .frame(width: w * 0.064, height:w * 0.064)
+                               
+                        }
+                        .padding(.trailing)
+
+                        
+                       
                     }
                     
                     
                 }
-                .frame(maxWidth: .infinity, maxHeight: 75)
+                //.frame(minWidth: .infinity , minHeight: 60)
+                .frame(maxWidth: .infinity, maxHeight: 80)
                 .background(Color.white)
                 .cornerRadius(16)
-                .shadow(radius: 4)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .shadow(color: AppColors.primary.opacity(0.5), radius: 16, x: 0, y: 4)
+                .transition(.move(edge: .bottom)
+                .combined(with: .opacity))
                 .padding(.bottom, 30) // Space above home indicator
                 .animation(.spring(), value: snack.isShowing)
             }
@@ -69,10 +83,12 @@ struct AppSnackBarView: View {
     }
 }
 
-//#Preview {
-//    AppSnackBarView(title: "Login faild.", message: "alert show ho rha hai", type: .error)
-//}
-
+#Preview {
+    let manager = SnackBarManager.shared
+    manager.show(title: "Success!", message: "This is a test message", type: .info)
+    
+    return AppSnackBarView()
+}
 
 class SnackBarManager: ObservableObject {
     static let shared = SnackBarManager()
