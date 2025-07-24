@@ -71,13 +71,14 @@ struct AddNewAddressView: View {
                                 viewModel.mobNumber = phoneNumber
                                 ValidationManager.shared.hideKeyboard()
                                 Task {
+                                    viewModel.isErrorAlert = false
+                                    guard viewModel.validateFields() else {
+                                        viewModel.isErrorAlert = true
+                                            return // Do not proceed if validation fails
+                                    }
+                                    
                                     if SessionManager.shared.isGuest {
-                                        viewModel.isErrorAlert = false
-                                        guard viewModel.validateFields() else {
-                                            viewModel.isErrorAlert = true
-                                                return // Do not proceed if validation fails
-                                        }
-                                        
+                                     
                                         var addressParams = [String:Any]()
                                         addressParams["id"] = 0
                                         addressParams["name"] = viewModel.fullname

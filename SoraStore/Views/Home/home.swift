@@ -23,7 +23,7 @@ struct HomeView: View {
             
             .padding(.horizontal, screenWidth * 0.045)
             .padding(.bottom, screenHeight * 0.0214)
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: screenWidth * 0.0989) {
                     // Header Banner
                     BannerView(
@@ -377,13 +377,14 @@ struct BannerView: View {
                         .padding(.bottom,screenWidth * 0.0374)
                         .padding(.horizontal, screenWidth * 0.0534)
                         
-                        
-                        HStack(spacing: 5) {
-                            ForEach(0..<bannersToShow.count, id: \.self) { index in
-                                Capsule() // Use Capsule for a more elongated shape
-                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
-                                    .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
-                                    .animation(.easeInOut, value: currentPage)
+                        if bannersToShow.count > 1 {
+                            HStack(spacing: 5) {
+                                ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                    Capsule() // Use Capsule for a more elongated shape
+                                        .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                                        .animation(.easeInOut, value: currentPage)
+                                }
                             }
                         }
                     }

@@ -167,6 +167,7 @@ struct EditProfileView: View {
                         await viewModel.deleteAccount { status in
                             if status {
                                 SessionManager.shared.logout()
+                                LocalizationManager.shared.changeLanguage(to: "en")
                                 router.setRoot(.changeAccount)
                             } else {
                                 // Handle deletion failure, e.g., show a SnackBar

@@ -17,38 +17,39 @@ struct MyOrderView: View {
     @StateObject private var viewModel = MyOrderViewModel()
     
     var body: some View {
-        NavigationView {
+      //  NavigationView {
             
             VStack() {
                 HeaderView(title: "My Orders")
                 
-                ScrollView {
-                    if viewModel.isLoading {
-                        ForEach(0..<6) {_ in
-                            MyOrderCardShimmer()
-                        }
-                        
-                    } else if let myOrder = viewModel.myOrderModel?.data, !myOrder.isEmpty {
-                        LazyVStack(spacing: h*0.015) {
-                            ForEach(myOrder, id: \.orderNumber) { product in
-                                Button(action: {
-                                    router.navigate(to: .orderDetailView(orderId: "\(product.orderId ?? 0)"))
-                                    
-                                }){
-                                    MyOrderCard(detail: product)
-                                }
-                                
+                ScrollView(showsIndicators: false) {
+                    VStack {
+                        if viewModel.isLoading {
+                            ForEach(0..<6) {_ in
+                                MyOrderCardShimmer()
                             }
+                            
+                        } else if let myOrder = viewModel.myOrderModel?.data, !myOrder.isEmpty {
+                            LazyVStack(spacing: h*0.015) {
+                                ForEach(myOrder, id: \.orderNumber) { product in
+                                    Button(action: {
+                                        router.navigate(to: .orderDetailView(orderId: "\(product.orderId ?? 0)"))
+                                        
+                                    }){
+                                        MyOrderCard(detail: product)
+                                    }
+                                    
+                                }
+                            }
+                            
+                            //.padding(.bottom, h * 0.02)
+                        } else {
+                            MyOrderEmptyStateView()
                         }
-                        
-                        .padding(.bottom, h * 0.02)
-                    } else {
-                        MyOrderEmptyStateView()
                     }
-                    
-                    
+                    .padding(.horizontal, w * 0.05)
                 }
-                .padding(.horizontal, w * 0.04)
+              
             }
             .onAppear {
                 Task {
@@ -57,7 +58,7 @@ struct MyOrderView: View {
                 
             }
             
-        }
+        //}
       
         .navigationBarHidden(true) // Hide the default NavigationView bar
         .frame(maxWidth: .infinity, maxHeight: .infinity)

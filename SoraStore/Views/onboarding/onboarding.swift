@@ -64,6 +64,7 @@ struct OnboardingView: View {
                                currentPage += 1
                            } else {
                                router.navigate(to: .changeAccount)
+                               SessionManager.shared.isfirstTimeInstall = true
                            }
                        }
                    } label: {
@@ -80,12 +81,14 @@ struct OnboardingView: View {
                //.background(AppColors.screenBg)
                // Adjust as needed for safe area
            }
+           .onAppear(perform: {
+              
+           })
            .background(AppColors.screenBg)
            .navigationBarHidden(true) // Deprecated, use .toolbar(.hidden, for: .navigationBar)
            .toolbar(.hidden, for: .navigationBar) // Hide the navigation bar
            .edgesIgnoringSafeArea(.all) // Let the content extend to edges if needed for overall view, but handle safe areas for specific content within pages.
        }
-   
 }
 
 // MARK: - Onboarding Page Model

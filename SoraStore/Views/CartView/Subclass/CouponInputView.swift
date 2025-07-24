@@ -89,17 +89,27 @@ struct CouponInputView: View {
                             // Action when Apply button is tapped
                             print("Apply button tapped for coupon: \(couponCode)")
                             ValidationManager.shared.hideKeyboard()
-                        if !couponCode.isEmpty {
-                               // Simulate success after a short delay
-                            completionHandle()
-                        } else {
-                            SnackBarManager.shared.show(
-                                   title: "MissingCouponCode",
-                                   message: "msgCoupon",
-                                   type: .warning
-                               )
-                        }
-                            // Add your coupon application logic here
+                            if SessionManager.shared.isLoggedIn {
+                                if !couponCode.isEmpty {
+                                       // Simulate success after a short delay
+                                    completionHandle()
+                                } else {
+                                    SnackBarManager.shared.show(
+                                           title: "MissingCouponCode",
+                                           message: "msgCoupon",
+                                           type: .warning
+                                       )
+                                }
+                            } else if SessionManager.shared.isGuest {
+                                couponCode = ""
+                                SnackBarManager.shared.show(
+                                    title: "Log in",
+                                    message: "msgLoginfeature",
+                                    type: .warning
+                                )
+                                return
+                            }
+                        // Add your coupon application logic here
                         }) {
                             MyMontserratText(
                                 text: "Apply",

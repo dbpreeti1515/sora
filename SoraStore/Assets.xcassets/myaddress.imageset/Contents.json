@@ -6,16 +6,39 @@
       "scale" : "1x"
     },
     {
+      "filename" : "myaddress 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "myaddress 2.png",
       "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "Frame.png",
+      "idiom" : "universal",
+      "locale" : "ar",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "Frame@2x.png",
+      "idiom" : "universal",
+      "locale" : "ar",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "Frame@3x.png",
+      "idiom" : "universal",
+      "locale" : "ar",
       "scale" : "3x"
     }
   ],
   "info" : {
     "author" : "xcode",
     "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
   }
 }

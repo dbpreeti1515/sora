@@ -137,23 +137,27 @@ struct ProductDetailView: View {
                             VStack(spacing: 12) {
                                 ProductInfoView(details: details, geometry: geometry)
                                 
-                                ExpandableTextView(text: details.description ?? "", lineLimit: 2)
+                                ExpandableTextView(text: details.description ?? "", lineLimit: 3)
                                   
                             
                                 ColorsView(colors: details.available_colors, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor)
                            
                             
                                 AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+                                
                                 if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
                                     
                                     CustomButton(title:  "updateCart",height: w * 0.16, fontWeight: .bold) {
                                         addToCart()
                                     }
+                                    .padding(.top , 12)
+                                    
                                 } else {
                                     
                                     CustomButton(title: "Add to Cart",height: w * 0.16, fontWeight: .bold) {
                                         addToCart()
                                     }
+                                    .padding(.top , 12)
                                 }
                                 
                               
@@ -227,7 +231,7 @@ struct ProductDetailView: View {
         var requiredAttributeNames: Set<String> = []
 
         if let colors = productDetail.available_colors, !colors.isEmpty {
-            requiredAttributeNames.insert("color") // Assuming "color" is the attribute name for colors
+            requiredAttributeNames.insert(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") // Assuming "color" is the attribute name for colors
         }
         if let attributes = productDetail.attributes {
             for attribute in attributes {
@@ -399,7 +403,7 @@ struct CarouselView: View {
             .background(AppColors.cartBgColor)
             
         } else {
-            ErrorMessageView(message: "Images not available.")
+            ErrorMessageView(message: "ImagesAvailable")
         }
     }
 }
@@ -502,7 +506,7 @@ struct ColorsListView: View {
         HStack(spacing: 12) {
             ForEach(colors, id: \.id) { color in
                 let isColorSelected = selectedValues.contains { dict in
-                    dict["name"] == "color" && dict["value"] == color.color
+                    dict["name"] == (LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") && dict["value"] == color.color
                 }
                 ColorItemView(
                     color: color,
@@ -510,9 +514,9 @@ struct ColorsListView: View {
                     isSelected: isColorSelected,
                     onSelect: {
                         // Remove existing color selection if any
-                        selectedValues.removeAll { $0["name"] == "color" }
+                        selectedValues.removeAll { $0["name"] == "\(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون")" }
                         // Add the new color selection
-                        selectedValues.append(["name": "color", "value": color.color ?? ""])
+                        selectedValues.append(["name": LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون", "value": color.color ?? ""])
                         selected = true // Mark that a color has been selected
                         print("Selected color: \(color.color ?? "N/A")")
                     }
@@ -784,25 +788,49 @@ struct ExpandableTextView: View {
     let lineLimit: Int
     
     @State private var expanded = false
+    @State private var isTruncated = false
     
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            Text(text)
-                .font(.custom("Montserrat-Regular", size: 16))
-                .foregroundColor(.black)
-                .lineLimit(expanded ? nil : lineLimit)
-                .animation(.easeInOut, value: expanded)
+        VStack(alignment: .leading, spacing: 4) {
+            ZStack(alignment: .topLeading) {
+                Text(text)
+                    .font(.custom("Montserrat-Regular", size: 16))
+                    .foregroundColor(.black)
+                    .lineLimit(expanded ? nil : lineLimit)
+                    .background(
+                        Text(text)
+                            .font(.custom("Montserrat-Regular", size: 16))
+                            .lineLimit(lineLimit)
+                            .background(GeometryReader { proxy in
+                                Color.clear.onAppear {
+                                    let totalHeight = proxy.size.height
+                                    let lineHeight = UIFont(name: "Montserrat-Regular", size: 16)?.lineHeight ?? 20
+                                    
+                                    // If text takes more than lineLimit * lineHeight, it's truncated
+                                    if totalHeight > lineHeight * CGFloat(lineLimit) {
+                                        isTruncated = true
+                                    }
+                                }
+                            })
+                            .hidden()
+                    )
+                    .animation(.easeInOut, value: expanded)
+            }
             
-            Button(action: {
-                expanded.toggle()
-            }) {
-                Text(expanded ? "Show Less" : "Read More")
-                    .font(.custom("Montserrat-SemiBold", size: 14))
-                    .foregroundColor(AppColors.primary)
+            if isTruncated {
+                Button(action: {
+                    expanded.toggle()
+                }) {
+                    Text(expanded ? "Show Less" : "Read More")
+                        .font(.custom("Montserrat-SemiBold", size: 14))
+                        .foregroundColor(AppColors.primary)
+                }
             }
         }
     }
 }
+
+
 struct BottomSheetView: View {
     @Environment(\.presentationMode) var presentationMode
     

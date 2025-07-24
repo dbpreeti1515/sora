@@ -11,7 +11,7 @@ struct ChangeAccount: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
-
+    @EnvironmentObject var localizationManager: LocalizationManager
     var body: some View {
         ZStack {
             // Background Image
@@ -109,8 +109,23 @@ struct ChangeAccount: View {
                 .safeAreaPadding(.bottom)
            
         }
+        .environmentObject(localizationManager)
         .onAppear(perform: {
-   
+           // SessionManager.shared.isfirstTimeInstall = true
+            
+            if localizationManager.currentLanguage != "" {
+                if localizationManager.currentLanguage == "ar" {
+                    localizationManager.changeLanguage(to: "ar")
+                } else {
+                    localizationManager.changeLanguage(to: "en")
+                }
+            } else {
+                if Locale.current.language.languageCode?.identifier == "ar" {
+                    localizationManager.changeLanguage(to: "ar")
+                } else {
+                    localizationManager.changeLanguage(to: "en")
+                }
+            }
         })
         //.padding(.horizontal, 20)
         .background(Color.white.ignoresSafeArea())

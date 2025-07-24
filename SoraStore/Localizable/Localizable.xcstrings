@@ -722,6 +722,34 @@
     "Collapse Product Details" : {
 
     },
+    "color" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "color"
+          }
+        }
+      }
+    },
+    "Colors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الألوان"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colors"
+          }
+        }
+      }
+    },
     "Confirm Password" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1506,6 +1534,23 @@
         }
       }
     },
+    "ImagesAvailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصور غير متوفرة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images not available."
+          }
+        }
+      }
+    },
     "Item at %@" : {
 
     },
@@ -1548,9 +1593,6 @@
     },
     "KD %.3f" : {
 
-    },
-    "Key 2" : {
-      "extractionState" : "manual"
     },
     "Key 3" : {
       "extractionState" : "manual"
@@ -3122,6 +3164,23 @@
         }
       }
     },
+    "QuantityReached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الوصول إلى الحد الأقصى للكمية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity Limit Reached"
+          }
+        }
+      }
+    },
     "Read More" : {
       "localizations" : {
         "ar" : {
@@ -3692,13 +3751,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نعتذر، هذا المنتج غير متوفر حالياً. يرجى المحاولة لاحقاً أو تصفح منتجات مشابهة."
+            "value" : "يبدو أنه لا توجد منتجات في هذا القسم حالياً. يرجى المحاولة لاحقاً أو تجربة قسم مختلف."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorry, this product is currently unavailable. Please check back later or explore similar items."
+            "value" : "Looks like there are no products in this category at the moment. Check back later or try a different category."
           }
         }
       }

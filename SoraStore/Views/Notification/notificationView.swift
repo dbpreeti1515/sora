@@ -4,7 +4,7 @@ import SwiftUI
 struct notificationView: View {
     @Environment(\.presentationMode) var presentationMode
     @StateObject private var viewModel = NotificationViewModel()
-    
+    @EnvironmentObject var router:AppRouter
     var body: some View  {
 
         VStack {
@@ -27,8 +27,16 @@ struct notificationView: View {
                         NotificationEmptyStateView()
                     } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
                         ForEach(notificationList, id: \.id) { item in
-                            NotificationCard(item: item)
-                        }
+                            Button {
+                                if item.order_id != nil {
+                                    router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
+                                }
+                            } label: {
+                                NotificationCard(item: item)
+                            }
+                            }
+
+                           
                     }
                 }
                 .padding([.horizontal, .vertical])
@@ -60,12 +68,22 @@ struct NotificationCard: View {
     var body: some View {
        
         HStack(alignment: .top, spacing: w *  0.0266) {
-
-            ImageView(urlString: item?.image ?? "")
-                .padding(w * 0.0214)
-                .frame(width: w * 0.096,height: w * 0.096)
-                .background(AppColors.primary.opacity(0.05))
-                .clipShape(Circle())
+            
+          
+            if item?.order_id == nil {
+                Image("imgNotificaitonList")
+                    .padding(w * 0.0214)
+                    .frame(width: w * 0.096,height: w * 0.096)
+                    .background(AppColors.primary.opacity(0.05))
+                    .clipShape(Circle())
+            } else {
+                Image("imgOrderSide")
+                    .padding(w * 0.0214)
+                    .frame(width: w * 0.096,height: w * 0.096)
+                    .background(AppColors.primary.opacity(0.05))
+                    .clipShape(Circle())
+            }
+    
             
             VStack(alignment: .leading, spacing: w * 0.032) {
                 MyMontserratText(

@@ -89,6 +89,8 @@ struct SelectLanguageView: View {
                     }
                 }
                 .padding(.top, 20)
+                .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
+                
                 // Top padding for the header (adjust as needed)
 
 
@@ -141,7 +143,7 @@ struct SelectLanguageView: View {
                                 .background(AppColors.cartBorderColor)
                         }
                     }
-                }
+                }  .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
             
 
                 // MARK: Continue Button

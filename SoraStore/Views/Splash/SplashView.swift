@@ -20,6 +20,7 @@ struct SplashView: View {
                 } else {
                     if SessionManager.shared.isfirstTimeInstall {
                         ChangeAccount() .preferredColorScheme(.light)
+                       
                     } else {
                         OnboardingView() .preferredColorScheme(.light)
                     }

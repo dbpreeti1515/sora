@@ -170,6 +170,7 @@ struct CartView: View {
                                             let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
                                             if status {
                                                 router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                                                selectedTab = 0
                                                 CoreDataManager.shared.clearCart()
                                             }
                                         }
@@ -509,8 +510,8 @@ struct CartItemView: View {
                             if let currentQty = Int(product.quantity ?? "0") {
                                 if Int(product.available_stock ?? "0") ?? 0 <= currentQty {
                                     SnackBarManager.shared.show(
-                                        title: "Quantity Limit Reached",
-                                        message: "Only \(product.available_stock ?? "0") items are available for this product.", // Changed message to indicate stock limit
+                                        title: "QuantityReached",
+                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(product.available_stock ?? "0") items are available for this product." : "يتوفر فقط \(product.available_stock ?? "0") من هذا المنتج.", // Changed message to indicate stock limit
                                         type: .error // Assuming a .error type exists for visual indication of a problem
                                     )
                                 } else {

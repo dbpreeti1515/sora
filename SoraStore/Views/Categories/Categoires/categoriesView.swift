@@ -9,7 +9,7 @@ struct CategoryView: View {
         VStack {
             HeaderTitleView(title: "Categories")
             
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack {
                     // 🔄 Loading shimmer only when initial data is not loaded
                     if viewModel.isLoading && viewModel.categoryData?.isEmpty ?? true {

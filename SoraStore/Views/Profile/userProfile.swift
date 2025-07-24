@@ -80,8 +80,17 @@ struct userProfile: View {
                                     
                                     DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
                                     Button {
-                                        
-                                        router.navigate(to: .notificationView)
+                                        if SessionManager.shared.isLoggedIn {
+                                            router.navigate(to: .notificationView)
+                                        } else if SessionManager.shared.isGuest {
+                                            SnackBarManager.shared.show(
+                                                title: "Log in",
+                                                message: "msgLoginfeature",
+                                                type: .warning
+                                            )
+                                            notificationsEnabled = false
+                                        }
+                                       
                                     } label: {
                                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
                                             HStack {
@@ -138,7 +147,7 @@ struct userProfile: View {
                                         ProfileMenuItem(
                                             iconName: ImageUtils.ProfileScreen.language,
                                             title: "Languages",
-                                            trailingText: localizationManager.currentLanguage == "ar" ? "عربي" : "English") {
+                                            trailingText: localizationManager.currentLanguage == "ar" ? "الإنجليزية" : "English") {
                                                 NextArrowView()
                                             }
                                     }

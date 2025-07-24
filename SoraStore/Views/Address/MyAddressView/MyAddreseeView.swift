@@ -20,11 +20,11 @@ struct MyAddressesView: View {
    
     var body: some View {
           VStack(spacing: 0) {
-           //   HeaderView(title: "myAddresses")
+              HeaderView(title: "myAddresses")
                  
 
               if viewModel.isLoading {
-                  ScrollView {
+                  ScrollView(showsIndicators: false) {
                       LazyVStack(spacing: 16) {
                           ForEach(0..<6, id: \.self) { _ in
                               AddressShimmerView()
@@ -38,7 +38,7 @@ struct MyAddressesView: View {
                       router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                   }
               } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty {
-                  ScrollView {
+                  ScrollView(showsIndicators: false) {
                       LazyVStack(spacing: 15) {
                           ForEach(addressModelList, id: \.id) { address in
                               AddressCardView(address: address, editAction: {
@@ -77,21 +77,25 @@ struct MyAddressesView: View {
 
               Spacer()
           }
-          .navigationBarTitleDisplayMode(.inline)
+          .navigationBarTitleDisplayMode(.automatic)
           .navigationTitle("") // Hide native title
-         .navigationBarBackButtonHidden(true)
- 
-          .toolbar {
-                   ToolbarItem(placement: .navigationBarLeading) {
-                       BackButton()
-                   }
-              
-                ToolbarItem(placement: .principal) {
-                    HeaderTitleView(title: "myAddresses")
-                       }
-               }
+          .navigationBarBackButtonHidden(false)
+         // .navigationBarBackButtonHidden()
+//          .toolbar {
+//              
+//                   ToolbarItem(placement: .navigationBarLeading) {
+//                       HStack(spacing: 0) {
+//                                 Color.clear.frame(width: 0) // Preserve system space
+//                                 BackButton()
+//                             }
+//                   }
+//              
+//                ToolbarItem(placement: .principal) {
+//                    HeaderTitleView(title: "myAddresses")
+//                    }
+//               }
                
-         // .toolbar(.hidden, for: .navigationBar)
+         .toolbar(.hidden, for: .navigationBar)
           .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
           .refreshable {
               Task {

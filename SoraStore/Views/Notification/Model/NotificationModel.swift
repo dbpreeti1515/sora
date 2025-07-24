@@ -32,6 +32,7 @@ struct NotificationModel : Mappable {
     var message : String?
     var image : String?
     var timeAgo : String?
+    var order_id : Int?
 
     init?(map: Map) {
 
@@ -44,6 +45,7 @@ struct NotificationModel : Mappable {
         message <- map["message"]
         image <- map["image"]
         timeAgo <- map["timeAgo"]
+        order_id <- map["order_id"]
     }
 
 }
