@@ -12,6 +12,7 @@ struct PaymentSuccessView: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
     var payment:PaymentResponseModel?
+    @Binding var fromWare: String
     @EnvironmentObject var router:AppRouter
     
     @State private var navigateToChangeAccount = false
@@ -33,7 +34,7 @@ struct PaymentSuccessView: View {
                             .padding(.top, h / 8)
                         
                         // "Your order has been confirmed" text
-                        MyMontserratText(text: (payment?.paymentStatus ?? "") == "success" ? TextUtils.paymentSuccesstViewText.success : "Faild Payment.", fontSize: w * 0.0534, color: (payment?.paymentStatus ?? "") == "success" ? .black : Color.red , fontWeight: .bold)
+                        MyMontserratText(text: (payment?.paymentStatus ?? "") == "success" ? TextUtils.paymentSuccesstViewText.success : "FaildPayment", fontSize: w * 0.0534, color: (payment?.paymentStatus ?? "") == "success" ? .black : Color.red , fontWeight: .bold)
                             .padding(.top, 16) // Adjusted padding for spacing
                         
                         // "Thank you" text
@@ -42,13 +43,13 @@ struct PaymentSuccessView: View {
                         
                         // Order details
                         VStack(spacing: 15) {
-                            PriceDetailRow(label: "Order No.", value: payment?.orderId ?? "", isBold: true)
+                            PriceDetailRow(label: "orderNo", value: payment?.orderId ?? "", isBold: true)
                             
                             
-                            PriceDetailRow(label: "Transaction Id.", value: payment?.transaction ?? "", isBold: true)
+                            PriceDetailRow(label: "transactionId", value: payment?.transaction ?? "", isBold: true)
                             
                             // Delivery Charges
-                            PriceDetailRow(label: "Amount", value: payment?.amount ?? "", isBold: true)
+                            PriceDetailRow(label: "amount", value: payment?.amount ?? "", isBold: true)
                             
                             
                         }
@@ -56,9 +57,15 @@ struct PaymentSuccessView: View {
                         
                         .frame(maxWidth: .infinity, alignment: .leading) // Align order details to the left
                         
-                        CustomButton(title: "Done", height: w * 0.16,fontWeight: .bold) {
+                        CustomButton(title: "done", height: w * 0.16,fontWeight: .bold) {
                             navigateToChangeAccount = true
-                            router.setRoot(.mainApp)
+                            if fromWare == "showBackButton" {
+                                router.navigationNumberOfBack(index: 3)
+                            } else {
+                                router.navigateBack()
+                            }
+                           
+                       
                             // Your continue action logic here
                             print("Continue Button Pressed")
                         }
@@ -78,7 +85,7 @@ struct PaymentSuccessView: View {
 
 #Preview {
     let payment = PaymentResponseModel(orderId: "156465" , transaction: String("25d4f5dsaf"), amount: "1456", totalProduct: "45632", paymentStatus: "success")
-    PaymentSuccessView(payment: payment)
+    PaymentSuccessView(payment: payment, fromWare: .constant("fromWare"))
 }
 struct PriceDetailRow: View {
     let label: String

@@ -28,7 +28,6 @@ struct CategoryDetailView: View {
             let rawHeight = maxNavBarHeight - scrollOffset
             let clampedHeight = min(max(rawHeight, minNavBarHeight), maxNavBarHeight)
             let navHeight = max(minNavBarHeight, min(maxNavBarHeight, maxNavBarHeight - scrollOffset)) + safeAreaTop
-            
             let navBarHeight = clampedHeight + safeAreaTop
 
             VStack(spacing: 0) {
@@ -47,7 +46,6 @@ struct CategoryDetailView: View {
                     
                     subcategoryTabBar(geo: geo)
                        
-                    
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 .background(Color.clear)
@@ -60,10 +58,20 @@ struct CategoryDetailView: View {
             .navigationBarHidden(true)
      
         }
+        .gesture(
+           DragGesture(minimumDistance: 20)
+               .onEnded { value in
+                   if value.startLocation.x < 30, value.translation.width > 100 {
+                       withAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.8)) {
+                           router.navigateBack()
+                       }
+                   }
+               }
+        )
         .onAppear {
-            accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
-                imageName = category?.icon  ?? "newToys"
-             SessionManager.shared.tabBarViewColor = category?.color_code_dark
+             accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+             imageName = category?.icon  ?? "newToys"
+            // SessionManager.shared.tabBarViewColor = category?.color_code_dark
             
             guard !hasLoaded else { return }
             self.hasLoaded = true
@@ -109,7 +117,7 @@ struct CategoryDetailView: View {
               Spacer()
               
               HStack(spacing: geo.size.width * 0.02) {
-                  let iconSize = (navHeight - safeTop) / (geo.size.height * 0.08) * (geo.size.width * 0.12)
+                 // let iconSize = (navHeight - safeTop) / (geo.size.height * 0.08) * (geo.size.width * 0.12)
                   
                   if scrollOffset >= delta {
                       ImageView(urlString: imageName)
@@ -158,13 +166,18 @@ struct CategoryDetailView: View {
                     HStack(spacing: geo.size.width * 0.03) {
                         ForEach(data, id: \.name) { category in
                             Button(action:  {
-                                selectedTab = category
-                                Task {
-                                    viewModel.page = 1
-                                    viewModel.canLoadMorePages = true
-                                    viewModel.isLoadingProduct = true
-                                    await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                if selectedTab?.id == category.id {
+                                    
+                                } else {
+                                    selectedTab = category
+                                    Task {
+                                        viewModel.page = 1
+                                        viewModel.canLoadMorePages = true
+                                        viewModel.isLoadingProduct = true
+                                        await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                    }
                                 }
+                              
                             }) {
                                 
                                 MyMontserratText(text:  category.name ?? "", fontSize: geo.size.width * 0.028,

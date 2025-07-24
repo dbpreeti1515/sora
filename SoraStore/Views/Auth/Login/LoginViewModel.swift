@@ -61,7 +61,7 @@ class LoginViewModel: ObservableObject {
            
          }
         
-        LoaderManager.shared.show(message: "Signing in...")
+        LoaderManager.shared.show(message: "signingIn")
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
@@ -149,7 +149,7 @@ class LoginViewModel: ObservableObject {
             params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
          }
         
-        LoaderManager.shared.show(message: "Signing in...")
+       // LoaderManager.shared.show(message: "signingIn")
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(

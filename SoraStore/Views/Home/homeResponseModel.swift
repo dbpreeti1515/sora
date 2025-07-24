@@ -85,6 +85,7 @@ struct HomeCategoriesResponse: Mappable {
     var status: Bool?
     var message: String?
     var data: [HomeCategoryModel]?
+    var categoryMeta: MetaModel?
     init?(map: Map) {
 
     }
@@ -94,6 +95,7 @@ struct HomeCategoriesResponse: Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
+        categoryMeta <- map["categoryMeta"]
     }
 }
 
@@ -103,6 +105,7 @@ struct HomeCategoryModel: Mappable, Identifiable {
     var id: Int?
     var type: String?
     var products: [ProductModel]?
+    var productMeta: MetaModel?
 
 
     init?(map: Map) {
@@ -114,6 +117,7 @@ struct HomeCategoryModel: Mappable, Identifiable {
         id <- map["id"]
         type <- map["type"]
         products <- map["products"]
+        productMeta <- map["productMeta"]
     }
 }
 

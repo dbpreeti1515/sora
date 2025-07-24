@@ -28,6 +28,7 @@ struct ForgotPasswordView: View {
                                     placeholder: TextUtils.AuthKey.kemail,
                                     fieldType: .email,
                                     text: $viewModel.email,
+                                    keyboardType: .emailAddress,
                                     validationMessage: $viewModel.validationMessage,
                                     validationField: $viewModel.validationField
                                 )
@@ -38,6 +39,7 @@ struct ForgotPasswordView: View {
                             }
                             
                             CustomButton(title: "forgetSsendOTP", fontWeight: .bold) {
+                                ValidationManager.shared.hideKeyboard()
                                 Task {
                                     await viewModel.forgetPassword()
                                     if viewModel.responseForgetPassword?.status ?? false {

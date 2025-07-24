@@ -36,7 +36,10 @@ struct AppSnackBarView: View {
                         // Title and Optional Message
                         VStack(alignment: .leading, spacing: 2) {
                             MyMontserratText(text: snack.title, fontSize: w *  0.0428,color: .black, fontWeight: .bold)
-                            
+//                            Text(Bundle.localizedString(forKey: snack.title))
+//                                .font(.custom( "Montserrat", size: w *  0.0428))
+//                                .fontWeight(.bold)
+//                                .foregroundColor(.black)
                             
                             if !snack.message.isEmpty {
                                 MyMontserratText(text: snack.message, fontSize: w *  0.0374,color: AppColors.threeText, fontWeight: .regular)

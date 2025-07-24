@@ -211,6 +211,7 @@ struct OTPVerificationView: View {
 
                         // Verify Button
                         CustomButton(title: "otpverify", backgroundColor: isOTPComplete ? AppColors.primary : Color.gray, fontWeight: .bold) {
+                            ValidationManager.shared.hideKeyboard()
                             verifyOTP()
                         }
                         .padding(.horizontal, 40)

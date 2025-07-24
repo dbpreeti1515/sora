@@ -91,7 +91,7 @@ class ProductDetailViewModel: ObservableObject {
                 }
 
                 SnackBarManager.shared.show(
-                    title: "Added to Cart!",
+                    title: "addedtoCart",
                     message: response.message ?? "Item successfully added to your cart.",
                     type: .success
                 )
@@ -102,7 +102,7 @@ class ProductDetailViewModel: ObservableObject {
                 self.addTocarterrorMessage = apiErrorMessage
 
                 SnackBarManager.shared.show(
-                    title: "Add to Cart Failed",
+                    title: "addFailed",
                     message: apiErrorMessage,
                     type: .error
                 )
@@ -111,11 +111,7 @@ class ProductDetailViewModel: ObservableObject {
         } catch {
             self.addTocarterrorMessage = error.localizedDescription
             debugPrint("Add to cart fetch error: \(error.localizedDescription)")
-            SnackBarManager.shared.show(
-                title: "Network Error",
-                message: "Failed to add item to cart. Please check your internet connection.",
-                type: .error
-            )
+           
         }
     }
     func addToFavorite(product_id:String) async {
@@ -150,7 +146,7 @@ class ProductDetailViewModel: ObservableObject {
                   
                   // Display a success message
                   SnackBarManager.shared.show(
-                      title: "Success!",
+                      title: "success",
                       message: response.message ?? "Item added to your list successfully.",
                       type: .success // Explicitly a success message
                   )
@@ -164,7 +160,7 @@ class ProductDetailViewModel: ObservableObject {
 
                   // Display an error message
                   SnackBarManager.shared.show(
-                      title: "Operation Failed",
+                      title: "OperationFailed",
                       message: apiErrorMessage,
                       type: .error // This is a specific error reported by the API
                   )

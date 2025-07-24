@@ -2,6 +2,8 @@
 import SwiftUI
 struct CartView: View {
     @State private var couponCodes: String = ""
+    @State private var couponApplied: Bool = false
+
     @State private var userAddress: AddressModel? = nil
     @StateObject private var viewModel = CartVViewModel()
     
@@ -41,7 +43,7 @@ struct CartView: View {
                     }
                 }
                 
-             ScrollView {
+                ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) { // Remove top padding from this VStack
                     
                     if viewModel.isLoading {
@@ -119,15 +121,30 @@ struct CartView: View {
                             
                             if let calculations = cardResponse.calculations {
                                 // Coupon Code Section
-                                CouponInputView(couponCode: $couponCodes,calculation: calculations) {
-                                    Task {
-                                        await viewModel.applyCouponCode(couponCode: couponCodes) { response, error in
-                                            
+                                CouponInputView(
+                                            couponCode: $couponCodes,
+                                            couponApplied: $couponApplied,
+                                            calculation: calculations
+                                        ) {
+                                            Task {
+                                                await viewModel.applyCouponCode(couponCode: couponCodes) { response, error in
+                                                    if response?.status == true {
+                                                        if couponCodes == "" {
+                                                            self.couponApplied = false
+                                                        } else {
+                                                            self.couponApplied = true
+                                                        }
+                                                        
+                                                    } else {
+                                                        self.couponApplied = false
+                                                        //self.alertMessage = response?.message ?? "Invalid coupon."
+                                                        //self.showAlert = true
+                                                    }
+                                                }
+                                            }
                                         }
-                                    }
-                                }
                             }
-                           
+                            
                             
                             // Price Summary Section
                             if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
@@ -140,8 +157,8 @@ struct CartView: View {
                                 // showPayment = true
                                 if userAddress?.id == nil {
                                     SnackBarManager.shared.show(
-                                        title: "Address Required", // Clear, concise title
-                                        message: "Please select an address to continue.", // Action-oriented and polite message
+                                        title: "AddressRequired", // Clear, concise title
+                                        message: "msgAddressReq", // Action-oriented and polite message
                                         type: .warning
                                     )
                                     return
@@ -152,7 +169,7 @@ struct CartView: View {
                                         await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status in
                                             let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
                                             if status {
-                                                router.navigate(to: .paymentSuccess(payment: payment))
+                                                router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
                                                 CoreDataManager.shared.clearCart()
                                             }
                                         }
@@ -162,11 +179,7 @@ struct CartView: View {
                                         paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
                                     }
                                 }
-                                
-                             
                             }
-                            
-                            
                         }
                          
                     } else {
@@ -180,7 +193,17 @@ struct CartView: View {
                
             }
              .scrollIndicators(.hidden)
+             .refreshable {
+                  Task {
+                      if SessionManager.shared.isGuest {
+                          await viewModel.getGuestCartList()
+                      } else if SessionManager.shared.isLoggedIn {
+                          await viewModel.getCartList()
+                      }
+                  }
+             }
         }
+       
             .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                         Color.clear
                             .frame(height: 0)
@@ -247,7 +270,7 @@ struct CartView: View {
            // CoreDataManager.shared.addCartItem(productId: productId.description, quantity: newQuantity) // Use newQuantity directly
         }
         viewModel.cartResponseModel?.data?.products?[index].quantity = newQuantity.description
-        Task { await viewModel.getGuestCartList() } // Refresh cart after local update
+        Task { await viewModel.updateGuestCartDetails() } // Refresh cart after local update
     }
     
     func updateQuantity(quantity: String, productId: String, index:Int) async {
@@ -330,7 +353,8 @@ struct CartView: View {
         return Task {
             await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status in
                 let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
-                router.navigate(to: .paymentSuccess(payment: payment))
+                router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                selectedTab = 0
             }
         }
     }
@@ -338,16 +362,32 @@ struct CartView: View {
     //UI Cart
     fileprivate func priceSummaryView(_ cardInfo: CartCalculationsModel) -> some View {
         return VStack(spacing: w * 0.028) {
+           //Price (%@  Items)
+           // let price = "Price (\(cardInfo.totalItems ?? "") Items)"
+            HStack {
+                Text("Price (\(cardInfo.totalItems ?? "") Items)")
+                    .font(.custom("Montserrat", size:  w *  0.0372))
+                    .fontWeight(.regular)
+                    .foregroundColor(AppColors.threeText)
+                Spacer()
+                MyMontserratText(text: cardInfo.subTotal ?? "0.00", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
+            }
             
-            CartPriceView(text: "Price (\(cardInfo.totalItems ?? "") Items)", value: cardInfo.subTotal ?? "0.00")
-            
-            CartPriceView(text: "Discount (\(cardInfo.couponDiscountPercent ?? "0.0%"))", value: cardInfo.discount ?? "0.00")
+            HStack {
+                Text("Discount(\(cardInfo.couponDiscountPercent ?? "0.0%"))")
+                    .font(.custom("Montserrat", size:  w *  0.0372))
+                    .fontWeight(.regular)
+                    .foregroundColor(AppColors.threeText)
+                Spacer()
+                MyMontserratText(text: cardInfo.discount ?? "0.00", fontSize: w *  0.0372,color: .black, fontWeight: .regular)
+            }
+          
          
-            CartPriceView(text: "Delivery Charges", value: cardInfo.deliveryCharges ?? "0.00")
+            CartPriceView(text: "deliveryCharges", value: cardInfo.deliveryCharges ?? "0.00")
         
             
             HStack {
-                MyMontserratText(text: "Total Amount", color: .black, fontWeight: .bold)
+                MyMontserratText(text: "totalAmount", color: .black, fontWeight: .bold)
                 Spacer()
                 MyMontserratText(text: cardInfo.totalAmount ?? "0.0", color: .black, fontWeight: .bold)
             }
@@ -374,26 +414,7 @@ struct CartItemView: View {
         if let product = product {
             HStack(alignment: .top, spacing: 8) {
                 // MARK: - Product Image
-                    AsyncImage(url: URL(string: product.images ?? "")) { phase in
-                        switch phase {
-                        case .empty:
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: w * 0.1707, height: w * 0.1707)
-                                .shimmer()
-                        case .success(let image):
-                            image
-                                .resizable()
-                               
-                        case .failure:
-                            Image(systemName: "photo")
-                                .resizable()
-                              
-                          
-                        @unknown default:
-                            EmptyView()
-                        }
-                    }
+                ImageView(urlString: product.images ?? "")
                     .scaledToFit()
                     .padding(w * 0.0212)
                     .frame(width: w * 0.1707, height: w * 0.1707)
@@ -455,7 +476,7 @@ struct CartItemView: View {
                 }
                 Spacer()
                     // MARK: - Quantity Controls
-                VStack(alignment: .center, spacing: 4) {
+                VStack(alignment: .trailing, spacing: 4) {
                     Button(action: {
                         onDelete?(product.id ?? 0)
                     }) {

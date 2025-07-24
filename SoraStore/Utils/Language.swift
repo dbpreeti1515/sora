@@ -62,8 +62,8 @@ struct TextUtils {
         static let cart = "Cart"
     }
     struct paymentSuccesstViewText{
-        static let success = "Payment Successful"
-        static let thankyou = "Thank you! Your payment was successful"
+        static let success = "paymentSuccessful"
+        static let thankyou = "msgThankyou"
         static let prepare = "Your order has been confirmed, and we’re preparing it for shipment."
     }
     struct welcome {

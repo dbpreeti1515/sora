@@ -44,12 +44,41 @@ struct SplashView: View {
                             withAnimation {
                                 self.isSplashFinished = true
                             }
-                        localizationManager.changeLanguage(to: "en")
+                        if localizationManager.currentLanguage != "" {
+                            if localizationManager.currentLanguage == "ar" {
+                                localizationManager.changeLanguage(to: "ar")
+                            } else {
+                                localizationManager.changeLanguage(to: "en")
+                            }
+                        } else {
+                            if Locale.current.language.languageCode?.identifier == "ar" {
+                                localizationManager.changeLanguage(to: "ar")
+                            } else {
+                                localizationManager.changeLanguage(to: "en")
+                            }
+                        }
+                        
+                        setAppBadge(count: 0)
+                       
                     }
                 }
             }
         }
        
+    }
+    
+    func setAppBadge(count: Int) {
+        if #available(iOS 17.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(count) { error in
+                if let error = error {
+                    print("⚠️ Failed to set badge count: \(error.localizedDescription)")
+                } else {
+                    print("✅ Badge count set to \(count)")
+                }
+            }
+        } else {
+            UIApplication.shared.applicationIconBadgeNumber = count
+        }
     }
 
 }

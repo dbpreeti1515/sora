@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SDWebImage
 
 @MainActor
 class UserProfileVideModel : ObservableObject {
@@ -53,7 +54,7 @@ class UserProfileVideModel : ObservableObject {
         } else {
             params[APIConstants.bodyParams.kDeviceToken] = "123456"
         }
-       
+        LoaderManager.shared.show()
         
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -62,7 +63,7 @@ class UserProfileVideModel : ObservableObject {
                   params,
                   responseType: AddToCartResponse.self
                )
-             self.isLoading = false
+             LoaderManager.shared.hide()
              
                 if response.status ?? false {
                       // Scenario 1: API reports successful logout
@@ -71,7 +72,7 @@ class UserProfileVideModel : ObservableObject {
 
                       // Display a success message to the user
                       SnackBarManager.shared.show(
-                          title: "Logged Out",
+                          title: "LoggedOut",
                           message: response.message ?? "You have been successfully logged out.",
                           type: .success // Explicitly a success message
                       )
@@ -89,7 +90,7 @@ class UserProfileVideModel : ObservableObject {
                    
                       // Display an error message from the API or a friendly default
                       SnackBarManager.shared.show(
-                          title: "Logout Failed", // Clear title indicating the failure
+                          title: "LogoutFailed", // Clear title indicating the failure
                           message: apiErrorMessage,
                           type: .error // This is a specific error reported by the API
                       )
@@ -122,7 +123,7 @@ class UserProfileVideModel : ObservableObject {
                         completion(true) // Signal success
 
                         SnackBarManager.shared.show(
-                            title: "Account Deleted",
+                            title: "accountDeleted",
                             message: response.message ?? "Your account has been successfully deleted. We're sad to see you go!",
                             type: .success // Explicitly a success message
                         )
@@ -137,7 +138,7 @@ class UserProfileVideModel : ObservableObject {
                         completion(false) // Signal failure
 
                         SnackBarManager.shared.show(
-                            title: "Deletion Failed",
+                            title: "deletionFailed",
                             message: apiErrorMessage,
                             type: .error // This is a specific error reported by the API
                         )
@@ -155,7 +156,6 @@ class UserProfileVideModel : ObservableObject {
         guard let name = name, !name.trimmingCharacters(in: .whitespaces).isEmpty else {
             validationField = .fullName
             validationMessage = TextUtils.validation.messages.kFullName
-            
                 return
             }
 
@@ -165,8 +165,20 @@ class UserProfileVideModel : ObservableObject {
                 return
             }
         
+        guard let email = email, !email.trimmingCharacters(in: .whitespaces).isEmpty else {
+            validationField = .email
+            validationMessage = TextUtils.validation.messages.kEmailRequired
+            return
+        }
+        
+        guard ValidationManager.shared.isValidEmail(email) else {
+            validationField = .email
+            validationMessage = TextUtils.validation.messages.kEmailRequired
+            return
+        }
+        
         var params = [String:Any]()
-        params[APIConstants.bodyParams.kEmail] = email ?? ""
+        params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kName] = name
         params[APIConstants.bodyParams.kPhoneNumber] = mobile
         params[APIConstants.bodyParams.kCountryCode] = countryCode ?? ""
@@ -187,7 +199,11 @@ class UserProfileVideModel : ObservableObject {
             switch result {
             case .success(let response):
                 // Scenario 1: Image upload was successful according to the network service
-                ImageCacheManager.shared.removeImage(forKey: response.data?.profilePicture ?? "")
+              //  ImageCacheManager.shared.removeImage(forKey: response.data?.profilePicture ?? "")
+              //  let imageCache = SDWebImageManager.shared.imageCache
+
+                // Remove the image from cache
+               // imageCache.removeImage?(forKey: response.data?.profilePicture ?? "", cacheType: .all)
                 print("Image upload successful!")
                 errorMessage = response.message ?? "" // This is for internal logging/debugging
                 print("Response: Success=\(response.status ?? false), Message=\(response.message ?? "")")
@@ -195,14 +211,14 @@ class UserProfileVideModel : ObservableObject {
                 if response.status ?? false {
                     // Scenario 1a: API also reports success (status is true)
                     SnackBarManager.shared.show(
-                        title: "Profile Updated",
+                        title: "msgProfileUpdated",
                         message: response.message ?? "Your profile picture has been updated successfully!",
                         type: .success // Explicitly a success message
                     )
                 } else {
                     // Scenario 1b: Network service succeeded, but API reports a logical failure (status is false)
                     SnackBarManager.shared.show(
-                        title: "Update Failed",
+                        title: "updateFailed",
                         message: response.message ?? "We couldn't update your profile picture. Please try again.",
                         type: .error // API reported a specific error, so it's an error type
                     )
@@ -243,7 +259,7 @@ class UserProfileVideModel : ObservableObject {
                 completion(true) // Signal success
 
                 SnackBarManager.shared.show(
-                    title: "Success",
+                    title: "success",
                     message: response.message ?? "Notification settings updated.",
                     type: .success // Explicitly a success message
                 )
@@ -253,7 +269,7 @@ class UserProfileVideModel : ObservableObject {
                 completion(false) // Signal actual failure to your handler
 
                 SnackBarManager.shared.show(
-                    title: "Update Failed",
+                    title: "updateFailed",
                     message: response.message ?? "Couldn't update notification settings. Please try again.",
                     type: .error // API reported a specific error
                 )
@@ -311,7 +327,7 @@ class UserProfileVideModel : ObservableObject {
             if response.status ?? false {
                   // Scenario 1: Language update successful
                   SnackBarManager.shared.show(
-                      title: "Success",
+                      title: "success",
                       message: response.message ?? "Language updated successfully!",
                       type: .success // Indicate success
                   )
@@ -319,7 +335,7 @@ class UserProfileVideModel : ObservableObject {
               } else {
                   // Scenario 2: API reported a logical failure (e.g., invalid language code)
                   SnackBarManager.shared.show(
-                      title: "Update Failed",
+                      title: "updateFailed",
                       message: response.message ?? "Couldn't update language. Please try again.",
                       type: .error // Indicate a specific error from the API
                   )

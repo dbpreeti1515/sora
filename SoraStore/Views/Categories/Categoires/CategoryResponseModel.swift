@@ -13,6 +13,7 @@ struct CategoryResponseModel : Mappable {
     var status : Bool?
     var message : String?
     var data : [CategoryModel]?
+    var meta : MetaModel?
 
     init?(map: Map) {
 
@@ -23,6 +24,28 @@ struct CategoryResponseModel : Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
+        meta <- map["meta"]
+    }
+
+}
+
+struct MetaModel : Mappable {
+    var currentPage : Int?
+    var perPage : Int?
+    var totalItems : Int?
+    var totalPages : Int?
+
+    
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+        currentPage <- map["currentPage"]
+        perPage <- map["perPage"]
+        totalItems <- map["totalItems"]
+        totalPages <- map["totalPages"]
     }
 
 }

@@ -15,37 +15,59 @@ struct InputField: View {
     @Binding var text: String
     var isSecure: Bool = false
     var fontSize: CGFloat = 16
+    var keyboardType: UIKeyboardType = .default
+    @State private  var characterLimit: Int? = nil
+
     let width = UIScreen.main.bounds.width
     @Binding var validationMessage: String
     @Binding var validationField: FieldType
 
     @State private var isPasswordVisible = false
-
+    
     var body: some View {
         VStack(alignment:.leading, spacing: 4) {
             HStack(spacing: 0) {
                 Group {
                     if isSecure && !isPasswordVisible {
-                        SecureField(text: $text){
-                           MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
-                       }
-                            .frame(height: width * 0.16)
-                          
-                        //.onChange(of: text, validate)
-                    } else {
-                        TextField(text: $text) {
+                        SecureField(text: $text) {
                             MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
                         }
-                            .frame(height: width * 0.16)
-                            
-                           // .background(Color.red)
-                        // .onChange(of: text, validate)
-                       
+                        .keyboardType(keyboardType)
+                        .frame(height: width * 0.16)
+                    } else {
+                        TextField(text: Binding(
+                            get: { text },
+                            set: {
+//                                if let limit = characterLimit, $0.count > limit {
+//                               // isCharacterLimitExceeded = true
+//                                    if fieldType == .fullName {
+//                                        text = String($0.prefix(limit))
+//                                        validationMessage = LocalizationManager.shared.currentLanguage == "en" ? "Please limit your input to \(characterLimit ?? 0) characters." : "الرجاء تحديد المدخلات إلى \(characterLimit ?? 0) حرفًا."
+//                                    }
+//                                   
+//                            } else {
+//                                validationMessage = ""
+//                                text = $0
+//                              //  isCharacterLimitExceeded = false
+//                            }
+                                text = characterLimit != nil ? String($0.prefix(characterLimit!)) : $0
+                               
+                            }
+                        )) {
+                            MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+                        }
+                        .onChange(of: text) { oldValue,newValue in
+                            if fieldType == .fullName {
+                                let filtered = newValue.filter { $0.isLetter || $0.isWhitespace }
+                                if filtered != newValue {
+                                    text = filtered
+                                }
+                            }
+                        }
+                        .keyboardType(keyboardType)
+                        .frame(height: width * 0.16)
                     }
-                   
                 }
-               
-                //.background(Color.yellow)
                 .tint(AppColors.primary)
                 .font(.custom("Montserrat", size: width * 0.04))
                 .fontWeight(.medium)
@@ -67,7 +89,6 @@ struct InputField: View {
                         .padding(.trailing, 12)
                 }
             }
-            
             .background(AppColors.textFieldBgColor)
             .cornerRadius(width * 0.053)
             .overlay(
@@ -77,15 +98,19 @@ struct InputField: View {
             .padding(.horizontal, 2)
             .padding(.vertical, 2)
             .frame(height: width * 0.16)
-           // .background(Color.pink)
-            if validationField == fieldType {
+
+            if validationField == fieldType  {
                 MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
                     .padding(.leading, 12)
             }
         }
+        .onAppear(perform: {
+//            if fieldType == .fullName  {
+//                characterLimit = 25
+//            }
+        })
         .animation(.easeInOut(duration: 0.3), value: text)
     }
-
 }
 
 #Preview {

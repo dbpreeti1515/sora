@@ -11,8 +11,9 @@ import SwiftUI
 struct CouponInputView: View {
     // State to hold the coupon code entered by the user
     @Binding  var couponCode: String
-     var calculation: CartCalculationsModel?
-    @State private var couponApplied: Bool = false
+    @Binding  var couponApplied: Bool
+    var calculation: CartCalculationsModel?
+   
     var completionHandle: () -> Void
     
       // State to hold the saved amount for the success message
@@ -60,21 +61,44 @@ struct CouponInputView: View {
                 // Apply Button
                 Group {
                     if couponApplied {
-                        Image("imgCheckMark") // Filled checkmark circle
-                               .font(.title2) // Adjust size
-                               .frame(minWidth: w * 0.24)
-                               .frame(height: w * 0.1)
-                               .padding(.vertical, 12)
-                               .background(AppColors.textFieldBgColor) // Match text field background
-                               .cornerRadius(12, corners: [.topRight, .bottomRight]) // Rounded right corners
+                        HStack {
+                            Image("imgCheckMark") // Filled checkmark circle
+                                   .font(.title2) // Adjust size
+                                  
+                            Button {
+                                couponCode = ""
+                                completionHandle()
+                                couponApplied = false
+
+                            } label: {
+                                Image("imgremoveCoupne") // Filled checkmark circle
+                                       .font(.title2) // Adjust size
+                                       .foregroundStyle(AppColors.primary)
+                                       
+                            }
+
+                        }
+                        .frame(minWidth: w * 0.24)
+                        .frame(height: w * 0.1)
+                        .padding(.vertical, 12)
+                        .background(AppColors.textFieldBgColor)
+                        .cornerRadius(12, corners: [.topRight, .bottomRight])
+                       
                     } else {
                         Button(action: {
                             // Action when Apply button is tapped
                             print("Apply button tapped for coupon: \(couponCode)")
+                            ValidationManager.shared.hideKeyboard()
                         if !couponCode.isEmpty {
                                // Simulate success after a short delay
                             completionHandle()
-                           }
+                        } else {
+                            SnackBarManager.shared.show(
+                                   title: "MissingCouponCode",
+                                   message: "msgCoupon",
+                                   type: .warning
+                               )
+                        }
                             // Add your coupon application logic here
                         }) {
                             MyMontserratText(

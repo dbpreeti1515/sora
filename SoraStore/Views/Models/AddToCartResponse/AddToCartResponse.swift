@@ -31,7 +31,7 @@ struct AddToCartResponse : Mappable {
 struct CheckoutModel : Mappable {
     var orderId : String?
     var orderStatus : String?
-
+    var addressId:Int?
 
     init?(map: Map) {
 
@@ -41,6 +41,7 @@ struct CheckoutModel : Mappable {
 
         orderId <- map["orderId"]
         orderStatus <- map["orderStatus"]
+        addressId <- map["addressId"]
  
     }
 

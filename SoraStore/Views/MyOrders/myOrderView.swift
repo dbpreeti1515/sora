@@ -96,9 +96,9 @@ struct MyOrderEmptyStateView: View {
                 }
                 
                 VStack(spacing: 12) {
-                    MyMontserratText(text: "You don't have any orders yet",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                    MyMontserratText(text: "orderEmpty",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
                     
-                    MyMontserratText(text: "Looking for some great deals? Start your shopping journey with us today",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                    MyMontserratText(text: "msgOrderEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
                 }.padding(.horizontal, 20)
                 
             }

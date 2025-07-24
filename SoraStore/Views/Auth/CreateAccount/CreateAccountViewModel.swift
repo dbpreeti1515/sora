@@ -88,7 +88,7 @@ class CreateAccountViewModel: ObservableObject {
         if !cartItems!.isEmpty {
             params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
         }
-        LoaderManager.shared.show(message: "Signing in...")
+        LoaderManager.shared.show(message: "signingIn")
         
         do {
             let response: CreateAccountModel = try await NetworkService.shared.performRequest(

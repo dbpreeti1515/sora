@@ -28,9 +28,9 @@ struct DeleteAccountView: View {
           //  Spacer() // Pushes the content to the bottom
 
             VStack(spacing: 20) {
-                MyMontserratText(text: "Delete your account?", fontWeight: .bold)
+                MyMontserratText(text: "deleteAccount", fontWeight: .bold)
                 
-                MyMontserratText(text: "Deleting your account will erase all your data, including orders and preferences.",fontSize: 14, color: .gray, fontWeight: .medium, textAlign: .center)
+                MyMontserratText(text: "msgDelete",fontSize: 14, color: .gray, fontWeight: .medium, textAlign: .center)
 
                
                 // Cancel Button
@@ -45,7 +45,7 @@ struct DeleteAccountView: View {
                 // Delete Account Button
                 // Delete account
                 
-                CustomButton(title: "Delete account"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
+                CustomButton(title: "deleteAccounts"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
                     // Perform delete action
                     onDeleteAccount()
                     withAnimation {
@@ -69,29 +69,3 @@ struct DeleteAccountView: View {
     }
 }
 
-
-// MARK: - Preview Provider
-struct DeleteAccountView_Previews: PreviewProvider {
-    static var previews: some View {
-        // Example of how to use it in a parent view
-        @State var showModal = true
-        VStack {
-            Text("Main Content Here")
-            Spacer()
-            Button("Show Delete Confirmation") {
-                showModal.toggle()
-            }
-        }
-        .sheet(isPresented: $showModal) {
-            DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
-                print("Delete account action performed!")
-                // You would put your actual account deletion logic here
-            }
-        }
-        // If you want to see the modal directly in the preview, without the sheet behavior
-        // Just uncomment the line below and comment out the VStack and .sheet above
-        // DeleteAccountView(isShowingDeleteConfirmation: .constant(true)) {
-        //     print("Delete account action performed!")
-        // }
-    }
-}

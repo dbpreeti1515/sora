@@ -40,7 +40,7 @@ struct EditProfileView: View {
     // Calculate the approximate height of your fixed button area
     // This includes two buttons, their spacing, and padding below them.
     // w * 0.18 (button height) * 2 (for two buttons) + 16 (spacing) + 20 (bottom padding)
-    let fixedButtonAreaHeight: CGFloat = (UIScreen.main.bounds.width * 0.18 * 2) + 16 + 20
+    let fixedButtonAreaHeight: CGFloat = (UIScreen.main.bounds.width * 0.18 * 2) + 16
 
     var body: some View {
         ZStack { // This ZStack is crucial for layering content
@@ -105,15 +105,16 @@ struct EditProfileView: View {
                         }
                         
                         // User info fields
-                        VStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .center, spacing: 6) {
                             InputField(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, fieldType: .fullName, text: $name, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
-                            
+                            Spacer(minLength: 6)
+                              
                             PhoneNumberView(countryCode: $countryCode,
                                             fieldType: .phoneNumber,
                                             mobPhoneNumber: $phoneNumber,
                                             validationMessage: $viewModel.validationMessage,
                                             validationField: $viewModel.validationField)
-                            
+                            Spacer(minLength: 6)
                             InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
                             
 //                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
@@ -127,8 +128,7 @@ struct EditProfileView: View {
                     }
                     .padding(.horizontal) // Apply horizontal padding to the scrollable content
                 }
-                // Removed .ignoresSafeArea(.keyboard, edges: .bottom) from ScrollView
-                // as it's handled by the fixed button VStack now.
+         
             }
             .background(Color.white.edgesIgnoringSafeArea(.all)) // Apply background to the entire view behind the overlay
             
@@ -217,7 +217,12 @@ struct EditProfileView: View {
                 name = initialProfileData.name ?? ""
                 email = initialProfileData.email ?? ""
                 phoneNumber = initialProfileData.phoneNumber ?? ""
-                countryCode = initialProfileData.countryCode ?? ""
+                if let countryCodes = initialProfileData.countryCode, !countryCodes.isEmpty {
+                    countryCode = countryCodes
+                } else {
+                    countryCode = "+966"
+                }
+                
             }
             
             // Fetch the latest profile data on appear
@@ -228,7 +233,11 @@ struct EditProfileView: View {
                         name = fetchedProfileData.name ?? ""
                         email = fetchedProfileData.email ?? ""
                         phoneNumber = fetchedProfileData.phoneNumber ?? ""
-                        countryCode = fetchedProfileData.countryCode ?? ""
+                        if let countryCodes = fetchedProfileData.countryCode, !countryCodes.isEmpty {
+                            countryCode = countryCodes
+                        } else {
+                            countryCode = "+966"
+                        }
                     } else {
                         // Handle error in fetching profile data
                         SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
@@ -314,39 +323,3 @@ struct EditProfileView_Previews: PreviewProvider {
 }
 
 
-// MARK: - InputFieldImageFirst View
-struct InputFieldImageFirst: View {
-    var icon: String
-    var placeholder: String
-    @Binding var text: String
-    var fontSize: CGFloat = 16
-    let width = UIScreen.main.bounds.width
-    var isEdittable:Bool = true
-    
-
-    var body: some View {
-        HStack {
-            Image(icon)
-                .foregroundColor(AppColors.primary)
-                .scaledToFit()
-                .frame(width: width * 0.054, height: width * 0.054)
-                .padding(.leading, 12)
-          
-                TextField(placeholder, text: $text)
-                .font(.custom("Montserrat", size: width * 0.04))
-                .fontWeight(.medium)
-                .padding()
-                .disabled(isEdittable)
-                .frame(height: width * 0.16)
-        }
-        
-        .background(AppColors.textFieldBgColor)
-        .frame(height: width * 0.16)
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(AppColors.secondary, lineWidth: text.isEmpty ? 0 : 1 )
-        )
-        .animation(.easeInOut(duration: 0.2), value: text)
-    }
-}

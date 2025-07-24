@@ -10,9 +10,8 @@ import ObjectMapper
 
 struct AddNewAddressView: View {
     
-    var addressEdit:AddressModel?
-    
-    
+     var addressEdit:AddressModel?
+     var fromWare:Int?
     @State private var phoneNumber: String = ""
     @State private var countryCode: String = "+966"
     @EnvironmentObject var router: AppRouter
@@ -26,13 +25,18 @@ struct AddNewAddressView: View {
             VStack {
                 // Header
                 HeaderView(title:addressEdit?.id == nil ? "addNewAddress" :  "editAddress")
-
+                
                 
                 ZStack {
                     ScrollView {
                         VStack(spacing: 12) {
                             
-                            InputField(icon: "Name", placeholder: "Full Name", fieldType: .fullName, text: $viewModel.fullname, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                            InputField(icon: "Name",
+                                       placeholder: "Full Name",
+                                       fieldType: .fullName,
+                                       text: $viewModel.fullname,
+                                       validationMessage: $viewModel.validationMessage,
+                                       validationField:  $viewModel.validationField)
                             
                                 PhoneNumberView(countryCode: $countryCode,
                                                 fieldType: .phoneNumber,
@@ -65,6 +69,7 @@ struct AddNewAddressView: View {
                             CustomButton(title:addressEdit?.id == nil ? "Save" : "update"  , height: width * 0.16 , fontWeight: .bold) {
                                 viewModel.countryCodes = countryCode
                                 viewModel.mobNumber = phoneNumber
+                                ValidationManager.shared.hideKeyboard()
                                 Task {
                                     if SessionManager.shared.isGuest {
                                         viewModel.isErrorAlert = false
@@ -94,19 +99,78 @@ struct AddNewAddressView: View {
                                             router.navigateBack()
                                       
                                     } else {
-                                        if addressEdit?.id == nil  {
-                                            await viewModel.saveAddress { status in
-                                                if status {
-                                                    router.navigateBack()
+                                        
+                                        if fromWare == 1 {
+                                            var addressParams = [String:Any]()
+                                            addressParams["id"] = 0
+                                            addressParams["name"] = viewModel.fullname
+                                            addressParams["country_code"] = countryCode
+                                            addressParams["phone_number"] = phoneNumber
+                                            addressParams["city"] = viewModel.govervorateCity
+                                            addressParams["area"] = viewModel.area
+                                            addressParams["block"] = viewModel.blocks
+                                            addressParams["street"] = viewModel.streets
+                                            addressParams["house_no"] = viewModel.housenumber
+                                            addressParams["additional_details"] = viewModel.additionalDetails
+                                  
+                                             let JSONString = addressParams.toJSONString()
+
+                                            NotificationCenter.default.post(
+                                                name: .address, // Use the descriptive name
+                                                object: nil,
+                                                userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
+                                            )
+                                            if addressEdit?.id == nil  {
+                                                await viewModel.saveAddress { status, response in
+                                                    if status {
+                                                        var addressParams = [String:Any]()
+                                                        addressParams["id"] = response?.data?.addressId
+                                                        addressParams["name"] = viewModel.fullname
+                                                        addressParams["country_code"] = countryCode
+                                                        addressParams["phone_number"] = phoneNumber
+                                                        addressParams["city"] = viewModel.govervorateCity
+                                                        addressParams["area"] = viewModel.area
+                                                        addressParams["block"] = viewModel.blocks
+                                                        addressParams["street"] = viewModel.streets
+                                                        addressParams["house_no"] = viewModel.housenumber
+                                                        addressParams["additional_details"] = viewModel.additionalDetails
+                                              
+                                                         let JSONString = addressParams.toJSONString()
+
+                                                        NotificationCenter.default.post(
+                                                            name: .address, // Use the descriptive name
+                                                            object: nil,
+                                                            userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
+                                                        )
+                                                    }
+                                                }
+                                            } else {
+                                                await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
+                                                    if status {
+                                                       // router.navigateBack()
+                                                    }
                                                 }
                                             }
+                                            
+                                            router.navigationNumberOfBack(index: 2)
+                                            
                                         } else {
-                                            await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
-                                                if status {
-                                                    router.navigateBack()
+                                            if addressEdit?.id == nil  {
+                                                await viewModel.saveAddress { status,response  in
+                                                    if status {
+                                                        router.navigateBack()
+                                                    }
+                                                }
+                                            } else {
+                                                await viewModel.updateAddress(addressId: "\(addressEdit?.id ?? 0)") { status in
+                                                    if status {
+                                                        router.navigateBack()
+                                                    }
                                                 }
                                             }
                                         }
+                                        
+                                     
                                     }
                                 }
                             }

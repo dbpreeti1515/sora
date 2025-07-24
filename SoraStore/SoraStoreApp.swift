@@ -193,6 +193,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
       
     }
+    
+
 
     // Handle data messages received via FCM when the app is in the foreground
     // Note: Push notifications with 'alert' payload typically go through UNUserNotificationCenterDelegate.
@@ -204,10 +206,33 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         completionHandler(UIBackgroundFetchResult.newData)
     }
     
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        setAppBadge(count: 0)
+    }
+    
+    func setAppBadge(count: Int) {
+        if #available(iOS 17.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(count) { error in
+                if let error = error {
+                    print("⚠️ Failed to set badge count: \(error.localizedDescription)")
+                } else {
+                    print("✅ Badge count set to \(count)")
+                }
+            }
+        } else {
+            UIApplication.shared.applicationIconBadgeNumber = count
+        }
+    }
+    
 }
 
 
-
+class HostingController<Content>: UIHostingController<Content> where Content: View {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        navigationController?.interactivePopGestureRecognizer?.delegate = nil
+    }
+}
 
 //import SwiftUI
 //import SwiftData

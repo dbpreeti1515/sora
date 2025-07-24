@@ -73,6 +73,13 @@ extension Encodable {
     }
 }
 
+extension String {
+    static func localized(_ key: String, _ args: CVarArg...) -> String {
+        let format = NSLocalizedString(key, comment: "")
+        return String(format: format, arguments: args)
+    }
+}
+
 
 extension Dictionary where Key == String {
     /// Converts the dictionary to a JSON string.

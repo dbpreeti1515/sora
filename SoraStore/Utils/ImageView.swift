@@ -12,6 +12,8 @@ import SDWebImage
 /// A custom image view that loads images from a URL, caches them, and displays a shimmer effect while loading.
 struct ImageView: View {
     let urlString: String
+    var placeholderImage:String? = "placeholder_image"
+    
     var shimmerWidth: CGFloat? = nil
     var shimmerHeight: CGFloat? = nil
     var targetSize: CGSize? = nil // Optional target size for downscaling
@@ -27,28 +29,34 @@ struct ImageView: View {
         .storeCacheType: SDImageCacheType.all.rawValue
     ]
     
+  
+    
         
     var body: some View {
-       // Group {
-       
             WebImage(url: URL(string: urlString),options: [.highPriority, .retryFailed], context: imageLoadingContext) { image in
                 image
                     .resizable()
                     .scaledToFill()
-                   // .interpolation(Image.Interpolation.high)
-                
-                // Or .scaledToFit(), depending on your layout needs
+                   
             } placeholder: {
-                ShimmerView()
+                if urlString.isEmpty {
+                         // Show a local image if URL is empty
+                    Image(placeholderImage ?? "placeholder_image") // Replace with your actual asset name
+                             .resizable()
+                             .scaledToFill()
+                            
+                 
+                     } else {
+                         // While loading shimmer
+                         ShimmerView()
+                }
             }
-            .onSuccess { image, data, cacheType in
-                // Success handling
-                
-            }
+           
             .indicator(.activity) // Activity Indicator
+            .scaledToFill()
             .transition(.fade(duration: 0.2))
-           // .frame(width: w, height: h / 2)
-        // Fade Transition with duration
+        
+       
     }
     
 

@@ -126,15 +126,16 @@ struct TermsAndConditionsViews: View {
             // First part of the text
             if LocalizationManager.shared.currentLanguage == "en" {
                 HStack(spacing: 0)  {
-                    Text("By clicking continue, you accept the")
+                    Text("By clicking continue, you accept the ")
                         .font(TextStyle.small12.font)
                         .foregroundColor(AppColors.secondaryText)
                     
                     // Second part with "Terms & Conditions" as a tappable link
-                    Text("Terms  Conditions")
+                    Text("Terms & Conditions")
                         .font(TextStyle.small12.font)
                         .underline()
                         .foregroundColor(AppColors.secondaryText)
+                        .fontWeight(.bold)
                         .onTapGesture {
                             router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
                         }
@@ -151,6 +152,7 @@ struct TermsAndConditionsViews: View {
                     Text("Privacy Policy.")
                         .underline()
                         .foregroundColor(AppColors.secondaryText)
+                        .fontWeight(.bold)
                         .onTapGesture {
                             router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
                         }
@@ -166,6 +168,7 @@ struct TermsAndConditionsViews: View {
                         .font(TextStyle.small12.font)
                         .underline()
                         .foregroundColor(AppColors.secondaryText)
+                        .fontWeight(.bold)
                         .onTapGesture {
                             router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
                         }
@@ -177,6 +180,7 @@ struct TermsAndConditionsViews: View {
                     Text("Privacy Policy.")
                         .underline()
                         .foregroundColor(AppColors.secondaryText)
+                        .fontWeight(.bold)
                         .onTapGesture {
                             router.navigate(to:  .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
                         }

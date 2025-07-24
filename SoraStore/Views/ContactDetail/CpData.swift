@@ -9,6 +9,7 @@ struct CPData: Codable, Identifiable {
     let dial_code: String
     let pattern: String
     let limit: Int
+    //let expectedDigits: Int
     
     static let allCountry: [CPData] = Bundle.main.decode("CountryNumbers.json")
     static let example = allCountry[0]

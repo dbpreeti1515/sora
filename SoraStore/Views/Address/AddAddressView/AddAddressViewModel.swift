@@ -100,11 +100,11 @@ class AddAddressViewModel:ObservableObject {
              return false
          }
          
-         if additionalDetails.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "msgAdditional"
-             validationField = .additionalDetails
-             return false
-         }
+//         if additionalDetails.trimmingCharacters(in: .whitespaces).isEmpty {
+//             self.validationMessage = "msgAdditional"
+//             validationField = .additionalDetails
+//             return false
+//         }
          
          // If all validations pass
          self.validationMessage = "" // Clear any previous error messages
@@ -113,7 +113,7 @@ class AddAddressViewModel:ObservableObject {
      }
     
     
-    func saveAddress(completionHandle: @escaping (Bool) -> Void) async {
+    func saveAddress(completionHandle: @escaping (Bool, _ response:AddToCartResponse?) -> Void) async {
         // First validate fields
         isErrorAlert = false
         guard validateFields() else {
@@ -142,7 +142,7 @@ class AddAddressViewModel:ObservableObject {
                     message: response.message ?? "Your address has been successfully saved.",
                     type: .success
                 )
-                completionHandle(true) // Signal success
+                completionHandle(true, response) // Signal success
 
             } else {
                 // Scenario 2: API reported a logical failure (e.g., server-side validation, specific error)
@@ -155,12 +155,12 @@ class AddAddressViewModel:ObservableObject {
                     message: apiErrorMessage,
                     type: .error // Indicates a specific API-reported error
                 )
-                completionHandle(false) // Signal failure
+                completionHandle(false, response) // Signal failure
             }
 
         } catch {
             LoaderManager.shared.hide()
-            completionHandle(false)
+            completionHandle(false, nil)
             // 7. Handle any network or decoding errors.
             self.errorMessage = error.localizedDescription
             debugPrint("address fetch error: \(error.localizedDescription)")

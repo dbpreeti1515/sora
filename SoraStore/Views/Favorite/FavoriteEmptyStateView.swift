@@ -31,9 +31,9 @@ struct FavoriteEmptyStateView: View {
                         }
                         
                         VStack(spacing: 2) {
-                            MyMontserratText(text: "Your Favourite is empty.",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                            MyMontserratText(text: "favoriteEmpty",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
                             
-                            MyMontserratText(text: "Start liking your favorite products",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                            MyMontserratText(text: "msgFavoriteEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
                         }.padding(.horizontal, 20)
                         
                     }

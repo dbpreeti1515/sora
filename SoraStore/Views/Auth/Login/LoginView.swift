@@ -45,6 +45,7 @@ struct LoginView: View {
                             placeholder: TextUtils.AuthKey.kemail,
                             fieldType: .email,
                             text: $email,
+                            keyboardType: .emailAddress,
                             validationMessage: $viewModel.validationMessage,
                             validationField: $viewModel.validationField
                         )
@@ -107,6 +108,7 @@ struct LoginView: View {
                         // Social Icons
                         HStack(spacing: width * 0.028) {
                             Button {
+                                ValidationManager.shared.hideKeyboard()
                                 authViewModel.signInWithGoogle { firstName, lastName, email, socialId in
                                     Task {
                                         await viewModel.socialLogin(first_name: firstName ?? "", last_name: lastName ?? "", social_type: "google", social_id: socialId ?? "", user_email: email ?? "")
@@ -129,6 +131,7 @@ struct LoginView: View {
 //                                .frame(width: width * 0.19,height: width * 0.128)
                             
                             Button {
+                                ValidationManager.shared.hideKeyboard()
                                 authViewModel.initiateAppleSignIn()
                                 
                             } label: {
@@ -160,10 +163,9 @@ struct LoginView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
         }
         .onAppear(perform: {
-            email = "dbpramodtomar@gmail.com"
-            password = "Pramod@123"
+//            email = "dbpramodtomar@gmail.com"
+//            password = "Pramod@123"
      
-            
             Messaging.messaging().token { token, error in
                 if let token = token {
                     SessionManager.shared.deviceToken = token

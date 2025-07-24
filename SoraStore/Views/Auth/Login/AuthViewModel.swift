@@ -35,7 +35,7 @@ class AuthViewModel: ObservableObject {
                 print("Google Sign-In error: \(error.localizedDescription)")
                 return
             }
-
+            LoaderManager.shared.show()
             guard let user = result?.user,
                   let idToken = user.idToken?.tokenString else { return }
 
@@ -44,10 +44,11 @@ class AuthViewModel: ObservableObject {
 
             Auth.auth().signIn(with: credential) { authResult, error in
                 if let error = error {
+                    LoaderManager.shared.hide()
                     print("Firebase Sign-In error: \(error.localizedDescription)")
                     return
                 }
-                
+             
                 self.isSignedIn = true
                 completionHandle(user.profile?.givenName ?? "", user.profile?.familyName ?? "",user.profile?.email ?? "" , user.userID ?? "")
                 print("User signed in with Firebase")

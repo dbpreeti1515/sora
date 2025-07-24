@@ -25,16 +25,16 @@ struct AddressSectionView: View {
             
                 AddressCardView(address: address, editAction: {
                     if SessionManager.shared.isGuest {
-                        router.navigate(to: .addaddressView(addressEdit: address))
+                        router.navigate(to: .addaddressView(addressEdit: address, fromWare: 0))
                     } else {
                         router.navigate(to: .myAddressView(fromWare: 1))
                     }
                   
                 })
             } else {
-                CustomButton(title: "Add your address",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor,fontWeight: .bold ,imageName:"imgLocation") {
+                CustomButton(title: "AddYourAddress",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor,fontWeight: .bold ,imageName:"imgLocation") {
                     if SessionManager.shared.isGuest {
-                        router.navigate(to: .addaddressView(addressEdit: nil))
+                        router.navigate(to: .addaddressView(addressEdit: nil, fromWare: 0))
                     } else {
                         router.navigate(to: .myAddressView(fromWare: 1))
                     }

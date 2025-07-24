@@ -7,38 +7,15 @@
 
 import SwiftUI
 
-//struct LoaderView: View {
-//    var loadingText: String = "Loading..."
-//
-//    var body: some View {
-//        ZStack {
-//            Color(.clear).opacity(0.5)
-//                .edgesIgnoringSafeArea(.all)
-//
-//            VStack(spacing: 20) {
-//                ProgressView()
-//                    .progressViewStyle(CircularProgressViewStyle(tint: AppColors.primary))
-//                    .scaleEffect(2) // makes the loader bigger
-//
-//                Text(loadingText)
-//                    .font(.headline)
-//                    .foregroundColor(.gray)
-//            }
-//        }
-//        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-//    }
-//}
-
-
 final class LoaderManager: ObservableObject {
     static let shared = LoaderManager()
 
     @Published var isLoading: Bool = false
-    @Published var message: String = "Loading..."
+    @Published var message: String = "loader"
 
     private init() {}
 
-    func show(message: String = "Loading...") {
+    func show(message: String = "loader") {
         DispatchQueue.main.async {
             self.message = message
             self.isLoading = true
@@ -65,10 +42,8 @@ struct GlobalLoaderView: View {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: AppColors.primary))
                             .scaleEffect(1.6)
-
-                        Text(loader.message)
-                            .foregroundColor(AppColors.primary)
-                            .font(.headline)
+                        
+                        MyMontserratText(text: loader.message, fontSize: w * 0.056, color: AppColors.primary, fontWeight: .bold)
                     }
                     .padding()
                     .background(Color.white.opacity(0.9))

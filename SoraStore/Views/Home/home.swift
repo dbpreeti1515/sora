@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var hasLoaded = false
     
     var body: some View {
+        
         VStack {
             CustomAppBar(
                 logoImage: "AppLogo",
@@ -54,42 +55,72 @@ struct HomeView: View {
                         fallbackSection()
                     } else {
                         // Show actual sections
-                        //LazyVStack {
+                       // LazyVStack(spacing: screenWidth * 0.0989) {
                         // Ensure that homeCategoryProducts is not nil and contains elements
-                        if let homeCategoryProducts = homeViewModel.homeCategoryProducts {
-                            ForEach(Array(homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                                if let products = homeCategory.products, !products.isEmpty {
-                                    ProductSection(
-                                        title: homeCategory.type ?? "", // Provide default value for optional
-                                        id: homeCategory.id,
-                                        products: products
-                                    )
-                                }
-                                // Add middle banner after the second section
-                                if index == 1 {
-                                    middleBanner()
+                        // if let homeCategoryProducts = Array(homeViewModel.homeCategoryProducts.enumerated()){
+                     
+                        ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                            if let products = homeCategory.products, !products.isEmpty {
+                                ProductSection(
+                                    title: homeCategory.type ?? "", // Provide default value for optional
+                                    id: homeCategory.id,
+                                    products: products
+                                )
+                                .onAppear {
+                             
+                                        let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                        print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
+                                    var canLoadMorePages: Bool {
+                                        homeViewModel.currentPage < homeViewModel.totalPages
+                                    }
+
+                                        if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                            homeViewModel.isLoadingMore = true
+                                            Task {
+                                                await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                homeViewModel.isLoadingMore = false
+                                            }
+                                        }
+                                    
                                 }
                             }
-                        } else {
-                            Text("No categories available")
-                                .foregroundColor(.gray)
-                                .padding()
+                            // Add middle banner after the second section
+                            if index == 2 {
+                                middleBanner()
+                            }
                         }
-                        //}
+                        
+                    
+                        // ⏳ Show loading indicator for fetching more if it's loading additional data
+                        if homeViewModel.isLoadingMore {
+                            ProgressView("Loading more...")
+                                .padding(.top, 10)
+                        }
+          
                     }
                 }
                 .padding(.bottom , screenWidth * 0.05)
             }
             
         }
+        
+        .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
+                   print("🔄 Language changed to \(newLang)")
+           Task {
+               await homeViewModel.fetchAllData()
+           }
+        }
+        
         // push Notification Handle
         .onChange(of: pushManager.payload) {oldValue, newValue in
             guard let payload = newValue else { return }
             
             if payload.screen == "productDetail" {
                 router.navigate(to: .orderDetailView(orderId: payload.orderId))
+            } else if payload.screen == "notificationList" {
+                router.navigate(to: .notificationView)
             }
-            
+            setAppBadge(count: 0)
             // Reset to prevent repeated navigation
             pushManager.payload = nil
         }
@@ -105,15 +136,16 @@ struct HomeView: View {
             }
         }
         .task {
-            guard !hasLoaded else { return }
-            self.hasLoaded = true
-            
-            Task {
-                await homeViewModel.fetchAllData()
-            }
+                guard !hasLoaded else { return }
+                self.hasLoaded = true
+                
+                Task {
+                    await homeViewModel.fetchAllData()
+                }
+           
+         
         }
   
-        
         .navigationBarBackButtonHidden()
         .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
             Color.clear
@@ -121,6 +153,20 @@ struct HomeView: View {
                 .background(Color.white)
         }
         
+    }
+    
+    func setAppBadge(count: Int) {
+        if #available(iOS 17.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(count) { error in
+                if let error = error {
+                    print("⚠️ Failed to set badge count: \(error.localizedDescription)")
+                } else {
+                    print("✅ Badge count set to \(count)")
+                }
+            }
+        } else {
+            UIApplication.shared.applicationIconBadgeNumber = count
+        }
     }
     
     func handleDeepLink(url: URL) {
@@ -153,13 +199,15 @@ struct HomeView: View {
     
     @ViewBuilder
     func middleBanner() -> some View {
-        BannerView(
-            viewModel: homeViewModel,
-            bannerType: "Middle",
-            screenHeight: screenHeight,
-            screenWidth: screenWidth
-        )
-        .padding(.top, screenHeight * 0.02)
+        if !(homeViewModel.middleBanners?.isEmpty ?? false) {
+            BannerView(
+                viewModel: homeViewModel,
+                bannerType: "Middle",
+                screenHeight: screenHeight,
+                screenWidth: screenWidth
+            )
+            .padding(.top, screenHeight * 0.02)
+        }
     }
 }
 
@@ -198,6 +246,7 @@ struct ProductSection: View {
                 .padding(.horizontal, UIScreen.main.bounds.width * 0.0534)
             }
         }
+        
     }
 }
 
@@ -284,6 +333,7 @@ struct BannerView: View {
                         .edgesIgnoringSafeArea(.top)
                         
                     } else {
+                      
                         TabView(selection: $currentPage) {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 
@@ -341,7 +391,7 @@ struct BannerView: View {
                 }
                 
             } else {
-                bannersLoaderView()
+                //bannersLoaderView()
             }
         }
     }

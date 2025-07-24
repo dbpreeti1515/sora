@@ -8,7 +8,7 @@
 import Foundation
 
 struct WhatsAppNumber {
-    static let phoneNumber = "+965 9898 1788."
+    static let phoneNumber = "+96598981788"
     static let whatsMessage = "Hello, I want to inquire about your product."
 }
 
@@ -57,7 +57,7 @@ struct APIConstants {
         
         //Home
         static let banner = "home/banners"
-        static let homeCategoriesProducts = "home/homescreen-categories"
+        static let homeCategoriesProducts = "home/homescreen-categories?"
         static let brands = "home/brands"
         static let search = "home/search?q="
         static let categoriesHomeList = "home/home-categories/products?categoryId="

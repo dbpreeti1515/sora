@@ -67,9 +67,9 @@ struct EmptyCartView: View {
                         }
                         
                         VStack(spacing: 2) {
-                            MyMontserratText(text: "Your cart is empty",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                            MyMontserratText(text: "yourcartempty",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
                             
-                            MyMontserratText(text: "Start filling your cart now",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                            MyMontserratText(text: "msgCartempty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
                         }.padding(.horizontal, 20)
                         
                     }

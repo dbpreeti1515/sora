@@ -4,7 +4,7 @@ import Combine
 
 struct PhoneNumberView: View {
     @State var presentSheet = false
-    @Binding var countryCode : String 
+    @Binding var countryCode : String
     @State var countryFlag : String = "🇰🇼"
     @State var countryPattern : String = "### ### ####"
     @State var countryLimit : Int = 17
@@ -65,7 +65,7 @@ struct PhoneNumberView: View {
                             TextField(text: $mobPhoneNumber) {
                                MyMontserratText(text: "phoneNumber", fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
                             }
-                                .keyboardType(.phonePad)
+                                .keyboardType(.numbersAndPunctuation)
                                 .focused($keyIsFocused)
                                 .onReceive(Just(mobPhoneNumber)) { _ in
                                     applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
@@ -81,7 +81,9 @@ struct PhoneNumberView: View {
                         )
                        
                         .animation(.easeInOut(duration: 0.2), value: mobPhoneNumber)
-                         
+                    
+                   
+                            
                     }
                     
                     if validationField == fieldType {
@@ -95,6 +97,8 @@ struct PhoneNumberView: View {
                         let country =  counrties.filter { $0.dial_code.contains(countryCode) }
                         countryFlag = country.first?.flag ?? ""
                         countryCode = country.first?.dial_code ?? ""
+                        countryPattern =  country.first?.pattern ?? ""
+                        self.countryLimit = country.first?.limit ?? 0
                     }
                 })
             
@@ -118,7 +122,6 @@ struct PhoneNumberView: View {
                             self.countryCode = country.dial_code
                             self.countryPattern = country.pattern
                             self.countryLimit = country.limit
-//self.countryLimit = country.pattern
                             presentSheet = false
                             searchCountry = ""
                         }

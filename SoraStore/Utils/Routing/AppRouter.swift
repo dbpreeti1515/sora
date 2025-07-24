@@ -37,6 +37,11 @@ class AppRouter: ObservableObject {
     func navigateBack() {
         path.removeLast()
     }
+    
+    func navigationNumberOfBack(index:Int?) {
+        let steps = min(index ?? 1, path.count)
+        path.removeLast(steps)
+    }
 
     func navigateToRootOfCurrentFlow() {
         path = NavigationPath()
@@ -100,8 +105,8 @@ class AppRouter: ObservableObject {
         case .orderDetailView(orderId: let orderId):
             OrderDetailView(orderId: orderId)
                 .environmentObject(self)
-        case .addaddressView(addressEdit: let address):
-            AddNewAddressView(addressEdit: address)
+        case .addaddressView(addressEdit: let address, fromWare: let fromWare):
+            AddNewAddressView(addressEdit: address,fromWare:fromWare)
                 .environmentObject(self)
         case .productDetailView(productId: let productID, let attributesSeletedChoosen):
             ProductDetailView(productId: productID ?? 0,attributesSeletedChoosen: attributesSeletedChoosen)
@@ -125,14 +130,21 @@ class AppRouter: ObservableObject {
         case .resetPasswordView(email: let email):
             ResetPasswordView(email: email)
                 .environmentObject(self)
-        case .paymentSuccess(payment: let payment):
-            PaymentSuccessView(payment: payment).environmentObject(self)
+        case .paymentSuccess(payment: let payment,fromWare:let fromWare):
+            PaymentSuccessView(payment: payment,fromWare: .constant(fromWare ?? "0"))
+                .environmentObject(self)
         case .notificationView:
             notificationView().environmentObject(self)
         case .searchScreen:
             SearchScreen().environmentObject(self)
         case .seeAllView(id: let id, name: let name):
             SeeAllView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .similarProductsView(id: let id, name: let name):
+            SimilarProductsView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .homeView(index: let index):
+            HomeView(selectedTab: .constant(index ?? 0))
                 .environmentObject(self)
         }
     }

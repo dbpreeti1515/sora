@@ -39,7 +39,7 @@ class ForgotPasswordViewModel: ObservableObject {
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
-        LoaderManager.shared.show(message: "Looding...")
+        LoaderManager.shared.show(message: "loader")
         
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -88,7 +88,7 @@ class ForgotPasswordViewModel: ObservableObject {
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kotp] = otp ?? ""
-        LoaderManager.shared.show(message: "Looding...")
+        LoaderManager.shared.show(message: "loader")
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.forgotVerifyOtp,
@@ -143,12 +143,12 @@ class ForgotPasswordViewModel: ObservableObject {
         if password.isEmpty {
             validationField = .password
            // validationStatus = true
-            validationMessage = TextUtils.validation.messages.kEmailRequired
+            validationMessage = TextUtils.validation.messages.kPasswordRequired
              return
         } else if !ValidationManager.shared.isValidPassword(password )  {
             // validationStatus = true
             validationField = .password
-             validationMessage = TextUtils.validation.messages.kEmailValid
+            validationMessage = TextUtils.validation.messages.kPasswordValid
              return
         } else if password != newPassword {
            // validationStatus = true
@@ -157,7 +157,7 @@ class ForgotPasswordViewModel: ObservableObject {
             return
         }
         
-        LoaderManager.shared.show(message: "Looding...")
+        LoaderManager.shared.show(message: "loader")
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.knewPassword] = newPassword 

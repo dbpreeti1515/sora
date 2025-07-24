@@ -114,6 +114,55 @@ class CartVViewModel: ObservableObject {
         isLoading = false
     }
     
+    func updateGuestCartDetails() async {
+        // Set loading state to true and clear any previous error message
+     //   isLoading = true
+        errorMessage = ""
+        
+        var params = [String:Any]()
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.guestCart // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: CartResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: CartResponseModel.self // Ensure this matches your model struct name
+            )
+
+            // Check the status from the API response
+            if response.status ?? false{
+                // If successful, update the published cartResponseModel
+                self.cartResponseModel?.data?.calculations = response.data?.calculations
+                // Log a success message
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
+               // completion(true) // Indicate success
+            } else {
+                // If API reports an error, set the errorMessage
+                self.errorMessage = response.message ?? ""
+                // Log the API-reported error message
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
+              //  completion(false) // Indicate failure
+            }
+
+        } catch {
+            // Catch and handle any network or decoding errors
+            self.errorMessage = error.localizedDescription
+            // Log the detailed error description
+            debugPrint("Cart list fetch error: \(error.localizedDescription)")
+            //completion(false) // Indicate failure
+        }
+
+        // Reset loading state after the request completes (success or failure)
+//isLoading = false
+    }
+    
     func parseDoubleEncodedJSONString(_ input: String) -> [[String: Any]]? {
         // Step 1: Convert the outer JSON string into `Data`
         guard let outerData = input.data(using: .utf8) else {
@@ -172,7 +221,7 @@ class CartVViewModel: ObservableObject {
                         complationHandle(response, nil) // Signal success with the updated model
 
                         SnackBarManager.shared.show(
-                            title: "Cart Updated",
+                            title: "CartUpdated",
                             message: response.message ?? "Item quantity updated successfully.",
                             type: .success
                         )
@@ -182,7 +231,7 @@ class CartVViewModel: ObservableObject {
                         complationHandle(nil, apiErrorMessage) // Signal failure with API's message
 
                         SnackBarManager.shared.show(
-                            title: "Update Failed",
+                            title: "updateFailed",
                             message: apiErrorMessage,
                             type: .error
                         )
@@ -204,7 +253,7 @@ class CartVViewModel: ObservableObject {
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.applyCoupon +  (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
-
+        LoaderManager.shared.show()
         do {
             // Perform the network request to get cart details
             let response: CartResponseModel = try await NetworkService.shared.performRequest(
@@ -213,6 +262,7 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
+            LoaderManager.shared.hide()
            // self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
                    if response.status ?? false {
@@ -220,18 +270,18 @@ class CartVViewModel: ObservableObject {
                        self.cartResponseModel?.data?.calculations = response.data?.calculations
                        complationHandle(response, nil) // Signal success with the updated model
 
-                       SnackBarManager.shared.show(
-                           title: "Coupon Applied",
-                           message: response.message ?? "Coupon applied successfully! Your discount is reflected.",
-                           type: .success
-                       )
+//                       SnackBarManager.shared.show(
+//                           title: "couponApplied",
+//                           message: response.message ?? "Coupon applied successfully! Your discount is reflected.",
+//                           type: .success
+//                       )
                    } else {
                        // Scenario 2: API reported a logical failure (e.g., invalid code, expired, not applicable)
                        let apiErrorMessage = response.message ?? "Couldn't apply coupon. Please check the code."
                        complationHandle(nil, apiErrorMessage) // Signal failure with API's message
 
                        SnackBarManager.shared.show(
-                           title: "Coupon Failed",
+                           title: "couponFailed",
                            message: apiErrorMessage,
                            type: .error // This is a specific error reported by the API
                        )
@@ -270,7 +320,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(response, nil) // Signal success with the updated model
 
                        SnackBarManager.shared.show(
-                           title: "Cart Updated",
+                           title: "CartUpdated",
                            message: response.message ?? "Item removed from cart.",
                            type: .success
                        )
@@ -280,7 +330,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(nil, apiErrorMessage) // Signal failure with API's message
 
                        SnackBarManager.shared.show(
-                           title: "Removal Failed",
+                           title: "removalFailed",
                            message: apiErrorMessage,
                            type: .error // This is a specific error reported by the API
                        )
@@ -321,7 +371,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(true) // Signal success
 
                        SnackBarManager.shared.show(
-                           title: "Order Placed!",
+                           title: "orderPlaced",
                            message: response.message ?? "Your order has been placed successfully. Thank you!",
                            type: .success
                        )
@@ -332,7 +382,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(false) // Signal failure
 
                        SnackBarManager.shared.show(
-                           title: "Checkout Failed",
+                           title: "checkoutFailed",
                            message: apiErrorMessage,
                            type: .error
                        )
@@ -383,7 +433,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(true) // Signal success
 
                        SnackBarManager.shared.show(
-                           title: "Order Placed!",
+                           title: "orderPlaced",
                            message: response.message ?? "Your order has been placed successfully. Thank you!",
                            type: .success
                        )
@@ -394,7 +444,7 @@ class CartVViewModel: ObservableObject {
                        complationHandle(false) // Signal failure
 
                        SnackBarManager.shared.show(
-                           title: "Checkout Failed",
+                           title: "checkoutFailed",
                            message: apiErrorMessage,
                            type: .error
                        )

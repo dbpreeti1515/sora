@@ -11,61 +11,97 @@ import Combine
 class CategoriesViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
-    @Published var categoryData: [CategoryModel]? // Changed to store only the data array directly
-    @Published private var currentPage = 1 // Current page number
-    private let limit = 10 // Number of items per page
+    @Published var categoryData: [CategoryModel]? // Stores the list of categories
+    @Published var meta: MetaModel?
 
-    // MARK: - State Flags
-    @Published private var didLoadSuccessfullyOnce: Bool = false
+    @Published private(set) var currentPage = 1
+    private let limit = 10
 
+    @Published private var didLoadSuccessfullyOnce = false
+    private var isLoadingMore = false
 
-    func getCategory(forceRefresh: Bool = false, completion: @escaping (Bool) -> Void) async {
-        // 1. Check if data was already loaded successfully and no force refresh is requested
-        if !forceRefresh && didLoadSuccessfullyOnce && categoryData != nil && errorMessage.isEmpty {
-            debugPrint("Category data already loaded successfully once. Skipping API call.")
-            completion(true)
+    // MARK: - Reset and reload
+    func resetAndReload(completion: @escaping (Bool) -> Void) async {
+        currentPage = 1
+        errorMessage = ""
+        isLoading = false
+        didLoadSuccessfullyOnce = false
+        categoryData?.removeAll()
+        await getCategory(forceRefresh: true, completion: completion)
+    }
+
+    // MARK: - Load next page
+    func loadNextPage(completion: @escaping (Bool) -> Void) async {
+        guard !isLoadingMore,
+              let meta = meta,
+              currentPage < (meta.totalPages ?? 0) else {
+            completion(false)
             return
         }
 
+        currentPage += 1
+        isLoadingMore = true
+
+        await getCategory(forceRefresh: true) { success in
+            self.isLoadingMore = false
+            completion(success)
+        }
+    }
+
+    // MARK: - Fetch categories
+    func getCategory(forceRefresh: Bool = false, completion: @escaping (Bool) -> Void) async {
         guard !isLoading else {
-            debugPrint("Already fetching category data. Skipping new fetch.")
+            debugPrint("⚠️ Already loading...")
             completion(false)
+            return
+        }
+
+        if !forceRefresh,
+           didLoadSuccessfullyOnce,
+           !(categoryData?.isEmpty ?? true),
+           errorMessage.isEmpty {
+            debugPrint("✅ Using cached category data.")
+            completion(true)
             return
         }
 
         isLoading = true
         errorMessage = ""
 
-            defer {
-                self.isLoading = false
-                if self.categoryData != nil && self.errorMessage.isEmpty {
-                    self.didLoadSuccessfullyOnce = true
-                } else {
-                    self.didLoadSuccessfullyOnce = false
-                }
-            }
+        defer {
+            self.isLoading = false
+            self.didLoadSuccessfullyOnce = self.errorMessage.isEmpty && !(self.categoryData?.isEmpty ?? true)
+        }
 
-            do {
-                let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
-                    endPoint: APIConstants.Endpoints.categories,
-                    method: .get,
-                    responseType: CategoryResponseModel.self
-                )
-                debugPrint("Category fetch success: \(response.message ?? "") at ")
-                self.isLoading = false
-                if response.status ?? false {
-                    self.categoryData = response.data  // Store only the data array
-                    completion(true)
+        let apiUrl = "\(APIConstants.Endpoints.categories)?limit=\(limit)&page=\(currentPage)"
+
+        do {
+            let response: CategoryResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: apiUrl,
+                method: .get,
+                responseType: CategoryResponseModel.self
+            )
+
+            debugPrint("✅ Category API Success: \(response.message ?? "")")
+
+            self.meta = response.meta
+
+            if response.status == true, let newData = response.data {
+                if self.currentPage == 1 {
+                    self.categoryData = newData
                 } else {
-                    self.errorMessage = response.message ?? ""
-                    completion(false)
+                    self.categoryData?.append(contentsOf: newData)
                 }
-            } catch {
-                self.errorMessage = error.localizedDescription
-                debugPrint("Category fetch error: \(error.localizedDescription) at ")
+                completion(true)
+            } else {
+                self.errorMessage = response.message ?? "Something went wrong"
                 completion(false)
             }
-    }
 
-  
+        } catch {
+            self.errorMessage = error.localizedDescription
+            debugPrint("❌ API Error: \(error.localizedDescription)")
+            completion(false)
+        }
+    }
 }

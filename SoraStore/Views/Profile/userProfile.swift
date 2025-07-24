@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct userProfile: View {
+    
     let h = UIScreen.main.bounds.height
     let w = UIScreen.main.bounds.width
     @State private var showLanguageSheet = false
     @State private var showCountrySheet = false
     @StateObject var localizationManager = LocalizationManager.shared
     // Sample toggle state for Notifications
-    @State private var notificationsEnabled = true
-    @State private var notificationsOnAndOff = false
+    @State private var notificationsEnabled = false
     @StateObject private var viewModel = UserProfileVideModel()
     @EnvironmentObject var router: AppRouter
     @State var showModal = false // logout
@@ -43,7 +43,11 @@ struct userProfile: View {
                                         if SessionManager.shared.isLoggedIn {
                                             router.navigate(to: .myOrderView)
                                         } else if SessionManager.shared.isGuest {
-                                            router.navigate(to: .login)
+                                            SnackBarManager.shared.show(
+                                                title: "Log in",
+                                                message: "msgLoginfeature",
+                                                type: .warning
+                                            )
                                         }
                                     }){
                                         ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My Orders") {
@@ -61,7 +65,11 @@ struct userProfile: View {
                                         if SessionManager.shared.isLoggedIn {
                                             router.navigate(to: .myAddressView(fromWare: 0))
                                         } else if SessionManager.shared.isGuest {
-                                            router.navigate(to: .login)
+                                            SnackBarManager.shared.show(
+                                                title: "Log in",
+                                                message: "msgLoginfeature",
+                                                type: .warning
+                                            )
                                         }
                                     }){
                                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "myAddresses") {
@@ -86,11 +94,16 @@ struct userProfile: View {
                                                            if SessionManager.shared.isLoggedIn {
                                                                Task {
                                                                    await viewModel.notificationOnAndOff(status: newValue) { status in
-                                                                       notificationsOnAndOff = true
+                                                                      // notificationsEnabled = true
                                                                    }
                                                                }
                                                            } else if SessionManager.shared.isGuest {
-                                                               router.navigate(to: .login)
+                                                               SnackBarManager.shared.show(
+                                                                   title: "Log in",
+                                                                   message: "msgLoginfeature",
+                                                                   type: .warning
+                                                               )
+                                                               notificationsEnabled = false
                                                            }
                                                        }
                                                    ))

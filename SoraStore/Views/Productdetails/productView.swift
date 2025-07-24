@@ -29,9 +29,11 @@ struct ProductDetailView: View {
   
         
         if let missing = isSelectionValid {
-            let message = "msgAddToCart \(missing)"
+            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
+
             SnackBarManager.shared.show(
-                title: "Missing \(missing.capitalized)",
+                title: title,
                 message:  message,
                 type: .warning
             )
@@ -74,7 +76,9 @@ struct ProductDetailView: View {
             if let data = data, let image = UIImage(data: data) {
                 DispatchQueue.main.async {
                     self.downloadedImage = image
-                    self.showShareSheet = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: {
+                        self.showShareSheet = true
+                    })
                 }
             } else {
                 print("❌ Failed to download image: \(error?.localizedDescription ?? "unknown error")")
@@ -92,7 +96,7 @@ struct ProductDetailView: View {
                         LazyVStack(alignment: .leading, spacing: 12) {
                             ZStack(alignment: .top) {
                                 CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
-                                
+                              
                                 HeaderButtonsView(
                                     geometry: geometry,
                                     details: viewModel.productDetail,
@@ -104,8 +108,8 @@ struct ProductDetailView: View {
 //                                          type: .info
 //                                        )
                                         
-                                        downloadImage(from:  details.images?.first ?? "")
-                                       // showShareSheet = true
+                                       // downloadImage(from:  details.images?.first ?? "")
+                                        showShareSheet = true
                                     },
                                     addToFavorite: {
                                         if SessionManager.shared.isGuest {
@@ -117,18 +121,16 @@ struct ProductDetailView: View {
                                         } else if SessionManager.shared.isLoggedIn {
                                             Task { await viewModel.addToFavorite(product_id: productId.description) }
                                         }
-                                      
                                     }
                                 )
                                 .sheet(isPresented: $showShareSheet) {
-                                    if let image = downloadedImage {
+                                  //  if let image = downloadedImage {
                                         ShareSheet(activityItems: [
                                              details.name ?? "",
                                              details.description ?? "",
                                              URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
-                                             image
                                             ])
-                                        }
+                                       // }
                                 }
                             }
                                 
@@ -171,14 +173,16 @@ struct ProductDetailView: View {
                             }.padding(.horizontal)
                             
                         }
-                        
-                        SimilarProducts(
-                            title: "similarProducts" , // Provide default value for optional
-                            id: 0,
-                            products: details.similarProducts
-                        )
-                        .padding(.top , 12)
-                    }
+                        if let similarProducts = details.similarProducts, !similarProducts.isEmpty {
+                            SimilarProducts(
+                                title: "similarProducts" , // Provide default value for optional
+                                id: details.id,
+                                products: details.similarProducts
+                            )
+                            .padding(.top , 12)
+                        }
+                   
+                      }
                     } else if !viewModel.errorMessage.isEmpty {
                         ErrorMessageView(message: viewModel.errorMessage)
                             .foregroundColor(.red)
@@ -204,7 +208,16 @@ struct ProductDetailView: View {
             }
             
         }
-        
+        .gesture(
+           DragGesture(minimumDistance: 20)
+               .onEnded { value in
+                   if value.startLocation.x < 30, value.translation.width > 100 {
+                       withAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.8)) {
+                           router.navigateBack()
+                       }
+                   }
+               }
+        )
     }
 
     var isSelectionValid: String? {
@@ -249,13 +262,13 @@ struct SimilarProducts: View {
         LazyVStack {
             HStack {
               
-                MyMontserratText(text: title ?? "", fontSize: w * 0.0427,color: AppColors.threeText,
+                MyMontserratText(text: title ?? "", fontSize: w * 0.0427,color: .black,
                                  fontWeight: .bold)
                 
                 Spacer()
                 
                 Button(action: {
-                    router.navigate(to: .seeAllView(id: id, name: title))
+                    router.navigate(to: .similarProductsView(id: id, name: title))
                 }) {
                     MyMontserratText(
                         text: TextUtils.HomeViewText.seeAll,
@@ -337,6 +350,7 @@ struct HeaderButtonsView: View {
             }
     
         }
+    
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         
@@ -735,8 +749,8 @@ struct ProductDetailsSectionView: View {
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
                    // showProductDetails("Brand",  details.brandname ?? "", geometry)
-                    showProductDetails("Material", details.material ?? "", geometry)
                     showProductDetails("Product Name", details.name ?? "", geometry)
+                    showProductDetails("Material", details.material ?? "", geometry)
                     showProductDetails("Shape", details.shape ?? "", geometry)
                     showProductDetails("Usage", details.usage ?? "", geometry)
                 }
@@ -876,3 +890,4 @@ struct ShareSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+

@@ -20,7 +20,7 @@ struct MyAddressesView: View {
    
     var body: some View {
           VStack(spacing: 0) {
-              HeaderView(title: "myAddresses")
+           //   HeaderView(title: "myAddresses")
                  
 
               if viewModel.isLoading {
@@ -35,14 +35,14 @@ struct MyAddressesView: View {
                   }
               } else if !viewModel.errorMessage.isEmpty {
                   NoAddressAddedView {
-                      router.navigate(to: .addaddressView(addressEdit: nil))
+                      router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                   }
               } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty {
                   ScrollView {
                       LazyVStack(spacing: 15) {
                           ForEach(addressModelList, id: \.id) { address in
                               AddressCardView(address: address, editAction: {
-                                  router.navigate(to: .addaddressView(addressEdit: address))
+                                  router.navigate(to: .addaddressView(addressEdit: address,fromWare: fromWare))
                               })
                               .onTapGesture {
                                   if fromWare == 1 {
@@ -59,7 +59,7 @@ struct MyAddressesView: View {
                           }
 
                           Button {
-                              router.navigate(to: .addaddressView(addressEdit: nil))
+                              router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                           } label: {
                               addNewAddressButton
                           }
@@ -71,14 +71,27 @@ struct MyAddressesView: View {
                   
               } else {
                   NoAddressAddedView {
-                      router.navigate(to: .addaddressView(addressEdit: nil))
+                      router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                   }
               }
 
               Spacer()
           }
-          .navigationBarBackButtonHidden(true)
-          .toolbar(.hidden, for: .navigationBar)
+          .navigationBarTitleDisplayMode(.inline)
+          .navigationTitle("") // Hide native title
+         .navigationBarBackButtonHidden(true)
+ 
+          .toolbar {
+                   ToolbarItem(placement: .navigationBarLeading) {
+                       BackButton()
+                   }
+              
+                ToolbarItem(placement: .principal) {
+                    HeaderTitleView(title: "myAddresses")
+                       }
+               }
+               
+         // .toolbar(.hidden, for: .navigationBar)
           .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
           .refreshable {
               Task {
@@ -92,7 +105,6 @@ struct MyAddressesView: View {
           }
       }
    
-
    
     var addNewAddressButton: some View {
            HStack(alignment: .center, spacing: 8) {
@@ -146,8 +158,8 @@ struct NoAddressAddedView: View {
                 //.clipShape(Circle())
               }
               VStack(spacing: 12) {
-                MyMontserratText(text: "You don't have any address yet",fontSize: w * 0.043, color: .black, fontWeight: .medium, textAlign: .center)
-                MyMontserratText(text: "Your address helps us deliver your order",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                MyMontserratText(text: "addressEmpty",fontSize: w * 0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                MyMontserratText(text: "msgAddressEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
               }.padding(.horizontal, 20)
             }
               
@@ -175,7 +187,7 @@ struct NoAddressAddedView: View {
                               //.clipShape(Circle())
                           
                           MyMontserratText(
-                              text: "Add new address",
+                              text: "addNewAddress",
                               fontSize: w * 0.04,
                               color: AppColors.primary,
                               fontWeight: .bold

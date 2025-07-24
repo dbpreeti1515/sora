@@ -19,6 +19,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var errorMessageProduct = ""
     @Published var subCategoryResponse: SubCategoryResponseModel?
     @Published var productResponse: [ProductModel]?
+    @Published var meta: MetaModel?
     // Add Card
     @Published var showSuccessToast: Bool = false
     @Published var addCardResponse: AddToCartResponse?
@@ -69,22 +70,27 @@ class CategoriesDetailViewModel: ObservableObject {
                   method: .get,
                   responseType: ProductAPIResponseModel.self
               )
-
+              meta = response.meta
               if response.status ?? false {
-                  
                   if page == 1 {
                       productResponse = response.data
                   } else {
-                      for items in response.data ?? [] {
-                          productResponse?.append(items)
-                      }
+                      productResponse?.append(contentsOf: response.data ?? [])
                   }
-                  
-                  if response.data?.count ?? 0 < limit {
-                        canLoadMorePages = false
-                     } else {
-                         page += 1
-                     }
+
+                  // Meta-based pagination
+                  if let meta = response.meta {
+                      if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
+                          canLoadMorePages = false
+                      } else {
+                          page = (meta.currentPage ?? 1) + 1
+                          canLoadMorePages = true
+                      }
+                  } else {
+                      // Fallback: Use item count
+                      canLoadMorePages = (response.data?.count ?? 0) >= limit
+                      page += 1
+                  }
                   isLoading = false
                   self.errorMessageProduct = response.message ?? ""
                   debugPrint("get subcategory fetch success: \(response.message ?? "")")

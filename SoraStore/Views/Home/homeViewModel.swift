@@ -7,7 +7,7 @@ class HomeViewModel: ObservableObject {
     @Published var headerBanners: [Banner1]?
     @Published var middleBanners: [Banner1]?
     @Published var categories: [CategoryModel]?
-    @Published var homeCategoryProducts: [HomeCategoryModel]?
+    @Published var homeCategoryProducts: [HomeCategoryModel] = []
     @Published var brands: [Brand1]?
 
     // MARK: - Loading States
@@ -22,8 +22,15 @@ class HomeViewModel: ObservableObject {
 
     // MARK: - State Flags
     @Published private var didLoadSuccessfullyOnce: Bool = false
+    
+    private let limit = 10
+    @Published var currentPage: Int = 1
+    @Published var totalPages: Int = 1
+    @Published var canLoadMorePages = true
+    @Published var isLoadingMore = false
 
  
+
 
     // MARK: - Public Fetch Method (Orchestrator)
     func fetchAllData(forceRefresh: Bool = false) async {
@@ -46,8 +53,9 @@ class HomeViewModel: ObservableObject {
             isLoading = false
             didLoadSuccessfullyOnce = hasDataLoadedSuccessfully()
         }
-
-
+        currentPage = 1
+        totalPages = 1
+        
             await withTaskGroup(of: Void.self) { [weak self] group in
                 guard let self = self else { return }
                 group.addTask { await self.getBannerData() }
@@ -84,7 +92,7 @@ class HomeViewModel: ObservableObject {
                 print("API reported success:false for banners with message: \(response.message ?? "")")
             }
         } catch {
-          //  errorMessages = error.localizedDescription
+            errorMessages = error.localizedDescription
             print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
     }
@@ -112,30 +120,34 @@ class HomeViewModel: ObservableObject {
         }
     }
 
-    private func getHomeCategoryProducts() async {
+    func getHomeCategoryProducts(page: Int = 1, limit: Int = 10) async {
         isLoadingHomeCategoryProductsData = true
 
         defer { isLoadingHomeCategoryProductsData = false }
-
+        let url = "\(APIConstants.Endpoints.homeCategoriesProducts)limit=\(limit)&page=\(page)"
+        
         do {
-            let response: HomeCategoriesResponse = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.homeCategoriesProducts,
-                method: .get,
-                responseType: HomeCategoriesResponse.self
-            )
+              let response: HomeCategoriesResponse = try await NetworkService.shared.performRequest(
+                  endPoint: url,
+                  method: .get,
+                  responseType: HomeCategoriesResponse.self
+              )
 
-            print("Home Category Products Fetch Success: \(response.data?.count ?? 0) home categories received.")
-
-            if response.status ?? false {
-                homeCategoryProducts = response.data
-            } else {
-                errorMessages = response.message ?? ""
-            }
-        } catch {
-         //   errorMessages = error.localizedDescription
-            print("Home Category Products Fetch Failed with NetworkError: \(error.localizedDescription)")
-        }
+              if response.status == true, let newItems = response.data {
+                  if page == 1 {
+                      homeCategoryProducts = newItems
+                  } else {
+                      homeCategoryProducts.append(contentsOf: newItems)
+                  }
+                  currentPage = page
+                  totalPages = response.categoryMeta?.totalPages ?? 1
+              }
+          } catch {
+              print("❌ Error: \(error.localizedDescription)")
+          }
     }
+    
+ 
 
     private func getBrands() async {
         isLoadingBrandData = true
@@ -167,7 +179,7 @@ class HomeViewModel: ObservableObject {
     private func hasDataLoadedSuccessfully() -> Bool {
         return !(headerBanners?.isEmpty ?? true) &&
                !(categories?.isEmpty ?? true) &&
-               !(homeCategoryProducts?.isEmpty ?? true) &&
+            !(homeCategoryProducts.isEmpty) &&
                !(brands?.isEmpty ?? true) &&
                errorMessages.isEmpty
     }
@@ -175,7 +187,7 @@ class HomeViewModel: ObservableObject {
     private func hasDataChanged() -> Bool {
         return headerBanners?.isEmpty ?? true ||
                categories?.isEmpty ?? true ||
-               homeCategoryProducts?.isEmpty ?? true ||
+                homeCategoryProducts.isEmpty ||
                brands?.isEmpty ?? true ||
                errorMessages.isEmpty
     }

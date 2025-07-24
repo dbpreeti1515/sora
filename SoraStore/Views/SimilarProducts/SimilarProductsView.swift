@@ -6,15 +6,13 @@
 //
 import SwiftUI
 
-import SwiftUI
 
-struct SeeAllView: View {
-    @StateObject private var viewModel = SeeAllViewModel()
-    @State private var searchText: String = ""
+struct SimilarProductsView: View {
+    @StateObject private var viewModel = SimilarProductViewModel()
     @EnvironmentObject var router: AppRouter
     @State var categoriesId: Int?
     @State var categoriesName: String?
-    @State private var selectedTab: String = "All"
+
     @State private var scrollOffset: CGFloat = 0
     @State private var lastScrollOffset: CGFloat = 0
 
@@ -45,73 +43,6 @@ struct SeeAllView: View {
             }
             .padding(.horizontal, screenHeight * 0.015)
 
-            // Category Tabs
-            if viewModel.isCateLoading {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: screenWidth * 0.03) {
-                        ForEach(0..<6) { _ in
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 100, height: 30)
-                                .shimmer()
-                        }
-                    }
-                    .padding(.horizontal, screenWidth * 0.02)
-                }
-                .padding(.bottom)
-            } else if let categoryList = viewModel.categoryList, !categoryList.isEmpty {
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: screenWidth * 0.03) {
-                            ForEach(categoryList) { category in
-                                Button(action: {
-                                    Task {
-                                        selectedTab = category.type ?? ""
-                                        categoriesName = selectedTab
-                                        categoriesId = category.id ?? 0
-
-                                        // 👇 Scroll to the selected category type
-                                        withAnimation {
-                                            proxy.scrollTo(category.type ?? "", anchor: .center)
-                                        }
-
-                                        viewModel.resetProducts()
-                                        await viewModel.fetchProductList(categoryId: String(category.id ?? 0))
-                                    }
-                                }) {
-                                    MyMontserratText(
-                                        text: category.type ?? "",
-                                        fontSize: screenWidth * 0.028,
-                                        color: selectedTab == (category.type ?? "") ? .white : .black,
-                                        fontWeight: selectedTab == (category.type ?? "") ? .bold : .medium
-                                    )
-                                    .padding(.vertical, screenHeight * 0.015)
-                                    .padding(.horizontal, screenWidth * 0.04)
-                                    .background(
-                                        selectedTab == (category.type ?? "") ? AppColors.primary : AppColors.lightYelloColour
-                                    )
-                                    .cornerRadius(screenHeight * 0.020)
-                                }
-                                .id(category.type ?? "") // 👈 Use type as ID for scrollTo
-                            }
-                        }
-                        .padding(.horizontal, screenHeight * 0.02)
-                        .padding(.vertical, screenHeight * 0.02)
-                    }
-                    .onAppear {
-                        // 👇 Scroll to pre-selected tab on appear
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                            withAnimation {
-                                proxy.scrollTo(selectedTab, anchor: .center)
-                            }
-                        }
-                    }
-                }
-
-
-            } else {
-                ErrorMessageView(message: viewModel.errorCateMessage ?? "")
-            }
 
             // Products
             if viewModel.isLoading && viewModel.products.isEmpty {
@@ -135,14 +66,7 @@ struct SeeAllView: View {
                                     ProductCard1(product: product, onHeartTap: {}, onCartTap: {})
                                         .padding(.bottom, geo.size.width * 0.012)
                                 }
-                                .onAppear {
-                                    if index == viewModel.products.count - 1,
-                                       viewModel.canLoadMorePages {
-                                        Task {
-                                            await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
-                                        }
-                                    }
-                                }
+                              
                             }
                         }
                         .padding(.horizontal, geo.size.width * 0.045)
@@ -151,21 +75,20 @@ struct SeeAllView: View {
                 }
                 .refreshable {
                     Task {
-                        viewModel.resetProducts()
-                        await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
+                       
+                        await viewModel.fetchSimilarProductsList(id: categoriesId?.description ?? "0")
                     }
                 }
             } else if viewModel.products.isEmpty && !viewModel.isLoading {
                 Spacer()
-                ErrorMessageView(message: "Product not available for this category.")
+                ErrorMessageView(message: "msgSimilarProduct")
             }
 
             Spacer()
         }
         .task {
-            await viewModel.fetchCategorys()
-            selectedTab = categoriesName ?? ""
-            await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
+          
+            await viewModel.fetchSimilarProductsList(id: categoriesId?.description ?? "0")
         }
        
         .navigationBarBackButtonHidden()

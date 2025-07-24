@@ -50,6 +50,7 @@ struct ResetPasswordView: View {
                     
                     // Set New Password Button
                     CustomButton(title: "changePassword", fontWeight: .bold) {
+                        ValidationManager.shared.hideKeyboard()
                         setNewPassword()
                     }
                     

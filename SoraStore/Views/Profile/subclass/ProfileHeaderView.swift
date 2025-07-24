@@ -15,7 +15,7 @@ struct ProfileHeaderView: View {
             if let profileData = viewModel.profile?.data {
                 HStack(spacing: w * 0.02134) {
                   
-                    ImageView(urlString: profileData.profilePicture ?? "").scaledToFill()
+                    ImageView(urlString: profileData.profilePicture ?? "",placeholderImage: ImageUtils.wellcomeImages.dummy).scaledToFill()
                         .frame(width: w * 0.11, height: w * 0.11)
                         .background(AppColors.buttonBgLightColor)
                         .clipShape(Circle())
@@ -25,7 +25,7 @@ struct ProfileHeaderView: View {
                     
                     VStack(alignment: .leading, spacing: w * 0.02134) {
                         
-                        MyMontserratText(text: profileData.name ?? ""
+                        MyMontserratText(text: profileData.name?.capitalized ?? ""
                                          ,fontSize: w * 0.0427,
                                          color: .black,
                                          fontWeight: .medium)

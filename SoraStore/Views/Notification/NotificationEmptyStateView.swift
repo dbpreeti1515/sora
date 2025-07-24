@@ -29,9 +29,9 @@ struct NotificationEmptyStateView: View {
                         }
                         
                         VStack(spacing: 12) {
-                            MyMontserratText(text: "You haven't received any alerts yet",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                            MyMontserratText(text: "notificationEmpty",fontSize: w *  0.043, color: .black, fontWeight: .medium, textAlign: .center)
                             
-                            MyMontserratText(text: "Stay updated on the best offers!",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                            MyMontserratText(text: "msgNotificationEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
                         }.padding(.horizontal, 20)
                         
                     }

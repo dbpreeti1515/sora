@@ -15,7 +15,9 @@ struct notificationView: View {
                         VStack(spacing: 10) {
                             // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                             ForEach(0..<8, id: \.self) { _ in
-                                ProductCardShimmer()
+                                ShimmerPlaceholderView()
+                                    .frame(height: 100)
+                                    .padding(.vertical, 8)
                                 
                             }
                             // }
@@ -31,6 +33,12 @@ struct notificationView: View {
                 }
                 .padding([.horizontal, .vertical])
             }
+            .refreshable {
+                Task {
+                    await viewModel.fetchNotification { status in }
+                }
+            }
+            .tint(AppColors.primary)
            
         }
         .onAppear {

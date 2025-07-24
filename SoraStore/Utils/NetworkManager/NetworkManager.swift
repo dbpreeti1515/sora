@@ -81,8 +81,8 @@ final class NetworkService {
         guard hasInternetConnection() else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                title: "Connection Error", // You might want a more user-friendly title too
-                message: "No internet connection. Please check your network settings.", // Or your preferred message
+                title: "connectionError", // You might want a more user-friendly title too
+                message: "msgnoInternet", // Or your preferred message
                 type: .error
             )
             throw NSError(domain: "NetworkServiceError", code: URLError.notConnectedToInternet.rawValue, userInfo: [
@@ -99,8 +99,8 @@ final class NetworkService {
         guard var components = URLComponents(string: basePath) else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                title: "App Error",
-                message: "Something went wrong. Please try again later.",
+                title: "appError",
+                message: "somethingError",
                 type: .error
             )
             throw NSError(
@@ -119,8 +119,8 @@ final class NetworkService {
         guard let url = components.url else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                title: "App Error",
-                message: "Something went wrong. Please try again later.",
+                title: "appError",
+                message: "somethingError",
                 type: .error
             )
             throw NSError(
@@ -130,7 +130,7 @@ final class NetworkService {
             )
         }
       
-        
+       
 
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
@@ -173,20 +173,20 @@ final class NetworkService {
 
                 switch httpResponse.statusCode {
                 case 401: // Unauthorized
-                    userTitle = "Authentication Required"
-                    userMessage = "Your session has expired or you're not authorized. Please log in again."
+                    userTitle = "AuthenticationRequired"
+                    userMessage = "msgAuthenticationRequired"
                 case 403: // Forbidden
-                    userTitle = "Access Denied"
-                    userMessage = "You don't have permission to perform this action."
+                    userTitle = "AccessDenied"
+                    userMessage = "msgAccessDenied"
                 case 404: // Not Found (e.g., trying to access a non-existent resource)
-                    userTitle = "Content Not Found"
-                    userMessage = "The item you're looking for could not be found."
+                    userTitle = "contentNotFound"
+                    userMessage = "itemNotFound"
                 case 500...599: // Server-side errors
-                    userTitle = "Server Error"
-                    userMessage = "We're experiencing technical difficulties. Please try again later."
+                    userTitle = "ServerError"
+                    userMessage = "technicalError"
                 default: // Other client errors or unexpected server responses
-                    userTitle = "Something Went Wrong"
-                    userMessage = "An unexpected error occurred. Please try again."
+                    userTitle = "somethingWentWrong"
+                    userMessage = "unexpectedError"
                 }
                 LoaderManager.shared.hide()
                 SnackBarManager.shared.show(
@@ -202,11 +202,12 @@ final class NetworkService {
         // Step 6: Decode response
         if let jsonObject = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
            let parsedObject = T(JSON: jsonObject) { // Assuming T has an init(JSON:)
+            
             return parsedObject
         } else {
             SnackBarManager.shared.show(
-                title: "App Error", // A more user-friendly title
-                message: "Something went wrong. Please try again later.", // Use your preferred message
+                title: "appError", // A more user-friendly title
+                message: "somethingError", // Use your preferred message
                 type: .error
             )
             throw NSError(domain: "NetworkServiceError", code: 3, userInfo: [ // Use a distinct error code
@@ -230,8 +231,8 @@ final class NetworkService {
             guard hasInternetConnection() else {
                 LoaderManager.shared.hide()
                 SnackBarManager.shared.show(
-                    title: "Connection Error", // You might want a more user-friendly title too
-                    message: "No internet connection. Please check your network settings.", // Or your preferred message
+                    title: "connectionError", // You might want a more user-friendly title too
+                    message: "msgnoInternet", // Or your preferred message
                     type: .error
                 )
                 let error = AFError.sessionTaskFailed(error: NSError(domain: "NetworkServiceError", code: URLError.notConnectedToInternet.rawValue, userInfo: [
@@ -247,8 +248,8 @@ final class NetworkService {
         guard var components = URLComponents(string: basePath) else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                title: "App Error",
-                message: "Something went wrong. Please try again later.",
+                title: "appError",
+                message: "somethingError",
                 type: .error
             )
             return
@@ -263,8 +264,8 @@ final class NetworkService {
         guard let url = components.url else {
             LoaderManager.shared.hide()
             SnackBarManager.shared.show(
-                title: "App Error",
-                message: "Something went wrong. Please try again later.",
+                title: "appError",
+                message: "somethingError",
                 type: .error
             )
             return
@@ -310,8 +311,8 @@ final class NetworkService {
                             let error = AFError.responseSerializationFailed(reason: .inputDataNilOrZeroLength) // Consider a more specific AFError reason if available
                             LoaderManager.shared.hide()
                             SnackBarManager.shared.show(
-                                title: "App Error", // User-friendly title
-                                message: "We couldn't understand the information received. Please try again later.", // Actionable/informative message
+                                title: "appError", // User-friendly title
+                                message: "weCouldnt", // Actionable/informative message
                                 type: .error
                             )
                             completion(.failure(error))
@@ -321,8 +322,8 @@ final class NetworkService {
                         print("JSON serialization error: \(error)")
                         LoaderManager.shared.hide()
                         SnackBarManager.shared.show(
-                            title: "Server Response Error", // More descriptive title
-                            message: "We received unexpected data from the server. Please try again later.", // Explains the issue without jargon
+                            title: "serverResponseError", // More descriptive title
+                            message: "UnexpectedServerData", // Explains the issue without jargon
                             type: .error
                         )
                         completion(.failure(AFError.responseSerializationFailed(reason: .jsonSerializationFailed(error: error))))
@@ -339,36 +340,36 @@ final class NetworkService {
                         case .sessionTaskFailed(let urlError as URLError):
                             switch urlError.code {
                             case .notConnectedToInternet:
-                                userTitle = "No Internet"
-                                userMessage = "It looks like you're offline. Please check your connection."
+                                userTitle = "connectionError"
+                                userMessage = "msgnoInternet"
                             case .timedOut:
-                                userTitle = "Connection Timed Out"
-                                userMessage = "The request took too long to respond. Please try again."
+                                userTitle = "connectionTimedOut"
+                                userMessage = "RequestTimeout"
                             case .cannotConnectToHost, .cannotFindHost:
-                                userTitle = "Connection Problem"
-                                userMessage = "We're having trouble reaching the server. Please try again later."
+                                userTitle = "ConnectionProblem"
+                                userMessage = "ServerReachError"
                             case .cancelled:
-                                userTitle = "Request Canceled"
-                                userMessage = "Your request was canceled." // Or "The operation was canceled."
+                                userTitle = "RequestCanceled"
+                                userMessage = "RequestWasCanceled" // Or "The operation was canceled."
                             default:
-                                userTitle = "Network Error"
-                                userMessage = "A network error occurred. Please try again. (\(urlError.localizedDescription))"
+                                userTitle = "NetworkError"
+                                userMessage = "NetworkErrorMessage (\(urlError.localizedDescription))"
                             }
                         case .responseValidationFailed(let reason):
                             // This is often handled by your HTTPURLResponse check earlier, but good to have a fallback
-                            userTitle = "Server Issue"
-                            userMessage = "The server responded with an error. Please try again later."
+                            userTitle = "ServerIssue"
+                            userMessage = "ServerRespondedWithError"
                             if case let .unacceptableStatusCode(code) = reason {
                                 userMessage = "The server returned an error: Code \(code). Please try again later."
                             }
                         default:
-                            userTitle = "Request Failed"
-                            userMessage = "An unexpected error occurred. Please try again."
+                            userTitle = "requestFailed"
+                            userMessage = "UnexpectedError"
                         }
                     } else {
                         // Generic fallback if it's not an AFError or not specifically handled
-                        userTitle = "Request Failed"
-                        userMessage = "An unexpected error occurred. Please try again."
+                        userTitle = "requestFailed"
+                        userMessage = "unexpectedError"
                     }
 
                     // If there's an actual data payload in the error response, print it for debugging, but don't show to user unless it's an APIErrorResponse.

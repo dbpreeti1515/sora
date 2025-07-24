@@ -5,7 +5,7 @@ struct BottomNavBar: View {
 
     private let w = UIScreen.main.bounds.width
     private let h = UIScreen.main.bounds.height
-
+  
     let tabs = [
         (selectedIcon: ImageUtils.BottomBarIcons.homeSelected, unselectedIcon: ImageUtils.BottomBarIcons.homeUnselected, title: "Home"),
         (selectedIcon: ImageUtils.BottomBarIcons.categoriesSelected, unselectedIcon: ImageUtils.BottomBarIcons.categoriesUnselected, title: "Categories"),
@@ -34,6 +34,7 @@ struct BottomNavBar: View {
                 ProfileTab()
             }
             // Custom bottom navigation bar overlay
+        
             .preferredColorScheme(.light)
             .overlay(alignment: .bottom) {
                 HStack {
@@ -50,7 +51,11 @@ struct BottomNavBar: View {
                                     .frame(width: w * 0.05, height: w * 0.05)
                                     .foregroundColor(selectedTab == i ? .white : .gray)
                                 if selectedTab == i {
-                                    MyMontserratText(text:tabs[i].title, fontSize:w*0.032, color:.white, fontWeight:.bold)
+//                                    MyMontserratText(text:tabs[i].title, fontSize:w*0.032, color:.white, fontWeight:.bold)
+                                    Text(Bundle.localizedString(forKey: tabs[i].title))
+                                        .font(.custom("Montserrat", size: w*0.032))
+                                        .fontWeight(.bold)
+                                        .foregroundColor(Color.white)
                                 }
                             }
                             .padding(.vertical, h * 0.012)

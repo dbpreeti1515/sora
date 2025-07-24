@@ -44,6 +44,23 @@
         }
       }
     },
+    "AccessDenied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم رفض الوصول"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access Denied"
+          }
+        }
+      }
+    },
     "Account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57,6 +74,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        }
+      }
+    },
+    "accountDeleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف الحساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Deleted"
           }
         }
       }
@@ -84,30 +118,32 @@
     "Add Rating & Review" : {
 
     },
-    "Add to cart" : {
-      "extractionState" : "stale",
+    "Add to Cart" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "أضف إلى السلة"
           }
-        }
-      }
-    },
-    "Add to Cart" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
+        },
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أضف إلى السلة"
+            "value" : "Add to Cart"
           }
         }
       }
     },
     "Add to favorites" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف إلى المفضلة"
+          }
+        }
+      }
     },
     "addedtoCart" : {
       "extractionState" : "manual",
@@ -126,6 +162,23 @@
         }
       }
     },
+    "addFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الإضافة إلى السلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Cart Failed"
+          }
+        }
+      }
+    },
     "addNewAddress" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -139,6 +192,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add new address"
+          }
+        }
+      }
+    },
+    "Address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "addressEmpty" : {
+      "comment" : "لا توجد عناوين",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد عناوين"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any address yet"
+          }
+        }
+      }
+    },
+    "AddressRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان مطلوب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address Required"
           }
         }
       }
@@ -177,6 +282,40 @@
         }
       }
     },
+    "AddYourAddress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف عنوانك"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your address"
+          }
+        }
+      }
+    },
+    "amount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبلغ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        }
+      }
+    },
     "anyAdditionalDetails" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -190,6 +329,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Any additional details"
+          }
+        }
+      }
+    },
+    "appError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطأ في التطبيق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Error"
           }
         }
       }
@@ -212,7 +368,20 @@
       }
     },
     "Are you sure you want to permanently remove this product from your cart? This action cannot be undone." : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل أنت متأكد أنك تريد إزالة هذا المنتج نهائيًا من سلة التسوق؟ لا يمكن التراجع عن هذا الإجراء."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to permanently remove this product from your cart? This action cannot be undone."
+          }
+        }
+      }
     },
     "area" : {
       "extractionState" : "manual",
@@ -227,6 +396,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Area"
+          }
+        }
+      }
+    },
+    "AuthenticationRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مطلوب تسجيل الدخول"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication Required"
           }
         }
       }
@@ -285,14 +471,21 @@
         }
       }
     },
-    "By clicking continue, you accept the" : {
+    "By clicking continue, you accept the " : {
 
     },
     "Call us on phone 123456" : {
 
     },
     "Call us on WhatsApp 123456" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call us on WhatsApp 123456"
+          }
+        }
+      }
     },
     "Camera" : {
       "localizations" : {
@@ -305,7 +498,20 @@
       }
     },
     "Cancel" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
     },
     "Cart" : {
       "comment" : "Cart screen title",
@@ -321,6 +527,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cart"
+          }
+        }
+      }
+    },
+    "CartUpdated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تحديث السلة!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cart Updated"
           }
         }
       }
@@ -407,6 +630,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change Password"
+          }
+        }
+      }
+    },
+    "Checkout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدفع"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout"
+          }
+        }
+      }
+    },
+    "checkoutFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الدفع"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout Failed"
           }
         }
       }
@@ -499,6 +756,57 @@
         }
       }
     },
+    "connectionError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطأ في الاتصال"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Error"
+          }
+        }
+      }
+    },
+    "ConnectionProblem" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشكلة في الاتصال"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Problem"
+          }
+        }
+      }
+    },
+    "connectionTimedOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت مهلة الاتصال"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Timed Out"
+          }
+        }
+      }
+    },
     "Contact Details" : {
       "localizations" : {
         "ar" : {
@@ -518,17 +826,6 @@
     "Contact us on mail abc@.com" : {
 
     },
-    "Contact Us!" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اتصل بنا"
-          }
-        }
-      }
-    },
     "contactDetails" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -536,6 +833,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contact Details"
+          }
+        }
+      }
+    },
+    "contentNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحتوى غير موجود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content Not Found"
           }
         }
       }
@@ -567,6 +881,23 @@
         }
       }
     },
+    "Coupon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخصم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon"
+          }
+        }
+      }
+    },
     "Coupon Code" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -580,6 +911,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coupon Code"
+          }
+        }
+      }
+    },
+    "couponApplied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تطبيق القسيمة!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon Applied"
+          }
+        }
+      }
+    },
+    "couponFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل تطبيق القسيمة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon Failed"
           }
         }
       }
@@ -629,6 +994,57 @@
         }
       }
     },
+    "deleteAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف حسابك؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your account?"
+          }
+        }
+      }
+    },
+    "deleteAccounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف الحساب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account"
+          }
+        }
+      }
+    },
+    "deletionFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الحذف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion Failed"
+          }
+        }
+      }
+    },
     "deliveryCharge" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -642,6 +1058,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delivery Charge"
+          }
+        }
+      }
+    },
+    "deliveryCharges" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبلغ الإجمالي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery Charges"
           }
         }
       }
@@ -680,13 +1113,19 @@
         }
       }
     },
-    "Discount Products" : {
+    "Discount(%@)" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتجات الخصم"
+            "value" : "الخصم (%@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discount(%@)"
           }
         }
       }
@@ -704,6 +1143,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don't have account?"
+          }
+        }
+      }
+    },
+    "done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " تابع التسوق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue Shopping"
           }
         }
       }
@@ -793,6 +1249,23 @@
     "Expand Product Details" : {
 
     },
+    "FaildPayment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الدفع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faild Payment."
+          }
+        }
+      }
+    },
     "FAQ’s" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -811,6 +1284,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المفضلة"
+          }
+        }
+      }
+    },
+    "favoriteEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منتجات مفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Favourite is empty."
           }
         }
       }
@@ -1019,6 +1509,23 @@
     "Item at %@" : {
 
     },
+    "itemNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنصر الذي تبحث عنه غير موجود."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item you're looking for could not be found."
+          }
+        }
+      }
+    },
     "Items" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1042,13 +1549,13 @@
     "KD %.3f" : {
 
     },
-    "Key" : {
-      "extractionState" : "manual"
-    },
-    "Key 1" : {
-      "extractionState" : "manual"
-    },
     "Key 2" : {
+      "extractionState" : "manual"
+    },
+    "Key 3" : {
+      "extractionState" : "manual"
+    },
+    "Key 4" : {
       "extractionState" : "manual"
     },
     "Languages" : {
@@ -1067,6 +1574,26 @@
           }
         }
       }
+    },
+    "loader" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحميل..."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading..."
+          }
+        }
+      }
+    },
+    "Loading more..." : {
+
     },
     "Log in" : {
       "extractionState" : "manual",
@@ -1098,6 +1625,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log out"
+          }
+        }
+      }
+    },
+    "LoggedOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل الخروج"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged Out"
           }
         }
       }
@@ -1187,6 +1731,40 @@
         }
       }
     },
+    "LogOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Out?"
+          }
+        }
+      }
+    },
+    "LogoutFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل تسجيل الخروج"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logout Failed"
+          }
+        }
+      }
+    },
     "Main Content" : {
 
     },
@@ -1203,6 +1781,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Material"
+          }
+        }
+      }
+    },
+    "missing%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ مفقود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing %@"
+          }
+        }
+      }
+    },
+    "MissingCouponCode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز القسيمة مفقود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing Coupon Code"
           }
         }
       }
@@ -1224,6 +1836,23 @@
         }
       }
     },
+    "msgAccessDenied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس لديك الإذن لتنفيذ هذا الإجراء."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have permission to perform this action."
+          }
+        }
+      }
+    },
     "msgAdditional" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1241,19 +1870,36 @@
         }
       }
     },
-    "msgAddToCart" : {
+    "msgAddressEmpty" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يرجى اختيار %@ قبل الإضافة إلى السلة."
+            "value" : "يساعدنا عنوانك في توصيل طلبك"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please select %@ before adding to cart."
+            "value" : "Your address helps us deliver your order"
+          }
+        }
+      }
+    },
+    "msgAddressReq" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى اختيار عنوان للمتابعة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please select an address to continue."
           }
         }
       }
@@ -1292,6 +1938,23 @@
         }
       }
     },
+    "msgAuthenticationRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت صلاحية جلستك أو أنك غير مصرح لك. يرجى تسجيل الدخول مرة أخرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session has expired or you're not authorized. Please log in again."
+          }
+        }
+      }
+    },
     "msgblock" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1305,6 +1968,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please enter the block number."
+          }
+        }
+      }
+    },
+    "msgCartempty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ في ملء عربتك الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start filling your cart now"
           }
         }
       }
@@ -1343,19 +2023,53 @@
         }
       }
     },
+    "msgCoupon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال رمز القسيمة قبل المتابعة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please enter a valid coupon code before applying."
+          }
+        }
+      }
+    },
+    "msgDelete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيؤدي حذف حسابك إلى مسح جميع بياناتك، بما في ذلك الطلبات والمفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting your account will erase all your data, including orders and preferences."
+          }
+        }
+      }
+    },
     "msgEmailrequired" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "البريد الإلكتروني مطلوب."
+            "value" : "يرجى إدخال عنوان البريد الإلكتروني"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Email is required."
+            "value" : "Please enter email id"
           }
         }
       }
@@ -1366,13 +2080,30 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الرجاء إدخال بريد إلكتروني صالح."
+            "value" : "الرجاء إدخال بريد إلكتروني صالح"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please enter valid email."
+            "value" : "Please enter valid email"
+          }
+        }
+      }
+    },
+    "msgFavoriteEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنا تجد جميع منتجاتك المفضلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start liking your favorite products"
           }
         }
       }
@@ -1400,13 +2131,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الرجاء إدخال اسمك الكامل."
+            "value" : "الرجاء إدخال اسمك الكامل"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please enter your full name."
+            "value" : "Please enter your full name"
           }
         }
       }
@@ -1463,19 +2194,87 @@
         }
       }
     },
+    "msgLogout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to log out from your account?"
+          }
+        }
+      }
+    },
+    "msgnoInternet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد اتصال بالإنترنت. يرجى التحقق من إعدادات الشبكة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet connection. Please check your network settings."
+          }
+        }
+      }
+    },
+    "msgNotificationEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابقَ على اطلاع لتصلك أفضل العروض!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay updated on the best offers!"
+          }
+        }
+      }
+    },
+    "msgOrderEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ رحلة تسوقك معنا اليوم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for some great deals? Start your shopping journey with us today"
+          }
+        }
+      }
+    },
     "msgPasswordRed" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كلمة المرور مطلوبة."
+            "value" : "يرجى إدخال كلمة المرور الخاصة بك"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Password is required."
+            "value" : "Please enter your password"
           }
         }
       }
@@ -1486,13 +2285,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يجب أن تتكون كلمة المرور من أحرف على الأقل، وتحتوي على حرف واحد ورقم واحد على الأقل."
+            "value" : "يجب أن تتكون كلمة المرور من أحرف على الأقل، وتحتوي على حرف واحد ورقم واحد على الأقل"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Password must be at least 6 characters long and include at least one letter and one number."
+            "value" : "Password must be at least 6 characters long and include at least one letter and one number"
           }
         }
       }
@@ -1531,6 +2330,23 @@
         }
       }
     },
+    "msgProfileUpdated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تحديث الملف الشخصي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile Updated"
+          }
+        }
+      }
+    },
     "msgPsswordNotMatch" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1548,6 +2364,23 @@
         }
       }
     },
+    "msgSimilarProduct" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منتجات لهذه الفئة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Product not available for this category."
+          }
+        }
+      }
+    },
     "msgStreet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1561,6 +2394,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please enter the street name."
+          }
+        }
+      }
+    },
+    "msgThankyou" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الدفع بنجاح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you! Your payment was successful"
           }
         }
       }
@@ -1616,6 +2466,40 @@
         }
       }
     },
+    "NetworkError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطأ في الشبكة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network Error"
+          }
+        }
+      }
+    },
+    "NetworkErrorMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث خطأ في الشبكة. يرجى المحاولة مرة أخرى. %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A network error occurred. Please try again. %@"
+          }
+        }
+      }
+    },
     "New Arrivals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1650,8 +2534,33 @@
         }
       }
     },
+    "No" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
     "No categories available" : {
-
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد فئات متاحة"
+          }
+        }
+      }
     },
     "Notice" : {
       "extractionState" : "manual",
@@ -1670,6 +2579,23 @@
         }
       }
     },
+    "notificationEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد تنبيهات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven't received any alerts yet"
+          }
+        }
+      }
+    },
     "Notifications" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1683,6 +2609,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "OperationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشلت العملية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operation Failed"
           }
         }
       }
@@ -1738,6 +2681,23 @@
         }
       }
     },
+    "orderEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس لديك أي طلبات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have any orders yet"
+          }
+        }
+      }
+    },
     "orderId" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1751,6 +2711,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Order ID"
+          }
+        }
+      }
+    },
+    "orderNo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رقم الطلب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order No."
+          }
+        }
+      }
+    },
+    "orderPlaced" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تقديم الطلب!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order Placed!"
           }
         }
       }
@@ -1918,6 +2912,23 @@
         }
       }
     },
+    "paymentSuccessful" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شكراً لك!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment Successful"
+          }
+        }
+      }
+    },
     "phoneNumber" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1945,19 +2956,30 @@
         }
       }
     },
+    "Please select %@ before adding to cart." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى اختيار %@ قبل الإضافة إلى السلة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please select %@ before adding to cart."
+          }
+        }
+      }
+    },
     "Price (%@ Items)" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السعر (3 عناصر)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Price (%@ Items)"
+            "value" : "السعر (%@  عناصر)"
           }
         }
       }
@@ -2034,6 +3056,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Product Name"
+          }
+        }
+      }
+    },
+    "Products" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنتجات"
           }
         }
       }
@@ -2116,11 +3149,96 @@
         }
       }
     },
+    "removalFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الإزالة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removal Failed"
+          }
+        }
+      }
+    },
     "Remove \"%@\"?" : {
 
     },
     "Remove from favorites" : {
 
+    },
+    "RequestCanceled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إلغاء الطلب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request Canceled"
+          }
+        }
+      }
+    },
+    "requestFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الطلب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request Failed"
+          }
+        }
+      }
+    },
+    "RequestTimeout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استغرق الطلب وقتًا طويلاً للرد. يرجى المحاولة مرة أخرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request took too long to respond. Please try again."
+          }
+        }
+      }
+    },
+    "RequestWasCanceled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إلغاء طلبك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request was canceled."
+          }
+        }
+      }
     },
     "Resend code in %llds" : {
       "localizations" : {
@@ -2249,6 +3367,108 @@
         }
       }
     },
+    "ServerError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطأ في الخادم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Error"
+          }
+        }
+      }
+    },
+    "ServerErrorWithCode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع الخادم خطأ: الرمز %d. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server returned an error: Code %d. Please try again later."
+          }
+        }
+      }
+    },
+    "ServerIssue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشكلة في الخادم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Issue"
+          }
+        }
+      }
+    },
+    "ServerReachError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نواجه مشكلة في الوصول إلى الخادم. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We're having trouble reaching the server. Please try again later."
+          }
+        }
+      }
+    },
+    "ServerRespondedWithError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استجاب الخادم بخطأ. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server responded with an error. Please try again later."
+          }
+        }
+      }
+    },
+    "serverResponseError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطأ في استجابة الخادم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Response Error"
+          }
+        }
+      }
+    },
     "Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2300,6 +3520,23 @@
         }
       }
     },
+    "Shop Now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استكشف الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore Now"
+          }
+        }
+      }
+    },
     "Show Less" : {
       "localizations" : {
         "ar" : {
@@ -2323,6 +3560,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in"
+          }
+        }
+      }
+    },
+    "signingIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاري تسجيل الدخول..."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in..."
           }
         }
       }
@@ -2381,6 +3635,40 @@
     "Soft Plush Bear Toy" : {
 
     },
+    "somethingError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث خطأ ما. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Please try again later."
+          }
+        }
+      }
+    },
+    "somethingWentWrong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث خطأ ما"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something Went Wrong"
+          }
+        }
+      }
+    },
     "Sora Deals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2433,7 +3721,14 @@
       }
     },
     "Submit" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال"
+          }
+        }
+      }
     },
     "success" : {
       "extractionState" : "manual",
@@ -2448,6 +3743,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Success"
+          }
+        }
+      }
+    },
+    "technicalError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نواجه صعوبات فنية. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We're experiencing technical difficulties. Please try again later."
           }
         }
       }
@@ -2563,6 +3875,23 @@
         }
       }
     },
+    "transactionId" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رقم العملية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaction Id."
+          }
+        }
+      }
+    },
     "transactionID" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2576,6 +3905,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transaction ID"
+          }
+        }
+      }
+    },
+    "unexpectedError" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An unexpected error occurred. Please try again."
+          }
+        }
+      }
+    },
+    "UnexpectedServerData" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقينا بيانات غير متوقعة من الخادم. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We received unexpected data from the server. Please try again later."
           }
         }
       }
@@ -2665,8 +4028,83 @@
         }
       }
     },
+    "Visitor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زائر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visitor"
+          }
+        }
+      }
+    },
+    "weCouldnt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم نتمكن من فهم المعلومات المستلمة. يرجى المحاولة مرة أخرى لاحقًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't understand the information received. Please try again later."
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نعم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
     "Yes, Remove It" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نعم، قم بإزالته"
+          }
+        }
+      }
+    },
+    "yourcartempty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عربتك فارغة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cart is empty"
+          }
+        }
+      }
     },
     "yourNewPassword" : {
       "extractionState" : "manual",

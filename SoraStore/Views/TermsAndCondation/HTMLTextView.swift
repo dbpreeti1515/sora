@@ -41,6 +41,7 @@ struct HTMLTextView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
         webView.backgroundColor = .clear
+        webView.scrollView.showsVerticalScrollIndicator = false
         return webView
     }
 

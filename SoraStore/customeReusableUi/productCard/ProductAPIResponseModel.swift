@@ -13,6 +13,7 @@ struct ProductAPIResponseModel: Mappable {
     var status: Bool?
     var message: String?
     var data: [ProductModel]?
+    var meta: MetaModel?
    
     init?(map: Map) {
 
@@ -23,6 +24,7 @@ struct ProductAPIResponseModel: Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
+        meta <- map["meta"]
     }
 }
 
