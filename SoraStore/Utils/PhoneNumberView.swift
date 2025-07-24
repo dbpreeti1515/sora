@@ -65,7 +65,7 @@ struct PhoneNumberView: View {
                             TextField(text: $mobPhoneNumber) {
                                MyMontserratText(text: "phoneNumber", fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
                             }
-                                .keyboardType(.numbersAndPunctuation)
+                                .keyboardType(.phonePad)
                                 .focused($keyIsFocused)
                                 .onReceive(Just(mobPhoneNumber)) { _ in
                                     applyPatternOnNumbers(&mobPhoneNumber, pattern: countryPattern, replacementCharacter: "#")
@@ -81,9 +81,7 @@ struct PhoneNumberView: View {
                         )
                        
                         .animation(.easeInOut(duration: 0.2), value: mobPhoneNumber)
-                    
-                   
-                            
+                         
                     }
                     
                     if validationField == fieldType {
@@ -120,6 +118,7 @@ struct PhoneNumberView: View {
                             self.countryCode = country.dial_code
                             self.countryPattern = country.pattern
                             self.countryLimit = country.limit
+//self.countryLimit = country.pattern
                             presentSheet = false
                             searchCountry = ""
                         }
