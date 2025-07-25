@@ -79,7 +79,7 @@ class UserProfileVideModel : ObservableObject {
                       
                       // Crucial: Clear session data after successful logout
                      // Call a method to clear user defaults, tokens, user ID etc.
-                    SessionManager.shared.logout()
+                   // SessionManager.shared.logout()
 
                   } else {
                       // Scenario 2: API reported a logical failure (e.g., session already invalid)
@@ -87,14 +87,14 @@ class UserProfileVideModel : ObservableObject {
                       let apiErrorMessage = response.message ?? "Couldn't log you out. Please try again."
                       self.errorMessage = apiErrorMessage // Set error message from API
                      // Signal failure
-                   
+                     // SessionManager.shared.logout()
                       // Display an error message from the API or a friendly default
                       SnackBarManager.shared.show(
                           title: "LogoutFailed", // Clear title indicating the failure
                           message: apiErrorMessage,
                           type: .error // This is a specific error reported by the API
                       )
-                      SessionManager.shared.logout()
+                    //  SessionManager.shared.logout()
                       
                       completion(false)
                   }
@@ -109,14 +109,14 @@ class UserProfileVideModel : ObservableObject {
     
     func deleteAccount(completion:@escaping (Bool) -> Void) async {
         errorMessage = ""
-        isLoading = true
+        LoaderManager.shared.show()
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.deleteAccount,
                   method: .delete,
                   responseType: AddToCartResponse.self
                )
-            self.isLoading = false
+             LoaderManager.shared.hide()
              if response.status ?? false {
                         // Scenario 1: API reports successful account deletion
                         debugPrint("Account deletion success: \(response.message ?? "")")
@@ -173,7 +173,7 @@ class UserProfileVideModel : ObservableObject {
         
         guard ValidationManager.shared.isValidEmail(email) else {
             validationField = .email
-            validationMessage = TextUtils.validation.messages.kEmailRequired
+            validationMessage = TextUtils.validation.messages.kEmailValid
             return
         }
         

@@ -395,7 +395,7 @@ class CartVViewModel: ObservableObject {
         }
     }
     
-    func guestCheckoutCard(paynebtStatus:String,transactionId:String, amount:Double, address:AddressModel?,  complationHandle:@escaping (_ status:Bool) -> Void) async {
+    func guestCheckoutCard(paynebtStatus:String,transactionId:String, amount:Double, address:AddressModel?,  complationHandle:@escaping (_ status:Bool,_ response:AddToCartResponse? ) -> Void) async {
         var params = [String:Any]()
         params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
         params[APIConstants.bodyParams.kTransactionId] = transactionId
@@ -406,7 +406,12 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kArea] = address?.area
         params[APIConstants.bodyParams.kBlock] = address?.block
         params[APIConstants.bodyParams.kHouseNo] = address?.house_no
-        params[APIConstants.bodyParams.kAdditionalDetails] = address?.additional_details
+        if address?.additional_details == nil {
+            params[APIConstants.bodyParams.kAdditionalDetails] = ""
+        } else {
+            params[APIConstants.bodyParams.kAdditionalDetails] = address?.additional_details ?? ""
+        }
+       
         let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
         if !cartItems!.isEmpty {
             params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
@@ -430,7 +435,7 @@ class CartVViewModel: ObservableObject {
                    if response.status ?? false {
                        // Scenario 1: Checkout successful according to API
                        print("Checkout API call success: \(response.message ?? "")")
-                       complationHandle(true) // Signal success
+                       complationHandle(true, response) // Signal success
 
                        SnackBarManager.shared.show(
                            title: "orderPlaced",
@@ -441,20 +446,20 @@ class CartVViewModel: ObservableObject {
                        // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
                        let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
                        print("Checkout API call failed: \(apiErrorMessage)")
-                       complationHandle(false) // Signal failure
-
                        SnackBarManager.shared.show(
                            title: "checkoutFailed",
                            message: apiErrorMessage,
                            type: .error
                        )
+                       complationHandle(false, response) // Signal failure
+
                    }
 
         } catch {
            
             // Catch and handle any network or decoding errors
             debugPrint("update quantity error: \(error.localizedDescription)")
-            complationHandle(false)
+            complationHandle(false, nil)
         }
     }
 }

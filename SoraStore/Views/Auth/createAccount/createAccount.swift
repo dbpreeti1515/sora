@@ -48,6 +48,7 @@ struct CreateAccountView: View {
                                 placeholder: TextUtils.AuthKey.kemail,
                                 fieldType: .email,
                                 text: $viewModel.email,
+                                keyboardType: .emailAddress,
                                 validationMessage: $viewModel.validationMessage,
                                 validationField: $viewModel.validationField
                             ).keyboardType(.emailAddress)

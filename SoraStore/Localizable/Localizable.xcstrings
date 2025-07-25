@@ -299,6 +299,40 @@
         }
       }
     },
+    "alreadyCart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موجود بالفعل في السلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in Cart"
+          }
+        }
+      }
+    },
+    "alreadyInCart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المنتج موجود بالفعل في سلة التسوق. يُرجى إتمام عملية الشراء أولاً."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item is already in your cart. Please proceed to checkout first."
+          }
+        }
+      }
+    },
     "amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1594,9 +1628,6 @@
     "KD %.3f" : {
 
     },
-    "Key 3" : {
-      "extractionState" : "manual"
-    },
     "Key 4" : {
       "extractionState" : "manual"
     },
@@ -2104,14 +2135,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "يرجى إدخال عنوان البريد الإلكتروني"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please enter email id"
+            "value" : "Please enter email"
           }
         }
       }

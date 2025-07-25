@@ -12,7 +12,6 @@ struct userProfile: View {
     @StateObject private var viewModel = UserProfileVideModel()
     @EnvironmentObject var router: AppRouter
     @State var showModal = false // logout
- 
 
     var body: some View {
         
@@ -278,9 +277,9 @@ struct userProfile: View {
     func logoutApiCall() async {
         Task {
             await viewModel.logoutUser { status in
-                if status {
+               // if status {
                     logoutAndReset()
-                }
+               // }
             }
         }
     }

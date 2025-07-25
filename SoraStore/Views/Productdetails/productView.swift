@@ -52,8 +52,10 @@ struct ProductDetailView: View {
             } else {
                 print("First time adding")
                 self.viewModel.productDetail?.added_to_cart = "true"
+                let price = viewModel.productDetail?.discounted_price ?? ""
                 
-                CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1, price:  viewModel.productDetail?.price ?? "", attribute: selectedValues.toJSON() ?? "")
+                let filtered = price.filter { "0123456789.".contains($0) }
+                CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1, price:  filtered, attribute: selectedValues.toJSON() ?? "")
                 
                 SnackBarManager.shared.show (
                     title: "addedtoCart",
@@ -147,8 +149,12 @@ struct ProductDetailView: View {
                                 
                                 if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
                                     
-                                    CustomButton(title:  "updateCart",height: w * 0.16, fontWeight: .bold) {
-                                        addToCart()
+                                    CustomButton(title:  "alreadyCart",height: w * 0.16, fontWeight: .bold) {
+                                        SnackBarManager.shared.show(
+                                            title: "",
+                                            message: "alreadyInCart",
+                                            type: .warning
+                                        )
                                     }
                                     .padding(.top , 12)
                                     
@@ -488,9 +494,10 @@ struct ColorsView: View {
             if let colors = colors, !colors.isEmpty {
                 MyMontserratText(text: TextUtils.ProductViewText.availableColors, fontWeight: .bold)
                 ColorsListView(colors: colors, geometry: geometry, selectedValues: $selectedValues, selected: $selected)
-            } else {
-                ErrorMessageView(message: "msgColorNot")
             }
+//            else {
+//                ErrorMessageView(message: "msgColorNot")
+//            }
         }
        
     }

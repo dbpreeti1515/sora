@@ -22,7 +22,7 @@ struct ErrorMessageView: View {
     var body: some View {
         
         VStack {
-            MyMontserratText(text: message,color: AppColors.primary, fontWeight: .bold , textAlign: .center)
+            MyMontserratText(text: message,fontSize: w * 0.043,color: AppColors.primary, fontWeight: .medium , textAlign: .center)
         }.padding()
        
     }

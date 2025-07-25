@@ -115,7 +115,8 @@ struct EditProfileView: View {
                                             validationMessage: $viewModel.validationMessage,
                                             validationField: $viewModel.validationField)
                             Spacer(minLength: 6)
-                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
+                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email,
+                                       keyboardType: .emailAddress, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
                             
 //                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
 //                                .keyboardType(.emailAddress)

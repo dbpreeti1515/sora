@@ -166,11 +166,14 @@ struct CartView: View {
                                 
                                 if SessionManager.shared.isGuest {
                                     Task {
-                                        await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status in
-                                            let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
+                                        await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
+                                            let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
                                             if status {
                                                 router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
                                                 selectedTab = 0
+                                                self.couponApplied = false
+                                                self.couponCodes = ""
+                                                userAddress = nil
                                                 CoreDataManager.shared.clearCart()
                                             }
                                         }
@@ -180,6 +183,8 @@ struct CartView: View {
                                         paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
                                     }
                                 }
+                                
+                              
                             }
                         }
                          
@@ -354,8 +359,14 @@ struct CartView: View {
         return Task {
             await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status in
                 let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
-                router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
-                selectedTab = 0
+                
+                if status {
+                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                    selectedTab = 0
+                    self.couponApplied = false
+                    self.couponCodes = ""
+                    userAddress = nil
+                }
             }
         }
     }
@@ -475,7 +486,7 @@ struct CartItemView: View {
                         }
                     }
                 }
-                Spacer()
+                Spacer(minLength: 2)
                     // MARK: - Quantity Controls
                 VStack(alignment: .trailing, spacing: 4) {
                     Button(action: {

@@ -34,18 +34,24 @@ struct CategoryDetailView: View {
                 VStack(spacing: 0) {
                     headerBar(geo: geo, navHeight: navHeight, safeTop: safeAreaTop, delta: delta)
 
-                    Spacer(minLength: 5)
-
+                   
+                  
                     if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
+                        Spacer(minLength: 5)
                         ImageView(urlString:  imageName)
                             .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
                             .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                             .zIndex(4)
-                            .padding(.bottom)
+                            //.background(Color.red)
+                            //.padding(.bottom)
+                        Spacer(minLength: 5)
+                    } else {
+                        
                     }
-                    
+                   
                     subcategoryTabBar(geo: geo)
-                       
+                        .padding(.top ,10 )
+                   
                 }
                 .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 .background(Color.clear)
@@ -75,8 +81,10 @@ struct CategoryDetailView: View {
             
             guard !hasLoaded else { return }
             self.hasLoaded = true
+            LoaderManager.shared.show()
             Task {
                 await getSubCategoryApi()
+                LoaderManager.shared.hide()
             }
         }
      
@@ -160,7 +168,9 @@ struct CategoryDetailView: View {
                     }
                 }
             } else if !viewModel.errorMessage.isEmpty {
-                ErrorMessageView(message: viewModel.errorMessage)
+                Spacer()
+                ErrorMessageView(message: "sorryMessage")
+                Spacer()
             } else if let data = viewModel.subCategoryResponse?.data, !data.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: geo.size.width * 0.03) {
@@ -191,9 +201,10 @@ struct CategoryDetailView: View {
                     }
                    // .padding(.horizontal, geo.size.width * 0.01)
                     .padding(.bottom, geo.size.height * 0.01)
+                    .padding(.leading, w * 0.045)
                 }
                 .zIndex(2)
-                .padding(.leading, w * 0.045)
+              
             }
         }
         .background(.clear)
@@ -209,7 +220,9 @@ struct CategoryDetailView: View {
                     }
                 }.padding(.horizontal, 12)
             } else if let productList = viewModel.productResponse, productList.isEmpty {
+                Spacer()
                 ErrorMessageView(message: "sorryMessage")
+                Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
                     VStack {
@@ -299,7 +312,16 @@ struct CategoryDetailView: View {
 }
 
 struct CategoryDetailView_Previews: PreviewProvider {
+    static let json = [
+        "id": 197,
+        "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/197.png",
+        "name": "Toys",
+        "background_image": "",
+        "color_code": "#FFFAF1",
+        "color_code_dark": "#FADA7A"
+    ] as [String: Any]
+
     static var previews: some View {
-        CategoryDetailView(category: nil)
+        CategoryDetailView(category: CategoryModel(JSON: json))
     }
 }

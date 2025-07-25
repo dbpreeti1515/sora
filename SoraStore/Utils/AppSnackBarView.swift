@@ -13,70 +13,98 @@ struct AppSnackBarView: View {
     // var type: AppSnackBar.SnackbarType
     @ObservedObject var snack = SnackBarManager.shared
     let width = UIScreen.main.bounds.width
+    let lineLimit = 2
+    @State private var height:CGFloat = 75
     
     var body: some View {
         if snack.isShowing {
-            VStack {
-                Spacer()
-                HStack(alignment: .center, spacing: 12) {
-                    // Colored Side Bar
-                    Rectangle()
-                        .fill(snack.type.color)
-                        .frame(width: 12)
-                        .cornerRadius(2)
-                    
-                    // Icon
-                    HStack(spacing: 12) {
-                        Image(systemName: snack.type.icon)
-                            .resizable()
-                            .foregroundColor(snack.type.color)
-                            .frame(width: 20, height: 20)
+          
+                VStack {
+                    Spacer()
+                    HStack(alignment: .center, spacing: 12) {
+                        // Colored Side Bar
+                        Rectangle()
+                            .fill(snack.type.color)
+                            .frame(width: 12)
+                            .cornerRadius(2)
                         
                         
-                        // Title and Optional Message
-                        VStack(alignment: .leading, spacing: 2) {
-                            MyMontserratText(text: snack.title, fontSize: w *  0.0428,color:  AppColors.primary, fontWeight: .bold)
-//                            Text(Bundle.localizedString(forKey: snack.title))
-//                                .font(.custom( "Montserrat", size: w *  0.0428))
-//                                .fontWeight(.bold)
-//                                .foregroundColor(.black)
-                            
-                            if !snack.message.isEmpty {
-                                MyMontserratText(text: snack.message, fontSize: w *  0.0374,color: AppColors.threeText, fontWeight: .regular)
-                                     .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        
-                        Spacer()
-                        Button {
-                            snack.isShowing = false
-                        } label: {
-                            Image("imgCancelSnackBar")
+                        // Icon
+                        HStack(spacing: 12) {
+                            Image(systemName: snack.type.icon)
                                 .resizable()
+                                .foregroundColor(snack.type.color)
                                 .frame(width: w * 0.064, height:w * 0.064)
-                               
+                            
+                            
+                            // Title and Optional Message
+                            VStack(alignment: .leading, spacing: 2) {
+                                if !snack.title.isEmpty {
+                                    MyMontserratText(text: snack.title, fontSize: w *  0.0428,color:  snack.type.color, fontWeight: .bold)
+                                }
+                              
+                                
+                                if !snack.message.isEmpty {
+                                    Text(Bundle.localizedString(forKey: snack.message))
+                                        .font(.custom( "Montserrat", size: w *  0.0374))
+                                        .fontWeight(.regular)
+                                        .foregroundColor(AppColors.threeText)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .background(
+                                            Text(Bundle.localizedString(forKey: snack.message))
+                                                .font(.custom("Montserrat", size: w *  0.0374))
+                                                .lineLimit(lineLimit)
+                                                .background(
+                                                    GeometryReader { proxy in
+                                                    Color.clear.onAppear {
+                                                        let totalHeight = proxy.size.height
+                                                        let lineHeight = UIFont(name: "Montserrat", size: w *  0.0374)?.lineHeight ?? w *  0.0374
+                                                        
+                                                        let lines = Int(round(totalHeight / lineHeight))
+                                                        
+                                                        // If text takes more than lineLimit * lineHeight, it's truncated
+                                                        if lines >= lineLimit {
+                                                                height = 90
+                                                            } else {
+                                                                height = 75
+                                                            }
+                                                    }
+                                                }
+                                                )
+                                                .hidden()
+                                        )
+                                }
+                            }
+                            .padding(.vertical)
+                            
+                            Spacer()
+                            Button {
+                                snack.isShowing = false
+                            } label: {
+                                Image("imgCancelSnackBar")
+                                    .resizable()
+                                    .frame(width: w * 0.064, height:w * 0.064)
+                                
+                            }
+                            .padding(.trailing)
+                          
                         }
-                        .padding(.trailing)
-
                         
-                       
+                        
                     }
-                    
-                    
+                    //.frame(minWidth: .infinity , minHeight: 60)
+                    .frame(maxWidth: .infinity, maxHeight: height)
+                    .background(Color.white)
+                    .cornerRadius(16)
+                    .shadow(color: snack.type.color.opacity(0.4), radius: 16, x: 0, y: 4)
+                    .transition(.move(edge: .bottom)
+                        .combined(with: .opacity))
+                    .padding(.bottom, 30) // Space above home indicator
+                    .animation(.spring(), value: snack.isShowing)
                 }
-                //.frame(minWidth: .infinity , minHeight: 60)
-                .frame(maxWidth: .infinity, maxHeight: 80)
-                .background(Color.white)
-                .cornerRadius(16)
-                .shadow(color: AppColors.primary.opacity(0.5), radius: 16, x: 0, y: 4)
-                .transition(.move(edge: .bottom)
-                .combined(with: .opacity))
-                .padding(.bottom, 30) // Space above home indicator
-                .animation(.spring(), value: snack.isShowing)
-            }
-            .padding(.horizontal)
-            .ignoresSafeArea(edges: .bottom)
-            .animation(.easeInOut(duration: 0.3), value: snack.isShowing)
+                .padding(.horizontal)
+                .ignoresSafeArea(edges: .bottom)
+                .animation(.easeInOut(duration: 0.3), value: snack.isShowing)
             
         }
         
@@ -85,7 +113,7 @@ struct AppSnackBarView: View {
 
 #Preview {
     let manager = SnackBarManager.shared
-    manager.show(title: "Success!", message: "This is a test message", type: .info)
+    manager.show(title: "Success!", message: "Your account has been created successfully! \nWecome", type: .success)
     
     return AppSnackBarView()
 }
