@@ -31,29 +31,28 @@ struct CategoryDetailView: View {
             let navBarHeight = clampedHeight + safeAreaTop
 
             VStack(spacing: 0) {
-                VStack(spacing: 0) {
+                VStack(alignment:.center, spacing: 0) {
                     headerBar(geo: geo, navHeight: navHeight, safeTop: safeAreaTop, delta: delta)
 
-                   
+                    Spacer(minLength: 5)
                   
                     if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
-                        Spacer(minLength: 5)
+                       
                         ImageView(urlString:  imageName)
-                            .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
+                            .scaledToFit()
+                            .frame(width: geo.size.width * 0.18 , height: geo.size.width * 0.18)
                             .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
                             .zIndex(4)
                             //.background(Color.red)
                             //.padding(.bottom)
-                        Spacer(minLength: 5)
-                    } else {
-                        
+                        //Spacer(minLength: 5)
                     }
                    
                     subcategoryTabBar(geo: geo)
                         .padding(.top ,10 )
                    
                 }
-                .frame(height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
+                .frame(width: geo.size.width, height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
                 .background(Color.clear)
 
                 productListView(geo: geo)
@@ -81,10 +80,10 @@ struct CategoryDetailView: View {
             
             guard !hasLoaded else { return }
             self.hasLoaded = true
-            LoaderManager.shared.show()
+           // LoaderManager.shared.show()
             Task {
                 await getSubCategoryApi()
-                LoaderManager.shared.hide()
+               // LoaderManager.shared.hide()
             }
         }
      
