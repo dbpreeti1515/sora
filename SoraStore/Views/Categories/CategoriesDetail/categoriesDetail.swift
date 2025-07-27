@@ -6,11 +6,8 @@ struct CategoryDetailView: View {
     @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
 
-    let maxNavBarHeightFactor: CGFloat = 0.08
-    let minNavBarHeightFactor: CGFloat = 0.065
 
     @State private var scrollOffset: CGFloat = 0
-    @State private var lastScrollOffset: CGFloat = 0
     @Namespace private var teddyNamespace
 
     @EnvironmentObject var router: AppRouter
@@ -20,41 +17,14 @@ struct CategoryDetailView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let safeAreaTop = geo.safeAreaInsets.top
-            let maxNavBarHeight = geo.size.height * maxNavBarHeightFactor
-            let minNavBarHeight = geo.size.height * minNavBarHeightFactor
-            let expandedExtraHeight = geo.size.width * 0.25 + geo.size.width * 0.025 * 2 + geo.size.height * 0.065
-            let delta = maxNavBarHeight - minNavBarHeight
-            let rawHeight = maxNavBarHeight - scrollOffset
-            let clampedHeight = min(max(rawHeight, minNavBarHeight), maxNavBarHeight)
-            let navHeight = max(minNavBarHeight, min(maxNavBarHeight, maxNavBarHeight - scrollOffset)) + safeAreaTop
-            let navBarHeight = clampedHeight + safeAreaTop
+            let safeTop = geo.safeAreaInsets.top
+            let maxHeight = geo.size.height * 0.25
+            let minHeight = geo.size.height * 0.1
+            let scrollRange = maxHeight - minHeight
 
             VStack(spacing: 0) {
-                VStack(alignment:.center, spacing: 0) {
-                    headerBar(geo: geo, navHeight: navHeight, safeTop: safeAreaTop, delta: delta)
-
-                    Spacer(minLength: 5)
-                  
-                    if scrollOffset < (maxNavBarHeight - minNavBarHeight) {
-                       
-                        ImageView(urlString:  imageName)
-                            .scaledToFit()
-                            .frame(width: geo.size.width * 0.18 , height: geo.size.width * 0.18)
-                            .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                            .zIndex(4)
-                            //.background(Color.red)
-                            //.padding(.bottom)
-                        //Spacer(minLength: 5)
-                    }
-                   
-                    subcategoryTabBar(geo: geo)
-                        .padding(.top ,10 )
-                   
-                }
-                .frame(width: geo.size.width, height: navBarHeight + (scrollOffset < (maxNavBarHeight - minNavBarHeight) ? expandedExtraHeight : 70))
-                .background(Color.clear)
-
+                headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
+                    .zIndex(2)
                 productListView(geo: geo)
             }
          
@@ -106,53 +76,84 @@ struct CategoryDetailView: View {
        
     }
     
-    // MARK: - Header
-      func headerBar(geo: GeometryProxy, navHeight: CGFloat, safeTop: CGFloat, delta: CGFloat) -> some View {
-          HStack {
-              Button(action: {
-                  SessionManager.shared.tabBarViewColor = nil
-                  router.navigateBack()
-              }) {
-                  Image("imgbackArrowCategory")
-                      .padding(geo.size.width * 0.03)
-                      .background(Color.white.opacity(0.5))
-                      .foregroundStyle(accentColor)
-                      .frame(width: geo.size.width * 0.11, height: geo.size.width * 0.11)
-                      .clipShape(Circle())
-              }
+    // MARK: - Header View
+    @ViewBuilder
+    private func headerView(geo: GeometryProxy, safeTop: CGFloat, maxHeight: CGFloat, minHeight: CGFloat, scrollRange: CGFloat) -> some View {
+        let maxHeight: CGFloat = 100
+               let minHeight: CGFloat = 0
+        let currentHeight = max(minHeight, maxHeight - scrollOffset)
+        let progress = min(max(scrollOffset / scrollRange, 0), 1)
+        let scale = 1.0 - (progress * 0.4) // scale from 1.0 to 0.6
+        let yOffset = -progress * 40
+        VStack {
+            
+            HStack {
+                Button(action: {
+                    SessionManager.shared.tabBarViewColor = nil
+                    router.navigateBack()
+                }) {
+                    Image("imgbackArrowCategory")
+                        .padding(geo.size.width * 0.03)
+                        .background(Color.white.opacity(0.5))
+                        .foregroundStyle(accentColor)
+                        .frame(width: geo.size.width * 0.11, height: geo.size.width * 0.11)
+                        .clipShape(Circle())
+                }
+                
+                Spacer()
+                
+                if progress >= 1 {
+                    ImageView(urlString: imageName)
+                        .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
+                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+                       // .matchedGeometryEffect(id: "teddy", in: imageNamespace)
+                }
+                
+                MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.052, fontWeight: .bold)
+                
+                Spacer()
+                
+                Button(action: {
+                    router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
+                }) {
+                    Image(ImageUtils.ProductViewImage.cart)
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundStyle(accentColor)
+                        .padding(geo.size.width * 0.03)
+                        .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
+                        .background(Color.white.opacity(0.5))
+                        .clipShape(Circle())
+                }
+            }
+            .padding(.horizontal)
+            .padding(.top, safeTop + 10)
+            //.background(Color.red)
+            if progress < 1 {
+                VStack {
+                    // Spacer(minLength: 10)
+                    
+                    ImageView(urlString: imageName)
+                        .scaledToFit()
+                        .frame(width: 100, height: 100)
+                        .scaleEffect(scale)
+                        .offset(x: progress * -95, y: yOffset)
+                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+                        //.matchedGeometryEffect(id: "teddy", in: imageNamespace)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom ,10 )
+                .frame(height: currentHeight)
               
-              Spacer()
-              
-              HStack(spacing: geo.size.width * 0.02) {
-                 // let iconSize = (navHeight - safeTop) / (geo.size.height * 0.08) * (geo.size.width * 0.12)
-                  
-                  if scrollOffset >= delta {
-                      ImageView(urlString: imageName)
-                          .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
-                          .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-                  }
-                  
-                  MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.052, fontWeight: .bold)
-              }
-              
-              Spacer()
-              
-              Button(action: {
-                  router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
-              }) {
-                  Image(ImageUtils.ProductViewImage.cart)
-                      .resizable()
-                      .scaledToFit()
-                      .foregroundStyle(accentColor)
-                      .padding(geo.size.width * 0.03)
-                      .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
-                      .background(Color.white.opacity(0.5))
-                      .clipShape(Circle())
-              }
-          }
-          .padding(.top, safeTop)
-          .padding(.horizontal, geo.size.width * 0.045)
-      }
+            }
+           // Spacer(minLength: 5)
+            subcategoryTabBar(geo: geo)
+                .padding(.top ,10 )
+            
+        }
+        .frame(width: geo.size.width, alignment: .center)
+        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+    }
 
     @ViewBuilder
     func subcategoryTabBar(geo: GeometryProxy) -> some View {
@@ -224,6 +225,17 @@ struct CategoryDetailView: View {
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .preference(key: ScrollOffsetKey.self, value: -proxy.frame(in: .named("scroll")).origin.y)
+                            .onPreferenceChange(ScrollOffsetKey.self) { value in
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    scrollOffset = value
+                                }
+                            }
+                    }
+                    .frame(height: 0)
+                    
                     VStack {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                             ForEach(productList) { productDetail in
@@ -256,23 +268,15 @@ struct CategoryDetailView: View {
                     }
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
-                    .background(
-                        GeometryReader { proxy -> Color in
-                            let offset = -proxy.frame(in: .named("scroll")).origin.y
-                            DispatchQueue.main.async {
-                                if abs(offset - lastScrollOffset) > 5 {
-                                    withAnimation(.spring()) {
-                                        scrollOffset = offset
-                                    }
-                                    lastScrollOffset = offset
-                                }
-                            }
-                            return Color.clear
-                        }
-                    )
+                  
                 }
                 .scrollDisabled(productList.count <= 4)
                 .coordinateSpace(name: "scroll")
+                .onPreferenceChange(ScrollOffsetKey.self) { value in
+                       withAnimation(.easeInOut(duration: 0.2)) {
+                           scrollOffset = max(0, -value)
+                       }
+                }
             }
         }
     }
@@ -307,6 +311,14 @@ struct CategoryDetailView: View {
                 debugPrint("Add to cart Failed")
             }
         }
+    }
+}
+
+// MARK: - Scroll Offset Key
+struct ScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 
