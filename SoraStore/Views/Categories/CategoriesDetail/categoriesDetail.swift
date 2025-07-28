@@ -25,10 +25,7 @@ struct CategoryDetailView: View {
             VStack(spacing: 0) {
                 headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
                     .zIndex(2)
-                ScrollView {
-                    productListView(geo: geo)
-                }
-              
+                productListView(geo: geo)
             }
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
