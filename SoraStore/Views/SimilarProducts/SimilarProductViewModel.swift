@@ -17,14 +17,14 @@ class SimilarProductViewModel: ObservableObject {
 
         let endUrl = "\(APIConstants.Endpoints.productDetails)\(id)"
         products.removeAll()
-        
+        LoaderManager.shared.show()
         do {
             let response: ProductDetailResponse = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .get,
                 responseType: ProductDetailResponse.self
             )
-
+            LoaderManager.shared.hide()
             if response.status == true {
                 let newProducts = response.data?.similarProducts ?? []
                 products.append(contentsOf: newProducts)

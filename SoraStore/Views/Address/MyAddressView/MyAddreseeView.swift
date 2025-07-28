@@ -16,96 +16,119 @@ struct MyAddressesView: View {
 
     @EnvironmentObject var router: AppRouter
     var fromWare:Int?
-    
+    @State private var overlayOpacity: Double = 1.0
    
     var body: some View {
           VStack(spacing: 0) {
               HeaderView(title: "myAddresses")
-                 
-
-              if viewModel.isLoading {
-                  ScrollView(showsIndicators: false) {
-                      LazyVStack(spacing: 16) {
-                          ForEach(0..<6, id: \.self) { _ in
-                              AddressShimmerView()
-                          }
+              Spacer()
+              ZStack {
+                 if !viewModel.errorMessage.isEmpty {
+                      NoAddressAddedView {
+                          router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                       }
-                      .padding(.horizontal, w * 0.04)
-                      .padding(.top, 16)
-                  }
-              } else if !viewModel.errorMessage.isEmpty {
-                  NoAddressAddedView {
-                      router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
-                  }
-              } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty {
-                  ScrollView(showsIndicators: false) {
-                      LazyVStack(spacing: 15) {
-                          ForEach(addressModelList, id: \.id) { address in
-                              AddressCardView(address: address, editAction: {
-                                  router.navigate(to: .addaddressView(addressEdit: address,fromWare: fromWare))
-                              })
-                              .onTapGesture {
-                                  if fromWare == 1 {
-                                      let JSONString = Mapper().toJSONString(address, prettyPrint: true)
+                  } else if let addressModelList = viewModel.addressModel?.data, !addressModelList.isEmpty {
+                      ScrollView(showsIndicators: false) {
+                          LazyVStack(spacing: 15) {
+                              ForEach(addressModelList, id: \.id) { address in
+                                  AddressCardView(address: address, editAction: {
+                                      router.navigate(to: .addaddressView(addressEdit: address,fromWare: fromWare))
+                                  })
+                                  .onTapGesture {
+                                      if fromWare == 1 {
+                                          let JSONString = Mapper().toJSONString(address, prettyPrint: true)
 
-                                      NotificationCenter.default.post(
-                                          name: .address, // Use the descriptive name
-                                          object: nil,
-                                          userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
-                                      )
-                                      router.navigateBack()
+                                          NotificationCenter.default.post(
+                                              name: .address, // Use the descriptive name
+                                              object: nil,
+                                              userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
+                                          )
+                                          router.navigateBack()
+                                      }
                                   }
                               }
-                          }
 
-                          Button {
-                              router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
-                          } label: {
-                              addNewAddressButton
+                              Button {
+                                  router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
+                              } label: {
+                                  addNewAddressButton
+                              }
+                              .padding(.top,  w * 0.032)
                           }
-                          .padding(.top,  w * 0.032)
+                          .padding(.horizontal, w * 0.04)
+                          .padding(.top, 16)
                       }
-                      .padding(.horizontal, w * 0.04)
-                      .padding(.top, 16)
+                      
+                  } else {
+                      NoAddressAddedView {
+                          router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
+                      }
                   }
                   
-              } else {
-                  NoAddressAddedView {
-                      router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
+                  if viewModel.isLoading {
+                      Color.white
+                          .ignoresSafeArea()
+                          .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                          .overlay(
+                              VStack {
+                                  LottieView1("loading_animation")
+                                      .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                     
+                              }
+                          )
+                          .transition(.opacity) // This transition applies when 'newLoader' changes
+                          .zIndex(1)
                   }
+                  
               }
 
               Spacer()
+
+            
           }
           .enableSwipeBack()
           .navigationBarTitleDisplayMode(.automatic)
           .navigationTitle("") // Hide native title
           .navigationBarBackButtonHidden(false)
-         // .navigationBarBackButtonHidden()
-//          .toolbar {
-//              
-//                   ToolbarItem(placement: .navigationBarLeading) {
-//                       HStack(spacing: 0) {
-//                                 Color.clear.frame(width: 0) // Preserve system space
-//                                 BackButton()
-//                             }
-//                   }
-//              
-//                ToolbarItem(placement: .principal) {
-//                    HeaderTitleView(title: "myAddresses")
-//                    }
-//               }
-               
          .toolbar(.hidden, for: .navigationBar)
           .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
           .refreshable {
+              viewModel.isLoading = true
+              overlayOpacity = 1.0
               Task {
                   await viewModel.fetchMyAddressList()
               }
+              
+              DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                  withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                      overlayOpacity = 0.0 // Start the fade-out animation
+                  }
+
+                  // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                  // This duration should match or be slightly longer than the 'withAnimation' duration.
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                      viewModel.isLoading = false // Remove the loader entirely
+                  }
+              }
+
           }
           .onAppear {
+              viewModel.isLoading = true
+              overlayOpacity = 1.0
               Task {
                   await viewModel.fetchMyAddressList()
+              }
+              
+              DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                  withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                      overlayOpacity = 0.0 // Start the fade-out animation
+                  }
+
+                  // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                  // This duration should match or be slightly longer than the 'withAnimation' duration.
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                      viewModel.isLoading = false // Remove the loader entirely
+                  }
               }
           }
       }

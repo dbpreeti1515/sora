@@ -31,14 +31,14 @@ class SeeAllViewModel: ObservableObject {
         errorMessage = nil
 
         let endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
-
+        LoaderManager.shared.show()
         do {
             let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .get,
                 responseType: ProductAPIResponseModel.self
             )
-
+            LoaderManager.shared.hide()
             meta = response.meta
             if response.status == true {
                 let newProducts = response.data ?? []
@@ -68,6 +68,7 @@ class SeeAllViewModel: ObservableObject {
     func fetchCategorys() async {
         isCateLoading = true
         errorCateMessage = nil
+        
         do {
             let response: CategoryHomeResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.homeCategoriesProducts,

@@ -36,13 +36,14 @@ struct EditProfileView: View {
     @EnvironmentObject var router: AppRouter
     var profile:ProfileResponseModel?
     @State var showModal = false // delete account
-    
+    @State private var overlayOpacity: Double = 1.0
     // Calculate the approximate height of your fixed button area
     // This includes two buttons, their spacing, and padding below them.
     // w * 0.18 (button height) * 2 (for two buttons) + 16 (spacing) + 20 (bottom padding)
     let fixedButtonAreaHeight: CGFloat = (UIScreen.main.bounds.width * 0.18 * 2) + 16
 
     var body: some View {
+        ZStack {
         ZStack { // This ZStack is crucial for layering content
             VStack(spacing: 16) { // Main content VStack for Header and ScrollView
                 HeaderView(title: "editProfile")
@@ -108,7 +109,7 @@ struct EditProfileView: View {
                         VStack(alignment: .center, spacing: 6) {
                             InputField(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, fieldType: .fullName, text: $name, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
                             Spacer(minLength: 6)
-                              
+                            
                             PhoneNumberView(countryCode: $countryCode,
                                             fieldType: .phoneNumber,
                                             mobPhoneNumber: $phoneNumber,
@@ -117,9 +118,6 @@ struct EditProfileView: View {
                             Spacer(minLength: 6)
                             InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email,
                                        keyboardType: .emailAddress, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
-                            
-//                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
-//                                .keyboardType(.emailAddress)
                         }
                         
                         // IMPORTANT: Add padding to the bottom of the ScrollView's content
@@ -129,7 +127,7 @@ struct EditProfileView: View {
                     }
                     .padding(.horizontal) // Apply horizontal padding to the scrollable content
                 }
-         
+                
             }
             .background(Color.white.edgesIgnoringSafeArea(.all)) // Apply background to the entire view behind the overlay
             
@@ -137,10 +135,25 @@ struct EditProfileView: View {
             VStack(spacing: 16) {
                 CustomButton(title: "update", height: w * 0.18, fontWeight: .bold) {
                     ValidationManager.shared.hideKeyboard()
+                    overlayOpacity = 0.8
+                    viewModel.isLoading = true
                     Task {
                         // Corrected call to uploadImage for ViewModel usage
                         uploadImage() // Calls the wrapper function which interacts with ViewModel
                     }
+                    
+                    
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                          withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                              overlayOpacity = 0.0 // Start the fade-out animation
+                          }
+
+                          // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                          // This duration should match or be slightly longer than the 'withAnimation' duration.
+                          DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                              viewModel.isLoading = false // Remove the loader entirely
+                          }
+                      }
                 }
                 
                 CustomButton(title: "editDeleteAccount", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
@@ -148,10 +161,10 @@ struct EditProfileView: View {
                     showModal = true
                 }
                 .buttonStyle(PlainButtonStyle())
-//                .sheet(isPresented: $showModal) {
-//               
-//                    
-//                }
+                //                .sheet(isPresented: $showModal) {
+                //
+                //
+                //                }
             }
             .padding(.horizontal) // Apply horizontal padding to the button container
             .padding(.bottom, 20) // Padding from the bottom safe area
@@ -161,11 +174,29 @@ struct EditProfileView: View {
             .frame(maxHeight: .infinity, alignment: .bottom) // Pin this VStack to the bottom of the ZStack
             .ignoresSafeArea(.keyboard, edges: .bottom) // THIS IS KEY: Make the buttons move up with the keyboard
             
+            
+            
             if showModal {
                 DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
                     print("Delete account action performed!")
+                    
                     Task {
+                        viewModel.isLoading = true     // Show loader initially
+                        overlayOpacity = 0.8
+                        
                         await viewModel.deleteAccount { status in
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                                    overlayOpacity = 0.0 // Start the fade-out animation
+                                }
+
+                                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                                    viewModel.isLoading = false // Remove the loader entirely
+                                }
+                            }
+                            
                             if status {
                                 SessionManager.shared.logout()
                                 LocalizationManager.shared.changeLanguage(to: "en")
@@ -175,11 +206,31 @@ struct EditProfileView: View {
                                 SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
                             }
                         }
+                   
+
                     }
                 }
                 .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
         }
+            
+            if  viewModel.isLoading {
+                Color.white
+                    .ignoresSafeArea()
+                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                    .overlay(
+                        VStack {
+                            LottieView1("loading_animation")
+                                .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                               
+                        }
+                    )
+                    .transition(.opacity) // This transition applies when 'newLoader' changes
+                    .zIndex(1)
+            }
+            
+            
+    }
         .enableSwipeBack()
         // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)
         .sheet(isPresented: $showingImagePicker) {
@@ -213,6 +264,8 @@ struct EditProfileView: View {
         // Removed the safeAreaInset from top, as the ZStack structure handles safe areas implicitly better.
         
         .onAppear {
+            viewModel.isLoading = true     // Show loader initially
+            overlayOpacity = 0.8 // Ensure full opacity at the start
             // Initial load from the ViewModel's profile if already available
             if let initialProfileData = profile?.data {
                 name = initialProfileData.name ?? ""
@@ -226,6 +279,7 @@ struct EditProfileView: View {
                 
             }
             
+      
             // Fetch the latest profile data on appear
             Task {
                 await viewModel.getUserProfile { status in
@@ -242,6 +296,20 @@ struct EditProfileView: View {
                     } else {
                         // Handle error in fetching profile data
                         SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
+                    }
+                }
+                
+                
+              
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                        overlayOpacity = 0.0 // Start the fade-out animation
+                    }
+
+                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                    // This duration should match or be slightly longer than the 'withAnimation' duration.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                        viewModel.isLoading = false // Remove the loader entirely
                     }
                 }
             }

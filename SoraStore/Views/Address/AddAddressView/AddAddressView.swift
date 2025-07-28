@@ -18,6 +18,7 @@ struct AddNewAddressView: View {
 
     @StateObject private var viewModel = AddAddressViewModel()
     @State private var value:CGFloat = 0
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     
     let width = UIScreen.main.bounds.width
     var body: some View {
@@ -70,6 +71,10 @@ struct AddNewAddressView: View {
                                 viewModel.countryCodes = countryCode
                                 viewModel.mobNumber = phoneNumber
                                 ValidationManager.shared.hideKeyboard()
+                                viewModel.isLoading = true
+                                overlayOpacity = 0.8
+                                
+                                
                                 Task {
                                     viewModel.isErrorAlert = false
                                     guard viewModel.validateFields() else {
@@ -173,6 +178,18 @@ struct AddNewAddressView: View {
                                         
                                      
                                     }
+                                    
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                                        withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                                            overlayOpacity = 0.0 // Start the fade-out animation
+                                        }
+
+                                        // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                                        // This duration should match or be slightly longer than the 'withAnimation' duration.
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                                            viewModel.isLoading = false // Remove the loader entirely
+                                        }
+                                    }
                                 }
                             }
                             .padding(.top, 10)
@@ -184,6 +201,20 @@ struct AddNewAddressView: View {
               
                     }
                     .scrollDismissesKeyboard(.interactively)
+                    if viewModel.isLoading {
+                        Color.white
+                            .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
                     
                 }
                 

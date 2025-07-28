@@ -121,7 +121,7 @@ class AddAddressViewModel:ObservableObject {
                 return // Do not proceed if validation fails
         }
 
-        LoaderManager.shared.show()
+       // LoaderManager.shared.show()
     
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -130,7 +130,7 @@ class AddAddressViewModel:ObservableObject {
                 getAddress(),
                 responseType: AddToCartResponse.self
             )
-            LoaderManager.shared.hide()
+           // LoaderManager.shared.hide()
            
             if response.status ?? false {
                 // Scenario 1: API reports successful address save
@@ -191,7 +191,7 @@ class AddAddressViewModel:ObservableObject {
                 return // Do not proceed if validation fails
         }
          
-        LoaderManager.shared.show()
+       // LoaderManager.shared.show()
         let endPoint = APIConstants.Endpoints.updateAddress + addressId
         
         do {
@@ -201,7 +201,7 @@ class AddAddressViewModel:ObservableObject {
                 getAddress(),
                 responseType: AddressResponseModel.self
             )
-            LoaderManager.shared.hide()
+           // LoaderManager.shared.hide()
             debugPrint("address fetch success: \(response)")
             isLoading = false
             // Assuming AddressResponseModel has a 'status' (Bool) and 'message' (String?) property

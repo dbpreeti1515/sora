@@ -18,7 +18,7 @@ class MyOrderViewModel: ObservableObject {
     // MARK: - Fetch Orders
     func fetchMyOrder() async {
         errorMessage = ""
-        isLoading = true
+       // isLoading = true
 
         do {
             let response: MyOrderResponseModel = try await NetworkService.shared.performRequest(
@@ -40,6 +40,6 @@ class MyOrderViewModel: ObservableObject {
             debugPrint("❌ My Orders fetch error: \(error.localizedDescription)")
         }
 
-        isLoading = false
+       // isLoading = false
     }
 }

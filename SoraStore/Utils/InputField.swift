@@ -38,18 +38,7 @@ struct InputField: View {
                         TextField(text: Binding(
                             get: { text },
                             set: {
-//                                if let limit = characterLimit, $0.count > limit {
-//                               // isCharacterLimitExceeded = true
-//                                    if fieldType == .fullName {
-//                                        text = String($0.prefix(limit))
-//                                        validationMessage = LocalizationManager.shared.currentLanguage == "en" ? "Please limit your input to \(characterLimit ?? 0) characters." : "الرجاء تحديد المدخلات إلى \(characterLimit ?? 0) حرفًا."
-//                                    }
-//                                   
-//                            } else {
-//                                validationMessage = ""
-//                                text = $0
-//                              //  isCharacterLimitExceeded = false
-//                            }
+
                                 text = characterLimit != nil ? String($0.prefix(characterLimit!)) : $0
                                
                             }

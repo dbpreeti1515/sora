@@ -18,7 +18,7 @@ class MyAddressViewModel: ObservableObject {
 
 
     func fetchMyAddressList() async {
-        isLoading = true
+      //  isLoading = true
     
         do {
             let response: AddressResponseModel = try await NetworkService.shared.performRequest(
@@ -27,7 +27,7 @@ class MyAddressViewModel: ObservableObject {
                 responseType: AddressResponseModel.self
             )
             debugPrint("address fetch success: \(response)")
-            isLoading = false
+          //  isLoading = false
             // 6. Process the API response.
             if response.status ?? false {
                 self.addressModel = response // Assign the fetched products
