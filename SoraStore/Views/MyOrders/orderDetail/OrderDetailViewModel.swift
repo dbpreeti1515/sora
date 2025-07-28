@@ -28,7 +28,7 @@ class OrderDetailViewModel: ObservableObject {
                 method: .get,
                 responseType: OrderDetailResponseModel.self
             )
-           // LoaderManager.shared.hide()
+            LoaderManager.shared.hide()
             debugPrint("✅ Order detail fetch success:", response.message ?? "")
             
             if response.status ?? false {

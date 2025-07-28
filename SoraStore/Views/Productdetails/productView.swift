@@ -412,8 +412,12 @@ struct CarouselView: View {
                             
                         } placeholder: {
                             
+                            ProgressView()
+                                .tint(AppColors.primary)
+                                .frame(width: 42, height: 42, alignment: .center)
+                               
                         }
-                    
+                            .indicator(.activity)
                             .scaledToFit()
                             .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
                             .clipShape(RoundedRectangle(cornerRadius: 20))

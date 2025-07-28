@@ -132,8 +132,10 @@ struct CategoryDetailView: View {
                     ImageView(urlString: imageName)
                         .frame(width: 32, height: 32)
                         .transition(.opacity)
+                       
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                       // .matchedGeometryEffect(id: "teddy", in: imageNamespace)
+                        //.matchedGeometryEffect(id: "teddy", in: imageName)
+                        
                 } else {
                     Image("")
                         .frame(width: 32, height: 32)
@@ -172,7 +174,7 @@ struct CategoryDetailView: View {
                         .offset(x: progress * -100, y: yOffset)
                         .transition(.move(edge: .top))
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                        //.matchedGeometryEffect(id: "teddy", in: imageNamespace)
+                       // .matchedGeometryEffect(id: "teddy", in: imageName)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.bottom ,10 )

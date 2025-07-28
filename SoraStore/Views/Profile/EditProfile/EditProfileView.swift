@@ -135,25 +135,25 @@ struct EditProfileView: View {
             VStack(spacing: 16) {
                 CustomButton(title: "update", height: w * 0.18, fontWeight: .bold) {
                     ValidationManager.shared.hideKeyboard()
-                    overlayOpacity = 0.8
-                    viewModel.isLoading = true
+                    //overlayOpacity = 0.8
+                  //  viewModel.isLoading = true
                     Task {
                         // Corrected call to uploadImage for ViewModel usage
                         uploadImage() // Calls the wrapper function which interacts with ViewModel
                     }
                     
                     
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                          withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                              overlayOpacity = 0.0 // Start the fade-out animation
-                          }
-
-                          // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                          // This duration should match or be slightly longer than the 'withAnimation' duration.
-                          DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                              viewModel.isLoading = false // Remove the loader entirely
-                          }
-                      }
+//                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+//                          withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+//                              overlayOpacity = 0.0 // Start the fade-out animation
+//                          }
+//
+//                          // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+//                          // This duration should match or be slightly longer than the 'withAnimation' duration.
+//                          DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+//                              viewModel.isLoading = false // Remove the loader entirely
+//                          }
+//                      }
                 }
                 
                 CustomButton(title: "editDeleteAccount", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {

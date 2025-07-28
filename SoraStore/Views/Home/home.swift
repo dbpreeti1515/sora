@@ -1,4 +1,5 @@
 import SwiftUI
+import SDWebImageSwiftUI
 import SwiftUI // Assuming you have your necessary imports here
 import Lottie // Assuming LottieView1 is a wrapper for Lottie animations
 import UserNotifications // For setAppBadge
@@ -637,7 +638,20 @@ struct BannerView: View {
                                 let banner = bannersToShow[index]
                                 
                                 ZStack(alignment: .leading) {
-                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                        
+                                    } placeholder: {
+                                        
+                                        ProgressView()
+                                            .tint(AppColors.primary)
+                                            .frame(width: 42, height: 42, alignment: .center)
+                                           
+                                    }
+                                        .indicator(.activity)
+                                    
                                         .frame(maxWidth: screenWidth , maxHeight: .infinity)
                                         .cornerRadius(10)
                                         .clipShape(Rectangle())
@@ -691,7 +705,19 @@ struct BannerView: View {
                                 let banner = bannersToShow[index]
                                 
                                 ZStack(alignment: .leading) {
-                                    ImageView(urlString:  localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    
+                                    WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
+                                        image
+                                            .resizable()
+                                            .scaledToFill()
+                                        
+                                    } placeholder: {
+                                        ProgressView()
+                                            .tint(AppColors.primary)
+                                            .frame(width: 42, height: 42, alignment: .center)
+                                           
+                                    }
+                                        .indicator(.activity)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .cornerRadius(10)
                                         .clipShape(Rectangle())

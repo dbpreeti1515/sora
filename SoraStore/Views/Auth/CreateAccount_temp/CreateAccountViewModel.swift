@@ -88,7 +88,7 @@ class CreateAccountViewModel: ObservableObject {
         if !cartItems!.isEmpty {
             params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
         }
-//        LoaderManager.shared.show(message: "signingIn")
+        LoaderManager.shared.show(message: "signingIn")
         
         do {
             let response: CreateAccountModel = try await NetworkService.shared.performRequest(
@@ -97,7 +97,7 @@ class CreateAccountViewModel: ObservableObject {
                   params,
                   responseType: CreateAccountModel.self
               )
-//            LoaderManager.shared.hide()
+            LoaderManager.shared.hide()
 
               if response.status ?? false {
                   // Scenario 1: API reports successful account creation

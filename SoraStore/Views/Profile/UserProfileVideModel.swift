@@ -185,7 +185,7 @@ class UserProfileVideModel : ObservableObject {
      
       //  self.isLoading = true
         self.errorMessage = ""
-       // LoaderManager.shared.show()
+        LoaderManager.shared.show()
 
         NetworkService.shared.uploadImage(
             endPoint: APIConstants.Endpoints.updateProfile,
@@ -195,7 +195,7 @@ class UserProfileVideModel : ObservableObject {
             responseType: ProfileResponseModel.self
         ) { [self] result in
           //  self.isLoading = false
-         //   LoaderManager.shared.hide()
+            LoaderManager.shared.hide()
             switch result {
             case .success(let response):
                 // Scenario 1: Image upload was successful according to the network service
