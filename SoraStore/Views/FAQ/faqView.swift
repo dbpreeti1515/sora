@@ -11,7 +11,9 @@ struct FAQView: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @StateObject private var viewModel = FAQViewModel()
-    
+    @State private var hasLoaded = false
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     var body: some View {
         ZStack {
             Image("imgbgdown") // Use your actual background image name
@@ -21,24 +23,40 @@ struct FAQView: View {
             VStack(alignment: .leading) {
                 HeaderView(title: "FAQ’s")
                 
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: h * 0.015) {
-         
-                         if !viewModel.errorMessage.isEmpty {
-                            ErrorMessageView(message: viewModel.errorMessage)
-                        } else {
-                            ForEach(viewModel.faqs) { faq in
-                                questionAnswer(
-                                    question: faq.question ?? "",
-                                    answer: faq.answer ?? ""
-                                )
+                ZStack{
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: h * 0.015) {
+                            
+                            if !viewModel.errorMessage.isEmpty {
+                                ErrorMessageView(message: viewModel.errorMessage)
+                            } else {
+                                ForEach(viewModel.faqs) { faq in
+                                    questionAnswer(
+                                        question: faq.question ?? "",
+                                        answer: faq.answer ?? ""
+                                    )
+                                }
                             }
+                            
                         }
+                        .padding(.horizontal, w * 0.05)
                         
                     }
-                    .padding(.horizontal, w * 0.05)
-                  
+                    
+                    if newLoader {
+                        Color.white
+    //                        .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
                 }
               
             }
@@ -46,7 +64,23 @@ struct FAQView: View {
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
         .task {
+            overlayOpacity = 1.0
+            newLoader = true
                  await viewModel.fetchFAQs()
+            
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.0 // Start the fade-out animation
+                }
+
+                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+
         }
     }
     

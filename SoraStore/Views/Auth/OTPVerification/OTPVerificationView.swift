@@ -28,6 +28,7 @@ struct OTPInputView: View {
     }
 
     var body: some View {
+        
         HStack(spacing: 10) { // Arrange OTP fields horizontally
             ForEach(0..<numberOfFields, id: \.self) { index in
                 TextField("", text: $otpCode[index]) // Text field for a single digit
@@ -41,7 +42,7 @@ struct OTPInputView: View {
                     .foregroundStyle(AppColors.primary)
                     // Apply a rounded rectangle border that changes color based on focus/content
                     .background(
-                        
+                    
                         RoundedRectangle(cornerRadius: 20)
                             .fill(AppColors.textFieldBgColor)
                             .stroke(

@@ -21,13 +21,13 @@ struct HTMLTextView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             DispatchQueue.main.async {
-                LoaderManager.shared.hide()
+//                LoaderManager.shared.hide()
             }
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             DispatchQueue.main.async {
-                LoaderManager.shared.hide()
+//                LoaderManager.shared.hide()
             }
         }
     }
@@ -46,7 +46,7 @@ struct HTMLTextView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        LoaderManager.shared.show()
+//        LoaderManager.shared.show()
         uiView.loadHTMLString(htmlContent, baseURL: nil)
     }
 }

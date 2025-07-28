@@ -20,82 +20,114 @@ struct CreateAccountView: View {
     @State private var countryCode: String = "+1" // Example country code (US)
     @State private var mobPhoneNumber: String = "" // Phone number bound to PhoneNumberView
     @EnvironmentObject var router : AppRouter
-    
+    @State private var hasLoaded = false
+    @State private var newLoader = false // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 0.8 // Controls the opacity of the entire
     var body: some View {
         VStack {
             HeaderView(title: TextUtils.AuthKey.kCreateAccount)
-            ScrollView {
-                VStack {
-                    // Header
-
+            ZStack{
+                ScrollView {
                     VStack {
-
-                        // Input Fields
-                        VStack(spacing: 12) {
+                        // Header
+                        
+                        VStack {
                             
-                            InputField(
-                                icon: "imgUserName",
-                                placeholder: TextUtils.AuthKey.kFullName,
-                                fieldType: .fullName,
-                                text: $viewModel.fullName,
-                                validationMessage: $viewModel.validationMessage,
-                                validationField: $viewModel.validationField
-                            )
-
-                           
-                            InputField(
-                                icon: "imgEmail",
-                                placeholder: TextUtils.AuthKey.kemail,
-                                fieldType: .email,
-                                text: $viewModel.email,
-                                keyboardType: .emailAddress,
-                                validationMessage: $viewModel.validationMessage,
-                                validationField: $viewModel.validationField
-                            ).keyboardType(.emailAddress)
+                            // Input Fields
+                            VStack(spacing: 12) {
+                                
+                                InputField(
+                                    icon: "imgUserName",
+                                    placeholder: TextUtils.AuthKey.kFullName,
+                                    fieldType: .fullName,
+                                    text: $viewModel.fullName,
+                                    validationMessage: $viewModel.validationMessage,
+                                    validationField: $viewModel.validationField
+                                )
+                                
+                                
+                                InputField(
+                                    icon: "imgEmail",
+                                    placeholder: TextUtils.AuthKey.kemail,
+                                    fieldType: .email,
+                                    text: $viewModel.email,
+                                    keyboardType: .emailAddress,
+                                    validationMessage: $viewModel.validationMessage,
+                                    validationField: $viewModel.validationField
+                                ).keyboardType(.emailAddress)
+                                
+                                InputField(
+                                    icon: "imgEmail",
+                                    placeholder: TextUtils.AuthKey.kPassword,
+                                    fieldType: .password,
+                                    text: $viewModel.password,
+                                    isSecure: true,
+                                    validationMessage: $viewModel.validationMessage,
+                                    validationField: $viewModel.validationField
+                                )
+                                
+                                
+                                TermsAndConditionsViews()
+                                    .padding(.bottom , 24)
+                                
+                            }
+                            .padding(.top, 20)
                             
-                            InputField(
-                                icon: "imgEmail",
-                                placeholder: TextUtils.AuthKey.kPassword,
-                                fieldType: .password,
-                                text: $viewModel.password,
-                                isSecure: true,
-                                validationMessage: $viewModel.validationMessage,
-                                validationField: $viewModel.validationField
-                            )
-                            
-                            
-                            TermsAndConditionsViews()
-                                .padding(.bottom , 24)
-                           
-                        }
-                        .padding(.top, 20)
-
-                        // Continue Button
-                        CustomButton(
-                            title: "Continue",
-                            height: width * 0.16,
-                            fontWeight: .bold
-                        ) {
-                            ValidationManager.shared.hideKeyboard()
-//                            viewModel.countryCode = countryCode
-//                            viewModel.phoneNumber = mobPhoneNumber
-                            Task {
-                                await viewModel.createAccount { status in
-                                    if status {
-                                        router.setRoot(.mainApp)
+                            // Continue Button
+                            CustomButton(
+                                title: "Continue",
+                                height: width * 0.16,
+                                fontWeight: .bold
+                            ) {
+                                ValidationManager.shared.hideKeyboard()
+                                //                            viewModel.countryCode = countryCode
+                                //                            viewModel.phoneNumber = mobPhoneNumber
+                                overlayOpacity = 0.8
+                                newLoader = true
+                                Task {
+                                    await viewModel.createAccount { status in
+                                        if status {
+                                            router.setRoot(.mainApp)
+                                        }
                                     }
                                 }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                                        overlayOpacity = 0.0 // Start the fade-out animation
+                                    }
+
+                                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                                    // This duration should match or be slightly longer than the 'withAnimation' duration.
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                                        newLoader = false // Remove the loader entirely
+                                    }
+                                }
+
                             }
+                            
+                            
+                            
+                            Spacer()
                         }
-                        
-                       
-
-                        Spacer()
+                        .padding()
                     }
-                    .padding()
                 }
-            }
+                if newLoader {
+                    Color.white
+//                        .ignoresSafeArea()
+                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                        .overlay(
+                            VStack {
+                                LottieView1("loading_animation")
+                                    .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   
+                            }
+                        )
+                        .transition(.opacity) // This transition applies when 'newLoader' changes
+                        .zIndex(1)
+                }
 
+            }
         }
         .enableSwipeBack()
 //        .onAppear {

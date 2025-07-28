@@ -54,7 +54,7 @@ class UserProfileVideModel : ObservableObject {
         } else {
             params[APIConstants.bodyParams.kDeviceToken] = "123456"
         }
-        LoaderManager.shared.show()
+//        LoaderManager.shared.show()
         
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -63,7 +63,7 @@ class UserProfileVideModel : ObservableObject {
                   params,
                   responseType: AddToCartResponse.self
                )
-             LoaderManager.shared.hide()
+//             LoaderManager.shared.hide()
              
                 if response.status ?? false {
                       // Scenario 1: API reports successful logout
