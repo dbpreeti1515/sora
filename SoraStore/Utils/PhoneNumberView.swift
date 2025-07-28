@@ -33,7 +33,7 @@ struct PhoneNumberView: View {
                                     Text("\(countryFlag)")
                                         .padding(.leading, 12)
                                         .foregroundColor(foregroundColor)
-                                    MyMontserratText(text: "\(countryCode)", fontSize: width * 0.0375, color: AppColors.threeText, fontWeight: .medium)
+                                    MyMontserratText(text: "\(countryCode)", fontSize: width * 0.0375, color: .black, fontWeight: .medium)
                                 }
                             }
                             .frame(height: width * 0.16)

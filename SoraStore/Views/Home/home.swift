@@ -28,80 +28,93 @@ struct HomeView: View {
                 searchAction: { router.navigate(to: .searchScreen) }
             )
             .padding(.horizontal, screenWidth * 0.045)
-            .padding(.bottom, screenHeight * 0.0214)
+            //.padding(.bottom, screenHeight * 0.0214)
 
             Spacer()
             ZStack(alignment: .center) {
+              //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: screenWidth * 0.043) {
+                            // Header Banner
+                            BannerView(
+                                viewModel: homeViewModel,
+                                bannerType: "Header",
+                                screenHeight: screenHeight,
+                                screenWidth: screenWidth
+                            )
 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: screenWidth * 0.0989) {
-                        // Header Banner
-                        BannerView(
-                            viewModel: homeViewModel,
-                            bannerType: "Header",
-                            screenHeight: screenHeight,
-                            screenWidth: screenWidth
-                        )
-
-                        // Categories
-                        CategoriesSection(
-                            selectedTab: $selectedTab,
-                            homeViewModel: homeViewModel
-                        )
-                        .padding(.bottom, -10)
-
-                        // Home Category Products Section
-                        if homeViewModel.isLoadingHomeCategoryProductsData {
-                            // Show shimmer placeholders
-                            ForEach(0..<3, id: \.self) { _ in
-                                ProductSectionShimmerView(
-                                    screenWidth: screenWidth,
-                                    screenHeight: screenHeight
+                            // Categories
+                            if let category = homeViewModel.categories, !category.isEmpty  {
+                                CategoriesSection(
+                                    selectedTab: $selectedTab,
+                                    homeViewModel: homeViewModel
                                 )
                             }
-                        } else if !homeViewModel.errorMessages.isEmpty {
-                            // Show error banners or fallback UI
-                            fallbackSection()
-                        } else {
-                            // Show actual sections
-                            ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                                if let products = homeCategory.products, !products.isEmpty {
-                                    ProductSection(
-                                        title: homeCategory.type ?? "",
-                                        id: homeCategory.id,
-                                        products: products
-                                    )
-                                    .onAppear {
-                                        let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-                                        print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
-                                        var canLoadMorePages: Bool {
-                                            homeViewModel.currentPage < homeViewModel.totalPages
-                                        }
+                          
+                            //.padding(.bottom, -10)
 
-                                        if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-                                            homeViewModel.isLoadingMore = true
-                                            Task {
-                                                await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-                                                homeViewModel.isLoadingMore = false
+                            // Home Category Products Section
+//                            if homeViewModel.isLoadingHomeCategoryProductsData {
+//                                // Show shimmer placeholders
+//                                ForEach(0..<3, id: \.self) { _ in
+//                                    ProductSectionShimmerView(
+//                                        screenWidth: screenWidth,
+//                                        screenHeight: screenHeight
+//                                    )
+//                                }
+//                            } else
+                            if !homeViewModel.errorMessages.isEmpty {
+                                // Show error banners or fallback UI
+                                fallbackSection()
+                            } else if !homeViewModel.homeCategoryProducts.isEmpty {
+                                
+                                // Show actual sections
+                                ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                                    if let products = homeCategory.products, !products.isEmpty {
+                                        ProductSection(
+                                            title: homeCategory.type ?? "",
+                                            id: homeCategory.id,
+                                            products: products
+                                        )
+                                        .onAppear {
+                                            let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                            print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
+                                            var canLoadMorePages: Bool {
+                                                homeViewModel.currentPage < homeViewModel.totalPages
+                                            }
+
+                                            if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                                homeViewModel.isLoadingMore = true
+                                                Task {
+                                                    await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                    homeViewModel.isLoadingMore = false
+                                                }
                                             }
                                         }
                                     }
+                                    // Add middle banner after the second section
+                                    if index == 2 {
+                                        middleBanner()
+                                    }
                                 }
-                                // Add middle banner after the second section
-                                if index == 2 {
-                                    middleBanner()
-                                }
-                            }
 
-                            // ⏳ Show loading indicator for fetching more if it's loading additional data
-                            if homeViewModel.isLoadingMore {
-                                ProgressView("Loading more...")
-                                    .padding(.top, 10)
+                                // ⏳ Show loading indicator for fetching more if it's loading additional data
+                                if homeViewModel.isLoadingMore {
+                                    ProgressView("Loading more...")
+                                        .padding(.top, 10)
+                                }
                             }
                         }
+                        .padding(.bottom , screenWidth * 0.05)
                     }
-                    .padding(.bottom , screenWidth * 0.05)
-                }
+//                    .opacity(!newLoader ? 1 : 0)
+//                    .transition(.opacity)
+             //   }
+                
+
+               
+                
+                
                 // --- Loader Overlay ---
                 if newLoader {
                     Color.white
@@ -184,6 +197,7 @@ struct HomeView: View {
         .task {
 
             guard !hasLoaded else { return }
+            homeViewModel.homeCategoryProducts = []
             hasLoaded = true
             newLoader = true     // Show loader initially
 
@@ -618,9 +632,9 @@ struct BannerView: View {
                 Group {
                     if  bannerType == "Header" {
                         TabView(selection: $currentPage) {
-                            ForEach(bannersToShow, id: \.id) { bannerData in
+                            ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 
-                                let banner = bannerData
+                                let banner = bannersToShow[index]
                                 
                                 ZStack(alignment: .leading) {
                                     ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
@@ -650,12 +664,24 @@ struct BannerView: View {
                                     }
                                     
                                 }
-                                //.tag(index)
+                                .tag(index)
                             }
                         }
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                         .frame(height: screenHeight * 0.25)
                         .edgesIgnoringSafeArea(.top)
+                        
+                        
+                        if bannersToShow.count > 1 {
+                            HStack(spacing: 5) {
+                                ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                    Capsule() // Use Capsule for a more elongated shape
+                                        .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                                        .animation(.easeInOut, value: currentPage)
+                                }
+                            }
+                        }
                         
                     } else {
                       
@@ -789,6 +815,7 @@ struct CategoriesSection: View {
                             selectedTab = 1
                         }
                     )
+                    
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: w * 0.0427) {
                             ForEach(homeViewModel.categories ?? []) { category in
