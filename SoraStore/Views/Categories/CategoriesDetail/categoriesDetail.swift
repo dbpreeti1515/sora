@@ -13,8 +13,9 @@ struct CategoryDetailView: View {
     @EnvironmentObject var router: AppRouter
     @State private var accentColor: Color = .yellow
     @State private var imageName: String = "newToys"
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
-
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
@@ -22,11 +23,30 @@ struct CategoryDetailView: View {
             let minHeight = geo.size.height * 0.1
             let scrollRange = maxHeight - minHeight
 
-            VStack(spacing: 0) {
-                headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
-                    .zIndex(2)
-                productListView(geo: geo)
+            ZStack{
+                VStack(spacing: 0) {
+                    headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
+                        .zIndex(2)
+                    productListView(geo: geo)
+                }
+                if newLoader {
+                    Color.white
+                        .ignoresSafeArea()
+                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                        .overlay(
+                            VStack {
+                                LottieView1("loading_animation")
+                                    .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   
+                            }
+                        )
+                        .transition(.opacity) // This transition applies when 'newLoader' changes
+                        .zIndex(1)
+                }
+
+
             }
+          
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
             .navigationBarBackButtonHidden(true)
@@ -46,6 +66,21 @@ struct CategoryDetailView: View {
                 await getSubCategoryApi()
                // LoaderManager.shared.hide()
             }
+            overlayOpacity = 0.8
+            newLoader = true
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.0 // Start the fade-out animation
+                }
+
+                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+
         }
      
       
@@ -184,6 +219,21 @@ struct CategoryDetailView: View {
                                         viewModel.isLoadingProduct = true
                                         await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                     }
+                                    overlayOpacity = 0.7
+                                    newLoader = true
+                                    
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                                        withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                                            overlayOpacity = 0.0 // Start the fade-out animation
+                                        }
+
+                                        // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                                        // This duration should match or be slightly longer than the 'withAnimation' duration.
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                                            newLoader = false // Remove the loader entirely
+                                        }
+                                    }
+
                                 }
                               
                             }) {

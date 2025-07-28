@@ -120,6 +120,9 @@ struct CategoryView: View {
            
         }
         .task {
+            
+            guard !hasLoaded else { return }
+            hasLoaded = true
             await apiCall()
             overlayOpacity = 1.0
             newLoader = true
