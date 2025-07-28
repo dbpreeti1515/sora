@@ -253,6 +253,9 @@ struct CartView: View {
             .navigationBarHidden(true)
   
         .task {
+            
+            guard !hasLoaded else { return }
+            self.hasLoaded = true
             overlayOpacity = 1.0
             newLoader = true
            // Task {

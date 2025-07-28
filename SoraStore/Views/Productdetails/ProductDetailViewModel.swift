@@ -22,14 +22,14 @@ class ProductDetailViewModel: ObservableObject {
         isLoading = true
         errorMessage = ""
         debugPrint("Product id \(id)")
-        LoaderManager.shared.show()
+        //LoaderManager.shared.show()
         do {
             let response: ProductDetailResponse = try await NetworkService.shared.performRequest(
                 endPoint: "\(APIConstants.Endpoints.productDetails)\(id)",
                 method: .get,
                 responseType: ProductDetailResponse.self
             )
-            LoaderManager.shared.hide()
+           // LoaderManager.shared.hide()
             
             if response.status ?? false {
                 productDetail = response.data
@@ -47,7 +47,7 @@ class ProductDetailViewModel: ObservableObject {
                 errorMessage = response.message ?? ""
             }
         } catch {
-            LoaderManager.shared.hide()
+           // LoaderManager.shared.hide()
             errorMessage = error.localizedDescription
         }
 

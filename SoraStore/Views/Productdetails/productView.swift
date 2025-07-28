@@ -15,7 +15,9 @@ struct ProductDetailView: View {
     @State private var selectedColor = false
     @State private var showShareSheet = false
     @State private var downloadedImage: UIImage?
-
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
+    @State private var hasLoaded = false
     private func addToCart() {
         guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
             SnackBarManager.shared.show(
@@ -95,105 +97,121 @@ struct ProductDetailView: View {
             GeometryReader { geometry in
                 VStack {
                     if let details = viewModel.productDetail {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 12) {
-                            ZStack(alignment: .top) {
-                                CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
-                              
-                                HeaderButtonsView(
-                                    geometry: geometry,
-                                    details: viewModel.productDetail,
-                                    
-                                    shareProduct: {
-//                                        SnackBarManager.shared.show(
-//                                          title: "Under Development", // A more friendly title
-//                                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
-//                                          type: .info
-//                                        )
+                        ZStack{
+                            ScrollView {
+                                LazyVStack(alignment: .leading, spacing: 12) {
+                                    ZStack(alignment: .top) {
+                                        CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
                                         
-                                       // downloadImage(from:  details.images?.first ?? "")
-                                        showShareSheet = true
-                                    },
-                                    addToFavorite: {
-                                        if SessionManager.shared.isGuest {
-                                            SnackBarManager.shared.show(
-                                                title: "Log in",
-                                                message: "msgLoginfeature",
-                                                type: .warning
-                                            )
-                                        } else if SessionManager.shared.isLoggedIn {
-                                            Task { await viewModel.addToFavorite(product_id: productId.description) }
+                                        HeaderButtonsView(
+                                            geometry: geometry,
+                                            details: viewModel.productDetail,
+                                            
+                                            shareProduct: {
+                                                //                                        SnackBarManager.shared.show(
+                                                //                                          title: "Under Development", // A more friendly title
+                                                //                                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
+                                                //                                          type: .info
+                                                //                                        )
+                                                
+                                                // downloadImage(from:  details.images?.first ?? "")
+                                                showShareSheet = true
+                                            },
+                                            addToFavorite: {
+                                                if SessionManager.shared.isGuest {
+                                                    SnackBarManager.shared.show(
+                                                        title: "Log in",
+                                                        message: "msgLoginfeature",
+                                                        type: .warning
+                                                    )
+                                                } else if SessionManager.shared.isLoggedIn {
+                                                    Task { await viewModel.addToFavorite(product_id: productId.description) }
+                                                }
+                                            }
+                                        )
+                                        .sheet(isPresented: $showShareSheet) {
+                                            //  if let image = downloadedImage {
+                                            ShareSheet(activityItems: [
+                                                details.name ?? "",
+                                                details.description ?? "",
+                                                URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
+                                            ])
+                                            // }
                                         }
                                     }
-                                )
-                                .sheet(isPresented: $showShareSheet) {
-                                  //  if let image = downloadedImage {
-                                        ShareSheet(activityItems: [
-                                             details.name ?? "",
-                                             details.description ?? "",
-                                             URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
-                                            ])
-                                       // }
+                                    
+                                    VStack(spacing: 12) {
+                                        ProductInfoView(details: details, geometry: geometry)
+                                        
+                                        ExpandableTextView(text: details.description ?? "", lineLimit: 3)
+                                        
+                                        
+                                        ColorsView(colors: details.available_colors, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor)
+                                        
+                                        
+                                        AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+                                        
+                                        if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
+                                            
+                                            CustomButton(title:  "alreadyCart",height: w * 0.16, fontWeight: .bold) {
+                                                SnackBarManager.shared.show(
+                                                    title: "",
+                                                    message: "alreadyInCart",
+                                                    type: .warning
+                                                )
+                                            }
+                                            .padding(.top , 12)
+                                            
+                                        } else {
+                                            
+                                            CustomButton(title: "Add to Cart",height: w * 0.16, fontWeight: .bold) {
+                                                addToCart()
+                                            }
+                                            .padding(.top , 12)
+                                        }
+                                        
+                                        
+                                        FeaturesSectionView(
+                                            features: details.features,
+                                            isExpanded: $isFeaturesExpanded
+                                        ).padding(.top , 12)
+                                        
+                                        
+                                        ProductDetailsSectionView(
+                                            details: details,
+                                            geometry: geometry,
+                                            isExpanded: $isProductDetailsExpanded
+                                        ).padding(.top , 12)
+                                        
+                                        
+                                    }.padding(.horizontal)
+                                    
                                 }
+                                if let similarProducts = details.similarProducts, !similarProducts.isEmpty {
+                                    SimilarProducts(
+                                        title: "similarProducts" , // Provide default value for optional
+                                        id: details.id,
+                                        products: details.similarProducts
+                                    )
+                                    .padding(.top , 12)
+                                }
+                                
                             }
-                                
-                            VStack(spacing: 12) {
-                                ProductInfoView(details: details, geometry: geometry)
-                                
-                                ExpandableTextView(text: details.description ?? "", lineLimit: 3)
-                                  
-                            
-                                ColorsView(colors: details.available_colors, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor)
-                           
-                            
-                                AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
-                                
-                                if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
-                                    
-                                    CustomButton(title:  "alreadyCart",height: w * 0.16, fontWeight: .bold) {
-                                        SnackBarManager.shared.show(
-                                            title: "",
-                                            message: "alreadyInCart",
-                                            type: .warning
-                                        )
-                                    }
-                                    .padding(.top , 12)
-                                    
-                                } else {
-                                    
-                                    CustomButton(title: "Add to Cart",height: w * 0.16, fontWeight: .bold) {
-                                        addToCart()
-                                    }
-                                    .padding(.top , 12)
-                                }
-                                
-                              
-                                FeaturesSectionView(
-                                    features: details.features,
-                                    isExpanded: $isFeaturesExpanded
-                                ).padding(.top , 12)
-                                
-                                
-                                ProductDetailsSectionView(
-                                    details: details,
-                                    geometry: geometry,
-                                    isExpanded: $isProductDetailsExpanded
-                                ).padding(.top , 12)
-                            
-                          
-                            }.padding(.horizontal)
-                            
+                            if newLoader {
+                                Color.white
+                                    .ignoresSafeArea()
+                                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                                    .overlay(
+                                        VStack {
+                                            LottieView1("loading_animation")
+                                                .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                               
+                                        }
+                                    )
+                                    .transition(.opacity) // This transition applies when 'newLoader' changes
+                                    .zIndex(1)
+                            }
                         }
-                        if let similarProducts = details.similarProducts, !similarProducts.isEmpty {
-                            SimilarProducts(
-                                title: "similarProducts" , // Provide default value for optional
-                                id: details.id,
-                                products: details.similarProducts
-                            )
-                            .padding(.top , 12)
-                        }
-                   
-                      }
                     } else if !viewModel.errorMessage.isEmpty {
                         ErrorMessageView(message: viewModel.errorMessage)
                             .foregroundColor(.red)
@@ -209,10 +227,25 @@ struct ProductDetailView: View {
                 //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
                // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
                 .task {
+                    newLoader = true     // Show loader initially
+
+                    overlayOpacity = 0.8 // Ensure full opacity at the start
                     await viewModel.fetchProductDetail(id: productId)
                     for items in attributesSeletedChoosen ?? [] {
                         selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
                     }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                        withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                            overlayOpacity = 0.0 // Start the fade-out animation
+                        }
+
+                        // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                        // This duration should match or be slightly longer than the 'withAnimation' duration.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                            newLoader = false // Remove the loader entirely
+                        }
+                    }
+
                 }
                 .scrollIndicators(.hidden)
                //
