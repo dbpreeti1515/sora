@@ -61,7 +61,7 @@ class LoginViewModel: ObservableObject {
            
          }
         
-        LoaderManager.shared.show(message: "signingIn")
+//        LoaderManager.shared.show(message: "signingIn")
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
@@ -72,7 +72,7 @@ class LoginViewModel: ObservableObject {
                )
                print("Login Success: \(response)")
          
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
              isShowing = true
             if response.status ?? false {
               
@@ -89,7 +89,7 @@ class LoginViewModel: ObservableObject {
                 completion(false)
             }
            } catch {
-               LoaderManager.shared.hide()
+//               LoaderManager.shared.hide()
                debugPrint("Login failed: \(error.localizedDescription)")
                self.errorMessage = "\(error.localizedDescription)"
                self.isLoading = false // Show the alert for any error.
@@ -160,7 +160,7 @@ class LoginViewModel: ObservableObject {
                )
                print("socialLogin Success: \(response)")
          
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
              isShowing = true
             if response.status ?? false {
               
@@ -176,7 +176,7 @@ class LoginViewModel: ObservableObject {
               //  completion(false)
             }
            } catch {
-               LoaderManager.shared.hide()
+//               LoaderManager.shared.hide()
                debugPrint("socialLogin failed: \(error.localizedDescription)")
                self.errorMessage = "\(error.localizedDescription)"
                self.isLoading = false // Show the alert for any error.

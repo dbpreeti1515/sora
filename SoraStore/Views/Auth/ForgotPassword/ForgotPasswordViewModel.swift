@@ -39,7 +39,7 @@ class ForgotPasswordViewModel: ObservableObject {
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
-        LoaderManager.shared.show(message: "loader")
+//        LoaderManager.shared.show(message: "loader")
         
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -48,7 +48,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
 
             if response.status ?? false {
                 // Scenario 1: API reports success (status is true)
@@ -74,11 +74,12 @@ class ForgotPasswordViewModel: ObservableObject {
         } catch {
             // Scenario 3: Catch-all for network, parsing, or other errors
            // showAlert = true
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
             debugPrint("Send OTP failed: \(error.localizedDescription)")
           
         }
     }
+    
     
     func forgotVerifyotp(otp:String?) async {
         
@@ -88,7 +89,7 @@ class ForgotPasswordViewModel: ObservableObject {
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.kotp] = otp ?? ""
-        LoaderManager.shared.show(message: "loader")
+//        LoaderManager.shared.show(message: "loader")
         do {
             let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.forgotVerifyOtp,
@@ -96,7 +97,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
 
             if response.status ?? false {
                 // Scenario 1: API reports success (OTP verified)
@@ -122,7 +123,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 )
             }
         } catch {
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
             // Scenario 3: Catch-all for network, parsing, or other errors
             // showAlert = true // Re-enable if you want a separate alert besides SnackBar
             debugPrint("OTP verification failed: \(error.localizedDescription)")
@@ -157,7 +158,7 @@ class ForgotPasswordViewModel: ObservableObject {
             return
         }
         
-        LoaderManager.shared.show(message: "loader")
+//        LoaderManager.shared.show(message: "loader")
         var params = [String:Any]()
         params[APIConstants.bodyParams.kEmail] = email
         params[APIConstants.bodyParams.knewPassword] = newPassword 
@@ -169,7 +170,7 @@ class ForgotPasswordViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
 
             if response.status ?? false {
                 // Scenario 1: API reports success (password successfully reset)
@@ -199,7 +200,7 @@ class ForgotPasswordViewModel: ObservableObject {
             // Scenario 3: Catch-all for network, parsing, or other errors not explicitly handled by the API's 'status' field.
             // Re-enable showAlert = true if you want a separate alert besides SnackBar
             // showAlert = true
-            LoaderManager.shared.hide()
+//            LoaderManager.shared.hide()
             debugPrint("Password reset failed: \(error.localizedDescription)")
             self.errorMessage = error.localizedDescription // This is primarily for internal debugging/logging
 

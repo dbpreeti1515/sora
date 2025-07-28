@@ -12,22 +12,25 @@ struct userProfile: View {
     @StateObject private var viewModel = UserProfileVideModel()
     @EnvironmentObject var router: AppRouter
     @State var showModal = false // logout
-
+    @State private var hasLoaded = false
+    @State private var newLoader = false // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 0.8 // Controls the opacity of the entire
     var body: some View {
         
             VStack {
                 HeaderTitleView(title: "Settings")
-                ScrollView(showsIndicators: false){
-                    VStack(spacing: 15) {
-                     
-                        if SessionManager.shared.isLoggedIn {
-                            ProfileHeaderView()
-                        } else if SessionManager.shared.isGuest {
-                            GuestProfilerView()
-                        }
-                        
-                        // Section Title
-                        
+                ZStack{
+                    ScrollView(showsIndicators: false){
+                        VStack(spacing: 15) {
+                            
+                            if SessionManager.shared.isLoggedIn {
+                                ProfileHeaderView()
+                            } else if SessionManager.shared.isGuest {
+                                GuestProfilerView()
+                            }
+                            
+                            // Section Title
+                            
                             // Section Title
                             VStack {
                                 MyMontserratText(text: "Account" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
@@ -89,44 +92,44 @@ struct userProfile: View {
                                             )
                                             notificationsEnabled = false
                                         }
-                                       
+                                        
                                     } label: {
                                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
                                             HStack {
                                                 
-                                                   Toggle("",  isOn: Binding(
-                                                       get: { notificationsEnabled },
-                                                       set: { newValue in
-                                                           notificationsEnabled = newValue
-                                                           // ✅ Handle the value change here
-                                                           if SessionManager.shared.isLoggedIn {
-                                                               Task {
-                                                                   await viewModel.notificationOnAndOff(status: newValue) { status in
-                                                                      // notificationsEnabled = true
-                                                                   }
-                                                               }
-                                                           } else if SessionManager.shared.isGuest {
-                                                               SnackBarManager.shared.show(
-                                                                   title: "Log in",
-                                                                   message: "msgLoginfeature",
-                                                                   type: .warning
-                                                               )
-                                                               notificationsEnabled = false
-                                                           }
-                                                       }
-                                                   ))
-                                                   .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
-                                                   .labelsHidden()
-                                             
-                                               .onAppear {
-                                                   Task {
-                                                       if SessionManager.shared.isLoggedIn {
-                                                           await viewModel.fetchNotificationStatus { status in
-                                                               notificationsEnabled = status
-                                                           }
-                                                       }
-                                                   }
-                                               }
+                                                Toggle("",  isOn: Binding(
+                                                    get: { notificationsEnabled },
+                                                    set: { newValue in
+                                                        notificationsEnabled = newValue
+                                                        // ✅ Handle the value change here
+                                                        if SessionManager.shared.isLoggedIn {
+                                                            Task {
+                                                                await viewModel.notificationOnAndOff(status: newValue) { status in
+                                                                    // notificationsEnabled = true
+                                                                }
+                                                            }
+                                                        } else if SessionManager.shared.isGuest {
+                                                            SnackBarManager.shared.show(
+                                                                title: "Log in",
+                                                                message: "msgLoginfeature",
+                                                                type: .warning
+                                                            )
+                                                            notificationsEnabled = false
+                                                        }
+                                                    }
+                                                ))
+                                                .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
+                                                .labelsHidden()
+                                                
+                                                .onAppear {
+                                                    Task {
+                                                        if SessionManager.shared.isLoggedIn {
+                                                            await viewModel.fetchNotificationStatus { status in
+                                                                notificationsEnabled = status
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 NextArrowView()
                                             }
                                             
@@ -151,109 +154,140 @@ struct userProfile: View {
                                             }
                                     }
                                     .buttonStyle(PlainButtonStyle())
-                            
+                                    
                                     
                                 }
-                            
+                                
                             }
-
-                        
-                        
-                        // Others Section
-                        VStack {
-                            MyMontserratText(text: "Others" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.top, 19)
-                        
-                                
-                            VStack(spacing: 0) {
-                                
-                                Button(action: {
-                                    router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
-                                }){
-                                    ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions") {
-                                        NextArrowView()
-                                    }
-                                }
-                          
+                            
+                            
+                            
+                            // Others Section
+                            VStack {
+                                MyMontserratText(text: "Others" ,fontSize:  w * 0.043, color: AppColors.primary, fontWeight: .bold)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 19)
                                 
                                 
-                                DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                                
-                                
-                                
-                                Button(action: {
-                                    //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                VStack(spacing: 0) {
                                     
-                                    router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
-                                }){
-                                    ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "privacyPolicies") {
-                                        NextArrowView()
-                                    }
-                                }
-                                
-                                DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                                
-                                
-                                Button(action: {
-                                    //                            router.navigate1(to: .myOrderView, inTab: 4)
-                                    
-                                    router.navigate(to: .FAQView)
-                                }){
-                                    ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s") {
-                                        NextArrowView()
-                                    }
-                                }
-                                
-                                
-                                DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
-                                
-                                
-                                Button(action: {
-                                    
-                                    router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.aboutUs))
-                                }){
-                                    ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us") {
-                                        NextArrowView()
-                                    }
-                                }
-                       
-                            }
-                        }
-                        
-                        VStack(spacing: 16){
-                            if SessionManager.shared.isLoggedIn {
-                                CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
-                                    ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
-                                }
-                                
-                                CustomButton(title: "Log out",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
-                                    showModal = true
-                                }
-                                .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
-                                .sheet(isPresented: $showModal) {
-                                    LogoutView(isShowingDeleteConfirmation: $showModal) {
-                                        Task {
-                                            await logoutApiCall()
+                                    Button(action: {
+                                        router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.termsAndConditions))
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.tc, title: "Terms & Conditions") {
+                                            NextArrowView()
                                         }
                                     }
+                                    
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    
+                                    Button(action: {
+                                        //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                        
+                                        router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.privacyPolicy))
+                                    }){
+                                        ProfileMenuItem(iconName:ImageUtils.ProfileScreen.privacypolicy, title: "privacyPolicies") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    Button(action: {
+                                        //                            router.navigate1(to: .myOrderView, inTab: 4)
+                                        
+                                        router.navigate(to: .FAQView)
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.faq, title: "FAQ’s") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
+                                    
+                                    DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
+                                    
+                                    
+                                    Button(action: {
+                                        
+                                        router.navigate(to: .termsAndcondationView(endPoints: APIConstants.Endpoints.aboutUs))
+                                    }){
+                                        ProfileMenuItem(iconName: ImageUtils.ProfileScreen.AboutUs, title: "About Us") {
+                                            NextArrowView()
+                                        }
+                                    }
+                                    
                                 }
-                                
-                              
-                            } else if SessionManager.shared.isGuest {
-                                CustomButton(title: "Log in",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
-                                    router.navigate(to: .changeAccount)
-                                }
-                                
-                                CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
-                                    ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
+                            }
+                            
+                            VStack(spacing: 16){
+                                if SessionManager.shared.isLoggedIn {
+                                    CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
+                                        ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
+                                    }
+                                    
+                                    CustomButton(title: "Log out",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                                        showModal = true
+                                    }
+                                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
+                                    .sheet(isPresented: $showModal) {
+                                        LogoutView(isShowingDeleteConfirmation: $showModal) {
+                                            overlayOpacity = 0.8
+                                            newLoader = true
+                                            Task {
+                                                await logoutApiCall()
+                                            }
+                                            
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                                                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                                                    overlayOpacity = 0.0 // Start the fade-out animation
+                                                }
+
+                                                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                                                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                                                    newLoader = false // Remove the loader entirely
+                                                }
+                                            }
+
+                                        }
+                                    }
+                                    
+                                    
+                                } else if SessionManager.shared.isGuest {
+                                    CustomButton(title: "Log in",titleColor: AppColors.primary,backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
+                                        router.navigate(to: .changeAccount)
+                                    }
+                                    
+                                    CustomButton(title: "Have an issue? Contact us",titleColor: AppColors.buttonwhatsAppColor,backgroundColor: AppColors.buttonwhatsAppColor.opacity(0.1), height: w * 0.182,fontWeight: .bold, imageName: "imgWhatsApp") {
+                                        ValidationManager.shared.openWhatsApp(phoneNumber: WhatsAppNumber.phoneNumber, message: WhatsAppNumber.whatsMessage)
+                                    }
                                 }
                             }
                         }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom , w * 0.05)
+                        
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom , w * 0.05)
-                 
+                    if newLoader {
+                        Color.white
+    //                        .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
+
                 }
             }
             
