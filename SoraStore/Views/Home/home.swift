@@ -1,3 +1,4 @@
+import SwiftUI
 import SwiftUI // Assuming you have your necessary imports here
 import Lottie // Assuming LottieView1 is a wrapper for Lottie animations
 import UserNotifications // For setAppBadge
@@ -32,78 +33,75 @@ struct HomeView: View {
             Spacer()
             ZStack(alignment: .center) {
 
-                if !homeViewModel.homeCategoryProducts.isEmpty {
-                    ScrollView(showsIndicators: false) {
-                        VStack(spacing: screenWidth * 0.0989) {
-                            // Header Banner
-                            BannerView(
-                                viewModel: homeViewModel,
-                                bannerType: "Header",
-                                screenHeight: screenHeight,
-                                screenWidth: screenWidth
-                            )
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: screenWidth * 0.0989) {
+                        // Header Banner
+                        BannerView(
+                            viewModel: homeViewModel,
+                            bannerType: "Header",
+                            screenHeight: screenHeight,
+                            screenWidth: screenWidth
+                        )
 
-                            // Categories
-                            CategoriesSection(
-                                selectedTab: $selectedTab,
-                                homeViewModel: homeViewModel
-                            )
-                            .padding(.bottom, -10)
+                        // Categories
+                        CategoriesSection(
+                            selectedTab: $selectedTab,
+                            homeViewModel: homeViewModel
+                        )
+                        .padding(.bottom, -10)
 
-                            // Home Category Products Section
-                            if homeViewModel.isLoadingHomeCategoryProductsData {
-                                // Show shimmer placeholders
-                                ForEach(0..<3, id: \.self) { _ in
-                                    ProductSectionShimmerView(
-                                        screenWidth: screenWidth,
-                                        screenHeight: screenHeight
+                        // Home Category Products Section
+                        if homeViewModel.isLoadingHomeCategoryProductsData {
+                            // Show shimmer placeholders
+                            ForEach(0..<3, id: \.self) { _ in
+                                ProductSectionShimmerView(
+                                    screenWidth: screenWidth,
+                                    screenHeight: screenHeight
+                                )
+                            }
+                        } else if !homeViewModel.errorMessages.isEmpty {
+                            // Show error banners or fallback UI
+                            fallbackSection()
+                        } else {
+                            // Show actual sections
+                            ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                                if let products = homeCategory.products, !products.isEmpty {
+                                    ProductSection(
+                                        title: homeCategory.type ?? "",
+                                        id: homeCategory.id,
+                                        products: products
                                     )
-                                }
-                            } else if !homeViewModel.errorMessages.isEmpty {
-                                // Show error banners or fallback UI
-                                fallbackSection()
-                            } else {
-                                // Show actual sections
-                                ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                                    if let products = homeCategory.products, !products.isEmpty {
-                                        ProductSection(
-                                            title: homeCategory.type ?? "",
-                                            id: homeCategory.id,
-                                            products: products
-                                        )
-                                        .onAppear {
-                                            let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-                                            print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
-                                            var canLoadMorePages: Bool {
-                                                homeViewModel.currentPage < homeViewModel.totalPages
-                                            }
+                                    .onAppear {
+                                        let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                        print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
+                                        var canLoadMorePages: Bool {
+                                            homeViewModel.currentPage < homeViewModel.totalPages
+                                        }
 
-                                            if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-                                                homeViewModel.isLoadingMore = true
-                                                Task {
-                                                    await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-                                                    homeViewModel.isLoadingMore = false
-                                                }
+                                        if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                            homeViewModel.isLoadingMore = true
+                                            Task {
+                                                await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                homeViewModel.isLoadingMore = false
                                             }
                                         }
                                     }
-                                    // Add middle banner after the second section
-                                    if index == 2 {
-                                        middleBanner()
-                                    }
                                 }
-
-                                // ⏳ Show loading indicator for fetching more if it's loading additional data
-                                if homeViewModel.isLoadingMore {
-                                    ProgressView("Loading more...")
-                                        .padding(.top, 10)
+                                // Add middle banner after the second section
+                                if index == 2 {
+                                    middleBanner()
                                 }
                             }
+
+                            // ⏳ Show loading indicator for fetching more if it's loading additional data
+                            if homeViewModel.isLoadingMore {
+                                ProgressView("Loading more...")
+                                    .padding(.top, 10)
+                            }
                         }
-                        .padding(.bottom , screenWidth * 0.05)
                     }
+                    .padding(.bottom , screenWidth * 0.05)
                 }
-              
                 // --- Loader Overlay ---
                 if newLoader {
                     Color.white
