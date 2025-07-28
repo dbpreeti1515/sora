@@ -29,7 +29,10 @@ struct CartView: View {
     @State private var gotoPaymentScreen = false
     @State private var showCustomDeleteConfirmation = false
     @State private var productToDelete: CartProductModel?
-    
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
+    @State private var hasLoaded = false
+
     var body: some View {
   
         // MARK: Scrollable Content
@@ -42,164 +45,182 @@ struct CartView: View {
                         HeaderTitleView(title: "Cart")
                     }
                 }
-                
-                ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 0) { // Remove top padding from this VStack
-                    
-                    if viewModel.isLoading {
-                        VStack(spacing: 12) {
-                            ForEach(0..<8, id: \.self) { index in
-                                CartItemView { _, _ in } onDelete: {_ in}
-                            }
-                        }
-                      
-                    } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
-                        // Combined empty cart conditions
-                        CardEmptyView()
-                    } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
-                        // Cart Items List
-                        VStack(spacing: 24) {
-                       
-                            
-                            VStack {
-                                HStack {
-                                    MyMontserratText(text: "Products", fontSize: w * 0.0427, color: TextStyle.Medium24.color, fontWeight: .bold)
-                                    Spacer()
+                ZStack{
+                    ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 0) { // Remove top padding from this VStack
+                        
+                        if viewModel.isLoading {
+                            VStack(spacing: 12) {
+                                ForEach(0..<8, id: \.self) { index in
+                                    CartItemView { _, _ in } onDelete: {_ in}
                                 }
+                            }
+                          
+                        } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
+                            // Combined empty cart conditions
+                            CardEmptyView()
+                        } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
+                            // Cart Items List
+                            VStack(spacing: 24) {
+                           
                                 
-                            ForEach(cardList, id: \.id) { product in
-                                Button {
-                                    router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: product.attributes_choosen))
-                                } label: {
-                                    CartItemView(
-                                        product: product,
-                                        onQuantityChange: { productId, newQuantity in
-                                            if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                                if SessionManager.shared.isGuest {
-                                                    Task {
-                                                        updateGuestCard(productId: productId.description, index: index, newQuantity: newQuantity)
-                                                    }
-                                                } else if SessionManager.shared.isLoggedIn {
-                                                    print("Product \(productId): New quantity \(newQuantity)")
-                                                    Task {
-                                                        await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
-                                                    }
-                                                }
-                                            }
-                                        },
-                                        onDelete: { productId in
-                                            if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                                if SessionManager.shared.isGuest {
-                                                    Task {
-                                                        let isDeleted = CoreDataManager.shared.deleteCardProduct(productId: productId.description)
-                                                        
-                                                     if isDeleted  {
-                                                            print("Product deleted successfully (Guest).")
-                                                            viewModel.cartResponseModel?.data?.products?.remove(at: index)
-                                                            await viewModel.getGuestCartList()
-                                                        } else {
-                                                            print("Failed to delete the product (Guest).")
+                                VStack {
+                                    HStack {
+                                        MyMontserratText(text: "Products", fontSize: w * 0.0427, color: TextStyle.Medium24.color, fontWeight: .bold)
+                                        Spacer()
+                                    }
+                                    
+                                ForEach(cardList, id: \.id) { product in
+                                    Button {
+                                        router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: product.attributes_choosen))
+                                    } label: {
+                                        CartItemView(
+                                            product: product,
+                                            onQuantityChange: { productId, newQuantity in
+                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
+                                                    if SessionManager.shared.isGuest {
+                                                        Task {
+                                                            updateGuestCard(productId: productId.description, index: index, newQuantity: newQuantity)
+                                                        }
+                                                    } else if SessionManager.shared.isLoggedIn {
+                                                        print("Product \(productId): New quantity \(newQuantity)")
+                                                        Task {
+                                                            await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
                                                         }
                                                     }
-                                                } else if SessionManager.shared.isLoggedIn {
-                                                    Task {
-                                                        await deleteProduct(id: productId, index: index)
-                                                    }
                                                 }
-                                                
-                                                //                                                self.productToDelete =  self.viewModel.cartResponseModel?.data?.products?[index]
-                                                //                                                selectedIndex = index
-                                                //                                                showCustomDeleteConfirmation = true
+                                            },
+                                            onDelete: { productId in
+                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
+                                                    if SessionManager.shared.isGuest {
+                                                        Task {
+                                                            let isDeleted = CoreDataManager.shared.deleteCardProduct(productId: productId.description)
+                                                            
+                                                         if isDeleted  {
+                                                                print("Product deleted successfully (Guest).")
+                                                                viewModel.cartResponseModel?.data?.products?.remove(at: index)
+                                                                await viewModel.getGuestCartList()
+                                                            } else {
+                                                                print("Failed to delete the product (Guest).")
+                                                            }
+                                                        }
+                                                    } else if SessionManager.shared.isLoggedIn {
+                                                        Task {
+                                                            await deleteProduct(id: productId, index: index)
+                                                        }
+                                                    }
+                                                    
+                                                    //                                                self.productToDelete =  self.viewModel.cartResponseModel?.data?.products?[index]
+                                                    //                                                selectedIndex = index
+                                                    //                                                showCustomDeleteConfirmation = true
+                                                }
                                             }
-                                        }
-                                    )
+                                        )
+                                    }
                                 }
                             }
-                        }
-                            // Address Section
-                            AddressSectionView(addressToEdit: $userAddress)
-                            
-                            if let calculations = cardResponse.calculations {
-                                // Coupon Code Section
-                                CouponInputView(
-                                            couponCode: $couponCodes,
-                                            couponApplied: $couponApplied,
-                                            calculation: calculations
-                                        ) {
-                                            Task {
-                                                await viewModel.applyCouponCode(couponCode: couponCodes) { response, error in
-                                                    if response?.status == true {
-                                                        if couponCodes == "" {
+                                // Address Section
+                                AddressSectionView(addressToEdit: $userAddress)
+                                
+                                if let calculations = cardResponse.calculations {
+                                    // Coupon Code Section
+                                    CouponInputView(
+                                                couponCode: $couponCodes,
+                                                couponApplied: $couponApplied,
+                                                calculation: calculations
+                                            ) {
+                                                Task {
+                                                    await viewModel.applyCouponCode(couponCode: couponCodes) { response, error in
+                                                        if response?.status == true {
+                                                            if couponCodes == "" {
+                                                                self.couponApplied = false
+                                                            } else {
+                                                                self.couponApplied = true
+                                                            }
+                                                            
+                                                        } else {
                                                             self.couponApplied = false
-                                                        } else {
-                                                            self.couponApplied = true
+                                                            //self.alertMessage = response?.message ?? "Invalid coupon."
+                                                            //self.showAlert = true
                                                         }
-                                                        
-                                                    } else {
-                                                        self.couponApplied = false
-                                                        //self.alertMessage = response?.message ?? "Invalid coupon."
-                                                        //self.showAlert = true
                                                     }
                                                 }
                                             }
-                                        }
-                            }
-                            
-                            
-                            // Price Summary Section
-                            if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
-                                priceSummaryView(cardInfo)
-                                 
-                            }
-                            
-                            // Continue Button
-                            CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
-                                // showPayment = true
-                                if userAddress?.id == nil {
-                                    SnackBarManager.shared.show(
-                                        title: "AddressRequired", // Clear, concise title
-                                        message: "msgAddressReq", // Action-oriented and polite message
-                                        type: .warning
-                                    )
-                                    return
                                 }
                                 
-                                if SessionManager.shared.isGuest {
-                                    Task {
-                                        await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
-                                            let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
-                                            if status {
-                                                router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
-                                                selectedTab = 0
-                                                self.couponApplied = false
-                                                self.couponCodes = ""
-                                                userAddress = nil
-                                                CoreDataManager.shared.clearCart()
+                                
+                                // Price Summary Section
+                                if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
+                                    priceSummaryView(cardInfo)
+                                     
+                                }
+                                
+                                // Continue Button
+                                CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
+                                    // showPayment = true
+                                    if userAddress?.id == nil {
+                                        SnackBarManager.shared.show(
+                                            title: "AddressRequired", // Clear, concise title
+                                            message: "msgAddressReq", // Action-oriented and polite message
+                                            type: .warning
+                                        )
+                                        return
+                                    }
+                                    
+                                    if SessionManager.shared.isGuest {
+                                        Task {
+                                            await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
+                                                let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
+                                                if status {
+                                                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                                                    selectedTab = 0
+                                                    self.couponApplied = false
+                                                    self.couponCodes = ""
+                                                    userAddress = nil
+                                                    CoreDataManager.shared.clearCart()
+                                                }
                                             }
                                         }
+                                    } else {
+                                        Task {
+                                            paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
+                                        }
                                     }
-                                } else {
-                                    Task {
-                                        paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
-                                    }
+                                    
+                                  
                                 }
-                                
-                              
                             }
+                             
+                        } else {
+                            // Fallback for any other empty state
+                            CardEmptyView()
                         }
-                         
-                    } else {
-                        // Fallback for any other empty state
-                        CardEmptyView()
+                       
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom , w * 0.05)
                    
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom , w * 0.05)
-               
-            }
+                    
+                    if newLoader {
+                        Color.white
+                            .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
+                }
              .scrollIndicators(.hidden)
              .refreshable {
+                 overlayOpacity = 1.0
+                 newLoader = true
                   Task {
                       if SessionManager.shared.isGuest {
                           await viewModel.getGuestCartList()
@@ -207,6 +228,18 @@ struct CartView: View {
                           await viewModel.getCartList()
                       }
                   }
+                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                     withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                         overlayOpacity = 0.0 // Start the fade-out animation
+                     }
+
+                     // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                     // This duration should match or be slightly longer than the 'withAnimation' duration.
+                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                         newLoader = false // Remove the loader entirely
+                     }
+                 }
+
              }
         }
        
@@ -220,12 +253,26 @@ struct CartView: View {
             .navigationBarHidden(true)
   
         .task {
+            overlayOpacity = 1.0
+            newLoader = true
            // Task {
                 if SessionManager.shared.isGuest {
                     await viewModel.getGuestCartList()
                 } else if SessionManager.shared.isLoggedIn {
                     await viewModel.getCartList()
                 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.0 // Start the fade-out animation
+                }
+
+                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+
             //}
         }
 

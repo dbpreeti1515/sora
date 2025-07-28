@@ -120,7 +120,8 @@ struct CategoryView: View {
         }
         .task {
             await apiCall()
-            
+            overlayOpacity = 1.0
+            newLoader = true
             
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
                 withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
