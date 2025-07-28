@@ -5,30 +5,57 @@
 //  Created by Developer Bazaar Technologies on 18/06/25.
 //
 
-import Foundation
 
 // MARK: - Main Response Model
-struct AddressResponseModel: Codable {
-    let status: Bool
-   // let message:String
-    let data: [AddressModel]
+import Foundation
+import ObjectMapper
+
+struct AddressResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [AddressModel]?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+
 }
 
-// MARK: - User Model
-struct AddressModel: Codable {
-    let id: Int
-    let name: String
-    let country: String
-    let state: String
-    let address1: String
-    let address2: String
-    let zipCode: String
-    let countryCode: String
-    let phoneNumber: String
-    let city: String
-    
-    // Custom coding keys to match the JSON keys
-    enum CodingKeys: String, CodingKey {
-        case id, name, country, state, address1, address2, zipCode = "zip_code", countryCode = "country_code", phoneNumber = "phone_number", city
+struct AddressModel : Mappable,Identifiable, Hashable {
+    var id : Int?
+    var name : String?
+    var country_code : String?
+    var phone_number : String?
+    var city : String?
+    var area : String?
+    var block : String?
+    var street : String?
+    var house_no : String?
+    var additional_details : String?
+
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        name <- map["name"]
+        country_code <- map["country_code"]
+        phone_number <- map["phone_number"]
+        city <- map["city"]
+        area <- map["area"]
+        block <- map["block"]
+        street <- map["street"]
+        house_no <- map["house_no"]
+        additional_details <- map["additional_details"]
+    }
+
 }

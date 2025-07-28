@@ -17,8 +17,9 @@ struct AddressCardView: View {
            HStack () {
               
                MyMontserratText(
-                text: address?.address1 ?? "",
-                   fontSize: w * 0.042,
+                text: address?.name ?? "",
+                   fontSize:  w * 0.0374,
+                    color: .black,
                    fontWeight: .bold
                )
                Spacer()
@@ -28,7 +29,7 @@ struct AddressCardView: View {
                } label: {
                    Image("imgEditAddress")
                        .padding(10)
-                       .background(AppColors.primary.opacity(0.15))
+                       .background(AppColors.primary.opacity(0.05))
                        .clipShape(Circle())
                }
            }
@@ -40,43 +41,55 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                       text: "House 12, Street 4, Block 5",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    text: "House \(address?.house_no ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                    MyMontserratText(
-                       text: "Jabriya, Hawally",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    text: address?.area ?? "",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                    MyMontserratText(
-                       text: "Kuwait",
-                       fontSize: w * 0.034,
-                       fontWeight: .medium
+                    text: address?.city ?? "",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
+                   )
+                   MyMontserratText(
+                    text: address?.additional_details ?? "",
+                    fontSize: w * 0.0374,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
                    )
                }
            }
 
            HStack(spacing: 8) {
-               Image(systemName: "phone")
+               Image("phone")
                    .scaledToFit()
                    .aspectRatio(contentMode: .fill)
                    .frame(width: w * 0.05 , height: w * 0.05)
                    .foregroundColor(AppColors.primary)
                MyMontserratText(
-                   text: "+91 88279 04764",
-                   fontSize: w * 0.034,
-                   fontWeight: .medium
+                text: "\(address?.country_code ?? "") \(address?.phone_number ?? "")",
+                fontSize: w * 0.0374,
+                color: AppColors.threeText,
+                fontWeight: .regular
                )
            }
        }
-       .padding()
+       .padding(w * 0.0427)
        .background(Color.white)
-       .cornerRadius(16)
-       .overlay(
-           RoundedRectangle(cornerRadius: 16)
-               .stroke(Color(.systemGray5), lineWidth: 1)
-       )
+       .cornerRadius(w * 0.0427)
+       .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 1)
+       .overlay {
+           RoundedRectangle(cornerRadius: w * 0.0427)
+               .stroke(AppColors.cartBorderColor, lineWidth: 1)
+              
+       }
    }
 }
 

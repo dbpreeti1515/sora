@@ -20,40 +20,32 @@ struct TermsConditionsView: View {
         
         ZStack(alignment: .top){
             
-            Image(ImageUtils.ProfileScreen.backgroundForInformationPage)
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)           // full screen width
-                .clipped()
-                .ignoresSafeArea(edges: .top)
-            VStack (alignment: .leading){
-                HeaderView(title: "") 
+                .ignoresSafeArea()
+            
+            VStack {
+                if endpoints == APIConstants.Endpoints.aboutUs {
+                    HeaderView(title: "About Us")
+                } else if endpoints == APIConstants.Endpoints.termsAndConditions {
+                    HeaderView(title: "Terms & Conditions")
+                } else if endpoints == APIConstants.Endpoints.privacyPolicy {
+                    HeaderView(title: "privacyPolicies")
+                } else {
+                    HeaderView(title: "About Us")
+                }
+               
                 
-                VStack {
-                           if viewModel.isLoading {
-                               LoaderView()
-                           } else if let content = viewModel.pageContent {
-                               SectionHeader1(title: content.title.capitalized , fontSize: w * 0.05)
-                                   .padding(.vertical, h * 0.01)
-                               
-                               ZStack(alignment: .center) {
-                                  HTMLTextView(htmlContent: content.content, isLoading: $isWebLoading)
-
-                                  if isWebLoading {
-                                      LoaderView()
-                                  }
-                              }
+                VStack(alignment: .center) {
+                           if let content = viewModel.pageContent {
+                                 HTMLTextView(htmlContent: content.content ?? "", isLoading: $isWebLoading)
                            } else if !viewModel.errorMessage.isEmpty {
-                               Text(viewModel.errorMessage)
-                                   .foregroundColor(.red)
+                               ErrorMessageView(message: viewModel.errorMessage)
                            }
                        }
                     .padding(.horizontal, w * 0.05)
                      
                    }
-                
-         
-               
             }
 
             .task {
@@ -62,7 +54,7 @@ struct TermsConditionsView: View {
               // Important: ignore safe area for VStack content
 
        
-        .navigationBarBackButtonHidden(true)
+           .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                   .background(Color.clear)// This removes top safe area inset

@@ -31,7 +31,22 @@ final class ValidationManager {
         let predicate = NSPredicate(format: "SELF MATCHES %@", regex)
         return predicate.evaluate(with: password)
     }
-
+    
+    func openWhatsApp(phoneNumber: String, message: String) {
+           let baseURL = "https://wa.me/\(phoneNumber)"
+           let encodedMessage = message.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+           let fullURLString = "\(baseURL)?text=\(encodedMessage)"
+           
+           if let url = URL(string: fullURLString), UIApplication.shared.canOpenURL(url) {
+               UIApplication.shared.open(url)
+           } else {
+               print("❌ WhatsApp is not installed or URL is invalid.")
+           }
+       }
+    
+    func hideKeyboard() {
+       UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+   }
     
 
 }
@@ -53,6 +68,30 @@ extension Encodable {
             return String(data: jsonData, encoding: .utf8)
         } catch {
             print("Error encoding to JSON: \(error)")
+            return nil
+        }
+    }
+}
+
+extension String {
+    static func localized(_ key: String, _ args: CVarArg...) -> String {
+        let format = NSLocalizedString(key, comment: "")
+        return String(format: format, arguments: args)
+    }
+}
+
+
+extension Dictionary where Key == String {
+    /// Converts the dictionary to a JSON string.
+    /// - Parameter prettyPrinted: If true, formats the JSON with indentation. Defaults to true.
+    /// - Returns: A JSON string representation of the dictionary, or nil if conversion fails.
+    func toJSONString(prettyPrinted: Bool = true) -> String? {
+        do {
+            let options: JSONSerialization.WritingOptions = prettyPrinted ? .prettyPrinted : []
+            let jsonData = try JSONSerialization.data(withJSONObject: self, options: options)
+            return String(data: jsonData, encoding: .utf8)
+        } catch {
+            print("Error converting dictionary to JSON: \(error)")
             return nil
         }
     }

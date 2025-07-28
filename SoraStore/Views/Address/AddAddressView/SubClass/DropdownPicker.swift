@@ -14,25 +14,26 @@ struct DropdownTextField: View {
     
     @State private var showOptions = false
     let width = UIScreen.main.bounds.width
-    
+    @Binding var validationMessage: String
+    @Binding var validationField: FieldType
+    var fieldType: FieldType
     
     var body: some View {
-        VStack(spacing: 0) {
-            TextField(placeholder, text: $selectedItem)
+        VStack(alignment: .leading,spacing: 0) {
+            TextField(text: $selectedItem) {
+               MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
+             }
                 .frame(height: width * 0.08)
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))
                 .padding()
                 .background(AppColors.textFieldBgColor)
+                .cornerRadius(width * 0.053)
                 .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(
-                                        selectedItem.isEmpty ? Color.clear : AppColors.secondary,
-                                        lineWidth: selectedItem.isEmpty ? 0 : 1
-                                    )
-                                    .animation(.easeInOut(duration: 0.25), value: selectedItem)
+                    RoundedRectangle(cornerRadius: width * 0.053)
+                        .stroke(validationField == fieldType ? Color.red : (selectedItem.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (selectedItem.isEmpty ? 0 : 1))
+                    .animation(.easeInOut(duration: 0.25), value: selectedItem)
                 )
-                .cornerRadius(12)
                 .overlay(
                     HStack {
                         Spacer()
@@ -63,7 +64,7 @@ struct DropdownTextField: View {
                             .padding(.horizontal)
                             .background(Color.white)
                         }
-                        Divider()
+                        Divider().foregroundStyle(AppColors.cartBorderColor)
                     }
                 }
                 .background(Color.white)
@@ -72,6 +73,10 @@ struct DropdownTextField: View {
                 .padding(.top, 5)
             }
             
+            if validationField == fieldType {
+                MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
+                    .padding(.leading, 12)
+            }
             
         }
        

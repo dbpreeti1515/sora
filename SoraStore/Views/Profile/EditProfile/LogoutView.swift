@@ -20,9 +20,9 @@ struct LogoutView: View {
             Spacer() // Pushes the content to the bottom
 
             VStack(spacing: 20) {
-                MyMontserratText(text: "Log Out?", fontWeight: .bold)
+                MyMontserratText(text: "LogOut", fontWeight: .bold)
                 
-                MyMontserratText(text: "Are you sure you want to log out from your account?",fontSize: 14, color: .gray, fontWeight: .medium, textAlign: .center)
+                MyMontserratText(text: "msgLogout",fontSize: 14, color: .gray, fontWeight: .medium, textAlign: .center)
                
                 // Yes
                 

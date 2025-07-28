@@ -25,12 +25,12 @@ class NotificationViewModel: ObservableObject {
                 responseType: AddToCartResponse.self
             )
 
-            debugPrint("✅ Notification toggle success:", response.message)
+            debugPrint("✅ Notification toggle success:", response.message ?? "")
             
-            if response.status {
+            if response.status ?? false {
                 completion(true)
             } else {
-                errorMessage = response.message
+                errorMessage = response.message ?? ""
                 completion(false)
             }
         } catch {

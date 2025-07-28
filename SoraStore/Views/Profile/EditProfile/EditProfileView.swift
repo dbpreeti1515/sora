@@ -10,212 +10,257 @@ import PhotosUI
 
 
 // MARK: - EditProfileView
+import SwiftUI
+import UIKit // For UIScreen.main.bounds.size.width
+
 struct EditProfileView: View {
-    @State private var name: String = "Leslie Alexander"
-    @State private var email: String = "lesliealexandar@mail.com"
-    @State private var phoneNumber: String = "(308) 555-0121"
-    @State private var countryCode: String = "+91"
+    @State private var name: String = ""
+    @State private var email: String = ""
+    @State private var phoneNumber: String = ""
+    @State private var countryCode: String = "+966"
+    
     var w = UIScreen.main.bounds.size.width
-    var profile:ProfileResponseModel?
-    @StateObject private var viewModel = UserProfileVideModel()
+    // Removed 'var profile:ProfileResponseModel?' from here.
+    // It's better managed within the ViewModel and accessed via @StateObject.
+    
+    @StateObject private var viewModel = UserProfileVideModel() // Ensure this ViewModel is correctly defined
     
     @State private var profileImage: UIImage? = nil // Will hold the selected/captured image
-
+    
     @State private var showingImagePicker: Bool = false
     @State private var imagePickerSourceType: UIImagePickerController.SourceType = .photoLibrary
-
+    
     @State private var showingActionSheet: Bool = false // For older iOS (pre-iOS 15)
     @State private var showingConfirmationDialog: Bool = false // For iOS 15+
     
-    @State private var errorMessageShow: Bool = false // error message
-    
     @EnvironmentObject var router: AppRouter
-    
+    var profile:ProfileResponseModel?
     @State var showModal = false // delete account
     
+    // Calculate the approximate height of your fixed button area
+    // This includes two buttons, their spacing, and padding below them.
+    // w * 0.18 (button height) * 2 (for two buttons) + 16 (spacing) + 20 (bottom padding)
+    let fixedButtonAreaHeight: CGFloat = (UIScreen.main.bounds.width * 0.18 * 2) + 16
+
     var body: some View {
-        ZStack {
-           
-            VStack {
-                HeaderView(title: "Edit Profile")
-                VStack(spacing:24) {
-                    ZStack {
-                        // Profile image
-                        if let profile = profileImage {
-                            Image(uiImage: profile) // Replace with actual image name or URL
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: w * 0.235, height: w * 0.235)
-                                .background(AppColors.buttonBgLightColor)
-                                .clipShape(Circle())
-                                .shadow(radius: 2)
-                        } else if let imageUrl = profile?.data.profilePicture, !imageUrl.isEmpty {
-                            ImageView(urlString: imageUrl).scaledToFill()
-                                .frame(width: w * 0.235, height: w * 0.235)
-                                .background(AppColors.buttonBgLightColor)
-                                .clipShape(Circle())
-                                .shadow(radius: 2)
-                        } else {
-                            ZStack {
-                                Circle()
-                                    .fill(AppColors.buttonBgLightColor) // Light brown/beige color
-                                    .frame(width: w * 0.235, height: w * 0.235) // Adjust size as needed
-                                Image("imgUserName") // Replace with actual image name or URL
+        ZStack { // This ZStack is crucial for layering content
+            VStack(spacing: 16) { // Main content VStack for Header and ScrollView
+                HeaderView(title: "editProfile")
+                
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
+                        // Profile image and edit button
+                        ZStack {
+                            if let uiImage = profileImage { // Using uiImage for clarity
+                                Image(uiImage: uiImage)
                                     .resizable()
-                                    .scaledToFit()
-                                    .frame(width: w * 0.135, height: w * 0.135)
+                                    .scaledToFill()
+                                    .frame(width: w * 0.235, height: w * 0.235)
                                     .background(AppColors.buttonBgLightColor)
                                     .clipShape(Circle())
-                                
-                            }
-                        }
-                        
-                        // Edit Button (for changing profile picture)
-                        Button(action: {
-                            if #available(iOS 15.0, *) {
-                                showingConfirmationDialog = true
+                                    .shadow(radius: 2)
+                            } else if let imageUrl = viewModel.profile?.data?.profilePicture, !imageUrl.isEmpty {
+                                ImageView(urlString: imageUrl)
+                                    .scaledToFill()
+                                    .frame(width: w * 0.235, height: w * 0.235)
+                                    .background(AppColors.buttonBgLightColor)
+                                    .clipShape(Circle())
+                                    .shadow(radius: 2)
                             } else {
-                                showingActionSheet = true
-                            }
-                        }) {
-                            Image(systemName: "camera.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.03, height: w * 0.03)
-                                .foregroundColor(.white)
-                                .padding(10)
-                                .background(Circle().fill(AppColors.primary))  // Solid background color
-                                .overlay(
+                                ZStack {
                                     Circle()
-                                        .stroke(Color.white, lineWidth: 2) // White border around the circle
-                                )
-                                .shadow(radius: 2)
-                        }
-                        .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
-                    }
-                    
-                    // User info fields
-                    VStack(alignment: .center, spacing: 12) {
-                        // Name field
-                        
-                        InputFieldImageFirst(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, text: $name,isEdittable: false)
-                        // Phone number with flag
-                        PhoneNumberView(countryCode: $countryCode, mobPhoneNumber:  $phoneNumber)
-                        
-                        // Email field
-                        InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email,isEdittable: true).keyboardType(.emailAddress)
-                        
-                        
-                    }
-                }
-                .padding(.horizontal)
-                Spacer()
-                // Update Button
-                VStack (spacing: 16) {
-                    CustomButton(title: "Update" , height: w * 0.18 , fontWeight: .bold) {
-                        Task {
-                                uploadImage()
-                        }
-                    }
-                    // Delete account
-                    
-                    CustomButton(title: "Delete account?"  , titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor ,height: w * 0.18 , fontWeight: .bold) {
-                        showModal = true
-                    }
-                    .buttonStyle(PlainButtonStyle()) // so button looks like normal list row
-                    .sheet(isPresented: $showModal) {
-                        DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
-                            print("Delete account action performed!")
-                            Task {
-                                await viewModel.deleteAccount { status in
-                                    if status {
-                                        SessionManager.shared.logout()
-                                        router.setRoot(.changeAccount)
-                                    }
+                                        .fill(AppColors.buttonBgLightColor)
+                                        .frame(width: w * 0.235, height: w * 0.235)
+                                    Image("imgUserName")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: w * 0.135, height: w * 0.135)
+                                        .background(AppColors.buttonBgLightColor)
+                                        .clipShape(Circle())
                                 }
                             }
-                            // You would put your actual account deletion logic here
+                            
+                            // Edit Button (camera icon)
+                            Button(action: {
+                                if #available(iOS 15.0, *) {
+                                    showingConfirmationDialog = true
+                                } else {
+                                    showingActionSheet = true
+                                }
+                            }) {
+                                Image("imgCamera")
+                                    .resizable()
+                                    .fixedSize()
+                                    .frame(width: w * 0.064, height: w * 0.064)
+                                    .foregroundColor(.white)
+                                    .padding(2)
+                                    .background(Circle().fill(AppColors.primary))
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color.white, lineWidth: 2)
+                                    )
+                                    .shadow(radius: 1)
+                            }
+                            .offset(x: w * 0.172 / 3, y: w * 0.292 / 3) // Fine-tune position if needed
                         }
+                        
+                        // User info fields
+                        VStack(alignment: .center, spacing: 6) {
+                            InputField(icon: "imgUserName", placeholder: TextUtils.AuthKey.kFullName, fieldType: .fullName, text: $name, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
+                            Spacer(minLength: 6)
+                              
+                            PhoneNumberView(countryCode: $countryCode,
+                                            fieldType: .phoneNumber,
+                                            mobPhoneNumber: $phoneNumber,
+                                            validationMessage: $viewModel.validationMessage,
+                                            validationField: $viewModel.validationField)
+                            Spacer(minLength: 6)
+                            InputField(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, fieldType: .email, text: $email,
+                                       keyboardType: .emailAddress, validationMessage: $viewModel.validationMessage, validationField: $viewModel.validationField)
+                            
+//                            InputFieldImageFirst(icon: "imgEmail", placeholder: TextUtils.AuthKey.kemail, text: $email, isEdittable: true)
+//                                .keyboardType(.emailAddress)
                         }
+                        
+                        // IMPORTANT: Add padding to the bottom of the ScrollView's content
+                        // This ensures content scrolls above the fixed buttons.
+                        Spacer()
+                            .frame(height: fixedButtonAreaHeight) // Use the calculated height
+                    }
+                    .padding(.horizontal) // Apply horizontal padding to the scrollable content
                 }
-                .padding(.horizontal , 25)
+         
+            }
+            .background(Color.white.edgesIgnoringSafeArea(.all)) // Apply background to the entire view behind the overlay
+            
+            // --- Fixed Buttons at the bottom - Layered on top in ZStack ---
+            VStack(spacing: 16) {
+                CustomButton(title: "update", height: w * 0.18, fontWeight: .bold) {
+                    ValidationManager.shared.hideKeyboard()
+                    Task {
+                        // Corrected call to uploadImage for ViewModel usage
+                        uploadImage() // Calls the wrapper function which interacts with ViewModel
+                    }
+                }
+                
+                CustomButton(title: "editDeleteAccount", titleColor: Color.red, backgroundColor: AppColors.buttonBgLightColor, height: w * 0.18, fontWeight: .bold) {
+                    ValidationManager.shared.hideKeyboard()
+                    showModal = true
+                }
+                .buttonStyle(PlainButtonStyle())
+//                .sheet(isPresented: $showModal) {
+//               
+//                    
+//                }
+            }
+            .padding(.horizontal) // Apply horizontal padding to the button container
+            .padding(.bottom, 20) // Padding from the bottom safe area
+            .background(Color.white) // Solid background for the fixed button area
+            //.shadow(radius: 5) // Optional: add a subtle shadow
+            .frame(maxWidth: .infinity) // Make the button area span the full width
+            .frame(maxHeight: .infinity, alignment: .bottom) // Pin this VStack to the bottom of the ZStack
+            .ignoresSafeArea(.keyboard, edges: .bottom) // THIS IS KEY: Make the buttons move up with the keyboard
+            
+            if showModal {
+                DeleteAccountView(isShowingDeleteConfirmation: $showModal) {
+                    print("Delete account action performed!")
+                    Task {
+                        await viewModel.deleteAccount { status in
+                            if status {
+                                SessionManager.shared.logout()
+                                LocalizationManager.shared.changeLanguage(to: "en")
+                                router.setRoot(.changeAccount)
+                            } else {
+                                // Handle deletion failure, e.g., show a SnackBar
+                                SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
+                            }
+                        }
+                    }
+                }
+                .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
             
-            if viewModel.isLoading {
-                LoaderView()
-            }
         }
-        .toast(
-           message: viewModel.errorMessage,
-           image: nil,
-           backgroundColor: .black,
-           isShowing: $errorMessageShow
-        )
- 
-        .background(Color.white.edgesIgnoringSafeArea(.all))
-          // MARK: Sheet for ImagePicker
-          .sheet(isPresented: $showingImagePicker) {
-              LegacyUIImagePicker(selectedImage: $profileImage, sourceType: imagePickerSourceType) // Changed from ImagePicker
-          }
-          // MARK: Action Sheet (iOS 14 and earlier)
-          .actionSheet(isPresented: $showingActionSheet) {
-              ActionSheet(title: Text("Select Photo"), message: Text("Choose your profile picture"), buttons: [
-                  .default(Text("Photo Library")) {
+        
+        // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)
+        .sheet(isPresented: $showingImagePicker) {
+            LegacyUIImagePicker(selectedImage: $profileImage, sourceType: imagePickerSourceType)
+        }
+        .actionSheet(isPresented: $showingActionSheet) {
+            ActionSheet(title: Text("Select Photo"), message: Text("Choose your profile picture"), buttons: [
+                .default(Text("Photo Library")) {
+                    self.imagePickerSourceType = .photoLibrary
+                    self.showingImagePicker = true
+                },
+                .default(Text("Camera")) {
+                    self.imagePickerSourceType = .camera
+                    self.showingImagePicker = true
+                },
+                .cancel()
+            ])
+        }
+        .confirmationDialog("Select Photo", isPresented: $showingConfirmationDialog, titleVisibility: .visible) {
+                  Button("Photo Library") {
                       self.imagePickerSourceType = .photoLibrary
                       self.showingImagePicker = true
-                  },
-                  .default(Text("Camera")) {
+                  }
+                  Button("Camera") {
                       self.imagePickerSourceType = .camera
                       self.showingImagePicker = true
-                  },
-                  .cancel()
-              ])
-          }
-          // MARK: Confirmation Dialog (iOS 15 and later)
-          .confirmationDialog("Select Photo", isPresented: $showingConfirmationDialog, titleVisibility: .visible) {
-              Button("Photo Library") {
-                  self.imagePickerSourceType = .photoLibrary
-                  self.showingImagePicker = true
-              }
-              Button("Camera") {
-                  self.imagePickerSourceType = .camera
-                  self.showingImagePicker = true
-              }
-          }
-        .navigationBarBackButtonHidden()
-        .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-            Color.white
-                .frame(height: 0)
-                .background(Color.white)
-                .padding(.horizontal, h * 0.02)
+                  }
         }
+  
+        .navigationBarBackButtonHidden()
+        // Removed the safeAreaInset from top, as the ZStack structure handles safe areas implicitly better.
+        
         .onAppear {
-            if let profile = profile?.data {
-                name = profile.name
-                email = profile.email
-                phoneNumber = profile.phoneNumber
-                countryCode = profile.countryCode
+            // Initial load from the ViewModel's profile if already available
+            if let initialProfileData = profile?.data {
+                name = initialProfileData.name ?? ""
+                email = initialProfileData.email ?? ""
+                phoneNumber = initialProfileData.phoneNumber ?? ""
+                if let countryCodes = initialProfileData.countryCode, !countryCodes.isEmpty {
+                    countryCode = countryCodes
+                } else {
+                    countryCode = "+966"
+                }
+                
             }
+            
+            // Fetch the latest profile data on appear
             Task {
                 await viewModel.getUserProfile { status in
-                    
-                    if let profile = viewModel.profile?.data {
-                        name = profile.name
-                        email = profile.email
-                        phoneNumber = profile.phoneNumber
-                        countryCode = profile.countryCode
+                    if status, let fetchedProfileData = viewModel.profile?.data {
+                        // Only update if the fetch was successful
+                        name = fetchedProfileData.name ?? ""
+                        email = fetchedProfileData.email ?? ""
+                        phoneNumber = fetchedProfileData.phoneNumber ?? ""
+                        if let countryCodes = fetchedProfileData.countryCode, !countryCodes.isEmpty {
+                            countryCode = countryCodes
+                        } else {
+                            countryCode = "+966"
+                        }
+                    } else {
+                        // Handle error in fetching profile data
+                        SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
                     }
                 }
             }
         }
     }
     
+    // Helper function to call ViewModel's upload logic
     func uploadImage() {
-        errorMessageShow = false
-        let imageData = profileImage?.pngData()
-         viewModel.uploadProfile(email: email, name: name, mobile: phoneNumber, countryCode: countryCode, profileData: imageData) { status in
-            debugPrint(status)
-            errorMessageShow = true
+        let imageData = profileImage?.pngData() // Get PNG data from UIImage
+        
+        viewModel.uploadProfile(email: email, name: name, mobile: phoneNumber, countryCode: countryCode, profileData: imageData) { status in
+            debugPrint("Upload status: \(status)")
+            if status {
+                router.navigateBack() // Navigate back on success
+                SnackBarManager.shared.show(title: "success", message: "profileupdate", type: .success)
+            } else {
+                SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
+            }
         }
     }
 }
@@ -280,33 +325,3 @@ struct EditProfileView_Previews: PreviewProvider {
 }
 
 
-// MARK: - InputFieldImageFirst View
-struct InputFieldImageFirst: View {
-    var icon: String
-    var placeholder: String
-    @Binding var text: String
-    var fontSize: CGFloat = 16
-    let width = UIScreen.main.bounds.width
-    var isEdittable:Bool = true
-    
-
-    var body: some View {
-        HStack {
-            Image(icon)
-                .foregroundColor(AppColors.primary)
-                .scaledToFit()
-                .frame(width: width * 0.054, height: width * 0.054)
-                .padding(.leading, 12)
-          
-                TextField(placeholder, text: $text)
-                .font(.custom("Montserrat", size: width * 0.04))
-                .fontWeight(.medium)
-                .padding()
-                .disabled(isEdittable)
-                .frame(height: width * 0.16)
-        }
-        .background(AppColors.textFieldBgColor)
-        .frame(height: width * 0.16)
-        .cornerRadius(20)
-    }
-}

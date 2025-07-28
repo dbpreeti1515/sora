@@ -16,17 +16,23 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
     @Published var isLoadingProduct = false
+    @Published var errorMessageProduct = ""
     @Published var subCategoryResponse: SubCategoryResponseModel?
-    @Published var productResponse: ProductAPIResponseModel?
+    @Published var productResponse: [ProductModel]?
+    @Published var meta: MetaModel?
     // Add Card
     @Published var showSuccessToast: Bool = false
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
+    let limit = 10
+    @Published var page: Int = 1
+    @Published  var canLoadMorePages = true
+    
     func getSubCategory(category_id:String,completion: @escaping (Bool) -> Void) async {
           isLoading = true
           errorMessage = ""
-            let endUrl = APIConstants.Endpoints.subCategory + category_id
+            let endUrl = APIConstants.Endpoints.subCategory + category_id + "?"
         
           do {
               let response: SubCategoryResponseModel = try await NetworkService.shared.performRequest(
@@ -35,12 +41,12 @@ class CategoriesDetailViewModel: ObservableObject {
                   responseType: SubCategoryResponseModel.self
               )
 
-              if response.status {
+              if response.status ?? false {
                   self.subCategoryResponse = response
-                  debugPrint("get subcategory fetch success: \(response.message)")
+                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  self.errorMessage = response.message
+                  self.errorMessage = response.message ?? ""
                   completion(false)
               }
 
@@ -53,9 +59,10 @@ class CategoriesDetailViewModel: ObservableObject {
       }
     
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
+        
          isLoadingProduct = true
-          errorMessage = ""
-            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + subCategory_id
+        errorMessageProduct = ""
+            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
         
           do {
               let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
@@ -63,18 +70,38 @@ class CategoriesDetailViewModel: ObservableObject {
                   method: .get,
                   responseType: ProductAPIResponseModel.self
               )
+              meta = response.meta
+              if response.status ?? false {
+                  if page == 1 {
+                      productResponse = response.data
+                  } else {
+                      productResponse?.append(contentsOf: response.data ?? [])
+                  }
 
-              if response.status {
-                  self.productResponse = response
-                  debugPrint("get subcategory fetch success: \(response.message)")
+                  // Meta-based pagination
+                  if let meta = response.meta {
+                      if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
+                          canLoadMorePages = false
+                      } else {
+                          page = (meta.currentPage ?? 1) + 1
+                          canLoadMorePages = true
+                      }
+                  } else {
+                      // Fallback: Use item count
+                      canLoadMorePages = (response.data?.count ?? 0) >= limit
+                      page += 1
+                  }
+                  isLoading = false
+                  self.errorMessageProduct = response.message ?? ""
+                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  self.errorMessage = response.message
+                  self.errorMessageProduct = response.message ?? ""
                   completion(false)
               }
 
           } catch {
-              self.errorMessage = error.localizedDescription
+              self.errorMessageProduct = error.localizedDescription
               debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
               completion(false)
           }
@@ -94,13 +121,13 @@ class CategoriesDetailViewModel: ObservableObject {
               )
               showSuccessToast = true
 
-              if response.status {
+              if response.status ?? false {
                   self.addCardResponse = response
-                  debugPrint("add to card success: \(response.message)")
+                  debugPrint("add to card success: \(response.message ?? "")")
                   completion(true)
               } else {
-                  debugPrint("add to card error: \(response.message)")
-                  self.addTocarterrorMessage = response.message
+                  debugPrint("add to card error: \(response.message ?? "")")
+                  self.addTocarterrorMessage = response.message ?? ""
                   completion(false)
               }
 

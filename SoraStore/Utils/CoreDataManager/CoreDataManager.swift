@@ -13,7 +13,7 @@ class CoreDataManager {
     let container: NSPersistentContainer
 
     private init() {
-        container = NSPersistentContainer(name: "Model") // ⚠️ Replace with your .xcdatamodeld filename
+        container = NSPersistentContainer(name: "SoraStoreModel") // ⚠️ Replace with your .xcdatamodeld filename
         container.loadPersistentStores { desc, error in
             if let error = error {
                 fatalError("Failed to load store: \(error)")
@@ -41,23 +41,24 @@ class CoreDataManager {
 extension CoreDataManager {
 
     // Add new cart item
-    func addCartItem(productId: String, quantity: Int) {
+    func addCartItem(productId: String, quantity: Int, price: String, attribute: String) {
         let item = CartItemEntity(context: context)
-        item.productId = productId
-        item.quantity = Int32(quantity)
+        item.productId = Int32(productId) ?? 0
+        item.quantity = Int16(quantity)
+        item.price = price
+        item.attributes_choosen = attribute
         saveContext()
     }
-    
-
 
     // Update quantity for existing item
     func updateCartItemQuantity(productId: String, quantity: Int) {
+        // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
         request.predicate = NSPredicate(format: "productId == %@", productId)
 
         do {
             if let item = try context.fetch(request).first {
-                item.quantity = Int32(quantity)
+                item.quantity = Int16(quantity)
                 saveContext()
                 debugPrint("✅ Quantity updated for \(productId)")
             } else {
@@ -68,19 +69,19 @@ extension CoreDataManager {
         }
     }
 
-    // Add if not exists, update if exists
     func addOrUpdateCartItem(productId: String, quantity: Int) {
+        // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
         request.predicate = NSPredicate(format: "productId == %@", productId)
 
         do {
             let items = try context.fetch(request)
             if let item = items.first {
-                item.quantity = Int32(quantity)
+                item.quantity = Int16(quantity)
             } else {
                 let newItem = CartItemEntity(context: context)
-                newItem.productId = productId
-                newItem.quantity = Int32(quantity)
+                newItem.productId = Int32(productId) ?? 0
+                newItem.quantity = Int16(quantity)
             }
             saveContext()
         } catch {
@@ -88,14 +89,15 @@ extension CoreDataManager {
         }
     }
 
-    // Check if product already added, return quantity if exists
     func getCartItemQuantity(productId: String) -> Int? {
-        let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
+        // ⚠️ CORRECT ALTERNATIVE: Explicitly specify the Entity Name
+        let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity") // <- Make sure "CartItemEntity" is the exact name of your Entity in the model
         request.predicate = NSPredicate(format: "productId == %@", productId)
 
         do {
             let results = try context.fetch(request)
             return results.first.map { Int($0.quantity) }
+            
         } catch {
             debugPrint("❌ Fetch failed: \(error)")
             return nil
@@ -103,6 +105,7 @@ extension CoreDataManager {
     }
     
     func deleteCardProduct(productId: String) -> Bool {
+        // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
         request.predicate = NSPredicate(format: "productId == %@", productId)
         
@@ -110,8 +113,8 @@ extension CoreDataManager {
             let results = try context.fetch(request)
             
             if let itemToDelete = results.first {
-                context.delete(itemToDelete) // Delete the fetched item
-                saveContext() // Save the context to persist the deletion
+                context.delete(itemToDelete)
+                saveContext()
                 debugPrint("✅ Product deleted: \(productId)")
                 return true
             } else {
@@ -124,41 +127,63 @@ extension CoreDataManager {
         }
     }
 
-    // Get all cart items as array of CartItem structs (for API)
-    func getAllCartItems() -> [CartItem] {
+    func getAllCartItemsAsJSON() -> String? {
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
 
         do {
             let entities = try context.fetch(request)
-            return entities.map {
-                CartItem(productId: $0.productId, quantity: Int($0.quantity))
+
+            let cartItems: [CartItems] = entities.map { entity in
+                CartItems(
+                    productId: Int(entity.productId),
+                    quantity: Int(entity.quantity),
+                    price: entity.price ?? "0.0",
+                    attributes_choosen: entity.attributes_choosen ?? ""
+                )
             }
+
+            let jsonData = try JSONEncoder().encode(cartItems)
+            return String(data: jsonData, encoding: .utf8)
         } catch {
-            debugPrint("❌ Fetch all failed: \(error)")
-            return []
+            debugPrint("❌ Fetch or encode failed: \(error)")
+            return nil
         }
     }
+    
 
-    // Clear the cart completely
+
     func clearCart() {
+        // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<NSFetchRequestResult>(entityName: "CartItemEntity")
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         do {
             try context.execute(deleteRequest)
-            saveContext()
+            // It's crucial to reset the context after a batch delete
+            try context.save() // Save changes from any other objects *before* reset
+            context.reset() // This discards all unsaved changes and reloads objects
+            
+            // Or better, merge the changes from the batch delete if you want to keep existing objects in memory consistent
+            // container.viewContext.performAndWait {
+            //    let changes = [NSDeletedObjectsKey: deleteRequest.result as! Set<NSManagedObjectID>]
+            //    NSManagedObjectContext.mergeChanges(fromRemoteContextSave: changes, into: [context])
+            // }
+
             print("🗑️ Cart cleared")
         } catch {
             print("❌ Failed to clear cart: \(error)")
         }
     }
+
+    
 }
 
-
-
-class CartItemEntity: NSManagedObject {
-    @NSManaged var productId: String
-    @NSManaged var quantity: Int32
+struct CartItems: Codable {
+    let productId: Int
+    let quantity: Int
+    let price: String
+    let attributes_choosen: String
 }
+
 
 
 //// ✅ Check if item exists

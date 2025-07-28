@@ -1,0 +1,88 @@
+import Combine
+
+
+@MainActor
+class SeeAllViewModel: ObservableObject {
+    @Published var products: [ProductModel] = []
+    @Published var meta: MetaModel?
+    @Published var categoryList: [CategoryListModel]?
+    @Published var isLoading: Bool = false
+    @Published var errorMessage: String? = nil
+
+    @Published var isCateLoading: Bool = false
+    @Published var errorCateMessage: String? = nil
+
+    private let limit = 10
+    @Published var page: Int = 1
+    @Published var canLoadMorePages = true
+    private var isLoadingMore = false
+
+    func resetProducts() {
+        products = []
+        page = 1
+        canLoadMorePages = true
+    }
+
+    func fetchProductList(categoryId: String) async {
+        guard !isLoadingMore && canLoadMorePages else { return }
+
+        isLoadingMore = true
+        isLoading = page == 1
+        errorMessage = nil
+
+        let endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
+
+        do {
+            let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .get,
+                responseType: ProductAPIResponseModel.self
+            )
+
+            meta = response.meta
+            if response.status == true {
+                let newProducts = response.data ?? []
+                if page == 1 {
+                    products = newProducts
+                } else {
+                    products.append(contentsOf: newProducts)
+                }
+
+                if newProducts.count < limit {
+                    canLoadMorePages = false
+                } else {
+                    page += 1
+                }
+            } else {
+                errorMessage = response.message ?? "Something went wrong"
+                products = []
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+
+        isLoading = false
+        isLoadingMore = false
+    }
+
+    func fetchCategorys() async {
+        isCateLoading = true
+        errorCateMessage = nil
+        do {
+            let response: CategoryHomeResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.homeCategoriesProducts,
+                method: .get,
+                responseType: CategoryHomeResponseModel.self
+            )
+            if response.status == true {
+                categoryList = response.data ?? []
+            } else {
+                categoryList = []
+                errorCateMessage = response.message
+            }
+        } catch {
+            errorCateMessage = error.localizedDescription
+        }
+        isCateLoading = false
+    }
+}

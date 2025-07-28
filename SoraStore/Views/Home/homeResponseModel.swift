@@ -5,34 +5,73 @@
 //  Created by Trilok Shivhare on 11/06/25.
 //
 
+
 import Foundation
+import ObjectMapper
+
 
 // Root model
-struct BannerResponse: Codable {
-    let status: Bool
-    let message: String
-    let data: [Banner1]
+struct BannerResponse: Mappable {
+
+    var status: Bool?
+    var message: String?
+    var data: [Banner1]?
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
 }
 
 // Banner model
-struct Banner1: Codable {
-    let id: Int
-    let title: String
-    let subtitle: String
-    let image: String
-    let subcategoriesId: Int
-    let type: String
-    let status: String
+struct Banner1: Mappable, Identifiable {
+    var id: Int?
+    var title: String?
+    var subtitle: String?
+    var image: ImageModel?
+    var category: CategoryModel?
+    var type: String?
+    var status: String?
     
-    // Coding keys to match JSON keys
-    enum CodingKeys: String, CodingKey {
-        case id
-        case title
-        case subtitle
-        case image
-        case subcategoriesId = "subcategories_id"
-        case type
-        case status
+   
+    
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        title <- map["title"]
+        subtitle <- map["subtitle"]
+        
+        image <- map["image"]
+        category <- map["category"]
+        type <- map["type"]
+        status <- map["status"]
+    }
+}
+
+
+struct ImageModel: Mappable {
+    var arImage: String?
+    var enImage: String?
+ 
+    
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        arImage <- map["ar"]
+        enImage <- map["en"]
+   
     }
 }
 
@@ -40,52 +79,91 @@ struct Banner1: Codable {
 
 
 
+
+// MARK: - HomeCategoriesResponse
+struct HomeCategoriesResponse: Mappable {
+    var status: Bool?
+    var message: String?
+    var data: [HomeCategoryModel]?
+    var categoryMeta: MetaModel?
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+        categoryMeta <- map["categoryMeta"]
+    }
+}
 
 
 // MARK: - HomeCategoryModel
-struct HomeCategoryModel: Identifiable, Decodable {
-    let id: Int
-    let type: String
-    let products: [ProductModel]
+struct HomeCategoryModel: Mappable, Identifiable {
+    var id: Int?
+    var type: String?
+    var products: [ProductModel]?
+    var productMeta: MetaModel?
 
-    enum CodingKeys: String, CodingKey {
-        case id = "Homecategoryid"
-        case type
-        case products
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        type <- map["type"]
+        products <- map["products"]
+        productMeta <- map["productMeta"]
     }
 }
 
-// MARK: - HomeCategoriesResponse
-struct HomeCategoriesResponse: Decodable {
-    let status: Bool
-    let message: String
-    let data: [HomeCategoryModel]
-}
 
 
 
 //BrandModel
 
 
-import Foundation
 
 // MARK: - Brands Response
-struct BrandsResponse: Decodable {
-    let status: Bool
-    let message: String
-    let data: [Brand1]
+struct BrandsResponse: Mappable {
+    var status: Bool?
+    var message: String?
+    var data: [Brand1]?
+    
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+    }
+    
 }
 
 // MARK: - Brand Model
-struct Brand1: Identifiable, Decodable {
-    let id: Int
-    let name: String
-    let logo: String
+struct Brand1: Mappable , Identifiable {
+    var id: Int?
+    var name: String?
+    var logo: String?
 
-    enum CodingKeys: String, CodingKey {
-        case id = "brandId"
-        case name
-        case logo
+   
+    
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        name <- map["name"]
+        logo <- map["logo"]
     }
 }
 

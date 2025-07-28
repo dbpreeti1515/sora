@@ -7,15 +7,22 @@
 
 import Foundation
 
+struct WhatsAppNumber {
+    static let phoneNumber = "+96598981788"
+    static let whatsMessage = "Hello, I want to inquire about your product."
+}
+
 
 struct APIConstants {
     
 
     static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
+    static let shareUrl = "https://king-prawn-app-3kxio.ondigitalocean.app"
 
     struct Endpoints {
         //Auth
         static let login = "auth/login"
+        static let socialLogin = "auth/social-login"
         static let signup = "auth/signup"
         static let logout = "auth/logout"
         static let forgetPassword = "auth/forgot-password"
@@ -34,7 +41,7 @@ struct APIConstants {
         static let subCategory = "subcategories/"
         
         //Product
-        static let categoryAccordingProduct = "products?subcategoryId="
+        static let categoryAccordingProduct = "products?"
         static let productDetails =      "products/"
         
         //Cart
@@ -44,12 +51,16 @@ struct APIConstants {
         static let applyCoupon = "cart/coupon-code/"
         static let removeProduct = "cart/remove-product/"
         static let guestCart =      "cart/guest/get-cart"
+        static let checkout     =      "cart/checkout/"
+        static let guestCheckout     =      "cart/guest-checkout"
       
         
         //Home
         static let banner = "home/banners"
-        static let homeCategoriesProducts = "home/home-categories"
+        static let homeCategoriesProducts = "home/homescreen-categories?"
         static let brands = "home/brands"
+        static let search = "home/search?q="
+        static let categoriesHomeList = "home/home-categories/products?categoryId="
         
         //favourate
         static let favoriteProducts = "wishlists"
@@ -63,6 +74,7 @@ struct APIConstants {
         static let addressList = "address"
         static let addAddress = "address"
         static let updateAddress = "address/"
+        static let cities = "address/cities"
         
         // My order List
         static let myOrders = "orders/my-orders"
@@ -95,6 +107,10 @@ struct APIConstants {
     
     struct bodyParams {
         static let kEmail = "email"
+        static let kSocialId = "social_id"
+        static let kSocialType = "social_type"
+        static let kFirstName = "first_name"
+        static let kLastName = "last_name"
         static let kPassword = "password"
         static let kName = "name"
         static let kNumber = "number"
@@ -116,6 +132,14 @@ struct APIConstants {
         static let kCartGuestItems = "cartItems"
         static let kEnabled = "enabled"
         static let kPreferredLanguage = "preferred_language"
+        static let kAttributesChoosen = "attributes_choosen"
+        static let kCity = "city"
+        static let kArea = "area"
+        static let kBlock = "block"
+        static let kStreet = "street"
+        static let kHouseNo = "houseNo"
+        static let kAdditionalDetails = "additionalDetails"
+        static let kproducts = "products"
         
     }
 }

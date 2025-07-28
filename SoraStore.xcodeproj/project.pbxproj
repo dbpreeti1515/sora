@@ -8,6 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */ = {isa = PBXBuildFile; productRef = 43BF9B382E02D089008557F6 /* MyFatoorah */; };
+		43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255772E24E978006D87FD /* FirebaseAuth */; };
+		43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255792E24E978006D87FD /* FirebaseCore */; };
+		43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 43C2557B2E24E978006D87FD /* FirebaseCrashlytics */; };
+		43C2557E2E24E978006D87FD /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 43C2557D2E24E978006D87FD /* FirebaseMessaging */; };
+		43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255842E24F3D9006D87FD /* GoogleSignIn */; };
+		43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255862E24F3DA006D87FD /* GoogleSignInSwift */; };
+		43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */; };
+		43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */ = {isa = PBXBuildFile; productRef = 43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */; };
+		43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 43EE437B2E1D1B8800BD373F /* Lottie */; };
 		56AC6F250A4846F000ABAD49 /* Pods_SoraStore_SoraStoreUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A73690361461D0949A032281 /* Pods_SoraStore_SoraStoreUITests.framework */; };
 		73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 73C78A102E01A1CE005C3712 /* Alamofire */; };
 		82A4DAE02DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
@@ -97,8 +106,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				43C2557E2E24E978006D87FD /* FirebaseMessaging in Frameworks */,
+				43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */,
+				43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */,
+				43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */,
+				43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */,
+				43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */,
+				43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */,
+				43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */,
 				43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */,
 				73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */,
+				43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,6 +193,15 @@
 			packageProductDependencies = (
 				73C78A102E01A1CE005C3712 /* Alamofire */,
 				43BF9B382E02D089008557F6 /* MyFatoorah */,
+				43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */,
+				43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */,
+				43EE437B2E1D1B8800BD373F /* Lottie */,
+				43C255772E24E978006D87FD /* FirebaseAuth */,
+				43C255792E24E978006D87FD /* FirebaseCore */,
+				43C2557B2E24E978006D87FD /* FirebaseCrashlytics */,
+				43C2557D2E24E978006D87FD /* FirebaseMessaging */,
+				43C255842E24F3D9006D87FD /* GoogleSignIn */,
+				43C255862E24F3DA006D87FD /* GoogleSignInSwift */,
 			);
 			productName = SoraStore;
 			productReference = 8204128B2DB6707900BB99B8 /* SoraStore.app */;
@@ -255,12 +282,18 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
 			);
 			mainGroup = 820412822DB6707900BB99B8;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */,
+				43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */,
+				43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
+				43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8204128C2DB6707900BB99B8 /* Products */;
@@ -545,20 +578,23 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = 2M5DAR43M8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Sign in with Apple requires this permission.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need access to your camera to take photos.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library to select photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -566,9 +602,14 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -578,20 +619,23 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
-				DEVELOPMENT_TEAM = 2M5DAR43M8;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Sign in with Apple requires this permission.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need access to your camera to take photos.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library to select photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -599,9 +643,14 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -723,6 +772,46 @@
 				minimumVersion = 2.0.132;
 			};
 		};
+		43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.15.0;
+			};
+		};
+		43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+		43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.3;
+			};
+		};
+		43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tristanhimmelman/ObjectMapper.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.4.3;
+			};
+		};
+		43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.2;
+			};
+		};
 		73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
@@ -738,6 +827,51 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */;
 			productName = MyFatoorah;
+		};
+		43C255772E24E978006D87FD /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		43C255792E24E978006D87FD /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		43C2557B2E24E978006D87FD /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		43C2557D2E24E978006D87FD /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		43C255842E24F3D9006D87FD /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		43C255862E24F3DA006D87FD /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+		43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+		43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */;
+			productName = ObjectMapper;
+		};
+		43EE437B2E1D1B8800BD373F /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
 		};
 		73C78A102E01A1CE005C3712 /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;

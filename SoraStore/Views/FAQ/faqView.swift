@@ -13,47 +13,38 @@ struct FAQView: View {
     @StateObject private var viewModel = FAQViewModel()
     
     var body: some View {
-        ZStack(alignment: .top) {
-            Image("backgroundForInformationPage")
+        ZStack {
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)
-                .clipped()
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea()
             
             VStack(alignment: .leading) {
-                BackButton()
-
+                HeaderView(title: "FAQ’s")
+                
                 
                 ScrollView {
                     VStack(alignment: .leading, spacing: h * 0.015) {
-                        MyMontserratText(
-                            text: "FAQ’S",
-                            fontSize: w * 0.06,
-                            color: AppColors.primary, fontWeight: .regular,
-                            textAlign: .leading
-                        )
-                        .padding(.vertical, h * 0.01)
-                        if viewModel.isLoading {
-                            LoaderView()
-                        } else if !viewModel.errorMessage.isEmpty {
+         
+                         if !viewModel.errorMessage.isEmpty {
                             ErrorMessageView(message: viewModel.errorMessage)
                         } else {
                             ForEach(viewModel.faqs) { faq in
                                 questionAnswer(
-                                    question: faq.question,
-                                    answer: faq.answer
+                                    question: faq.question ?? "",
+                                    answer: faq.answer ?? ""
                                 )
                             }
                         }
                         
                     }
+                    .padding(.horizontal, w * 0.05)
                   
                 }
-                .navigationBarBackButtonHidden(true)
-                .navigationBarHidden(true)
-            }  .padding(.horizontal, w * 0.05)
+              
+            }
         }
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
         .task {
                  await viewModel.fetchFAQs()
         }

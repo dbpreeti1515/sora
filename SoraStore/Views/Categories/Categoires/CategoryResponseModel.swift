@@ -6,52 +6,75 @@
 //
 
 import Foundation
+import ObjectMapper
 
 // Top-level response model
-// Top-level response model
-struct CategoryResponseModel: Codable {
-    let status: Bool
-    let message: String
-    let data: [CartCategory]?
+struct CategoryResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [CategoryModel]?
+    var meta : MetaModel?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+        meta <- map["meta"]
+    }
+
+}
+
+struct MetaModel : Mappable {
+    var currentPage : Int?
+    var perPage : Int?
+    var totalItems : Int?
+    var totalPages : Int?
+
+    
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+        currentPage <- map["currentPage"]
+        perPage <- map["perPage"]
+        totalItems <- map["totalItems"]
+        totalPages <- map["totalPages"]
+    }
+
 }
 
 // Individual category item
-struct CartCategory: Codable, Identifiable,Hashable {
-    let id: Int
-    let icon: String
-    let name: String
-    let backgroundImage: String
-    let colorCode: String
+struct CategoryModel : Mappable, Hashable, Identifiable {
+    var id : Int?
+    var icon : String?
+    var name : String?
+    var background_image : String?
+    var color_code : String?
+    var color_code_dark:String?
+    
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case icon
-        case name
-        case backgroundImage = "background_image"
-        case colorCode = "color_code"
+    init?(map: Map) {
+
     }
+
+    mutating func mapping(map: Map) {
+
+        id <- map["id"]
+        icon <- map["icon"]
+        name <- map["name"]
+        background_image <- map["background_image"]
+        color_code <- map["color_code"]
+        color_code_dark <- map["color_code_dark"]
+    }
+
 }
 
-//struct CategoryResponseModel: Codable  {
-//    
-//    let status: Bool
-//    let message: String
-//    let data: [CartCategory]?
-//}
-//// Individual category item
-//struct CartCategory: Codable, Identifiable, Hashable {
-//    let id: Int
-//    let icon: String
-//    let name: String
-//    let backgroundImage: String
-//    let colorCode:String
-//
-//    enum CodingKeys: String, CodingKey {
-//        case id
-//        case icon
-//        case name
-//        case backgroundImage = "background_image"
-//        case colorCode = "color_code"
-//    }
-//}
+
 

@@ -7,66 +7,85 @@
 import SwiftUI
 
 struct MyOrderCard: View {
-    let detail: MyOrderModel?
+    let detail: MyOrderModels?
 //    let addToCartAction: () -> Void
     
     // Screen width and height for responsive sizing
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height
+ 
   
     
     var body: some View {
         VStack(alignment: .leading) { // spacing responsive
             // Top Row
-            HStack(alignment: .top, spacing: w * 0.04) {
+            HStack(alignment: .center, spacing: w * 0.04) {
                 // Product Image with background shape
-                ImageView(urlString: detail?.images ?? "")
-                        .scaledToFit()
-                        .frame(width: w * 0.25, height: w * 0.3)
+                
+                // Product Image with background shape
+                ZStack {
+                  RoundedRectangle(cornerRadius: w * 0.030)
+                    .fill(AppColors.primaryLight) // Your custom background color
+                    .frame(width: w * 0.20, height: w * 0.19) // Adjust size as needed
+                  //
+                    ImageView(urlString: detail?.images ?? "")
+                            .scaledToFit()
+                    .frame(width: w * 0.15, height: w * 0.15)
+                }
+                
+                
                
                 VStack(alignment: .leading, spacing: h * 0.007) {
                     
                     HStack {
-                        MyMontserratText(text: "Order",fontSize: w*0.046,fontWeight: .bold)
-                        MyMontserratText(text: detail?.orderNumber ?? "",fontSize: w*0.046,fontWeight: .bold)
+                        MyMontserratText(text: "order",fontSize: w*0.038,fontWeight: .medium)
+                        MyMontserratText(text: detail?.orderNumber ?? "",fontSize: w*0.038,fontWeight: .medium)
                     }
+                    
                     HStack {
-                        MyMontserratText(text: "Items",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
-                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
+                        MyMontserratText(text: "Items",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
                     }
                     
                    
-                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0365,color: .gray,fontWeight: .regular)
+                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
                     
-                    MyMontserratText(text: detail?.status ?? "",fontSize: w*0.0365,color: .white,fontWeight: .bold)
+                    if let statusString = detail?.status?.lowercased(),
+                       let orderStatus = OrderStatus(caseInsensitive: statusString) {
+                        MyMontserratText(
+                            text: statusString.capitalized,
+                            fontSize: w * 0.032,
+                            color: orderStatus.textColor,
+                            fontWeight: .regular
+                        )
                         .padding(.horizontal, w * 0.04)
                         .padding(.vertical, h * 0.008)
-                        .background(Color.red)
-                        .cornerRadius(w * 0.04)
-                 
+                        .background(orderStatus.color)
+                        .cornerRadius(w * 0.4)
+                    }
                 }
                 Spacer()
             }
+            .padding(.vertical,10)
         }
-        .padding(.vertical, h * 0.012)
-          .padding(.horizontal, w * 0.025)
-          .background(Color.white) // Ensure a white background behind the card
-          .cornerRadius(17) // Apply corner radius to the outermost container
-          .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-          .overlay(
-              RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-              // Apply border to the container
-          )
-    }
+        .padding(.horizontal,10)
+        .background(Color.white)
+        .cornerRadius(w * 0.04)
+        .overlay( // Use overlay for adding a border with rounded corners
+          RoundedRectangle(cornerRadius: w * 0.045)
+            .stroke(AppColors.cartBorderColor, lineWidth: 1) )
+          
+         .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)    }
 }
 
-enum OrderStatus: String {
+enum OrderStatus: String, CaseIterable {
     case processing = "Processing"
     case shipped = "Shipped"
     case delivered = "Delivered"
     case returned = "Returned"
-    case Canceled = "Canceled"
+    case canceled = "Canceled"
+    case confirmed = "Confirmed"
+
     
     var color: Color {
         switch self {
@@ -74,8 +93,10 @@ enum OrderStatus: String {
         case .shipped: return .blue.opacity(0.2)
         case .delivered: return .green.opacity(0.2)
         case .returned: return .gray.opacity(0.2)
-        case .Canceled:
+        case .canceled:
             return .red.opacity(0.2)
+        case .confirmed:
+            return .blue.opacity(0.2)
         }
     }
 
@@ -85,12 +106,20 @@ enum OrderStatus: String {
         case .shipped: return .blue
         case .delivered: return .green
         case .returned: return .gray
-        case .Canceled: return .red
+        case .canceled: return .red
+        case .confirmed:
+            return   .blue
         }
     }
 }
 
-
+extension OrderStatus {
+    init?(caseInsensitive value: String) {
+        self.init(rawValue: OrderStatus.allCases.first {
+            $0.rawValue.lowercased() == value.lowercased()
+        }?.rawValue ?? "")
+    }
+}
 struct MyOrderCardShimmer: View {
     let w = UIScreen.main.bounds.width
     let h = UIScreen.main.bounds.height

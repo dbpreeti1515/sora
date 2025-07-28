@@ -4,40 +4,59 @@ import SwiftUI
 struct notificationView: View {
     @Environment(\.presentationMode) var presentationMode
     @StateObject private var viewModel = NotificationViewModel()
-    
-    var body: some View
-   
-    {
-        
+    @EnvironmentObject var router:AppRouter
+    var body: some View  {
+
         VStack {
             HeaderView(title: "Notifications")
-            ScrollView {
+            ScrollView(showsIndicators: false) {
+                VStack {
                     if viewModel.isLoading {
                         VStack(spacing: 10) {
-                           // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                                ForEach(0..<8, id: \.self) { _ in
-                                    ProductCardShimmer()
-                                       
-                                }
-                           // }
+                            // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                            ForEach(0..<8, id: \.self) { _ in
+                                ShimmerPlaceholderView()
+                                    .frame(height: 100)
+                                    .padding(.vertical, 8)
+                                
+                            }
+                            // }
                         }
                         .padding(.horizontal, w * 0.04)
-                    } else {
-                        ForEach(viewModel.notificationResponse?.data ?? [], id: \.id) { item in
-                            NotificationCard(item: item)
-                        }
+                    }  else if let notificationList = viewModel.notificationResponse?.data, notificationList.isEmpty {
+                        NotificationEmptyStateView()
+                    } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
+                        ForEach(notificationList, id: \.id) { item in
+                            Button {
+                                if item.order_id != nil {
+                                    router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
+                                }
+                            } label: {
+                                NotificationCard(item: item)
+                            }
+                            }
+
+                           
                     }
+                }
+                .padding([.horizontal, .vertical])
             }
-            
-            .padding([.horizontal, .vertical])
+            .refreshable {
+                Task {
+                    await viewModel.fetchNotification { status in }
+                }
+            }
+            .tint(AppColors.primary)
+           
         }
-       .onAppear {
+        .onAppear {
             Task {
                 await viewModel.fetchNotification { status in }
             }
         }
-        
-        .navigationBarHidden(true)
+        .navigationBarHidden(true) // Hide the default NavigationView bar
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white.ignoresSafeArea()) // White background for the entire screen
     }
 }
 
@@ -48,48 +67,59 @@ struct NotificationCard: View {
    
     var body: some View {
        
-        HStack(alignment: .top, spacing: 12) {
-    //            ZStack {
-    //                RoundedRectangle(cornerRadius: 12)
-    //                    .fill(item.iconBackgroundColor)
-    //                    .frame(width: w/8, height: h/18)
-    //                Image(item.icon)
-    //                    .resizable()
-    //                    .scaledToFit()
-    ////                    .background(AppColors.categoryGold)
-    //                    .frame(width: w/8,height: h/25)
-    //            }
-            ImageView(urlString: item?.image ?? "")
-                                .scaledToFit()
-                                .background(AppColors.categoryGold)
-                                .frame(width: w/8,height: h/25)
+        HStack(alignment: .top, spacing: w *  0.0266) {
             
-            VStack(alignment: .leading, spacing: 6) {
-                Text(item?.title ?? "")
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                
-                Text(item?.message ?? "")
-                    .font(.subheadline)
-                    .foregroundColor(.black.opacity(0.75))
-                
-                Text(item?.timeAgo ?? "")
-                    .font(.caption)
-                    .foregroundColor(.gray)
+          
+            if item?.order_id == nil {
+                Image("imgNotificaitonList")
+                    .padding(w * 0.0214)
+                    .frame(width: w * 0.096,height: w * 0.096)
+                    .background(AppColors.primary.opacity(0.05))
+                    .clipShape(Circle())
+            } else {
+                Image("imgOrderSide")
+                    .padding(w * 0.0214)
+                    .frame(width: w * 0.096,height: w * 0.096)
+                    .background(AppColors.primary.opacity(0.05))
+                    .clipShape(Circle())
+            }
+    
+            
+            VStack(alignment: .leading, spacing: w * 0.032) {
+                MyMontserratText(
+                    text: item?.title ?? "",
+                    fontSize: w * 0.03734,
+                    color: .black,
+                    fontWeight: .medium
+                )
+           
+                MyMontserratText(
+                    text: item?.message ?? "",
+                    fontSize: w * 0.032,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
+                )
+                MyMontserratText(
+                    text: item?.timeAgo ?? "",
+                    fontSize: w * 0.032,
+                    color: AppColors.threeText,
+                    fontWeight: .regular
+                )
+         
             }
             Spacer()
         }
-            .padding(.vertical, h * 0.012)
-              .padding(.horizontal, w * 0.025)
-              //.frame(width: w * 0.43    , height: h * 0.3256) // ✅ Fixed width and height
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(17) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-              .overlay(
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
+        .padding(.vertical, w * 0.032)
+        .padding(.horizontal, w * 0.0214)
+      
+        .background(Color.white)
+        .shadow(color: Color.black.opacity(0.05), radius:  w * 0.0427, x: 12, y: 12)
+       
+        .overlay {
+          RoundedRectangle(cornerRadius: w * 0.0427)
+            .stroke(AppColors.primaryLight, lineWidth: 1)
+        }
+        .cornerRadius(w * 0.0427)
     }
 }
 

@@ -14,7 +14,7 @@ class FAQViewModel: ObservableObject {
     @Published var errorMessage = ""
 
     func fetchFAQs() async {
-        isLoading = true
+        LoaderManager.shared.show()
         errorMessage = ""
 
         do {
@@ -23,13 +23,14 @@ class FAQViewModel: ObservableObject {
                 method: .get,
                 responseType: FAQResponseModel.self
             )
-
-            if response.status {
-                self.faqs = response.faqs
+            LoaderManager.shared.hide()
+            if response.status ?? false {
+                self.faqs = response.faq ?? []
             } else {
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
             }
         } catch {
+            LoaderManager.shared.hide()
             self.errorMessage = error.localizedDescription
         }
 

@@ -14,7 +14,6 @@ class AppRouter: ObservableObject {
     // For our distinct phases (splash, onboarding, mainApp), we'll update the 'root'
     // This is more flexible for the initial transitions.
     @Published var currentRoot: AppRoute = .splash // The very first state
-  
 
     // For programmatic pushes/pops within a flow (e.g., within MainApp)
     @Published var path = NavigationPath()
@@ -37,6 +36,11 @@ class AppRouter: ObservableObject {
 
     func navigateBack() {
         path.removeLast()
+    }
+    
+    func navigationNumberOfBack(index:Int?) {
+        let steps = min(index ?? 1, path.count)
+        path.removeLast(steps)
     }
 
     func navigateToRootOfCurrentFlow() {
@@ -83,13 +87,14 @@ class AppRouter: ObservableObject {
             CreateAccountView()
                 .environmentObject(self)
         case .mainApp:
+            
             BottomNavBar() // This will be your TabBar/BottomBar
                 .environmentObject(self) // Pass router down to main app content
         case .myOrderView:
             MyOrderView()
                 .environmentObject(self)
-        case .myAddressView:
-            MyAddressesView()
+        case .myAddressView(fromWare: let fromWare):
+            MyAddressesView(fromWare: fromWare)
                 .environmentObject(self)
         case .termsAndcondationView(endPoints: let endPoints):
             TermsConditionsView(endpoints: endPoints)
@@ -100,15 +105,16 @@ class AppRouter: ObservableObject {
         case .orderDetailView(orderId: let orderId):
             OrderDetailView(orderId: orderId)
                 .environmentObject(self)
-        case .addaddressView:
-            AddNewAddressView()
+        case .addaddressView(addressEdit: let address, fromWare: let fromWare):
+            AddNewAddressView(addressEdit: address,fromWare:fromWare)
                 .environmentObject(self)
-        case .productDetailView(productId: let productID):
-            ProductDetailView(productID: productID ?? 0)
+        case .productDetailView(productId: let productID, let attributesSeletedChoosen):
+            ProductDetailView(productId: productID ?? 0,attributesSeletedChoosen: attributesSeletedChoosen)
                 .environmentObject(self)
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)
                 .environmentObject(self)
+           
         case .cartView(let fromWare, let index):
             CartView(fromWare: fromWare,  selectedTab: .constant(index ?? 0))
                 .environmentObject(self)
@@ -124,10 +130,22 @@ class AppRouter: ObservableObject {
         case .resetPasswordView(email: let email):
             ResetPasswordView(email: email)
                 .environmentObject(self)
-        case .paymentSuccess(payment: let payment):
-            PaymentSuccessView(payment: payment).environmentObject(self)
+        case .paymentSuccess(payment: let payment,fromWare:let fromWare):
+            PaymentSuccessView(payment: payment,fromWare: .constant(fromWare ?? "0"))
+                .environmentObject(self)
         case .notificationView:
             notificationView().environmentObject(self)
+        case .searchScreen:
+            SearchScreen().environmentObject(self)
+        case .seeAllView(id: let id, name: let name):
+            SeeAllView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .similarProductsView(id: let id, name: let name):
+            SimilarProductsView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .homeView(index: let index):
+            HomeView(selectedTab: .constant(index ?? 0))
+                .environmentObject(self)
         }
     }
 }

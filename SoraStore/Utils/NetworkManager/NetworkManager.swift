@@ -9,6 +9,7 @@ import Foundation
 import Network
 import SwiftUI
 import Alamofire
+import ObjectMapper
 // Your existing NetworkManager code
 // --- NetworkManager Class ---
 final class NetworkService {
@@ -17,7 +18,8 @@ final class NetworkService {
 
     // MARK: - Private Initializer
     // Private init to enforce the singleton pattern.
-    @StateObject var localizationManager = LocalizationManager.shared
+   // @StateObject var localizationManager = LocalizationManager.shared
+    //@EnvironmentObject var localizationManager: LocalizationManager
 
     // MARK: - Generic Request Method
     
@@ -29,10 +31,10 @@ final class NetworkService {
      }
     
     // Method to apply language from query parameter (for one-time access)
-    func addLanguageFromQuery(_ endPoint: String) -> String {
-           // Get the current URL's query string (or any method to retrieve the URL)
-        return "\(endPoint)?lang=\("en")"
-    }
+//    func addLanguageFromQuery(_ endPoint: String) -> String {
+//           // Get the current URL's query string (or any method to retrieve the URL)
+//        return "\(endPoint)?lang=\("en")"
+//    }
     
     
     // MARK: - Network Reachability Properties
@@ -67,7 +69,7 @@ final class NetworkService {
          return isConnected
      }
 
-    func performRequest<T: Decodable>(
+    func performRequest<T: Mappable>(
         endPoint: String,
         method: HTTPMethod,
         _ parameters: [String: Any]? = nil,
@@ -77,6 +79,12 @@ final class NetworkService {
         
         // Step 0: Check internet connection
         guard hasInternetConnection() else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "connectionError", // You might want a more user-friendly title too
+                message: "msgnoInternet", // Or your preferred message
+                type: .error
+            )
             throw NSError(domain: "NetworkServiceError", code: URLError.notConnectedToInternet.rawValue, userInfo: [
                 NSLocalizedDescriptionKey: "No internet connection."
             ])
@@ -84,17 +92,45 @@ final class NetworkService {
         
        // let endpoint = addLanguageFromQuery(endPoint)
         // Step 1: Construct full URL
-        guard let url = URL(string: AppEnvironment.baseURL + addLanguageFromQuery(endPoint)) else {
-            throw NSError(domain: "NetworkServiceError", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "Invalid URL constructed from base and endpoint."
-            ])
+        // Construct the full endpoint
+        let basePath = AppEnvironment.baseURL + endPoint
+
+        // Break into components
+        guard var components = URLComponents(string: basePath) else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "appError",
+                message: "somethingError",
+                type: .error
+            )
+            throw NSError(
+                domain: "NetworkServiceError",
+                code: 2,
+                userInfo: [NSLocalizedDescriptionKey: "Invalid URL components."]
+            )
         }
 
+        // Append language query safely
+        var queryItems = components.queryItems ?? []
+        queryItems.append(URLQueryItem(name: "lang", value: LocalizationManager.shared.currentLanguage))
+        components.queryItems = queryItems
 
-        // Step 2: Convert parameters to JSON
-//        let httpBody = try JSONSerialization.data(withJSONObject: parameters, options: [])
-
-        // Step 3: Configure request
+        // Final URL
+        guard let url = components.url else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "appError",
+                message: "somethingError",
+                type: .error
+            )
+            throw NSError(
+                domain: "NetworkServiceError",
+                code: 2,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to construct final URL."]
+            )
+        }
+      
+       
 
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
@@ -120,104 +156,237 @@ final class NetworkService {
         // Step 5: Validate HTTP status code
         if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
             if let apiError = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {
-                throw apiError
+                // ... (Scenario 1 above)
+                print(apiError.localizedDescription)
             } else {
+                // This 'else' block means the API response was NOT a decodable APIErrorResponse
                 let responseString = String(data: data, encoding: .utf8) ?? "Unreadable error response."
                 let userInfo: [String: Any] = [
                     NSLocalizedDescriptionKey: "Server error: HTTP Status Code \(httpResponse.statusCode)",
                     "statusCode": httpResponse.statusCode,
                     "responseBody": responseString
                 ]
+
+                // --- User-Friendly SnackBar Message Options ---
+                let userMessage: String
+                let userTitle: String
+
+                switch httpResponse.statusCode {
+                case 401: // Unauthorized
+                    userTitle = "AuthenticationRequired"
+                    userMessage = "msgAuthenticationRequired"
+                case 403: // Forbidden
+                    userTitle = "AccessDenied"
+                    userMessage = "msgAccessDenied"
+                case 404: // Not Found (e.g., trying to access a non-existent resource)
+                    userTitle = "contentNotFound"
+                    userMessage = "itemNotFound"
+                case 500...599: // Server-side errors
+                    userTitle = "ServerError"
+                    userMessage = "technicalError"
+                default: // Other client errors or unexpected server responses
+                    userTitle = "somethingWentWrong"
+                    userMessage = "unexpectedError"
+                }
+                LoaderManager.shared.hide()
+                SnackBarManager.shared.show(
+                    title: userTitle,
+                    message: userMessage,
+                    type: .error
+                )
+
                 throw NSError(domain: "NetworkServiceError", code: httpResponse.statusCode, userInfo: userInfo)
             }
         }
 
         // Step 6: Decode response
-        let decodedResponse = try JSONDecoder().decode(responseType, from: data)
-        return decodedResponse
+        if let jsonObject = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+           let parsedObject = T(JSON: jsonObject) { // Assuming T has an init(JSON:)
+            
+            return parsedObject
+        } else {
+            SnackBarManager.shared.show(
+                title: "appError", // A more user-friendly title
+                message: "somethingError", // Use your preferred message
+                type: .error
+            )
+            throw NSError(domain: "NetworkServiceError", code: 3, userInfo: [ // Use a distinct error code
+                NSLocalizedDescriptionKey: "Failed to decode/map server response to expected model type.",
+                "receivedDataString": String(data: data, encoding: .utf8) ?? "N/A" // Good for debugging
+            ])
+        }
     }
     
     // MARK: - Image Upload Request
     // MARK: - Image Upload Request using Alamofire
-       func uploadImage<T: Decodable>(
-           endPoint: String,
-           parameters: [String: Any]? = nil,
-           imageData: Data?,
-           fileName: String, // The name of the file parameter in the multipart form, e.g., "profile_image"
-           responseType: T.Type,
-           completion: @escaping (Result<T, AFError>) -> Void // Added completion handler
-       ) {
-           // Step 0: Check internet connection
-           guard hasInternetConnection() else {
-               let error = AFError.sessionTaskFailed(error: NSError(domain: "NetworkServiceError", code: URLError.notConnectedToInternet.rawValue, userInfo: [
-                   NSLocalizedDescriptionKey: "No internet connection."
-               ]))
-               completion(.failure(error))
-               return
-           }
+    func uploadImage<T: Mappable>(
+        endPoint: String,
+        parameters: [String: Any]? = nil,
+        imageData: Data?,
+        fileName: String,
+        responseType: T.Type,
+        completion: @escaping (Result<T, AFError>) -> Void
+    ) {
+        // Step 0: Internet Check
+            guard hasInternetConnection() else {
+                LoaderManager.shared.hide()
+                SnackBarManager.shared.show(
+                    title: "connectionError", // You might want a more user-friendly title too
+                    message: "msgnoInternet", // Or your preferred message
+                    type: .error
+                )
+                let error = AFError.sessionTaskFailed(error: NSError(domain: "NetworkServiceError", code: URLError.notConnectedToInternet.rawValue, userInfo: [
+                    NSLocalizedDescriptionKey: "No internet connection."
+                ]))
+                completion(.failure(error))
+                return
+            }
+        // Construct the full endpoint
+        let basePath = AppEnvironment.baseURL + endPoint
 
-           // Step 1: Construct full URL
-           guard let url = URL(string: AppEnvironment.baseURL + addLanguageFromQuery(endPoint)) else {
-               let error = AFError.invalidURL(url: AppEnvironment.baseURL + addLanguageFromQuery(endPoint))
-               completion(.failure(error))
-               return
-           }
+        // Break into components
+        guard var components = URLComponents(string: basePath) else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "appError",
+                message: "somethingError",
+                type: .error
+            )
+            return
+        }
 
-           // Step 2: Create a multipart form data upload request using Alamofire
-           var headers: HTTPHeaders = [
-                "Content-Type": "multipart/form-data" // Alamofire automatically sets this header for multipart
-           ]
+        // Append language query safely
+        var queryItems = components.queryItems ?? []
+        queryItems.append(URLQueryItem(name: "lang", value: LocalizationManager.shared.currentLanguage))
+        components.queryItems = queryItems
 
-           if let token = SessionManager.shared.getToken() {
-               headers["Authorization"] = "Bearer \(token)"
-           }
+        // Final URL
+        guard let url = components.url else {
+            LoaderManager.shared.hide()
+            SnackBarManager.shared.show(
+                title: "appError",
+                message: "somethingError",
+                type: .error
+            )
+            return
+        }
+      
+        
 
-           // Use AF.upload directly for multipart form data
-           AF.upload(multipartFormData: { multipartFormData in
-               // Add parameters as fields to the form data
-               if let params = parameters {
-                   for (key, value) in params {
-                       // Convert different types of parameters to Data and append
-                       if let stringValue = value as? String, let data = stringValue.data(using: .utf8) {
-                           multipartFormData.append(data, withName: key)
-                       } else if let intValue = value as? Int, let data = "\(intValue)".data(using: .utf8) {
-                           multipartFormData.append(data, withName: key)
-                       }
-                       // Add more type handling if needed (e.g., Bool, Double)
-                   }
-               }
+            // Step 2: Headers
+            var headers: HTTPHeaders = [:]
+            if let token = SessionManager.shared.getToken() {
+                headers["Authorization"] = "Bearer \(token)"
+            }
 
-               // Generate a unique image name for the upload if not provided
-               let uniqueImageName = UUID().uuidString + ".png" // Or use "image.png", "photo.jpeg" etc.
-               let mimeType = "image/png" // Or "image/jpeg" based on your image data
+            // Step 3: Upload
+            AF.upload(multipartFormData: { multipartFormData in
+                // Add Parameters
+                if let params = parameters {
+                    for (key, value) in params {
+                        if let stringData = "\(value)".data(using: .utf8) {
+                            multipartFormData.append(stringData, withName: key)
+                        }
+                    }
+                }
 
-               // Add the image data to the form
-               if let imageData = imageData {
-                   // `withName` is the key for the image file on the server, e.g., "file" or "image"
-                   multipartFormData.append(imageData, withName: fileName, fileName: uniqueImageName, mimeType: mimeType)
-               } else {
-                   // Optionally handle the case where imageData is nil
-                   print("Warning: imageData is nil. No image will be uploaded.")
-                   // If imageData is mandatory, you might want to call completion(.failure(...)) here
-               }
-           }, to: url, method: .put, headers: headers)
-           .validate() // Validate success status codes (200-299)
-           // Step 3: Perform the request and handle the response using a completion handler
-           .responseDecodable(of: responseType.self) { response in
-               // Step 4: Check if the response was successful and return/throw
-               switch response.result {
-               case .success(let decodedResponse):
-                   completion(.success(decodedResponse))
-               case .failure(let error):
-                   // It's often helpful to inspect the underlying data or response
-                   if let data = response.data {
-                       let errorString = String(data: data, encoding: .utf8) ?? "Unable to decode error data"
-                       print("Server error response: \(errorString)")
-                   }
-                   completion(.failure(error)) // Pass the Alamofire error to the completion handler
-               }
-           }
-       }
+                // Add Image
+                if let imageData = imageData {
+                    let uniqueName = UUID().uuidString + ".png"
+                    multipartFormData.append(imageData, withName: fileName, fileName: uniqueName, mimeType: "image/png")
+                }
+
+            }, to: url, method: .put, headers: headers)
+            .validate()
+            .responseData { response in
+                switch response.result {
+                case .success(let data):
+                    do {
+                        if let jsonObject = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                           let mapped = T(JSON: jsonObject) {
+                            completion(.success(mapped))
+                        } else {
+                            // Scenario 1: JSON valid, but mapping to model failed
+                            print("Mapping failed: \(String(data: data, encoding: .utf8) ?? "No readable content")")
+                            let error = AFError.responseSerializationFailed(reason: .inputDataNilOrZeroLength) // Consider a more specific AFError reason if available
+                            LoaderManager.shared.hide()
+                            SnackBarManager.shared.show(
+                                title: "appError", // User-friendly title
+                                message: "weCouldnt", // Actionable/informative message
+                                type: .error
+                            )
+                            completion(.failure(error))
+                        }
+                    } catch {
+                        // Scenario 2: JSON serialization itself failed
+                        print("JSON serialization error: \(error)")
+                        LoaderManager.shared.hide()
+                        SnackBarManager.shared.show(
+                            title: "serverResponseError", // More descriptive title
+                            message: "UnexpectedServerData", // Explains the issue without jargon
+                            type: .error
+                        )
+                        completion(.failure(AFError.responseSerializationFailed(reason: .jsonSerializationFailed(error: error))))
+                    }
+
+                case .failure(let error):
+                    // Scenario 3: General network/Alamofire failure
+                    var userMessage: String
+                    let userTitle: String
+                    
+                    // Try to get a more specific message from the error itself
+                    if let afError = error.asAFError {
+                        switch afError {
+                        case .sessionTaskFailed(let urlError as URLError):
+                            switch urlError.code {
+                            case .notConnectedToInternet:
+                                userTitle = "connectionError"
+                                userMessage = "msgnoInternet"
+                            case .timedOut:
+                                userTitle = "connectionTimedOut"
+                                userMessage = "RequestTimeout"
+                            case .cannotConnectToHost, .cannotFindHost:
+                                userTitle = "ConnectionProblem"
+                                userMessage = "ServerReachError"
+                            case .cancelled:
+                                userTitle = "RequestCanceled"
+                                userMessage = "RequestWasCanceled" // Or "The operation was canceled."
+                            default:
+                                userTitle = "NetworkError"
+                                userMessage = "NetworkErrorMessage (\(urlError.localizedDescription))"
+                            }
+                        case .responseValidationFailed(let reason):
+                            // This is often handled by your HTTPURLResponse check earlier, but good to have a fallback
+                            userTitle = "ServerIssue"
+                            userMessage = "ServerRespondedWithError"
+                            if case let .unacceptableStatusCode(code) = reason {
+                                userMessage = "The server returned an error: Code \(code). Please try again later."
+                            }
+                        default:
+                            userTitle = "requestFailed"
+                            userMessage = "UnexpectedError"
+                        }
+                    } else {
+                        // Generic fallback if it's not an AFError or not specifically handled
+                        userTitle = "requestFailed"
+                        userMessage = "unexpectedError"
+                    }
+
+                    // If there's an actual data payload in the error response, print it for debugging, but don't show to user unless it's an APIErrorResponse.
+                    if let data = response.data {
+                         print("Server error response data: \(String(data: data, encoding: .utf8) ?? "Unreadable error body")")
+                    }
+
+                    LoaderManager.shared.hide()
+                    SnackBarManager.shared.show(
+                        title: userTitle,
+                        message: userMessage,
+                        type: .error
+                    )
+                    completion(.failure(error)) // Propagate the original error for internal handling
+                }
+            }
+        }
 }
 
 

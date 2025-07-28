@@ -8,9 +8,6 @@
 import Foundation
 import Security
 
-import Foundation
-import Security
-
 final class SessionManager {
     static let shared = SessionManager()
     private let userDefaults = UserDefaults.standard
@@ -22,10 +19,16 @@ final class SessionManager {
     private let isGuestKey = "isGuestLogin"
     private let guestUserIdKey = "guestUserId"
     private let deviceTokenKey = "deviceTokenID"
-
+    private let firstTimeInstallKey = "firstTimeInstall"
+    private let tabBarColorKey = "tabBarColor"
+    
     private init() {}
 
     // MARK: - Real Login
+    var isfirstTimeInstall: Bool {
+        get { userDefaults.bool(forKey: firstTimeInstallKey) }
+        set { userDefaults.set(newValue, forKey: firstTimeInstallKey) }
+    }
     var isLoggedIn: Bool {
         get { userDefaults.bool(forKey: loginKey) }
         set { userDefaults.set(newValue, forKey: loginKey) }
@@ -35,6 +38,12 @@ final class SessionManager {
         get { userDefaults.string(forKey: deviceTokenKey) }
         set { userDefaults.set(newValue, forKey: deviceTokenKey) }
     }
+    
+    var tabBarViewColor: String? {
+       get { userDefaults.string(forKey: tabBarColorKey) }
+       set { userDefaults.set(newValue, forKey: tabBarColorKey) }
+   }
+   
 
     var userId: String? {
         get { userDefaults.string(forKey: userIdKey) }

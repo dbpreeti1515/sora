@@ -23,9 +23,9 @@ struct ShimmerView: View {
                 .fill(
                     LinearGradient(
                         gradient: Gradient(colors: [
-                            Color.white.opacity(0),
-                            Color.white.opacity(0.4),
-                            Color.white.opacity(0)
+                            Color.white,
+                            Color.white,
+                            Color.white
                         ]),
                         startPoint: .leading,
                         endPoint: .trailing

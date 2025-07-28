@@ -7,6 +7,7 @@
 //
 
 import Combine
+import Foundation
 
 @MainActor
 class CartVViewModel: ObservableObject {
@@ -36,19 +37,19 @@ class CartVViewModel: ObservableObject {
                 method: .get,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-
+            isLoading = false
             // Check the status from the API response
-            if response.status{
+            if response.status ?? false {
                 // If successful, update the published cartResponseModel
                 self.cartResponseModel = response
                 // Log a success message
-                debugPrint("Cart list fetched successfully: \(response.message)")
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
-                debugPrint("Cart list fetch failed: \(response.message)")
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
 
@@ -70,9 +71,10 @@ class CartVViewModel: ObservableObject {
         errorMessage = ""
         
         var params = [String:Any]()
-        params[APIConstants.bodyParams.kCartGuestItems] = CoreDataManager.shared.getAllCartItems().toJSON()
-        
-
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.guestCart // Assuming this constant holds the correct endpoint
 
@@ -86,17 +88,17 @@ class CartVViewModel: ObservableObject {
             )
 
             // Check the status from the API response
-            if response.status{
+            if response.status ?? false{
                 // If successful, update the published cartResponseModel
                 self.cartResponseModel = response
                 // Log a success message
-                debugPrint("Cart list fetched successfully: \(response.message)")
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message
+                self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
-                debugPrint("Cart list fetch failed: \(response.message)")
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
 
@@ -110,6 +112,86 @@ class CartVViewModel: ObservableObject {
 
         // Reset loading state after the request completes (success or failure)
         isLoading = false
+    }
+    
+    func updateGuestCartDetails() async {
+        // Set loading state to true and clear any previous error message
+     //   isLoading = true
+        errorMessage = ""
+        
+        var params = [String:Any]()
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.guestCart // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: CartResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: CartResponseModel.self // Ensure this matches your model struct name
+            )
+
+            // Check the status from the API response
+            if response.status ?? false{
+                // If successful, update the published cartResponseModel
+                self.cartResponseModel?.data?.calculations = response.data?.calculations
+                // Log a success message
+                debugPrint("Cart list fetched successfully: \(response.message ?? "")")
+               // completion(true) // Indicate success
+            } else {
+                // If API reports an error, set the errorMessage
+                self.errorMessage = response.message ?? ""
+                // Log the API-reported error message
+                debugPrint("Cart list fetch failed: \(response.message ?? "")")
+              //  completion(false) // Indicate failure
+            }
+
+        } catch {
+            // Catch and handle any network or decoding errors
+            self.errorMessage = error.localizedDescription
+            // Log the detailed error description
+            debugPrint("Cart list fetch error: \(error.localizedDescription)")
+            //completion(false) // Indicate failure
+        }
+
+        // Reset loading state after the request completes (success or failure)
+//isLoading = false
+    }
+    
+    func parseDoubleEncodedJSONString(_ input: String) -> [[String: Any]]? {
+        // Step 1: Convert the outer JSON string into `Data`
+        guard let outerData = input.data(using: .utf8) else {
+            print("❌ Cannot encode input string")
+            return nil
+        }
+
+        do {
+            // Step 2: Parse outer JSON string to get the inner string
+            if let outerArray = try JSONSerialization.jsonObject(with: outerData, options: []) as? [[String: Any]] {
+                // Now decode inner JSON string inside "attribute"
+                var cleanedArray: [[String: Any]] = []
+                for var item in outerArray {
+                    if let attributeString = item["attributes_choosen"] as? String,
+                       let attributeData = attributeString.data(using: .utf8),
+                       let attributeArray = try JSONSerialization.jsonObject(with: attributeData, options: []) as? [[String: Any]] {
+                        item["attributes_choosen"] = attributeArray
+                    }
+                    cleanedArray.append(item)
+                }
+                return cleanedArray
+            } else {
+                print("❌ Not valid outer JSON array")
+                return nil
+            }
+        } catch {
+            print("❌ Failed to parse JSON: \(error)")
+            return nil
+        }
     }
     
     func updateQuantity(quantity:String, productId:String, complationHandle:@escaping (_ response:CartResponseModel?, _ error:String?) -> Void) async {
@@ -133,7 +215,28 @@ class CartVViewModel: ObservableObject {
             )
             self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
-            complationHandle(response, nil)
+                    if response.status ?? false {
+                        // Scenario 1: Quantity update successful according to API
+                        self.cartResponseModel?.data?.calculations = response.data?.calculations
+                        complationHandle(response, nil) // Signal success with the updated model
+
+                        SnackBarManager.shared.show(
+                            title: "CartUpdated",
+                            message: response.message ?? "Item quantity updated successfully.",
+                            type: .success
+                        )
+                    } else {
+                        // Scenario 2: API reported a logical failure (e.g., item out of stock for that quantity)
+                        let apiErrorMessage = response.message ?? "Could not update item quantity. Please try again."
+                        complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                        SnackBarManager.shared.show(
+                            title: "updateFailed",
+                            message: apiErrorMessage,
+                            type: .error
+                        )
+                    }
+            
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -150,7 +253,7 @@ class CartVViewModel: ObservableObject {
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.applyCoupon +  (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
-
+        LoaderManager.shared.show()
         do {
             // Perform the network request to get cart details
             let response: CartResponseModel = try await NetworkService.shared.performRequest(
@@ -159,9 +262,30 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-            self.cartResponseModel?.data?.calculations = response.data?.calculations
+            LoaderManager.shared.hide()
+           // self.cartResponseModel?.data?.calculations = response.data?.calculations
             // Check the status from the API response
-            complationHandle(response, nil)
+                   if response.status ?? false {
+                       // Scenario 1: Coupon applied successfully according to API
+                       self.cartResponseModel?.data?.calculations = response.data?.calculations
+                       complationHandle(response, nil) // Signal success with the updated model
+
+//                       SnackBarManager.shared.show(
+//                           title: "couponApplied",
+//                           message: response.message ?? "Coupon applied successfully! Your discount is reflected.",
+//                           type: .success
+//                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., invalid code, expired, not applicable)
+                       let apiErrorMessage = response.message ?? "Couldn't apply coupon. Please check the code."
+                       complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                       SnackBarManager.shared.show(
+                           title: "couponFailed",
+                           message: apiErrorMessage,
+                           type: .error // This is a specific error reported by the API
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -186,9 +310,31 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: CartResponseModel.self // Ensure this matches your model struct name
             )
-            self.cartResponseModel?.data?.calculations = response.data?.calculations
+            
             // Check the status from the API response
-            complationHandle(response, nil)
+                   if response.status ?? false {
+                       // Scenario 1: Product successfully removed according to API
+                       // Note: You might want to update `self.cartResponseModel` here
+                       // to reflect the removed product and updated calculations.
+                       // For example: self.cartResponseModel = response
+                       complationHandle(response, nil) // Signal success with the updated model
+
+                       SnackBarManager.shared.show(
+                           title: "CartUpdated",
+                           message: response.message ?? "Item removed from cart.",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., product not found in cart)
+                       let apiErrorMessage = response.message ?? "Couldn't remove item. Please try again."
+                       complationHandle(nil, apiErrorMessage) // Signal failure with API's message
+
+                       SnackBarManager.shared.show(
+                           title: "removalFailed",
+                           message: apiErrorMessage,
+                           type: .error // This is a specific error reported by the API
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors
@@ -202,29 +348,118 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
         params[APIConstants.bodyParams.kTransactionId] = transactionId
         params[APIConstants.bodyParams.kAmount] = amount
-        params[APIConstants.bodyParams.kaddressId] = address_id
+        params[APIConstants.bodyParams.kaddressId] = Int(address_id)
     
-        
+        LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart
-        let endUrl = APIConstants.Endpoints.removeProduct + (self.cartResponseModel?.data?.cartId ?? "")
+        let endUrl = APIConstants.Endpoints.checkout + (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
 
         do {
             // Perform the network request to get cart details
-            let response: CartResponseModel = try await NetworkService.shared.performRequest(
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .put,
                 params,
-                responseType: CartResponseModel.self // Ensure this matches your model struct name
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
             )
-          //  self.cartResponseModel?.data?.calculations = response.data?.calculations
+            LoaderManager.shared.hide()
             // Check the status from the API response
-            complationHandle(true)
+                   if response.status ?? false {
+                       // Scenario 1: Checkout successful according to API
+                       print("Checkout API call success: \(response.message ?? "")")
+                       complationHandle(true) // Signal success
+
+                       SnackBarManager.shared.show(
+                           title: "orderPlaced",
+                           message: response.message ?? "Your order has been placed successfully. Thank you!",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
+                       let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
+                       print("Checkout API call failed: \(apiErrorMessage)")
+                       complationHandle(false) // Signal failure
+
+                       SnackBarManager.shared.show(
+                           title: "checkoutFailed",
+                           message: apiErrorMessage,
+                           type: .error
+                       )
+                   }
 
         } catch {
             // Catch and handle any network or decoding errors
             debugPrint("update quantity error: \(error.localizedDescription)")
             complationHandle(false)
+        }
+    }
+    
+    func guestCheckoutCard(paynebtStatus:String,transactionId:String, amount:Double, address:AddressModel?,  complationHandle:@escaping (_ status:Bool,_ response:AddToCartResponse? ) -> Void) async {
+        var params = [String:Any]()
+        params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
+        params[APIConstants.bodyParams.kTransactionId] = transactionId
+        params[APIConstants.bodyParams.kAmount] = amount
+        params[APIConstants.bodyParams.kName] = address?.name
+        params[APIConstants.bodyParams.kPhoneNumber] = (address?.country_code ?? "").removeSpaces() +  (address?.phone_number ?? "").removeSpaces()
+        params[APIConstants.bodyParams.kCity] = address?.city
+        params[APIConstants.bodyParams.kArea] = address?.area
+        params[APIConstants.bodyParams.kBlock] = address?.block
+        params[APIConstants.bodyParams.kHouseNo] = address?.house_no
+        if address?.additional_details == nil {
+            params[APIConstants.bodyParams.kAdditionalDetails] = ""
+        } else {
+            params[APIConstants.bodyParams.kAdditionalDetails] = address?.additional_details ?? ""
+        }
+       
+        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+        if !cartItems!.isEmpty {
+            params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
+        }
+    
+        LoaderManager.shared.show()
+        // Define the API endpoint for fetching the cart
+        let endUrl = APIConstants.Endpoints.guestCheckout
+        // Assuming this constant holds the correct endpoint
+
+        do {
+            // Perform the network request to get cart details
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .put,
+                params,
+                responseType: AddToCartResponse.self // Ensure this matches your model struct name
+            )
+            LoaderManager.shared.hide()
+            // Check the status from the API response
+                   if response.status ?? false {
+                       // Scenario 1: Checkout successful according to API
+                       print("Checkout API call success: \(response.message ?? "")")
+                       complationHandle(true, response) // Signal success
+
+                       SnackBarManager.shared.show(
+                           title: "orderPlaced",
+                           message: response.message ?? "Your order has been placed successfully. Thank you!",
+                           type: .success
+                       )
+                   } else {
+                       // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
+                       let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
+                       print("Checkout API call failed: \(apiErrorMessage)")
+                       SnackBarManager.shared.show(
+                           title: "checkoutFailed",
+                           message: apiErrorMessage,
+                           type: .error
+                       )
+                       complationHandle(false, response) // Signal failure
+
+                   }
+
+        } catch {
+           
+            // Catch and handle any network or decoding errors
+            debugPrint("update quantity error: \(error.localizedDescription)")
+            complationHandle(false, nil)
         }
     }
 }

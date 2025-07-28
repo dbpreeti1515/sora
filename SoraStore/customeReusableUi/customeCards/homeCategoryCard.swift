@@ -7,42 +7,39 @@
 import SwiftUI
 
 struct HomeCategoryCardView: View {
-    let category: CartCategory
+    let category: CategoryModel
     let action: () -> Void // Action closure
     let w = UIScreen.main.bounds.width
     var body: some View {
-     
         
-        
-        
-        Button(action: {
-            action() // Execute the action when tapped
-            print(w * 0.152)
-        }){
-            VStack() {
-                
-                
-                Circle()
-                                    .fill(Color.white) // White background for the circle
-                                    .frame(width: w * 0.17, height: w * 0.17) // Make the circle a perfect square (w * 0.25)
-                                    .overlay(
-                                        ImageView(urlString: category.icon)  // Display image inside the circle
-                                            .scaledToFill()  // Scale the image to fill the circle while maintaining aspect ratio
-                                            .frame(width: w * 0.17, height: w * 0.17)  // Set the image size to match the circle size
-                                            .clipShape(Circle())  // Clip the image to fit within the circle
-                                    )
-                MyMontserratText(
-                    text: category.name,
-                    fontSize: w * 0.025,
-                    textAlign: .center
-                ).frame(maxWidth: .infinity,alignment: .center)
-                    .foregroundColor(Color.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top,h*0.001)
-                Spacer()
-                  
-            }}
-        .frame(width: w * 0.17)
-    }
+        VStack(spacing: 10) {
+            Button {
+                action()
+            } label:  {
+                ZStack {
+                    // Circle with fixed height of 70px
+                    Circle()
+                        .fill(Color(hex: category.color_code ?? "#00000"))
+                        .frame(width: w * 0.16, height: w * 0.16) // Fixed size for the circle
 
+                    ImageView(urlString: category.icon ?? "")
+                        .scaledToFit()
+                        .frame(width: w *  0.0855, height: w * 0.0855) // Fixed size for the icon
+                }
+            }
+
+            // Text below the circle, with fixed height of 30px
+            MyMontserratText(
+                text: category.name ?? "",
+                fontSize: w * 0.0267,
+                color: Color(hex: "#433C36"),
+                maxLines: 2,
+                textAlign: .center
+            ).frame(maxWidth: .infinity,alignment: .center)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+        }
+        .frame(width: w * 0.16)
+    }
+    
 }
