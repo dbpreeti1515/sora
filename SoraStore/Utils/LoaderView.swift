@@ -55,3 +55,33 @@ struct GlobalLoaderView: View {
         }
     }
 }
+
+
+
+
+
+
+
+struct FadeLoaderView: View {
+    var isVisible: Bool
+    var opacity: Double
+    var backgroundColor: Color = .white
+
+    var body: some View {
+        backgroundColor
+            .opacity(opacity)
+            .ignoresSafeArea()
+            .overlay(
+                VStack {
+                    LottieView1("loading_animation") // Hardcoded animation name
+                        .frame(width: 180, height: 180)
+                        .transition(.opacity)
+                        .scaleEffect(isVisible ? 1.0 : 0.95)
+                        .opacity(isVisible ? 1.0 : 0.0)
+                        .animation(.easeInOut(duration: 0.5), value: isVisible)
+                }
+            )
+            .transition(.opacity)
+            .zIndex(1)
+    }
+}
