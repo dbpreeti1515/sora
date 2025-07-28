@@ -3106,16 +3106,6 @@
         }
       }
     },
-    "Product image %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Product image %1$lld of %2$lld"
-          }
-        }
-      }
-    },
     "Product Name" : {
       "extractionState" : "manual",
       "localizations" : {

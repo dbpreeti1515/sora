@@ -21,14 +21,14 @@ class UserProfileVideModel : ObservableObject {
     
     func getUserProfile(completion:@escaping (Bool) -> Void) async {
         errorMessage = ""
-        isLoading = true
+       // isLoading = true
          do {
                let response: ProfileResponseModel = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.profile,
                   method: .get,
                   responseType: ProfileResponseModel.self
                )
-            self.isLoading = false
+           // self.isLoading = false
              if response.status ?? false {
                   profile = response
                     //self.isLoggedIn = true
@@ -109,14 +109,14 @@ class UserProfileVideModel : ObservableObject {
     
     func deleteAccount(completion:@escaping (Bool) -> Void) async {
         errorMessage = ""
-        LoaderManager.shared.show()
+       // LoaderManager.shared.show()
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.deleteAccount,
                   method: .delete,
                   responseType: AddToCartResponse.self
                )
-             LoaderManager.shared.hide()
+            // LoaderManager.shared.hide()
              if response.status ?? false {
                         // Scenario 1: API reports successful account deletion
                         debugPrint("Account deletion success: \(response.message ?? "")")
@@ -185,7 +185,7 @@ class UserProfileVideModel : ObservableObject {
      
       //  self.isLoading = true
         self.errorMessage = ""
-        LoaderManager.shared.show()
+       // LoaderManager.shared.show()
 
         NetworkService.shared.uploadImage(
             endPoint: APIConstants.Endpoints.updateProfile,
@@ -195,7 +195,7 @@ class UserProfileVideModel : ObservableObject {
             responseType: ProfileResponseModel.self
         ) { [self] result in
           //  self.isLoading = false
-            LoaderManager.shared.hide()
+         //   LoaderManager.shared.hide()
             switch result {
             case .success(let response):
                 // Scenario 1: Image upload was successful according to the network service

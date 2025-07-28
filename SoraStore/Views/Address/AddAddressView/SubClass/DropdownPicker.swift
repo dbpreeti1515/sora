@@ -23,12 +23,14 @@ struct DropdownTextField: View {
             TextField(text: $selectedItem) {
                MyMontserratText(text: placeholder, fontSize: width * 0.0375, color: AppColors.placeholderColor, fontWeight: .medium)
              }
+            
                 .frame(height: width * 0.08)
                 .disabled(true)
                 .font(.custom("Montserrat", size:  width * 0.04))
                 .padding()
                 .background(AppColors.textFieldBgColor)
                 .cornerRadius(width * 0.053)
+                .fontWeight(.medium)
                 .overlay(
                     RoundedRectangle(cornerRadius: width * 0.053)
                         .stroke(validationField == fieldType ? Color.red : (selectedItem.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (selectedItem.isEmpty ? 0 : 1))

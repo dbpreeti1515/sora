@@ -1,4 +1,5 @@
 import SwiftUI
+import SDWebImageSwiftUI
 import CoreData
 
 struct ProductDetailView: View {
@@ -404,14 +405,19 @@ struct CarouselView: View {
                 Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
-                        ImageView(urlString: image)
+                        WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                            
+                        } placeholder: {
+                            
+                        }
+                    
                             .scaledToFit()
                             .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .accessibilityLabel("Product image \(index + 1) of \(images.count)")
-                            .onTapGesture {
-                                print("Tapped image at index \(index): \(image)")
-                            }
+                          
                             .tag(index)
                     }
                 }

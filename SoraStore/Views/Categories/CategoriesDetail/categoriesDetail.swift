@@ -327,7 +327,7 @@ struct CategoryDetailView: View {
                 }
             }
         }
-        .frame(height: geo.size.height, alignment: .center)
+       .frame(alignment: .center)
     }
 
     func getSubCategoryApi() async {

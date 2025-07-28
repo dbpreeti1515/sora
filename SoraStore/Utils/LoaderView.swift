@@ -12,19 +12,21 @@ final class LoaderManager: ObservableObject {
 
     @Published var isLoading: Bool = false
     @Published var message: String = "loader"
-
+    @State var overlayOpacity: Double = 0.8
     private init() {}
 
     func show(message: String = "loader") {
         DispatchQueue.main.async {
             self.message = message
             self.isLoading = true
+            self.overlayOpacity = 0.8
         }
     }
 
     func hide() {
         DispatchQueue.main.async {
             self.isLoading = false
+           self.overlayOpacity = 0.8
         }
     }
 }
@@ -36,18 +38,17 @@ struct GlobalLoaderView: View {
         Group {
             if loader.isLoading {
                 ZStack {
-                    Color.black.opacity(0.4).ignoresSafeArea()
-
-                    VStack(spacing: 16) {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: AppColors.primary))
-                            .scaleEffect(1.6)
-                        
-                        MyMontserratText(text: loader.message, fontSize: w * 0.056, color: AppColors.primary, fontWeight: .bold)
-                    }
-                    .padding()
-                    .background(Color.white.opacity(0.9))
-                    .cornerRadius(16)
+                        Color.white
+                            .ignoresSafeArea()
+                            .opacity(loader.overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
                 }
                 .transition(.opacity)
                 .animation(.easeInOut, value: loader.isLoading)

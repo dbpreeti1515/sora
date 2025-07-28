@@ -54,7 +54,7 @@ struct ImageView: View {
            
             .indicator(.activity) // Activity Indicator
             .scaledToFill()
-           // .transition(.fade(duration: 0.2))
+            .transition(.fade(duration: 0.2))
         
        
     }
