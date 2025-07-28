@@ -51,15 +51,13 @@ struct MyOrderView: View {
                 }
               
             }
+            .enableSwipeBack()
             .onAppear {
                 Task {
                     await viewModel.fetchMyOrder()
                 }
                 
             }
-            
-        //}
-      
         .navigationBarHidden(true) // Hide the default NavigationView bar
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea()) // White background for the entire screen

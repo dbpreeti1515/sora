@@ -27,22 +27,13 @@ struct CategoryDetailView: View {
                     .zIndex(2)
                 productListView(geo: geo)
             }
-         
             .edgesIgnoringSafeArea(.top)
-            .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
+            .navigationBarBackButtonHidden(true)
      
         }
-        .gesture(
-           DragGesture(minimumDistance: 20)
-               .onEnded { value in
-                   if value.startLocation.x < 30, value.translation.width > 100 {
-                       withAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.8)) {
-                           router.navigateBack()
-                       }
-                   }
-               }
-        )
+        .enableSwipeBack()
+ 
         .onAppear {
              accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
              imageName = category?.icon  ?? "newToys"
@@ -100,15 +91,22 @@ struct CategoryDetailView: View {
                         .clipShape(Circle())
                 }
                 
-                Spacer()
+               
                 
                 if progress >= 1 {
                     ImageView(urlString: imageName)
-                        .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
+                        .frame(width: 32, height: 32)
+                        .transition(.opacity)
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
                        // .matchedGeometryEffect(id: "teddy", in: imageNamespace)
+                } else {
+                    Image("")
+                        .frame(width: 32, height: 32)
+                        .transition(.opacity)
+                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
                 }
                 
+                Spacer()
                 MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.052, fontWeight: .bold)
                 
                 Spacer()
@@ -132,12 +130,12 @@ struct CategoryDetailView: View {
             if progress < 1 {
                 VStack {
                     // Spacer(minLength: 10)
-                    
                     ImageView(urlString: imageName)
                         .scaledToFit()
                         .frame(width: 100, height: 100)
                         .scaleEffect(scale)
-                        .offset(x: progress * -95, y: yOffset)
+                        .offset(x: progress * -100, y: yOffset)
+                        .transition(.move(edge: .top))
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
                         //.matchedGeometryEffect(id: "teddy", in: imageNamespace)
                 }
@@ -279,6 +277,7 @@ struct CategoryDetailView: View {
                 }
             }
         }
+        .frame(height: geo.size.height, alignment: .center)
     }
 
     func getSubCategoryApi() async {

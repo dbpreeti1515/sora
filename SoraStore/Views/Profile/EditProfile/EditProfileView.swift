@@ -179,9 +179,8 @@ struct EditProfileView: View {
                 }
                 .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
-            
         }
-        
+        .enableSwipeBack()
         // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)
         .sheet(isPresented: $showingImagePicker) {
             LegacyUIImagePicker(selectedImage: $profileImage, sourceType: imagePickerSourceType)

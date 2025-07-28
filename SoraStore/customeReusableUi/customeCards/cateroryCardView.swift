@@ -14,7 +14,7 @@ struct CategoryCardView: View {
         
         HStack {
             
-            MyMontserratText(text: category?.name ?? "",fontSize: screenWidth *  0.054, color: .black, fontWeight: .bold, maxLines: 2).padding(.leading , screenWidth *  0.064)
+            MyMontserratText(text: category?.name ?? "",fontSize: screenWidth *  0.054, color: .white, fontWeight: .bold, maxLines: 2).padding(.leading , screenWidth *  0.064)
             
             Spacer()
             // Icon with Circular Background

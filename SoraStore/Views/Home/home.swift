@@ -275,7 +275,7 @@ struct HomeView: View {
 //        @EnvironmentObject var router: AppRouter
 //        @StateObject var localizationManager = LocalizationManager.shared
 //        @EnvironmentObject var pushManager: PushNotificationManager
-//        
+//
 //        let screenHeight = UIScreen.main.bounds.height
 //        let screenWidth = UIScreen.main.bounds.width
 //        @State private var loaderVisible = false
@@ -285,7 +285,7 @@ struct HomeView: View {
 //        @State private var isVisible = false
 //        @State private var newLoader = true
 //        var body: some View {
-//            
+//
 //            VStack {
 //                CustomAppBar(
 //                    logoImage: "AppLogo",
@@ -294,10 +294,10 @@ struct HomeView: View {
 //                )
 //                .padding(.horizontal, screenWidth * 0.045)
 //                .padding(.bottom, screenHeight * 0.0214)
-//                
+//
 //                Spacer()
 //                ZStack(alignment: .center) {
-//               
+//
 //                        ScrollView(showsIndicators: false) {
 //                            VStack(spacing: screenWidth * 0.0989) {
 //                                // Header Banner
@@ -307,14 +307,14 @@ struct HomeView: View {
 //                                    screenHeight: screenHeight,
 //                                    screenWidth: screenWidth
 //                                )
-//                                
+//
 //                                // Categories
 //                                CategoriesSection(
 //                                    selectedTab: $selectedTab,
 //                                    homeViewModel: homeViewModel
 //                                )
 //                                .padding(.bottom, -10)
-//                                
+//
 //                                // Home Category Products Section
 //                                // Group {
 //                                if homeViewModel.isLoadingHomeCategoryProductsData {
@@ -333,7 +333,7 @@ struct HomeView: View {
 //                                   // LazyVStack(spacing: screenWidth * 0.0989) {
 //                                    // Ensure that homeCategoryProducts is not nil and contains elements
 //                                    // if let homeCategoryProducts = Array(homeViewModel.homeCategoryProducts.enumerated()){
-//                                 
+//
 //                                    ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
 //                                        if let products = homeCategory.products, !products.isEmpty {
 //                                            ProductSection(
@@ -342,7 +342,7 @@ struct HomeView: View {
 //                                                products: products
 //                                            )
 //                                            .onAppear {
-//                                         
+//
 //                                                    let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
 //                                                    print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
 //                                                var canLoadMorePages: Bool {
@@ -356,7 +356,7 @@ struct HomeView: View {
 //                                                            homeViewModel.isLoadingMore = false
 //                                                        }
 //                                                    }
-//                                                
+//
 //                                            }
 //                                        }
 //                                        // Add middle banner after the second section
@@ -364,14 +364,14 @@ struct HomeView: View {
 //                                            middleBanner()
 //                                        }
 //                                    }
-//                                    
-//                                
+//
+//
 //                                    // ⏳ Show loading indicator for fetching more if it's loading additional data
 //                                    if homeViewModel.isLoadingMore {
 //                                        ProgressView("Loading more...")
 //                                            .padding(.top, 10)
 //                                    }
-//                      
+//
 //                                }
 //                            }
 //                            .padding(.bottom , screenWidth * 0.05)
@@ -392,24 +392,24 @@ struct HomeView: View {
 //                            .zIndex(1)
 //                    }
 //
-//                      
+//
 //                }
 //
-//             
-//                
+//
+//
 //            }
-//            
+//
 //            .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
 //                       print("🔄 Language changed to \(newLang)")
 //               Task {
 //                   await homeViewModel.fetchAllData()
 //               }
 //            }
-//            
+//
 //            // push Notification Handle
 //            .onChange(of: pushManager.payload) {oldValue, newValue in
 //                guard let payload = newValue else { return }
-//                
+//
 //                if payload.screen == "productDetail" {
 //                    router.navigate(to: .orderDetailView(orderId: payload.orderId))
 //                } else if payload.screen == "notificationList" {
@@ -423,7 +423,7 @@ struct HomeView: View {
 //            .onOpenURL(perform: { urls in
 //                handleDeepLink(url: urls)
 //            })
-//            
+//
 //            // .toolbar(.hidden, for: .navigationBar)
 //            .refreshable {
 //                isVisible = false
@@ -431,8 +431,8 @@ struct HomeView: View {
 //                    Task {
 //                        await homeViewModel.fetchAllData(forceRefresh: true)
 //                    }
-//                     
-//                   
+//
+//
 //                   withAnimation(.easeInOut(duration: 0.4)) {
 //                       isVisible = true
 //                   }
@@ -440,8 +440,8 @@ struct HomeView: View {
 //                   DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
 //                       newLoader = false
 //                   }
-//              
-//                
+//
+//
 //            }
 //            .task {
 //                guard !hasLoaded else { return }
@@ -470,16 +470,16 @@ struct HomeView: View {
 //                }
 //            }
 //
-//      
+//
 //            .navigationBarBackButtonHidden()
 //            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
 //                Color.clear
 //                    .frame(height: 0)
 //                    .background(Color.white)
 //            }
-//            
+//
 //        }
-//        
+//
 //        func setAppBadge(count: Int) {
 //            if #available(iOS 17.0, *) {
 //                UNUserNotificationCenter.current().setBadgeCount(count) { error in
@@ -493,7 +493,7 @@ struct HomeView: View {
 //                UIApplication.shared.applicationIconBadgeNumber = count
 //            }
 //        }
-//        
+//
 //        func handleDeepLink(url: URL) {
 //            let path = url.path
 //            if path.starts(with: "/product/") {
@@ -514,14 +514,14 @@ struct HomeView: View {
 //                    screenWidth: screenWidth
 //                )
 //                .padding(.top, screenHeight * 0.02)
-//                
+//
 //                BrandSection(
 //                    headingText: TextUtils.HomeViewText.brands,
 //                    brands: homeViewModel.brands
 //                )
 //            }
 //        }
-//        
+//
 //        @ViewBuilder
 //        func middleBanner() -> some View {
 //            if !(homeViewModel.middleBanners?.isEmpty ?? false) {

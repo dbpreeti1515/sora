@@ -77,6 +77,7 @@ struct MyAddressesView: View {
 
               Spacer()
           }
+          .enableSwipeBack()
           .navigationBarTitleDisplayMode(.automatic)
           .navigationTitle("") // Hide native title
           .navigationBarBackButtonHidden(false)

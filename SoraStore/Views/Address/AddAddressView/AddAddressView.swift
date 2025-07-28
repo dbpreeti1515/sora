@@ -188,6 +188,7 @@ struct AddNewAddressView: View {
                 }
                 
             }
+            .enableSwipeBack()
            // .toast(message: viewModel.errorMessage , isShowing: $viewModel.isErrorAlert)
             .onAppear(perform: {
                 // update address

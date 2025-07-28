@@ -47,7 +47,7 @@ struct TermsConditionsView: View {
                      
                    }
             }
-
+            .enableSwipeBack()
             .task {
                 await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
             }
