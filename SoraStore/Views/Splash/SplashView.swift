@@ -40,7 +40,7 @@ struct SplashView: View {
                 .edgesIgnoringSafeArea(.all)
                 .environmentObject(localizationManager)
                 .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                               SessionManager.shared.tabBarViewColor = "#8A4C3D"
                             withAnimation {
                                 self.isSplashFinished = true
@@ -105,4 +105,35 @@ struct LottieView: UIViewRepresentable {
     func updateUIView(_ uiView: LottieAnimationView, context: Context) {
         
     }
+}
+
+
+
+struct LottieView1: UIViewRepresentable {
+    var animationName: String
+
+    init(_ animationName: String) {
+        self.animationName = animationName
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        let animationView = LottieAnimationView(name: animationName)
+        animationView.contentMode = .scaleAspectFit
+        animationView.loopMode = .loop
+        animationView.play()
+        animationView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(animationView)
+
+        NSLayoutConstraint.activate([
+            animationView.widthAnchor.constraint(equalTo: view.widthAnchor),
+            animationView.heightAnchor.constraint(equalTo: view.heightAnchor),
+            animationView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            animationView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }

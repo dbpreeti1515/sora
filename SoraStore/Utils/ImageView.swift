@@ -24,7 +24,7 @@ struct ImageView: View {
     @State private var retryCount: Int = 0
     private let maxRetries: Int = 2
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
-        .imageTransformer: SDImageResizingTransformer(size: CGSize(width: w, height:  h / 2), scaleMode: .aspectFit),
+        //.imageTransformer: SDImageResizingTransformer(size: CGSize(width: w, height:  h / 2), scaleMode: .aspectFit),
         .imageScaleFactor: UIScreen.main.scale,
         .storeCacheType: SDImageCacheType.all.rawValue
     ]
@@ -36,7 +36,7 @@ struct ImageView: View {
             WebImage(url: URL(string: urlString),options: [.highPriority, .retryFailed], context: imageLoadingContext) { image in
                 image
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFit()
                    
             } placeholder: {
                 if urlString.isEmpty {
@@ -48,13 +48,13 @@ struct ImageView: View {
                  
                      } else {
                          // While loading shimmer
-                         ShimmerView()
+                       //  ShimmerView()
                 }
             }
            
             .indicator(.activity) // Activity Indicator
             .scaledToFill()
-            .transition(.fade(duration: 0.2))
+           // .transition(.fade(duration: 0.2))
         
        
     }

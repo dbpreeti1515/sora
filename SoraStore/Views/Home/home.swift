@@ -11,7 +11,7 @@ struct HomeView: View {
     let screenWidth = UIScreen.main.bounds.width
 
     @State private var hasLoaded = false
-    
+    @State private var isVisible = true
     var body: some View {
         
         VStack {
@@ -20,87 +20,107 @@ struct HomeView: View {
                 notificationAction: { print("Notification clicked") },
                 searchAction: { router.navigate(to: .searchScreen) }
             )
-            
             .padding(.horizontal, screenWidth * 0.045)
             .padding(.bottom, screenHeight * 0.0214)
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: screenWidth * 0.0989) {
-                    // Header Banner
-                    BannerView(
-                        viewModel: homeViewModel,
-                        bannerType: "Header",
-                        screenHeight: screenHeight,
-                        screenWidth: screenWidth
-                    )
-                    
-                    // Categories
-                    CategoriesSection(
-                        selectedTab: $selectedTab,
-                        homeViewModel: homeViewModel
-                    )
-                    .padding(.bottom, -10)
-                    
-                    // Home Category Products Section
-                    // Group {
-                    if homeViewModel.isLoadingHomeCategoryProductsData {
-                        // Show shimmer placeholders
-                        ForEach(0..<3, id: \.self) { _ in
-                            ProductSectionShimmerView(
-                                screenWidth: screenWidth,
-                                screenHeight: screenHeight
+            
+            Spacer()
+            VStack {
+                if homeViewModel.isLoading {
+                    Spacer()
+                      VStack {
+                          Spacer()
+                          LottieView1("loading_animation")
+                              .frame(width: 200, height: 200) // Smaller size
+                          Spacer()
+                      }
+                      .frame(maxWidth: .infinity, maxHeight: .infinity)
+                      .background(Color.white) // Optional: Set background if needed
+                      Spacer()
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: screenWidth * 0.0989) {
+                            // Header Banner
+                            BannerView(
+                                viewModel: homeViewModel,
+                                bannerType: "Header",
+                                screenHeight: screenHeight,
+                                screenWidth: screenWidth
                             )
-                        }
-                    } else if !homeViewModel.errorMessages.isEmpty {
-                        // Show error banners or fallback UI
-                        fallbackSection()
-                    } else {
-                        // Show actual sections
-                       // LazyVStack(spacing: screenWidth * 0.0989) {
-                        // Ensure that homeCategoryProducts is not nil and contains elements
-                        // if let homeCategoryProducts = Array(homeViewModel.homeCategoryProducts.enumerated()){
-                     
-                        ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                            if let products = homeCategory.products, !products.isEmpty {
-                                ProductSection(
-                                    title: homeCategory.type ?? "", // Provide default value for optional
-                                    id: homeCategory.id,
-                                    products: products
-                                )
-                                .onAppear {
-                             
-                                        let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-                                        print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
-                                    var canLoadMorePages: Bool {
-                                        homeViewModel.currentPage < homeViewModel.totalPages
-                                    }
-
-                                        if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-                                            homeViewModel.isLoadingMore = true
-                                            Task {
-                                                await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-                                                homeViewModel.isLoadingMore = false
-                                            }
-                                        }
-                                    
+                            
+                            // Categories
+                            CategoriesSection(
+                                selectedTab: $selectedTab,
+                                homeViewModel: homeViewModel
+                            )
+                            .padding(.bottom, -10)
+                            
+                            // Home Category Products Section
+                            // Group {
+                            if homeViewModel.isLoadingHomeCategoryProductsData {
+                                // Show shimmer placeholders
+                                ForEach(0..<3, id: \.self) { _ in
+                                    ProductSectionShimmerView(
+                                        screenWidth: screenWidth,
+                                        screenHeight: screenHeight
+                                    )
                                 }
-                            }
-                            // Add middle banner after the second section
-                            if index == 2 {
-                                middleBanner()
+                            } else if !homeViewModel.errorMessages.isEmpty {
+                                // Show error banners or fallback UI
+                                fallbackSection()
+                            } else {
+                                // Show actual sections
+                               // LazyVStack(spacing: screenWidth * 0.0989) {
+                                // Ensure that homeCategoryProducts is not nil and contains elements
+                                // if let homeCategoryProducts = Array(homeViewModel.homeCategoryProducts.enumerated()){
+                             
+                                ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                                    if let products = homeCategory.products, !products.isEmpty {
+                                        ProductSection(
+                                            title: homeCategory.type ?? "", // Provide default value for optional
+                                            id: homeCategory.id,
+                                            products: products
+                                        )
+                                        .onAppear {
+                                     
+                                                let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                                print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
+                                            var canLoadMorePages: Bool {
+                                                homeViewModel.currentPage < homeViewModel.totalPages
+                                            }
+
+                                                if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                                    homeViewModel.isLoadingMore = true
+                                                    Task {
+                                                        await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                        homeViewModel.isLoadingMore = false
+                                                    }
+                                                }
+                                            
+                                        }
+                                    }
+                                    // Add middle banner after the second section
+                                    if index == 2 {
+                                        middleBanner()
+                                    }
+                                }
+                                
+                            
+                                // ⏳ Show loading indicator for fetching more if it's loading additional data
+                                if homeViewModel.isLoadingMore {
+                                    ProgressView("Loading more...")
+                                        .padding(.top, 10)
+                                }
+                  
                             }
                         }
-                        
-                    
-                        // ⏳ Show loading indicator for fetching more if it's loading additional data
-                        if homeViewModel.isLoadingMore {
-                            ProgressView("Loading more...")
-                                .padding(.top, 10)
-                        }
-          
+                        .padding(.bottom , screenWidth * 0.05)
                     }
                 }
-                .padding(.bottom , screenWidth * 0.05)
             }
+            .scaleEffect(homeViewModel.isLoading  ? 1.0 : 0.8)
+            .opacity(homeViewModel.isLoading  ? 1.0 : 0.0)
+            .animation(.easeInOut(duration: 0.6), value: homeViewModel.isLoading )
+         
             
         }
         
@@ -131,16 +151,24 @@ struct HomeView: View {
         
         // .toolbar(.hidden, for: .navigationBar)
         .refreshable {
-            Task {
-                await homeViewModel.fetchAllData(forceRefresh: true)
+            homeViewModel.isLoading = true
+            isVisible = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                    Task {
+                    await homeViewModel.fetchAllData(forceRefresh: true)
+                        homeViewModel.isLoading = false
+                        isVisible = false
+                    }
             }
+            
         }
         .task {
                 guard !hasLoaded else { return }
                 self.hasLoaded = true
-                
+            isVisible = true
                 Task {
                     await homeViewModel.fetchAllData()
+                    isVisible = false
                 }
            
          
