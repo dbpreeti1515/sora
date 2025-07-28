@@ -141,6 +141,7 @@ struct OrderDetailView: View {
               Spacer()
           }
         }
+        .enableSwipeBack()
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
         .onAppear {

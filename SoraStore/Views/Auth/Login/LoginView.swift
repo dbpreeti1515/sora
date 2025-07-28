@@ -162,6 +162,7 @@ struct LoginView: View {
             }
             .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
         }
+        .enableSwipeBack()
         .onAppear(perform: {
 //            email = "dbpramodtomar@gmail.com"
 //            password = "Pramod@123"

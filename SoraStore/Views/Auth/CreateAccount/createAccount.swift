@@ -97,6 +97,7 @@ struct CreateAccountView: View {
             }
 
         }
+        .enableSwipeBack()
 //        .onAppear {
 //            viewModel.fullName = "Pramod tomar"
 //            viewModel.phoneNumber = "882 790 4764"

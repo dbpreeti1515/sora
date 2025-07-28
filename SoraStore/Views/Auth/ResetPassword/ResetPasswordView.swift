@@ -62,7 +62,7 @@ struct ResetPasswordView: View {
                 .padding(.horizontal, 20)
              }
         }
-        
+        .enableSwipeBack()
          .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear

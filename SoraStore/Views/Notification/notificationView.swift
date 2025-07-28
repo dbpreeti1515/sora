@@ -49,6 +49,7 @@ struct notificationView: View {
             .tint(AppColors.primary)
            
         }
+        .enableSwipeBack()
         .onAppear {
             Task {
                 await viewModel.fetchNotification { status in }

@@ -9,6 +9,7 @@ struct SplashView: View {
     @State private var isSplashFinished = false
     
     var body: some View {
+     
         Group {
             if self.isSplashFinished  {
                 if SessionManager.shared.isLoggedIn {

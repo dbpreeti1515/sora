@@ -61,6 +61,7 @@ struct CategoryView: View {
                 .padding(.bottom, 16)
             }
         }
+        // .navigationBarBackButtonHidden(true)
         .background(ignoresSafeAreaEdges: .top)
         .safeAreaInset(edge: .top) {
             Color.clear.frame(height: 0)

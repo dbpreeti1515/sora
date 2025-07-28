@@ -236,7 +236,7 @@ struct OTPVerificationView: View {
                 
              
             }
-            
+            .enableSwipeBack()
             .navigationBarBackButtonHidden(true)
                 .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
                     Color.clear

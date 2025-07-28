@@ -32,6 +32,7 @@ struct SoraStoreApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
+               // SwipeBackEnabler()
                 NavigationStack(path: $appRouter.path) {
                     appRouter.view(for: appRouter.currentRoot)
                         .navigationDestination(for: AppRoute.self) { route in
@@ -54,6 +55,7 @@ struct SoraStoreApp: App {
                 AppSnackBarView()
                 
                 GlobalLoaderView()
+               
             }
             .onAppear {
                 pushManager.requestPermission()
@@ -224,14 +226,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
     
-}
-
-
-class HostingController<Content>: UIHostingController<Content> where Content: View {
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        navigationController?.interactivePopGestureRecognizer?.delegate = nil
-    }
 }
 
 //import SwiftUI

@@ -90,6 +90,7 @@ struct ProductDetailView: View {
  
 
     var body: some View {
+       
         VStack {
             GeometryReader { geometry in
                 VStack {
@@ -218,16 +219,8 @@ struct ProductDetailView: View {
             }
             
         }
-        .gesture(
-           DragGesture(minimumDistance: 20)
-               .onEnded { value in
-                   if value.startLocation.x < 30, value.translation.width > 100 {
-                       withAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.8)) {
-                           router.navigateBack()
-                       }
-                   }
-               }
-        )
+        .enableSwipeBack()
+   
     }
 
     var isSelectionValid: String? {
