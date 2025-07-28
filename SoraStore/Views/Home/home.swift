@@ -11,7 +11,8 @@ struct HomeView: View {
     let screenWidth = UIScreen.main.bounds.width
 
     @State private var hasLoaded = false
-    @State private var isVisible = true
+    @State private var isVisible = false
+    @State private var newLoader = true
     var body: some View {
         
         VStack {
@@ -24,19 +25,8 @@ struct HomeView: View {
             .padding(.bottom, screenHeight * 0.0214)
             
             Spacer()
-            VStack {
-                if homeViewModel.isLoading {
-                    Spacer()
-                      VStack {
-                          Spacer()
-                          LottieView1("loading_animation")
-                              .frame(width: 200, height: 200) // Smaller size
-                          Spacer()
-                      }
-                      .frame(maxWidth: .infinity, maxHeight: .infinity)
-                      .background(Color.white) // Optional: Set background if needed
-                      Spacer()
-                } else {
+            ZStack(alignment: .center) {
+           
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: screenWidth * 0.0989) {
                             // Header Banner
@@ -115,11 +105,28 @@ struct HomeView: View {
                         }
                         .padding(.bottom , screenWidth * 0.05)
                     }
-                }
+                
+                if newLoader {
+                     
+                         // Spacer()
+                    VStack {
+                        LottieView1("loading_animation")
+                            .frame(width: 200, height: 200) // Smaller size
+                    }
+                      .frame(maxWidth: .infinity, maxHeight: .infinity)
+                      .background(Color.white)
+                      .scaleEffect(isVisible ? 1.0 : 0.8)
+                      .opacity(isVisible ? 1.0 : 0.0)
+                      .animation(.easeInOut(duration: 0.2), value: isVisible)
+                 }
+                  
             }
-            .scaleEffect(homeViewModel.isLoading  ? 1.0 : 0.8)
-            .opacity(homeViewModel.isLoading  ? 1.0 : 0.0)
-            .animation(.easeInOut(duration: 0.6), value: homeViewModel.isLoading )
+            .scaleEffect(isVisible ? 1.0 : 0.8)
+            .opacity(isVisible ? 1.0 : 0.0)
+            .animation(.easeInOut(duration: 0.2), value: isVisible)
+           // Optional: Set background if needed
+                //.transition(.opacity.combined(with: .scale))
+               
          
             
         }
@@ -151,27 +158,39 @@ struct HomeView: View {
         
         // .toolbar(.hidden, for: .navigationBar)
         .refreshable {
-            homeViewModel.isLoading = true
-            isVisible = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
-                    Task {
+            isVisible = false
+               newLoader = true
+                Task {
                     await homeViewModel.fetchAllData(forceRefresh: true)
-                        homeViewModel.isLoading = false
-                        isVisible = false
-                    }
-            }
+                }
+                 
+               
+               withAnimation(.easeInOut(duration: 0.4)) {
+                   isVisible = true
+               }
+
+               DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                   newLoader = false
+               }
+          
             
         }
         .task {
-                guard !hasLoaded else { return }
-                self.hasLoaded = true
-            isVisible = true
-                Task {
-                    await homeViewModel.fetchAllData()
-                    isVisible = false
-                }
-           
-         
+            guard !hasLoaded else { return }
+             hasLoaded = true
+             isVisible = false
+             newLoader = true
+             await homeViewModel.fetchAllData()
+             
+             // Start animation
+             withAnimation(.easeInOut(duration: 0.4)) {
+                 isVisible = true
+             }
+             
+             // Delay hiding loader until animation completes
+             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                 newLoader = false
+             }
         }
   
         .navigationBarBackButtonHidden()
