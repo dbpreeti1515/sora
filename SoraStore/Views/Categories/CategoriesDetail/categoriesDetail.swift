@@ -12,7 +12,7 @@ struct CategoryDetailView: View {
 
     @EnvironmentObject var router: AppRouter
     @State private var accentColor: Color = .yellow
-    @State private var imageName: String = "newToys"
+    @State private var imageName: URL?
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
@@ -27,8 +27,10 @@ struct CategoryDetailView: View {
                 VStack(spacing: 0) {
                     headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
                         .zIndex(2)
+                    Spacer()
                     productListView(geo: geo)
                 }
+                
                 if newLoader {
                     Color.white
                         .ignoresSafeArea()
@@ -50,13 +52,13 @@ struct CategoryDetailView: View {
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
             .navigationBarBackButtonHidden(true)
-     
+           
         }
         .enableSwipeBack()
  
         .onAppear {
              accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
-             imageName = category?.icon  ?? "newToys"
+            imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
             // SessionManager.shared.tabBarViewColor = category?.color_code_dark
             
             guard !hasLoaded else { return }
@@ -105,12 +107,14 @@ struct CategoryDetailView: View {
     // MARK: - Header View
     @ViewBuilder
     private func headerView(geo: GeometryProxy, safeTop: CGFloat, maxHeight: CGFloat, minHeight: CGFloat, scrollRange: CGFloat) -> some View {
-        let maxHeight: CGFloat = 100
-               let minHeight: CGFloat = 0
-        let currentHeight = max(minHeight, maxHeight - scrollOffset)
+        let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
+         let currentHeight = baseHeight - scrollOffset
         let progress = min(max(scrollOffset / scrollRange, 0), 1)
-        let scale = 1.0 - (progress * 0.4) // scale from 1.0 to 0.6
-        let yOffset = -progress * 40
+        let scale = 1.0 - (progress * 0.60) // scale from 1.0 to 0.6
+        let yOffset = -progress * 35
+        @State var overlayOpacity: CGFloat = scale
+      
+        
         VStack {
             
             HStack {
@@ -126,28 +130,15 @@ struct CategoryDetailView: View {
                         .clipShape(Circle())
                 }
                 
+           
+                
+                Spacer()
+                MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.042, fontWeight: .bold)
+                    .offset(x: progress * 10)
                
                 
-                if progress >= 1 {
-                    ImageView(urlString: imageName)
-                        .frame(width: 32, height: 32)
-                        .transition(.opacity)
-                       
-                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                        //.matchedGeometryEffect(id: "teddy", in: imageName)
-                        
-                } else {
-                    Image("")
-                        .frame(width: 32, height: 32)
-                        .transition(.opacity)
-                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                }
-                
                 Spacer()
-                MyMontserratText(text: category?.name ?? "Demo", fontSize: geo.size.width * 0.052, fontWeight: .bold)
-                
-                Spacer()
-                
+              
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
                 }) {
@@ -163,31 +154,38 @@ struct CategoryDetailView: View {
             }
             .padding(.horizontal)
             .padding(.top, safeTop + 10)
-            //.background(Color.red)
-            if progress < 1 {
-                VStack {
-                    // Spacer(minLength: 10)
-                    ImageView(urlString: imageName)
+            VStack {
+              //  if progress <= 0.9999 {
+                    ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
                         .scaledToFit()
-                        .frame(width: 100, height: 100)
+                        .frame(width: 100 , height: 100)
                         .scaleEffect(scale)
-                        .offset(x: progress * -100, y: yOffset)
-                        .transition(.move(edge: .top))
+                        .offset(x: progress * -100, y: yOffset )
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                       // .matchedGeometryEffect(id: "teddy", in: imageName)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.bottom ,10 )
-                .frame(height: currentHeight)
-              
+               // }
             }
-           // Spacer(minLength: 5)
-            subcategoryTabBar(geo: geo)
-                .padding(.top ,10 )
+            .frame(height: currentHeight)
+            .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+                   
+                       // .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+
             
+            subcategoryTabBar(geo: geo)
+                .padding(.top , 12)
+          
         }
+        .onChange(of: scale, { oldValue, newValue in
+            withAnimation {
+               // currentHeight = -scrollOffset
+                 //if progress <= 0.99 {
+                overlayOpacity  = scale * 4
+              //  }
+                print("scrollRange \(newValue)")
+            }
+           
+        })
         .frame(width: geo.size.width, alignment: .center)
-        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+        //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
     }
 
     @ViewBuilder
@@ -276,13 +274,13 @@ struct CategoryDetailView: View {
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
                     GeometryReader { proxy in
-                        Color.clear
-                            .preference(key: ScrollOffsetKey.self, value: -proxy.frame(in: .named("scroll")).origin.y)
-                            .onPreferenceChange(ScrollOffsetKey.self) { value in
-                                withAnimation(.easeInOut(duration: 0.2)) {
-                                    scrollOffset = value
-                                }
-                            }
+                      Color.clear
+                        .preference(key: ScrollOffsetKey.self, value: -proxy.frame(in: .named("scroll")).origin.y)
+                        .onPreferenceChange(ScrollOffsetKey.self) { value in
+                        //  withAnimation(.easeInOut(duration: 0.2)) {
+                            scrollOffset = value
+                        //  }
+                        }
                     }
                     .frame(height: 0)
                     
@@ -307,26 +305,22 @@ struct CategoryDetailView: View {
                                 }
                                 .onAppear {
                                     // Check if this is the last product, and if we can and should load more
-                                    if productDetail.id == productList.last?.id && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
-                                        Task {
-                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
-                                        }
-                                    }
+//                                    if productDetail.id == productList.last?.id && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
+//                                        Task {
+//                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+//                                        }
+//                                    }
                                 }
                             }
                         }
                     }
+                    //.frame(height: geo.size.height - 50, alignment: .center)
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
                   
                 }
                 .scrollDisabled(productList.count <= 4)
                 .coordinateSpace(name: "scroll")
-                .onPreferenceChange(ScrollOffsetKey.self) { value in
-                       withAnimation(.easeInOut(duration: 0.2)) {
-                           scrollOffset = max(0, -value)
-                       }
-                }
             }
         }
        .frame(alignment: .center)
@@ -375,12 +369,12 @@ struct ScrollOffsetKey: PreferenceKey {
 
 struct CategoryDetailView_Previews: PreviewProvider {
     static let json = [
-        "id": 197,
-        "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/197.png",
-        "name": "Toys",
-        "background_image": "",
-        "color_code": "#FFFAF1",
-        "color_code_dark": "#FADA7A"
+          "id": 222,
+              "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/222-1753705160258.png",
+              "name": "Energy and Fitness",
+              "background_image": "",
+              "color_code": "#fff3B0",
+              "color_code_dark": "#CA26FF"
     ] as [String: Any]
 
     static var previews: some View {
