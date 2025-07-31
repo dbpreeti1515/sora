@@ -6,14 +6,14 @@ class SimilarProductViewModel: ObservableObject {
     @Published var products: [ProductModel] = []
    // @Published var meta: MetaModel?
     @Published var isLoading: Bool = false
-    @Published var errorMessage: String? = nil
+    @Published var errorMessage: String = ""
 
 
     func fetchSimilarProductsList(id: String) async {
       
         isLoading = true
-    
-        errorMessage = nil
+        errorMessage = ""
+       
 
         let endUrl = "\(APIConstants.Endpoints.productDetails)\(id)"
         products.removeAll()
@@ -28,7 +28,6 @@ class SimilarProductViewModel: ObservableObject {
             if response.status == true {
                 let newProducts = response.data?.similarProducts ?? []
                 products.append(contentsOf: newProducts)
-             
             } else {
                 errorMessage = response.message ?? "Something went wrong"
                 products = []

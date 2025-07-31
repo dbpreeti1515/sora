@@ -12,7 +12,7 @@ class NotificationViewModel: ObservableObject {
     func notificationOnAndOff(status: Bool, completion: @escaping (Bool) -> Void) async {
         errorMessage = ""
         isLoading = true
-        
+       
         let params: [String: Any] = [
             APIConstants.bodyParams.kEnabled: status
         ]
@@ -24,7 +24,7 @@ class NotificationViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
-
+           
             debugPrint("✅ Notification toggle success:", response.message ?? "")
             
             if response.status ?? false {
@@ -38,15 +38,15 @@ class NotificationViewModel: ObservableObject {
             debugPrint("❌ Notification toggle error:", error.localizedDescription)
             completion(false)
         }
-
         isLoading = false
+        
     }
 
     // MARK: - Fetch Notification List
     func fetchNotification(completion: @escaping (Bool) -> Void) async {
         errorMessage = ""
         isLoading = true
-
+        LoaderManager2.shared.show()
         do {
             let response: NotificationResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.notificationsList,
@@ -68,7 +68,7 @@ class NotificationViewModel: ObservableObject {
             debugPrint("❌ Notification fetch error:", error.localizedDescription)
             completion(false)
         }
-
+        LoaderManager2.shared.hide()
         isLoading = false
     }
 }

@@ -1719,6 +1719,22 @@
         }
       }
     },
+    "Login Now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login Now"
+          }
+        }
+      }
+    },
     "Login with the following methods" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1834,6 +1850,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logout Failed"
+          }
+        }
+      }
+    },
+    "Looks like you haven't added anything to your cart yet. Start exploring our amazing products!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدو أنك لم تضف أي شيء إلى عربة التسوق الخاصة بك بعد. ابدأ في استكشاف منتجاتنا الرائعة!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks like you haven't added anything to your cart yet. Start exploring our amazing products!"
           }
         }
       }
@@ -3029,6 +3061,22 @@
         }
       }
     },
+    "Please log in to continue" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى تسجيل الدخول للمتابعة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please log in to continue"
+          }
+        }
+      }
+    },
     "Please select %@ before adding to cart." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3783,6 +3831,16 @@
         }
       }
     },
+    "Start Shopping" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ التسوق"
+          }
+        }
+      }
+    },
     "street" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4165,6 +4223,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نعم، قم بإزالته"
+          }
+        }
+      }
+    },
+    "You need to be logged in to access this feature." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج إلى تسجيل الدخول للوصول إلى هذه الميزة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to be logged in to access this feature."
+          }
+        }
+      }
+    },
+    "Your Cart is Empty!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عربة التسوق الخاصة بك فارغة!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Cart is Empty!"
           }
         }
       }

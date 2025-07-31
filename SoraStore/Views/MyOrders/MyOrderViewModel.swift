@@ -32,6 +32,7 @@ class MyOrderViewModel: ObservableObject {
             if response.status ?? false {
                 myOrderModel = response
             } else {
+                myOrderModel = response
                 errorMessage = response.message ?? "Failed to load your orders."
             }
 

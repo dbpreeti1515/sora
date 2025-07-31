@@ -10,40 +10,37 @@ struct notificationView: View {
         VStack {
             HeaderView(title: "Notifications")
             ScrollView(showsIndicators: false) {
-                VStack {
-                    if viewModel.isLoading {
-                        VStack(spacing: 10) {
-                            // LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                            ForEach(0..<8, id: \.self) { _ in
-                                ShimmerPlaceholderView()
-                                    .frame(height: 100)
-                                    .padding(.vertical, 8)
-                                
-                            }
-                            // }
-                        }
-                        .padding(.horizontal, w * 0.04)
-                    }  else if let notificationList = viewModel.notificationResponse?.data, notificationList.isEmpty {
-                        NotificationEmptyStateView()
-                    } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
-                        ForEach(notificationList, id: \.id) { item in
-                            Button {
-                                if item.order_id != nil {
-                                    router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
-                                }
-                            } label: {
-                                NotificationCard(item: item)
-                            }
-                            }
-
-                           
-                    }
-                }
-                .padding([.horizontal, .vertical])
+                  if SessionManager.shared.isLoggedIn {
+                      VStack {
+                          if let notificationList = viewModel.notificationResponse?.data, notificationList.isEmpty {
+                              NotificationEmptyStateView()
+                          } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
+                              ForEach(notificationList, id: \.id) { item in
+                                  Button {
+                                      if item.order_id != nil {
+                                          router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
+                                      }
+                                  } label: {
+                                      NotificationCard(item: item)
+                                  }
+                              }
+                          } else if !viewModel.errorMessage.isEmpty {
+                              ErrorMessageView(message: viewModel.errorMessage)
+                          }
+                      }
+                      .padding([.horizontal, .vertical])
+                  } else if SessionManager.shared.isGuest {
+                      LoginRequiredView {
+                          router.navigate(to: .changeAccount)
+                      }
+                  }
+         
             }
             .refreshable {
-                Task {
-                    await viewModel.fetchNotification { status in }
+                if SessionManager.shared.isLoggedIn {
+                    Task {
+                        await viewModel.fetchNotification { status in }
+                    }
                 }
             }
             .tint(AppColors.primary)
@@ -51,10 +48,13 @@ struct notificationView: View {
         }
         .enableSwipeBack()
         .onAppear {
-            Task {
-                await viewModel.fetchNotification { status in }
+            if SessionManager.shared.isLoggedIn {
+                Task {
+                    await viewModel.fetchNotification { status in }
+                }
             }
         }
+  
         .navigationBarHidden(true) // Hide the default NavigationView bar
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea()) // White background for the entire screen

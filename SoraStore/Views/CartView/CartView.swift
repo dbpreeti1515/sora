@@ -58,7 +58,9 @@ struct CartView: View {
                           
                         } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
                             // Combined empty cart conditions
-                            CardEmptyView()
+                            EmptyCartView {
+                                selectedTab = 0
+                            }
                         } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
                             // Cart Items List
                             VStack(spacing: 24) {
@@ -209,7 +211,7 @@ struct CartView: View {
                             .overlay(
                                 VStack {
                                     LottieView1("loading_animation")
-                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                        .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }
                             )
@@ -219,7 +221,7 @@ struct CartView: View {
                 }
              .scrollIndicators(.hidden)
              .refreshable {
-                 overlayOpacity = 1.0
+                 overlayOpacity = 0.8
                  newLoader = true
                   Task {
                       if SessionManager.shared.isGuest {
@@ -228,7 +230,7 @@ struct CartView: View {
                           await viewModel.getCartList()
                       }
                   }
-                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
                      withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
                          overlayOpacity = 0.0 // Start the fade-out animation
                      }
@@ -238,7 +240,7 @@ struct CartView: View {
                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
                          newLoader = false // Remove the loader entirely
                      }
-                 }
+                 //}
 
              }
         }
@@ -254,9 +256,9 @@ struct CartView: View {
   
         .task {
             
-            guard !hasLoaded else { return }
-            self.hasLoaded = true
-            overlayOpacity = 1.0
+           // guard !hasLoaded else { return }
+          //  self.hasLoaded = true
+            overlayOpacity = 0.8
             newLoader = true
            // Task {
                 if SessionManager.shared.isGuest {
@@ -264,7 +266,7 @@ struct CartView: View {
                 } else if SessionManager.shared.isLoggedIn {
                     await viewModel.getCartList()
                 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+           // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
                 withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
                     overlayOpacity = 0.0 // Start the fade-out animation
                 }
@@ -274,7 +276,7 @@ struct CartView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
                     newLoader = false // Remove the loader entirely
                 }
-            }
+          //  }
 
             //}
         }
@@ -402,7 +404,9 @@ struct CartView: View {
     }
     
     fileprivate func CardEmptyView() -> EmptyCartView {
-        return EmptyCartView()
+        return EmptyCartView {
+            selectedTab = 0
+        }
     }
     
     func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {

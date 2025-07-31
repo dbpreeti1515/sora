@@ -16,14 +16,14 @@ struct MyAddressesView: View {
 
     @EnvironmentObject var router: AppRouter
     var fromWare:Int?
-    @State private var overlayOpacity: Double = 1.0
+   
    
     var body: some View {
           VStack(spacing: 0) {
               HeaderView(title: "myAddresses")
-              Spacer()
-              ZStack {
-                 if !viewModel.errorMessage.isEmpty {
+             // Spacer()
+              if SessionManager.shared.isLoggedIn {
+                  if !viewModel.errorMessage.isEmpty {
                       NoAddressAddedView {
                           router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                       }
@@ -37,17 +37,17 @@ struct MyAddressesView: View {
                                   .onTapGesture {
                                       if fromWare == 1 {
                                           let JSONString = Mapper().toJSONString(address, prettyPrint: true)
-
+                                          
                                           NotificationCenter.default.post(
-                                              name: .address, // Use the descriptive name
-                                              object: nil,
-                                              userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
+                                            name: .address, // Use the descriptive name
+                                            object: nil,
+                                            userInfo: ["addressJSON": JSONString ?? ""] // <--- CORRECT: Wrap the string in a dictionary
                                           )
                                           router.navigateBack()
                                       }
                                   }
                               }
-
+                              
                               Button {
                                   router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                               } label: {
@@ -59,32 +59,19 @@ struct MyAddressesView: View {
                           .padding(.top, 16)
                       }
                       
-                  } else {
+                  } else if let addressModelList = viewModel.addressModel?.data, addressModelList.isEmpty {
                       NoAddressAddedView {
                           router.navigate(to: .addaddressView(addressEdit: nil, fromWare: fromWare))
                       }
                   }
-                  
-                  if viewModel.isLoading {
-                      Color.white
-                          .ignoresSafeArea()
-                          .opacity(overlayOpacity) // Apply opacity to the entire overlay
-                          .overlay(
-                              VStack {
-                                  LottieView1("loading_animation")
-                                      .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                     
-                              }
-                          )
-                          .transition(.opacity) // This transition applies when 'newLoader' changes
-                          .zIndex(1)
+              } else if SessionManager.shared.isGuest {
+                  ScrollView(showsIndicators: false)  {
+                      LoginRequiredView {
+                          router.navigate(to: .changeAccount)
+                      }
                   }
-                  
               }
-
               Spacer()
-
-            
           }
           .enableSwipeBack()
           .navigationBarTitleDisplayMode(.automatic)
@@ -93,43 +80,19 @@ struct MyAddressesView: View {
          .toolbar(.hidden, for: .navigationBar)
           .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
           .refreshable {
-              viewModel.isLoading = true
-              overlayOpacity = 1.0
-              Task {
-                  await viewModel.fetchMyAddressList()
-              }
-              
-              DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                  withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                      overlayOpacity = 0.0 // Start the fade-out animation
-                  }
-
-                  // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                  // This duration should match or be slightly longer than the 'withAnimation' duration.
-                  DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                      viewModel.isLoading = false // Remove the loader entirely
+              if SessionManager.shared.isLoggedIn {
+                  Task {
+                      await viewModel.fetchMyAddressList()
                   }
               }
-
           }
           .onAppear {
-              viewModel.isLoading = true
-              overlayOpacity = 1.0
-              Task {
-                  await viewModel.fetchMyAddressList()
+              if SessionManager.shared.isLoggedIn {
+                  Task {
+                      await viewModel.fetchMyAddressList()
+                  }
               }
               
-              DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                  withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                      overlayOpacity = 0.0 // Start the fade-out animation
-                  }
-
-                  // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                  // This duration should match or be slightly longer than the 'withAnimation' duration.
-                  DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                      viewModel.isLoading = false // Remove the loader entirely
-                  }
-              }
           }
       }
    
@@ -170,35 +133,64 @@ struct NoAddressAddedView: View {
     private let w = UIScreen.main.bounds.width
     
     var addAddressAction: () -> Void
+    // Animation states
+    @State private var showIcon = false
+    @State private var showText = false
+    @State private var showButton = false
+    @State private var buttonScale = 1.0
     
     var body: some View {
-          VStack {
+        VStack {
             VStack(spacing: 16) {
-              ZStack {
-                Circle()
-                  .fill(AppColors.buttonBgLightColor)
-                  .frame(width: w * 0.171, height: w * 0.171)
-                Image("imgLocation")
-                  .resizable()
-                  .scaledToFit()
-                  .frame(width: w * 0.094, height: w * 0.094)
-                  .background(AppColors.buttonBgLightColor)
-                //.clipShape(Circle())
-              }
-              VStack(spacing: 12) {
-                MyMontserratText(text: "addressEmpty",fontSize: w * 0.043, color: .black, fontWeight: .medium, textAlign: .center)
-                MyMontserratText(text: "msgAddressEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
-              }.padding(.horizontal, 20)
+                ZStack {
+                    Circle()
+                        .fill(AppColors.buttonBgLightColor)
+                        .frame(width: w * 0.171, height: w * 0.171)
+                    Image("imgLocation")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: w * 0.094, height: w * 0.094)
+                        .background(AppColors.buttonBgLightColor)
+                    //.clipShape(Circle())
+                }
+                .opacity(showIcon ? 1 : 0)
+                .scaleEffect(showIcon ? 1 : 0.5)
+                .animation(.easeIn(duration: 0.8), value: showIcon)
+                
+                VStack(spacing: 12) {
+                    MyMontserratText(text: "addressEmpty",fontSize: w * 0.043, color: .black, fontWeight: .medium, textAlign: .center)
+                        .opacity(showText ? 1 : 0)
+                        .animation(.easeIn(duration: 0.8).delay(0.3), value: showText)
+                    
+                    MyMontserratText(text: "msgAddressEmpty",fontSize: w * 0.0376, color: AppColors.secondaryText, fontWeight: .regular, textAlign: .center)
+                        .opacity(showText ? 1 : 0)
+                        .animation(.easeIn(duration: 0.8).delay(0.5), value: showText)
+                }.padding(.horizontal, 20)
             }
-              
-              Button {
-                  addAddressAction()
-              } label: {
-                  addNewAddressButton
-              }
+            
+            Button {
+                addAddressAction()
+            } label: {
+                addNewAddressButton
+            }
+            .opacity(showButton ? 1 : 0)
+            .animation(.easeIn(duration: 0.8).delay(0.7), value: showButton)
+            .padding(.top, 30)
             Spacer() // Pushes content to the center vertically
-          }
-  
+        }
+        .onAppear {
+            // Triggering animations sequentially when the view appears
+            withAnimation(.easeIn(duration: 0.8).delay(0.2)) {
+                showIcon = true
+            }
+            withAnimation(.easeIn(duration: 0.8).delay(0.4)) {
+                showText = true
+            }
+            withAnimation(.easeIn(duration: 0.8).delay(0.6)) {
+                showButton = true
+            }
+            
+        }
     }
     
     

@@ -51,11 +51,10 @@ struct SoraStoreApp: App {
                 .environment(\.managedObjectContext, CoreDataManager.shared.context)
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
-
-                AppSnackBarView()
-                
-                GlobalLoaderView()
                
+                GlobalLoaderView()
+                GlobalLoaderView2()
+                AppSnackBarView()
             }
             .onAppear {
                 pushManager.requestPermission()
@@ -227,32 +226,3 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
     
 }
-
-//import SwiftUI
-//import SwiftData
-//
-//@main
-//struct SoraStoreApp: App {
-//    var sharedModelContainer: ModelContainer = {
-//        let schema = Schema([
-//            Item.self,
-//        ])
-//        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-//
-//        do {
-//            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-//        } catch {
-//            fatalError("Could not create ModelContainer: \(error)")
-//        }
-//    }()
-//
-//    var body: some Scene {
-//        WindowGroup {
-//            
-//            SplashView()
-////            ContentView()
-//            
-//        }
-//        .modelContainer(sharedModelContainer)
-//    }
-//}

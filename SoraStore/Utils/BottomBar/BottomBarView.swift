@@ -42,6 +42,10 @@ struct BottomNavBar: View {
                         Spacer()
                         Button {
                             selectedTab = i // Switch to selected tab
+                            #if os(iOS)
+                            let impactMed = UIImpactFeedbackGenerator(style: .medium)
+                            impactMed.impactOccurred()
+                            #endif
                         } label: {
                             HStack(spacing: w * 0.015) {
                                 Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
@@ -110,7 +114,7 @@ struct BottomNavBar: View {
 
     @ViewBuilder
     private func ProfileTab() -> some View {
-                        userProfile()
+        userProfile(selectedTab: $selectedTab)
                        .tabItem { EmptyView() }.tag(4)
     }
 }

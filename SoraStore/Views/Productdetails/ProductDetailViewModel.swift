@@ -64,7 +64,7 @@ class ProductDetailViewModel: ObservableObject {
 //        var attributes = attributesChoosen
 //        let list = attributes.removeFirst()
         
-        
+        LoaderManager2.shared.show()
         // or if `params` can directly accept the array, you might not need .toJSON()
         params[APIConstants.bodyParams.kAttributesChoosen] = attributesChoosen // Or directly: attributesChoosen
 
@@ -75,8 +75,9 @@ class ProductDetailViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
+            LoaderManager2.shared.hide()
             showSuccessToast = true
-
+            
             if response.status ?? false {
                 // Scenario 1: Product successfully added to cart according to API
                 self.addCardResponse = response
@@ -113,6 +114,7 @@ class ProductDetailViewModel: ObservableObject {
             debugPrint("Add to cart fetch error: \(error.localizedDescription)")
            
         }
+        LoaderManager2.shared.hide()
     }
     func addToFavorite(product_id:String) async {
         

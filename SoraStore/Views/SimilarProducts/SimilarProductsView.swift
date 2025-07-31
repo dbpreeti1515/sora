@@ -79,7 +79,7 @@ struct SimilarProductsView: View {
                         await viewModel.fetchSimilarProductsList(id: categoriesId?.description ?? "0")
                     }
                 }
-            } else if viewModel.products.isEmpty && !viewModel.isLoading {
+            } else if !viewModel.errorMessage.isEmpty {
                 Spacer()
                 ErrorMessageView(message: "msgSimilarProduct")
             }

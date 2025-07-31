@@ -25,7 +25,7 @@ struct HeaderView: View {
                 Spacer()
             }
         }
-        .frame(height: width * 0.16)
+        .frame(height: width * 0.14)
     }
 }
 
@@ -41,7 +41,7 @@ struct HeaderTitleView: View {
                 textAlign: .center
             )
         }
-        .frame(height: width * 0.16)
+        .frame(height: width * 0.14)
         //.frame(width: width)
        // .background(Color.red)
            

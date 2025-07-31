@@ -9,25 +9,28 @@ import SwiftUI
 
 struct SwipeBackEnabler: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        let controller = UIViewController()
-        controller.view.backgroundColor = .clear
-        DispatchQueue.main.async {
-            if let nav = controller.navigationController {
-                nav.interactivePopGestureRecognizer?.isEnabled = true
-                nav.interactivePopGestureRecognizer?.delegate = nil
-            }
-        }
+        let controller = EnableSwipeBackController()
         return controller
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
+/// Custom view controller that enables swipe back when added to a UINavigationController
+final class EnableSwipeBackController: UIViewController {
+    override func didMove(toParent parent: UIViewController?) {
+        super.didMove(toParent: parent)
+        
+        // Enable swipe back gesture if inside a UINavigationController
+        if let nav = parent?.navigationController {
+            nav.interactivePopGestureRecognizer?.isEnabled = true
+            nav.interactivePopGestureRecognizer?.delegate = nil
+        }
+    }
+}
+
 extension View {
     func enableSwipeBack() -> some View {
-        ZStack {
-            SwipeBackEnabler()
-            self
-        }
+        background(SwipeBackEnabler()) // more predictable than ZStack
     }
 }

@@ -19,13 +19,14 @@ class MyAddressViewModel: ObservableObject {
 
     func fetchMyAddressList() async {
       //  isLoading = true
-    
+        LoaderManager2.shared.show()
         do {
             let response: AddressResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: APIConstants.Endpoints.addressList,
                 method: .get, // Or .post, depending on your API
                 responseType: AddressResponseModel.self
             )
+            LoaderManager2.shared.hide()
             debugPrint("address fetch success: \(response)")
           //  isLoading = false
             // 6. Process the API response.
@@ -38,6 +39,7 @@ class MyAddressViewModel: ObservableObject {
             }
 
         } catch {
+            LoaderManager2.shared.hide()
             isLoading = false
             // 7. Handle any network or decoding errors.
             self.errorMessage = error.localizedDescription

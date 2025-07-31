@@ -2,8 +2,7 @@ import SwiftUI
 
 struct userProfile: View {
     
-    let h = UIScreen.main.bounds.height
-    let w = UIScreen.main.bounds.width
+
     @State private var showLanguageSheet = false
     @State private var showCountrySheet = false
     @StateObject var localizationManager = LocalizationManager.shared
@@ -15,8 +14,11 @@ struct userProfile: View {
     @State private var hasLoaded = false
     @State private var newLoader = false // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 0.8 // Controls the opacity of the entire
+    @Binding var selectedTab: Int
+    // Added state for scaling animation
+ 
+    
     var body: some View {
-        
             VStack {
                 HeaderTitleView(title: "Settings")
                 ZStack{
@@ -42,15 +44,10 @@ struct userProfile: View {
                                     
                                     
                                     Button(action: {
-                                        if SessionManager.shared.isLoggedIn {
-                                            router.navigate(to: .myOrderView)
-                                        } else if SessionManager.shared.isGuest {
-                                            SnackBarManager.shared.show(
-                                                title: "Log in",
-                                                message: "msgLoginfeature",
-                                                type: .warning
-                                            )
-                                        }
+                                   NavigationCallbackManager.shared.onMyOrderCompletion = {
+                                                selectedTab = 0
+                                     }
+                                    router.navigate(to: .myOrderView)
                                     }){
                                         ProfileMenuItem(iconName: ImageUtils.ProfileScreen.myorder, title: "My Orders") {
                                             NextArrowView()
@@ -60,19 +57,8 @@ struct userProfile: View {
                                     
                                     DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
                                     
-                                    
-                                    
-                                    
                                     Button(action: {
-                                        if SessionManager.shared.isLoggedIn {
-                                            router.navigate(to: .myAddressView(fromWare: 0))
-                                        } else if SessionManager.shared.isGuest {
-                                            SnackBarManager.shared.show(
-                                                title: "Log in",
-                                                message: "msgLoginfeature",
-                                                type: .warning
-                                            )
-                                        }
+                                        router.navigate(to: .myAddressView(fromWare: 0))
                                     }){
                                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.myaddress, title: "myAddresses") {
                                             NextArrowView()
@@ -82,17 +68,7 @@ struct userProfile: View {
                                     
                                     DottedDivider(color: AppColors.primary.opacity(0.1), dashWidth: 1, dashSpacing: 0, height: 0.5)
                                     Button {
-                                        if SessionManager.shared.isLoggedIn {
                                             router.navigate(to: .notificationView)
-                                        } else if SessionManager.shared.isGuest {
-                                            SnackBarManager.shared.show(
-                                                title: "Log in",
-                                                message: "msgLoginfeature",
-                                                type: .warning
-                                            )
-                                            notificationsEnabled = false
-                                        }
-                                        
                                     } label: {
                                         ProfileMenuItem(iconName:ImageUtils.ProfileScreen.notification, title: "Notifications") {
                                             HStack {
@@ -109,11 +85,7 @@ struct userProfile: View {
                                                                 }
                                                             }
                                                         } else if SessionManager.shared.isGuest {
-                                                            SnackBarManager.shared.show(
-                                                                title: "Log in",
-                                                                message: "msgLoginfeature",
-                                                                type: .warning
-                                                            )
+                                                            router.navigate(to: .notificationView)
                                                             notificationsEnabled = false
                                                         }
                                                     }
@@ -280,7 +252,7 @@ struct userProfile: View {
                             .overlay(
                                 VStack {
                                     LottieView1("loading_animation")
-                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                        .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }
                             )
@@ -290,7 +262,6 @@ struct userProfile: View {
 
                 }
             }
-            
             .navigationBarBackButtonHidden(true) // Hide the back button
             .navigationBarHidden(true)
             .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
@@ -321,118 +292,6 @@ struct userProfile: View {
     func logoutAndReset() {
         SessionManager.shared.logout()
         router.setRoot(.changeAccount)
-    }
-}
-
-
-
-
-
-
-
-struct SelectCountryView: View {
-//    let screenWidth = UIScreen.main.bounds.width
-    @Environment(\.dismiss) private var dismiss
-    @State private var selectedCountry: Country = .kuwait
-
-    enum Country: String, CaseIterable, Identifiable {
-        case kuwait = "Kuwait"
-        case saudiArabia = "Kingdom of Saudi Arabia"
-        case uae = "United Arab Emirates"
-        case qatar = "Qatar"
-        case oman = "Oman"
-        case bahrain = "Bahrain"
-
-        var id: String { rawValue }
-
-        var flagImageName: String {
-            switch self {
-            case .kuwait: return ImageUtils.CountryFlag.Kuwait
-            case .saudiArabia: return ImageUtils.CountryFlag.Kingdom_of_Saudi_Arabia
-            case .uae: return ImageUtils.CountryFlag.United_Arab_Emirates
-            case .qatar: return ImageUtils.CountryFlag.Qatar
-            case .oman: return ImageUtils.CountryFlag.Oman
-            case .bahrain: return ImageUtils.CountryFlag.Bahrain
-            }
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // Header with title and close button
-            HStack {
-                MyMontserratText(text: "Select Country",
-                                 fontSize: w*0.045,
-                                 color: AppColors.primary,fontWeight: .bold )
-                
-                Spacer()
-
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .foregroundColor(.gray)
-                        .font(.system(size: w * 0.06, weight: .semibold))
-                }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, h*0.03)
-
-            Divider()
-
-            // Country list
-            VStack(spacing: 10) {
-                ForEach(Country.allCases) { country in
-                    Button {
-                        selectedCountry = country
-                    } label: {
-                        HStack(spacing: 15) {
-                            Image(country.flagImageName)
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: w * 0.08, height: w * 0.08)
-                                .clipShape(Circle())
-
-                            
-                            MyMontserratText(text:country.rawValue,fontWeight: .medium)
-//
-
-                            Spacer()
-
-                            if selectedCountry == country {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(Color.green)
-                                    .font(.system(size: w * 0.06))
-                            }
-                        }
-                        .padding(.vertical, 10)
-                        .padding(.horizontal)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-
-                    if country != Country.allCases.last {
-                        Divider()
-                            .padding(.leading, w * 0.18)
-                    }
-                }
-            }
-            .padding(.horizontal, 5)
-
-            Spacer()
-
-            // Continue button
-            
-            
-            
-            CustomButton(title: "Continue") {
-//                print("Selected language: \(sele.rawValue)")
-                dismiss()
-            }
-        }
-        .presentationDetents([.fraction( h*0.00085)]) // iOS 16+ sheet height control
-        .background(Color.white)
-        .cornerRadius(25)
-        .padding(.horizontal)
     }
 }
 
@@ -523,11 +382,11 @@ struct DottedDivider: View {
     }
 }
 #Preview("English"){
-    userProfile()
+    userProfile(selectedTab: .constant(0))
 }
 
 #Preview("Arbic"){
-    userProfile().environment(\.locale, Locale(identifier: "ar"))
+    userProfile(selectedTab: .constant(0)).environment(\.locale, Locale(identifier: "ar"))
                     .environment(\.layoutDirection, .rightToLeft)
                   
 }

@@ -125,6 +125,7 @@ struct ProductDetailView: View {
                                                         message: "msgLoginfeature",
                                                         type: .warning
                                                     )
+                                                  
                                                 } else if SessionManager.shared.isLoggedIn {
                                                     Task { await viewModel.addToFavorite(product_id: productId.description) }
                                                 }
@@ -205,7 +206,7 @@ struct ProductDetailView: View {
                                     .overlay(
                                         VStack {
                                             LottieView1("loading_animation")
-                                                .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                                .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
                                                
                                         }
                                     )

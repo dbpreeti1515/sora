@@ -56,7 +56,7 @@ struct TermsConditionsView: View {
                             .overlay(
                                 VStack {
                                     LottieView1("loading_animation")
-                                        .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                        .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }
                             )
@@ -67,6 +67,23 @@ struct TermsConditionsView: View {
             }
             }
             .enableSwipeBack()
+            .refreshable {
+                newLoader = true
+
+                overlayOpacity = 1.0
+                await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                        overlayOpacity = 0.0 // Start the fade-out animation
+                    }
+
+                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                    // This duration should match or be slightly longer than the 'withAnimation' duration.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                        newLoader = false // Remove the loader entirely
+                    }
+                }
+            }
             .task {
                 newLoader = true
 

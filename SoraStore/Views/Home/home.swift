@@ -119,19 +119,21 @@ struct HomeView: View {
                 // --- Loader Overlay ---
                 if newLoader {
                     Color.white
-//                        .ignoresSafeArea()
-                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                         .ignoresSafeArea()
+                         .opacity(overlayOpacity) // Apply opacity to the entire overlay
                         .overlay(
                             VStack {
                                 LottieView1("loading_animation")
-                                    .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                    .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    
                             }
                         )
                         .transition(.opacity) // This transition applies when 'newLoader' changes
                         .zIndex(1)
+                    
                 }
             }
+            .animation(.easeInOut(duration: 0.3), value: newLoader)
         }
         .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
             print("🔄 Language changed to \(newLang)")
@@ -176,25 +178,10 @@ struct HomeView: View {
                         newLoader = false // Remove the loader entirely
                     }
                 }
+                
             }
         }
-//        .refreshable {
-//            // When refreshed, show the loader again
-//            overlayOpacity = 1.0 // Ensure full opacity at the start
-//            newLoader = true
-//
-//            Task {
-//                await homeViewModel.fetchAllData(forceRefresh: true)
-//                // After data is fetched, fade out the entire overlay
-//                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { // Added a 0.5-second initial delay
-//                    withAnimation(.easeInOut(duration: 0.9)) {
-//                        overlayOpacity = 0.0
-//                    }
-//                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-//                        newLoader = false
-//                    }
-//                }            }
-//        }
+
         .task {
 
             guard !hasLoaded else { return }
@@ -207,6 +194,7 @@ struct HomeView: View {
             await homeViewModel.fetchAllData()
 
             // After data is fetched, initiate the fade-out
+            // This gives the user time to register the completed refresh.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
                 withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
                     overlayOpacity = 0.0 // Start the fade-out animation
@@ -214,7 +202,7 @@ struct HomeView: View {
 
                 // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
                 // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { // Matches fade-out duration
                     newLoader = false // Remove the loader entirely
                 }
             }
@@ -283,274 +271,6 @@ struct HomeView: View {
     }
 }
 
-
-//    struct HomeView: View {
-//        @StateObject private var homeViewModel = HomeViewModel()
-//        @Binding var selectedTab: Int
-//        @EnvironmentObject var router: AppRouter
-//        @StateObject var localizationManager = LocalizationManager.shared
-//        @EnvironmentObject var pushManager: PushNotificationManager
-//
-//        let screenHeight = UIScreen.main.bounds.height
-//        let screenWidth = UIScreen.main.bounds.width
-//        @State private var loaderVisible = false
-//        @State private var showLoaderOverlay = true
-//
-//        @State private var hasLoaded = false
-//        @State private var isVisible = false
-//        @State private var newLoader = true
-//        var body: some View {
-//
-//            VStack {
-//                CustomAppBar(
-//                    logoImage: "AppLogo",
-//                    notificationAction: { print("Notification clicked") },
-//                    searchAction: { router.navigate(to: .searchScreen) }
-//                )
-//                .padding(.horizontal, screenWidth * 0.045)
-//                .padding(.bottom, screenHeight * 0.0214)
-//
-//                Spacer()
-//                ZStack(alignment: .center) {
-//
-//                        ScrollView(showsIndicators: false) {
-//                            VStack(spacing: screenWidth * 0.0989) {
-//                                // Header Banner
-//                                BannerView(
-//                                    viewModel: homeViewModel,
-//                                    bannerType: "Header",
-//                                    screenHeight: screenHeight,
-//                                    screenWidth: screenWidth
-//                                )
-//
-//                                // Categories
-//                                CategoriesSection(
-//                                    selectedTab: $selectedTab,
-//                                    homeViewModel: homeViewModel
-//                                )
-//                                .padding(.bottom, -10)
-//
-//                                // Home Category Products Section
-//                                // Group {
-//                                if homeViewModel.isLoadingHomeCategoryProductsData {
-//                                    // Show shimmer placeholders
-//                                    ForEach(0..<3, id: \.self) { _ in
-//                                        ProductSectionShimmerView(
-//                                            screenWidth: screenWidth,
-//                                            screenHeight: screenHeight
-//                                        )
-//                                    }
-//                                } else if !homeViewModel.errorMessages.isEmpty {
-//                                    // Show error banners or fallback UI
-//                                    fallbackSection()
-//                                } else {
-//                                    // Show actual sections
-//                                   // LazyVStack(spacing: screenWidth * 0.0989) {
-//                                    // Ensure that homeCategoryProducts is not nil and contains elements
-//                                    // if let homeCategoryProducts = Array(homeViewModel.homeCategoryProducts.enumerated()){
-//
-//                                    ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-//                                        if let products = homeCategory.products, !products.isEmpty {
-//                                            ProductSection(
-//                                                title: homeCategory.type ?? "", // Provide default value for optional
-//                                                id: homeCategory.id,
-//                                                products: products
-//                                            )
-//                                            .onAppear {
-//
-//                                                    let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-//                                                    print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
-//                                                var canLoadMorePages: Bool {
-//                                                    homeViewModel.currentPage < homeViewModel.totalPages
-//                                                }
-//
-//                                                    if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-//                                                        homeViewModel.isLoadingMore = true
-//                                                        Task {
-//                                                            await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-//                                                            homeViewModel.isLoadingMore = false
-//                                                        }
-//                                                    }
-//
-//                                            }
-//                                        }
-//                                        // Add middle banner after the second section
-//                                        if index == 2 {
-//                                            middleBanner()
-//                                        }
-//                                    }
-//
-//
-//                                    // ⏳ Show loading indicator for fetching more if it's loading additional data
-//                                    if homeViewModel.isLoadingMore {
-//                                        ProgressView("Loading more...")
-//                                            .padding(.top, 10)
-//                                    }
-//
-//                                }
-//                            }
-//                            .padding(.bottom , screenWidth * 0.05)
-//                        }
-//                    if newLoader {
-//                        Color.white
-//                            .ignoresSafeArea()
-//                            .overlay(
-//                                VStack {
-//                                    LottieView1("loading_animation")
-//                                        .frame(width: 180, height: 180)
-//                                        .scaleEffect(isVisible ? 1.0 : 0.95)
-//                                        .opacity(isVisible ? 1.0 : 0.0)
-//                                        .animation(.easeInOut(duration: 0.5), value: isVisible)
-//                                }
-//                            )
-//                            .transition(.opacity)
-//                            .zIndex(1)
-//                    }
-//
-//
-//                }
-//
-//
-//
-//            }
-//
-//            .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
-//                       print("🔄 Language changed to \(newLang)")
-//               Task {
-//                   await homeViewModel.fetchAllData()
-//               }
-//            }
-//
-//            // push Notification Handle
-//            .onChange(of: pushManager.payload) {oldValue, newValue in
-//                guard let payload = newValue else { return }
-//
-//                if payload.screen == "productDetail" {
-//                    router.navigate(to: .orderDetailView(orderId: payload.orderId))
-//                } else if payload.screen == "notificationList" {
-//                    router.navigate(to: .notificationView)
-//                }
-//                setAppBadge(count: 0)
-//                // Reset to prevent repeated navigation
-//                pushManager.payload = nil
-//            }
-//            // share Product
-//            .onOpenURL(perform: { urls in
-//                handleDeepLink(url: urls)
-//            })
-//
-//            // .toolbar(.hidden, for: .navigationBar)
-//            .refreshable {
-//                isVisible = false
-//                   newLoader = true
-//                    Task {
-//                        await homeViewModel.fetchAllData(forceRefresh: true)
-//                    }
-//
-//
-//                   withAnimation(.easeInOut(duration: 0.4)) {
-//                       isVisible = true
-//                   }
-//
-//                   DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-//                       newLoader = false
-//                   }
-//
-//
-//            }
-//            .task {
-//                guard !hasLoaded else { return }
-//                hasLoaded = true
-//
-//                isVisible = false    // Start with hidden animation
-//                newLoader = true     // Show loader
-//
-//                await homeViewModel.fetchAllData()
-//
-//                DispatchQueue.main.async {
-//                    withAnimation(.easeInOut(duration: 0.5)) {
-//                        isVisible = true   // Animate fade-in of loader
-//                    }
-//                }
-//
-//                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-//                    withAnimation(.easeInOut(duration: 0.5)) {
-//                        isVisible = false  // Animate fade-out
-//                    }
-//
-//                    // Remove loader AFTER fade-out completes (delay 0.5s)
-//                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-//                        newLoader = false
-//                    }
-//                }
-//            }
-//
-//
-//            .navigationBarBackButtonHidden()
-//            .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-//                Color.clear
-//                    .frame(height: 0)
-//                    .background(Color.white)
-//            }
-//
-//        }
-//
-//        func setAppBadge(count: Int) {
-//            if #available(iOS 17.0, *) {
-//                UNUserNotificationCenter.current().setBadgeCount(count) { error in
-//                    if let error = error {
-//                        print("⚠️ Failed to set badge count: \(error.localizedDescription)")
-//                    } else {
-//                        print("✅ Badge count set to \(count)")
-//                    }
-//                }
-//            } else {
-//                UIApplication.shared.applicationIconBadgeNumber = count
-//            }
-//        }
-//
-//        func handleDeepLink(url: URL) {
-//            let path = url.path
-//            if path.starts(with: "/product/") {
-//                let productId = path.replacingOccurrences(of: "/product/", with: "")
-//                print("Navigate to product with ID: \(productId)")
-//                // Navigate or update view accordingly
-//                router.navigate(to: .productDetailView(productId: Int(productId), attributesSeletedChoosen: nil))
-//            }
-//        }
-//        // MARK: - Reusable Banner + Brand Section
-//        @ViewBuilder
-//        func fallbackSection() -> some View {
-//            LazyVStack(spacing: 16) {
-//                BannerView(
-//                    viewModel: homeViewModel,
-//                    bannerType: "Middle",
-//                    screenHeight: screenHeight,
-//                    screenWidth: screenWidth
-//                )
-//                .padding(.top, screenHeight * 0.02)
-//
-//                BrandSection(
-//                    headingText: TextUtils.HomeViewText.brands,
-//                    brands: homeViewModel.brands
-//                )
-//            }
-//        }
-//
-//        @ViewBuilder
-//        func middleBanner() -> some View {
-//            if !(homeViewModel.middleBanners?.isEmpty ?? false) {
-//                BannerView(
-//                    viewModel: homeViewModel,
-//                    bannerType: "Middle",
-//                    screenHeight: screenHeight,
-//                    screenWidth: screenWidth
-//                )
-//                .padding(.top, screenHeight * 0.02)
-//            }
-//        }
-//    }
-
 struct ProductSection: View {
     var title: String?
     var id: Int?
@@ -598,6 +318,8 @@ struct BannerView: View {
     @State private var currentPage = 0
     @EnvironmentObject var router: AppRouter
     @StateObject var localizationManager = LocalizationManager.shared
+    @State private var timer: Timer?
+    
     private var bannersToShow: [Banner1] {
         if bannerType == "Header" {
             return viewModel.headerBanners ?? []
@@ -606,8 +328,8 @@ struct BannerView: View {
         }
         return []
     }
-    
-    fileprivate func  bannersLoaderView() -> some View {
+
+    fileprivate func bannersLoaderView() -> some View {
         return TabView(selection: $currentPage) {
             ForEach(0..<1) { _ in
                 BannerShimmerView(height: screenHeight, width: screenWidth)
@@ -618,51 +340,53 @@ struct BannerView: View {
         .clipped()
         .padding(.bottom, screenHeight * 0.0254)
     }
-    
+
+    // Start the timer to scroll automatically
+    func startAutoScroll() {
+        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+            // Increase currentPage and reset to 0 if it's the last page
+            withAnimation {
+                currentPage = (currentPage + 1) % bannersToShow.count
+            }
+        }
+    }
+
     var body: some View {
         LazyVStack {
             if viewModel.isLoading {
                 bannersLoaderView()
-                
-            } else if  !viewModel.errorMessages.isEmpty {
+            } else if !viewModel.errorMessages.isEmpty {
                 ErrorMessageView(message: viewModel.errorMessages)
                 Text(viewModel.errorMessages)
                     .padding()
                     .frame(height: screenHeight * 0.25)
             } else if !bannersToShow.isEmpty {
                 Group {
-                    if  bannerType == "Header" {
+                    if bannerType == "Header" {
                         TabView(selection: $currentPage) {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
-                                
                                 let banner = bannersToShow[index]
-                                
                                 ZStack(alignment: .leading) {
                                     WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
                                         image
                                             .resizable()
                                             .scaledToFill()
-                                        
                                     } placeholder: {
-                                        
                                         ProgressView()
                                             .tint(AppColors.primary)
                                             .frame(width: 42, height: 42, alignment: .center)
-                                           
                                     }
-                                        .indicator(.activity)
-                                    
-                                        .frame(maxWidth: screenWidth , maxHeight: .infinity)
-                                        .cornerRadius(10)
-                                        .clipShape(Rectangle())
+                                    .indicator(.activity)
+                                    .frame(maxWidth: screenWidth, maxHeight: .infinity)
+                                   // .cornerRadius(10)
+                                    .clipShape(Rectangle())
+
                                     HStack {
                                         VStack(alignment: .leading, spacing: screenHeight * 0.01) {
                                             MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
                                             MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
                                             Button(action: {
-                                               // print("Banner tapped! Navigating to subcategory: \(banner.c ?? 0)")
                                                 router.navigate(to: .categoryDetailview(category: banner.category))
-                                                // Add your navigation logic here
                                             }) {
                                                 MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
                                                     .padding(.horizontal, 15)
@@ -671,12 +395,9 @@ struct BannerView: View {
                                                     .cornerRadius(35)
                                             }
                                         }
-                                        
                                         .padding(.horizontal, screenWidth * 0.0534)
-                                        
-                                        Spacer(minLength: w / 3)
+                                        Spacer(minLength: screenWidth / 3)
                                     }
-                                    
                                 }
                                 .tag(index)
                             }
@@ -684,50 +405,41 @@ struct BannerView: View {
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                         .frame(height: screenHeight * 0.25)
                         .edgesIgnoringSafeArea(.top)
-                        
-                        
+
                         if bannersToShow.count > 1 {
                             HStack(spacing: 5) {
                                 ForEach(0..<bannersToShow.count, id: \.self) { index in
-                                    Capsule() // Use Capsule for a more elongated shape
+                                    Capsule()
                                         .fill(index == currentPage ? AppColors.primary : Color.gray)
-                                        .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5)
                                         .animation(.easeInOut, value: currentPage)
                                 }
                             }
                         }
-                        
                     } else {
-                      
                         TabView(selection: $currentPage) {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
-                                
                                 let banner = bannersToShow[index]
-                                
                                 ZStack(alignment: .leading) {
-                                    
                                     WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
                                         image
                                             .resizable()
                                             .scaledToFill()
-                                        
                                     } placeholder: {
                                         ProgressView()
                                             .tint(AppColors.primary)
                                             .frame(width: 42, height: 42, alignment: .center)
-                                           
                                     }
-                                        .indicator(.activity)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .cornerRadius(10)
-                                        .clipShape(Rectangle())
+                                    .indicator(.activity)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .cornerRadius(10)
+                                    .clipShape(Rectangle())
+
                                     HStack {
                                         VStack(alignment: .leading, spacing: screenHeight * 0.01) {
                                             MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
                                             MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
                                             Button(action: {
-                                               // print("Banner tapped! Navigating to subcategory: \(banner.category.id ?? 0)")
-                                                // Add your navigation logic here.
                                                 router.navigate(to: .categoryDetailview(category: banner.category))
                                             }) {
                                                 MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
@@ -738,42 +450,43 @@ struct BannerView: View {
                                             }
                                         }
                                         .padding(.horizontal, screenWidth * 0.0534)
-                                        
-                                        Spacer(minLength: w / 3)
-                                        
+                                        Spacer(minLength: screenWidth / 3)
                                     }
-                                    
                                 }
                                 .tag(index)
                             }
-                            
                         }
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                         .frame(height: screenHeight * 0.25)
                         .cornerRadius(screenWidth * 0.0534)
-                        .padding(.bottom,screenWidth * 0.0374)
+                        .padding(.bottom, screenWidth * 0.0374)
                         .padding(.horizontal, screenWidth * 0.0534)
-                        
+
                         if bannersToShow.count > 1 {
                             HStack(spacing: 5) {
                                 ForEach(0..<bannersToShow.count, id: \.self) { index in
-                                    Capsule() // Use Capsule for a more elongated shape
+                                    Capsule()
                                         .fill(index == currentPage ? AppColors.primary : Color.gray)
-                                        .frame(width: index == currentPage ? 20 : 5, height: 5) // Adjust width for the selected circle
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5)
                                         .animation(.easeInOut, value: currentPage)
                                 }
                             }
                         }
                     }
-                    
                 }
-                
             } else {
                 //bannersLoaderView()
             }
         }
+        .onAppear {
+            startAutoScroll()  // Start the auto scroll timer when the view appears
+        }
+        .onDisappear {
+            timer?.invalidate()  // Stop the timer when the view disappears
+        }
     }
 }
+
 
 struct HeadingWithSeeAll: View {
     let headingText: String
@@ -968,6 +681,6 @@ struct BrandItem: View {
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {
         HomeView(selectedTab: .constant(0))
-            .environmentObject(AppRouter()) // Provide a mock router for previews
+           
     }
 }

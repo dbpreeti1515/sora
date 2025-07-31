@@ -76,3 +76,10 @@ enum AppRoute:Hashable, Identifiable {
         }
     }
 }
+
+class NavigationCallbackManager {
+    static let shared = NavigationCallbackManager()
+    private init() {}
+
+    var onMyOrderCompletion: (() -> Void)?
+}
