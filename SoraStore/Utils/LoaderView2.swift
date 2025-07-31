@@ -51,12 +51,12 @@ struct GlobalLoaderView2: View {
                 ZStack {
                     Color.white
                         .background(ignoresSafeAreaEdges: .top)
-                        .padding(.top, w * 0.16)
+                        .padding(.top, w * 0.13)
                         .opacity(loader.overlayOpacity)
 
                     VStack {
                         LottieView1("loading_animation")
-                            .frame(width: 300, height: 300)
+                            .frame(width: 220, height: 220)
                     }
                 }
                 .transition(.opacity)

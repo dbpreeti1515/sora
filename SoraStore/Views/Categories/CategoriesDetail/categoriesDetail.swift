@@ -23,13 +23,13 @@ struct CategoryDetailView: View {
             let maxHeight = geo.size.height * 0.25
             let minHeight = geo.size.height * 0.1
             let scrollRange = maxHeight - minHeight
-
+            
+            let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
+            let currentHeight = max(0, baseHeight - scrollOffset)
             ZStack{
                 VStack(spacing: 0) {
                     
-                    let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
-                    let currentHeight = max(0, baseHeight - scrollOffset)
-                    headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
+                  
                     //
                     ScrollView(showsIndicators: false) {
                         GeometryReader { proxy in
@@ -42,14 +42,35 @@ struct CategoryDetailView: View {
                             }
                         }
                         .frame(height: 0)
-                    
-                        productListView(geo: geo)
+                        VStack {
                             
+                        }.frame(height: 260)
+                        productListView(geo: geo)
                     }
-                  
-                    .scrollDisabled(viewModel.productResponse?.count ?? 0 <= 4)
+                    //.background(Color.pink)
+                   
+                    .overlay(alignment: .top, content: {
+                       
+                        headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
+                           // .background(currentHeight == 0.0 ? accentColor : .clear)
+                            .background(
+                                 // MARK: Example 3: Horizontal Gradient with Color Stops
+                                 LinearGradient(
+                                     gradient: Gradient(stops: [
+                                        .init(color: accentColor, location: 0.0),
+                                        .init(color: .white, location: 0.99),
+                                        
+                                     ]),
+                                     startPoint: .top, // Starts green on the left
+                                     endPoint: .bottom   // Ends blue on the right
+                                 )
+                             )
+                    })
+                   // .background(Color.red)
+                   // .scrollDisabled(viewModel.productResponse?.count ?? 0 <= 4)
                     .coordinateSpace(name: "scroll")
                 }
+            
                 
                 if newLoader {
                     Color.white
@@ -58,7 +79,7 @@ struct CategoryDetailView: View {
                         .overlay(
                             VStack {
                                 LottieView1("loading_animation")
-                                    .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    
                             }
                         )
@@ -68,13 +89,28 @@ struct CategoryDetailView: View {
 
             }
           
+//            .background(
+//                 // MARK: Example 3: Horizontal Gradient with Color Stops
+//                scrollOffset != 0.0 ?
+//                 AnyView(Color.white) : AnyView(LinearGradient(
+//                    gradient: Gradient(stops: [
+//                        .init(color: accentColor, location: 0.0),
+//                        .init(color: .white, location: 0.0),
+//                        .init(color: .white, location: 1.0),
+//                        
+//                    ]),
+//                    startPoint: .top,
+//                    endPoint: .bottom
+//                ))  // Make both branches return AnyView
+//             )
+            .animation(.easeInOut(duration: 0.2), value: scrollOffset)
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
-            .navigationBarBackButtonHidden(true)
+           .navigationBarBackButtonHidden(true)
            
         }
         .enableSwipeBack()
- 
+   
         .onAppear {
              accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
             imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
@@ -105,18 +141,7 @@ struct CategoryDetailView: View {
         }
      
       
-        .background(
-             // MARK: Example 3: Horizontal Gradient with Color Stops
-             LinearGradient(
-                 gradient: Gradient(stops: [
-                    .init(color: accentColor, location: 0.0),
-                    .init(color: .white, location: 0.5),
-                     .init(color: .white, location: 1.0)
-                 ]),
-                 startPoint: .top, // Starts green on the left
-                 endPoint: .bottom   // Ends blue on the right
-             )
-         )
+     
         //.navigationBarHidden(true)
        // .edgesIgnoringSafeArea(.top)
 
@@ -189,7 +214,7 @@ struct CategoryDetailView: View {
                        // .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
 
             subcategoryTabBar(geo: geo)
-                .padding(.bottom, 10)
+                
           
         }
         .onChange(of: scale, { oldValue, newValue in
@@ -264,17 +289,19 @@ struct CategoryDetailView: View {
                                     .background(selectedTab?.name == category.name ? accentColor : AppColors.lightYelloColour)
                                     .cornerRadius(geo.size.height * 0.020)
                                 }
-                                .id(selectedTab?.id)
+                                .id(selectedTab?.name)
                             }
                         }
+                       
                        // .padding(.horizontal, geo.size.width * 0.01)
                         .padding(.bottom, geo.size.height * 0.01)
                         .padding(.leading, w * 0.045)
                     }
+                   
                     .zIndex(2)
                     .onAppear {
                         withAnimation {
-                            scrollView.scrollTo(selectedTab?.id, anchor: .center)
+                            scrollView.scrollTo(selectedTab?.name, anchor: .center)
                         }
                     }
                 

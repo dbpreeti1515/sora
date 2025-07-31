@@ -73,13 +73,13 @@ struct BottomNavBar: View {
                     }
                 }
                 .frame(height: h * 0.1)
-                .padding(.bottom, 8)
+                .padding(.bottom, 12)
                 .background(Color.white.shadow(radius: 1))
                 .edgesIgnoringSafeArea(.bottom)
             }
             // TabView's own tab bar is hidden
             .toolbar(.visible, for: .tabBar)
-            .animation(.easeInOut, value: selectedTab)
+            .animation(.easeInOut(duration: 0.25), value: selectedTab)
             .edgesIgnoringSafeArea([.bottom])
         //}
     }

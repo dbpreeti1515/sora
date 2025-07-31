@@ -252,7 +252,7 @@ struct userProfile: View {
                             .overlay(
                                 VStack {
                                     LottieView1("loading_animation")
-                                        .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                        .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }
                             )

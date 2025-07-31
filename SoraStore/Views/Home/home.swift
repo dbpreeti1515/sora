@@ -35,7 +35,7 @@ struct HomeView: View {
             ZStack(alignment: .center) {
               //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
                     ScrollView(showsIndicators: false) {
-                        VStack(spacing: screenWidth * 0.043) {
+                        LazyVStack(spacing: screenWidth * 0.043) {
                             // Header Banner
                             BannerView(
                                 viewModel: homeViewModel,
@@ -133,7 +133,7 @@ struct HomeView: View {
                     
                 }
             }
-            .animation(.easeInOut(duration: 0.3), value: newLoader)
+           // .animation(.easeInOut(duration: 0.3), value: newLoader)
         }
         .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
             print("🔄 Language changed to \(newLang)")
@@ -527,14 +527,6 @@ struct CategoriesSection: View {
         HStack(alignment: .top) {
             VStack(spacing: 10) {
                 if homeViewModel.isLoadingCategoryData {
-                    
-                    HeadingWithCateSeeAll(
-                        headingText: TextUtils.HomeViewText.categories,
-                        seeAllAction: {
-                            selectedTab = 1
-                        }
-                    )
-                    AnyView(
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: UIScreen.main.bounds.width * 0.025) {
                                 ForEach(0..<5) { _ in
@@ -543,7 +535,6 @@ struct CategoriesSection: View {
                             }
                             .padding(.horizontal, 15)
                         }
-                    )
                 } else if !homeViewModel.errorMessages.isEmpty {
                     // Handle error state for categories
                 }  else {
