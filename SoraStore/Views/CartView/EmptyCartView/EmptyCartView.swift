@@ -199,7 +199,7 @@ struct EmptyCartView: View {
 
             // MARK: - Title with Entry Animation
             Text("Your Cart is Empty!")
-                .font(.custom("Montserrat", fixedSize: 30))
+                .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.08): .custom("Montserrat", size: w*0.08))
                 .fontWeight(.bold)
                 .foregroundColor(.primary)
                 .opacity(titleOpacity)
@@ -214,7 +214,7 @@ struct EmptyCartView: View {
 
             // MARK: - Description with Entry Animation
             Text("Looks like you haven't added anything to your cart yet. Start exploring our amazing products!")
-                .font(.custom("Montserrat",fixedSize: 16))
+                .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0428): .custom("Montserrat", size: w*0.0428))
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -242,7 +242,7 @@ struct EmptyCartView: View {
                 #endif
             }) {
                 Text("Start Shopping")
-                    .font(.headline)
+                    .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0428): .custom("Montserrat", size: w*0.0428))
                     .foregroundColor(.white)
                     .padding(.vertical, 14)
                     .padding(.horizontal, 40)

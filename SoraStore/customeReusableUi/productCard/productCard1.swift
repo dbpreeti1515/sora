@@ -41,7 +41,7 @@ struct ProductCard1: View {
             }
             .frame(height: h * 0.16) // Controlled height
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
-            .clipShape(RoundedCorner(radius: 12, corners: [.topLeft, .topRight]))
+           
             
            
             // Product Text Section

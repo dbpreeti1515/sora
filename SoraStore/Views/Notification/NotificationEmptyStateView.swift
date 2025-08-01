@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
-
+import AVFoundation
+import AudioToolbox
 // MARK: - Main FavoriteEmptyStateView
 struct NotificationEmptyStateView: View {
     // Assuming you have an AppRouter or similar for navigation
-
-    var w = UIScreen.main.bounds.size.width
+    @State private var shake = false
+    @State private var timer: Timer?
+    
     var body: some View {
                 VStack {
                     VStack(spacing: 16) {
@@ -24,6 +26,13 @@ struct NotificationEmptyStateView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: w * 0.094, height: w * 0.094)
+                                .rotationEffect(.degrees(shake ? -15 : 15))
+                                  .animation(Animation.easeInOut(duration: 0.2).repeatForever(autoreverses: true), value: shake)
+                                  .onAppear {
+                                      shake = true
+                                      AudioServicesPlaySystemSound(1003)
+                                  }
+                                
                                 .background(AppColors.buttonBgLightColor)
                             //.clipShape(Circle())
                         }
@@ -40,6 +49,18 @@ struct NotificationEmptyStateView: View {
                     
                 }
     }
+    
+    func startRepeatingSystemSound() {
+          stopRepeatingSystemSound() // Ensure no duplicate timers
+          timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { _ in
+              AudioServicesPlaySystemSound(1001)
+          }
+      }
+
+      func stopRepeatingSystemSound() {
+          timer?.invalidate()
+          timer = nil
+      }
 }
 
 // MARK: - Previews

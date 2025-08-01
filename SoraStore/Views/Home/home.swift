@@ -51,19 +51,7 @@ struct HomeView: View {
                                     homeViewModel: homeViewModel
                                 )
                             }
-                          
-                            //.padding(.bottom, -10)
-
-                            // Home Category Products Section
-//                            if homeViewModel.isLoadingHomeCategoryProductsData {
-//                                // Show shimmer placeholders
-//                                ForEach(0..<3, id: \.self) { _ in
-//                                    ProductSectionShimmerView(
-//                                        screenWidth: screenWidth,
-//                                        screenHeight: screenHeight
-//                                    )
-//                                }
-//                            } else
+ 
                             if !homeViewModel.errorMessages.isEmpty {
                                 // Show error banners or fallback UI
                                 fallbackSection()
@@ -107,14 +95,15 @@ struct HomeView: View {
                             }
                         }
                         .padding(.bottom , screenWidth * 0.05)
+                        
+                        if (homeViewModel.headerBanners?.isEmpty ?? true) &&
+                           (homeViewModel.categories?.isEmpty ?? true) &&
+                            (homeViewModel.homeCategoryProducts.isEmpty) &&
+                           (homeViewModel.middleBanners?.isEmpty ?? true) {
+                            EmptyStateHomeView()
+                        }
                     }
-//                    .opacity(!newLoader ? 1 : 0)
-//                    .transition(.opacity)
-             //   }
-                
 
-               
-                
                 
                 // --- Loader Overlay ---
                 if newLoader {
@@ -133,7 +122,6 @@ struct HomeView: View {
                     
                 }
             }
-           // .animation(.easeInOut(duration: 0.3), value: newLoader)
         }
         .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
             print("🔄 Language changed to \(newLang)")
@@ -405,6 +393,12 @@ struct BannerView: View {
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                         .frame(height: screenHeight * 0.25)
                         .edgesIgnoringSafeArea(.top)
+                        .onAppear {
+                            startAutoScroll()  // Start the auto scroll timer when the view appears
+                        }
+                        .onDisappear {
+                            timer?.invalidate()  // Stop the timer when the view disappears
+                        }
 
                         if bannersToShow.count > 1 {
                             HStack(spacing: 5) {
@@ -461,6 +455,12 @@ struct BannerView: View {
                         .cornerRadius(screenWidth * 0.0534)
                         .padding(.bottom, screenWidth * 0.0374)
                         .padding(.horizontal, screenWidth * 0.0534)
+                        .onAppear {
+                            startAutoScroll()  // Start the auto scroll timer when the view appears
+                        }
+                        .onDisappear {
+                            timer?.invalidate()  // Stop the timer when the view disappears
+                        }
 
                         if bannersToShow.count > 1 {
                             HStack(spacing: 5) {
@@ -478,12 +478,7 @@ struct BannerView: View {
                 //bannersLoaderView()
             }
         }
-        .onAppear {
-            startAutoScroll()  // Start the auto scroll timer when the view appears
-        }
-        .onDisappear {
-            timer?.invalidate()  // Stop the timer when the view disappears
-        }
+      
     }
 }
 

@@ -5,7 +5,7 @@
 //  Created by Developer Bazaar Technologies on 26/06/25.
 //
 import SwiftUI
-
+let localizationManager = LocalizationManager.shared
 
 // MARK: - InputField View
 struct InputField: View {
@@ -59,6 +59,7 @@ struct InputField: View {
                 }
                 .tint(AppColors.primary)
                 .font(.custom("Montserrat", size: width * 0.04))
+                .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.04): .custom("Montserrat", size: w*0.04))
                 .fontWeight(.medium)
                 .padding(.leading ,20)
 

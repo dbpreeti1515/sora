@@ -15,7 +15,7 @@ struct MyMontserratText: View {
     var widths: CGFloat? = nil
     var body: some View {
         Text(Bundle.localizedString(forKey: text))
-            .font(.custom(isItalic ? "Montserrat-Italic" : "Montserrat", size: fontSize))
+            .font(localizationManager.currentLanguage == "ar" ? .custom(isItalic ? "Rubik-Italic" : "Rubik", size: fontSize): .custom(isItalic ? "Montserrat-Italic" : "Montserrat", size: fontSize))
             .fontWeight(fontWeight)
             .foregroundColor(color)
             .multilineTextAlignment(textAlign)

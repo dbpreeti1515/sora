@@ -20,14 +20,14 @@ struct ProductDetailView: View {
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
     private func addToCart() {
-        guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
-            SnackBarManager.shared.show(
-                title: "outofStock",
-                message: "msgProductQty",
-                type: .warning
-            )
-            return
-        }
+//        guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
+//            SnackBarManager.shared.show(
+//                title: "outofStock",
+//                message: "msgProductQty",
+//                type: .warning
+//            )
+//            return
+//        }
 
   
         
@@ -215,9 +215,24 @@ struct ProductDetailView: View {
                             }
                         }
                     } else if !viewModel.errorMessage.isEmpty {
-                        ErrorMessageView(message: viewModel.errorMessage)
-                            .foregroundColor(.red)
-                            .padding()
+                        VStack {
+                            HeaderView(title: "")
+                            Spacer()
+                            ErrorMessageView(message: viewModel.errorMessage)
+                                .foregroundColor(.red)
+                                .padding()
+                            Spacer()
+                        }
+                        
+                    } else {
+                        VStack {
+                            HeaderView(title: "")
+                            Spacer()
+                            ErrorMessageView(message: "")
+                                .foregroundColor(.red)
+                                .padding()
+                            Spacer()
+                        }
                     }
                 }
                 .navigationBarBackButtonHidden()
@@ -478,25 +493,25 @@ struct ProductInfoView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 5) {
-                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
-                    if (details.available_stock ?? 0) == 0 {
-                        MyMontserratText(
-                            text: "outofStock",
-                            fontSize: geometry.size.width * 0.04,
-                            color: .red,
-                            fontWeight: .bold
-                        )
-                    } else {
-                        MyMontserratText(
-                            text: "\(details.available_stock ?? 0)",
-                            fontSize: geometry.size.width * 0.04,
-                            color: AppColors.primary,
-                            fontWeight: .medium
-                        )
-                    }
-                       
-                }
+//                HStack(spacing: 5) {
+//                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
+//                    if (details.available_stock ?? 0) == 0 {
+//                        MyMontserratText(
+//                            text: "outofStock",
+//                            fontSize: geometry.size.width * 0.04,
+//                            color: .red,
+//                            fontWeight: .bold
+//                        )
+//                    } else {
+//                        MyMontserratText(
+//                            text: "\(details.available_stock ?? 0)",
+//                            fontSize: geometry.size.width * 0.04,
+//                            color: AppColors.primary,
+//                            fontWeight: .medium
+//                        )
+//                    }
+//                       
+//                }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 
             }
@@ -547,27 +562,32 @@ struct ColorsListView: View {
     @Binding var selected: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            ForEach(colors, id: \.id) { color in
-                let isColorSelected = selectedValues.contains { dict in
-                    dict["name"] == (LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") && dict["value"] == color.color
-                }
-                ColorItemView(
-                    color: color,
-                    geometry: geometry,
-                    isSelected: isColorSelected,
-                    onSelect: {
-                        // Remove existing color selection if any
-                        selectedValues.removeAll { $0["name"] == "\(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون")" }
-                        // Add the new color selection
-                        selectedValues.append(["name": LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون", "value": color.color ?? ""])
-                        selected = true // Mark that a color has been selected
-                        print("Selected color: \(color.color ?? "N/A")")
+        ScrollView(.horizontal, showsIndicators: false) {
+            Spacer(minLength: 5)
+            HStack(spacing: w * 0.032) {
+                ForEach(colors, id: \.id) { color in
+                    let isColorSelected = selectedValues.contains { dict in
+                        dict["name"] == (LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") && dict["value"] == color.color
                     }
-                )
-            }
-            Spacer()
+                    ColorItemView(
+                        color: color,
+                        geometry: geometry,
+                        isSelected: isColorSelected,
+                        onSelect: {
+                            // Remove existing color selection if any
+                            selectedValues.removeAll { $0["name"] == "\(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون")" }
+                            // Add the new color selection
+                            selectedValues.append(["name": LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون", "value": color.color ?? ""])
+                            selected = true // Mark that a color has been selected
+                            print("Selected color: \(color.color ?? "N/A")")
+                        }
+                    )
+                    .padding(.leading ,4)
+                    .padding(.trailing ,4)
+                }
         }
+            Spacer(minLength: 5)
+    }
 
     }
 }
@@ -580,6 +600,7 @@ struct ColorItemView: View {
     let onSelect: () -> Void
 
     var body: some View {
+      
         ImageView(urlString: color.image_url ?? "")
             .scaledToFit()
             .padding(w * 0.02)
@@ -588,7 +609,8 @@ struct ColorItemView: View {
             .clipShape(RoundedRectangle(cornerRadius: w *  0.0427))
             .overlay(
                 RoundedRectangle(cornerRadius: w *  0.0427)
-                    .stroke(isSelected ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: isSelected ? 2 : 2)
+                    .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
             )
             .onTapGesture(perform: onSelect)
     }

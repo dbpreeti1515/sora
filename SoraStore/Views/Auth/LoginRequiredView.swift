@@ -32,7 +32,7 @@ struct LoginRequiredView: View {
 
             // 🔸 Headline
             Text("Please log in to continue")
-                .font(.custom("Montserrat", size: w * 0.045))
+                .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.045): .custom("Montserrat", size: w*0.045))
                 .fontWeight(.semibold)
                 .foregroundColor(.black)
                 .opacity(animate ? 1 : 0)
@@ -41,7 +41,7 @@ struct LoginRequiredView: View {
 
             // 🔸 Subtext
             Text("You need to be logged in to access this feature.")
-                .font(.custom("Montserrat", size: w * 0.037))
+                .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.037): .custom("Montserrat", size: w*0.037))
                 .foregroundColor(.gray)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -54,7 +54,8 @@ struct LoginRequiredView: View {
                 onLoginTap?()
             }) {
                 Text("Login Now")
-                    .font(.system(size: w * 0.04, weight: .medium))
+                    .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.04): .custom("Montserrat", size: w*0.04))
+                    .fontWeight(.medium)
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity)

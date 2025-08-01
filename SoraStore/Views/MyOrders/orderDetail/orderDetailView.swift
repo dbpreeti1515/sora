@@ -101,7 +101,7 @@ struct OrderDetailView: View {
                                       
                                       
                                       Text(orderDetails.contactDetails?.addressDetails ?? "")
-                                          .font(.custom("Montserrat", size:  w * 0.032))
+                                          .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.032): .custom("Montserrat", size: w*0.032))
                                           .fontWeight(.regular)
                                           .foregroundColor(AppColors.threeText)
                                  

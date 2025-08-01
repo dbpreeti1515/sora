@@ -432,7 +432,8 @@ struct CartView: View {
            // let price = "Price (\(cardInfo.totalItems ?? "") Items)"
             HStack {
                 Text("Price (\(cardInfo.totalItems ?? "") Items)")
-                    .font(.custom("Montserrat", size:  w *  0.0372))
+                
+                    .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0372): .custom("Montserrat", size: w*0.0372))
                     .fontWeight(.regular)
                     .foregroundColor(AppColors.threeText)
                 Spacer()
@@ -441,7 +442,7 @@ struct CartView: View {
             
             HStack {
                 Text("Discount(\(cardInfo.couponDiscountPercent ?? "0.0%"))")
-                    .font(.custom("Montserrat", size:  w *  0.0372))
+                    .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0372): .custom("Montserrat", size: w*0.0372))
                     .fontWeight(.regular)
                     .foregroundColor(AppColors.threeText)
                 Spacer()

@@ -19,9 +19,10 @@ struct ProfileHeaderView: View {
                         .frame(width: w * 0.11, height: w * 0.11)
                         .background(AppColors.buttonBgLightColor)
                         .clipShape(Circle())
+                        .onTapGesture {
+                            router.navigate(to: .editProfile(profile: viewModel.profile))
+                        }
                        
-                 
-         
                     
                     VStack(alignment: .leading, spacing: w * 0.02134) {
                         

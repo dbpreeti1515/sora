@@ -44,7 +44,7 @@ struct CategoryDetailView: View {
                         .frame(height: 0)
                         VStack {
                             
-                        }.frame(height: 260)
+                        }.frame(height: geo.size.height * 0.390)
                         productListView(geo: geo)
                     }
                     //.background(Color.pink)
@@ -177,7 +177,7 @@ struct CategoryDetailView: View {
            
                 
                 Spacer()
-                MyMontserratText(text: category?.name ?? "Demo",fontSize: geo.size.width * 0.042, color: .white, fontWeight: .bold)
+                MyMontserratText(text: category?.name ?? "Demo",fontSize: geo.size.width * 0.042, color: .black, fontWeight: .bold)
                     .offset(x: progress * 10)
                
                 
@@ -202,7 +202,7 @@ struct CategoryDetailView: View {
               //  if progress <= 0.9999 {
                     ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
                         .scaledToFit()
-                        .frame(width: 100 , height: 100)
+                        .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
                         .scaleEffect(scale)
                         .offset(x: progress * -105, y: yOffset )
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
@@ -245,7 +245,7 @@ struct CategoryDetailView: View {
                 }
             } else if !viewModel.errorMessage.isEmpty {
                 Spacer()
-                ErrorMessageView(message: "sorryMessage")
+                EmptyProductView(colors: $accentColor)
                 Spacer()
             } else if let data = viewModel.subCategoryResponse?.data, !data.isEmpty {
                 ScrollViewReader { scrollView in
@@ -327,7 +327,7 @@ struct CategoryDetailView: View {
             
             if let productList = viewModel.productResponse, productList.isEmpty {
                 Spacer()
-                ErrorMessageView(message: "sorryMessage")
+                EmptyProductView(colors: $accentColor)
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {

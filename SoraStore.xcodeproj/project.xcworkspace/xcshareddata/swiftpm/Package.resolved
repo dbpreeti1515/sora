@@ -1,5 +1,5 @@
 {
-  "originHash" : "cb7c83169f35584a408d52a13e247332676bd1dcd84d156524436e42446062c4",
+  "originHash" : "801113226c02fd64ec6e8c9e9a2a290791895bf9a3b7ca37c2a0d665262ccb8b",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -188,6 +188,15 @@
       "state" : {
         "revision" : "b62cb63bf4ed1f04c961a56c9c6c9d5ab8524ec6",
         "version" : "5.21.1"
+      }
+    },
+    {
+      "identity" : "sdwebimagesvgcoder",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SDWebImage/SDWebImageSVGCoder.git",
+      "state" : {
+        "revision" : "85b5d58ad02c207c496fa34426dc6560d6ae32f0",
+        "version" : "1.8.0"
       }
     },
     {

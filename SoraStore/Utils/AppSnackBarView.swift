@@ -30,6 +30,7 @@ struct AppSnackBarView: View {
                             if !snack.message.isEmpty {
                                 Text(Bundle.localizedString(forKey: snack.message))
                                     .font(.custom("Montserrat", size: width * 0.032))
+                                
                                     .fontWeight(.medium)
                                     .foregroundColor(AppColors.threeText)
                                     .fixedSize(horizontal: false, vertical: true)

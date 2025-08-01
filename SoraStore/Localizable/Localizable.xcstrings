@@ -2667,6 +2667,29 @@
         }
       }
     },
+    "No Categories Found" : {
+
+    },
+    "No Data Found" : {
+
+    },
+    "No Products Yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منتجات بعد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Products Yet"
+          }
+        }
+      }
+    },
     "Notice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3215,6 +3238,9 @@
           }
         }
       }
+    },
+    "Pull to refresh or check back later." : {
+
     },
     "purchaseDate" : {
       "extractionState" : "manual",
@@ -3924,6 +3950,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms & Conditions"
+          }
+        }
+      }
+    },
+    "There are no categories to display right now. Please check back later." : {
+
+    },
+    "There are no items to show right now. Try adding or refreshing." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد عناصر لعرضها الآن. حاول الإضافة أو التحديث."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no items to show right now. Try adding or refreshing."
           }
         }
       }

@@ -46,7 +46,7 @@ struct CouponInputView: View {
                                 fontWeight: .medium
                             )
                         }
-                        .font(.custom("Montserrat", size: w * 0.038))
+                        .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.038): .custom("Montserrat", size: w*0.038))
                         .fontWeight(.medium)
                     // Assuming Montserrat font for TextField input
                         .foregroundColor(.black) // Color of typed text

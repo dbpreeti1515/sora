@@ -32,7 +32,7 @@ struct OTPInputView: View {
         HStack(spacing: 10) { // Arrange OTP fields horizontally
             ForEach(0..<numberOfFields, id: \.self) { index in
                 TextField("", text: $otpCode[index]) // Text field for a single digit
-                    .font(.custom("Montserrat", size: 24))
+                    .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.064): .custom("Montserrat", size: w*0.064))
                     .fontWeight(.medium)
                     .frame(width: UIScreen.main.bounds.width * 0.188, height: UIScreen.main.bounds.width * 0.188) // Fixed size for each digit box
                     .multilineTextAlignment(.center) // Center the digit

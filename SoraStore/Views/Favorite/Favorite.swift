@@ -43,7 +43,7 @@ struct Favorite: View {
                                 } else if !viewModel.errorMessage.isEmpty {
                                     // Show error message
                                     Spacer()
-                                        .frame(height: 10)
+                                        .frame(height: 50)
                                     FavoriteEmptyStateView()
                                 } else if let products = viewModel.favoriteProducts, !products.isEmpty {
                                     // Display favorite products in a grid
@@ -65,7 +65,7 @@ struct Favorite: View {
                                 } else if let products = viewModel.favoriteProducts, products.isEmpty  {
                                     // No favorite products found
                                     Spacer()
-                                        .frame(height: 10)
+                                        .frame(height: 50)
                                     FavoriteEmptyStateView()
                                 }
                             }

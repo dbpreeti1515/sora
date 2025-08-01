@@ -58,6 +58,7 @@ struct CategoryModel : Mappable, Hashable, Identifiable {
     var background_image : String?
     var color_code : String?
     var color_code_dark:String?
+    var image_background_color:String?
     
 
     init?(map: Map) {
@@ -72,6 +73,7 @@ struct CategoryModel : Mappable, Hashable, Identifiable {
         background_image <- map["background_image"]
         color_code <- map["color_code"]
         color_code_dark <- map["color_code_dark"]
+        image_background_color <- map["image_background_color"]
     }
 
 }

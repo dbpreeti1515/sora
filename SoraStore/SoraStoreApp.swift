@@ -10,6 +10,7 @@ import FirebaseCore
 import UserNotifications
 import FirebaseMessaging
 import GoogleSignIn
+import SDWebImageSVGCoder
 
 @main
 struct SoraStoreApp: App {
@@ -28,6 +29,11 @@ struct SoraStoreApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
+    
+    init() {
+          let SVGCoder = SDImageSVGCoder.shared
+          SDImageCodersManager.shared.addCoder(SVGCoder)
+      }
 
     var body: some Scene {
         WindowGroup {

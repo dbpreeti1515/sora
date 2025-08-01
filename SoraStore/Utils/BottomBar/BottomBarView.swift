@@ -2,7 +2,7 @@ import SwiftUI
 struct BottomNavBar: View {
     @State private var selectedTab: Int = 0
     @EnvironmentObject var router: AppRouter
-
+    @StateObject private var localizationManager = LocalizationManager.shared
     private let w = UIScreen.main.bounds.width
     private let h = UIScreen.main.bounds.height
   
@@ -57,7 +57,9 @@ struct BottomNavBar: View {
                                 if selectedTab == i {
 //                                    MyMontserratText(text:tabs[i].title, fontSize:w*0.032, color:.white, fontWeight:.bold)
                                     Text(Bundle.localizedString(forKey: tabs[i].title))
-                                        .font(.custom("Montserrat", size: w*0.032))
+            
+                                        .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.032): .custom("Montserrat", size: w*0.032))
+                                    
                                         .fontWeight(.bold)
                                         .foregroundColor(Color.white)
                                 }

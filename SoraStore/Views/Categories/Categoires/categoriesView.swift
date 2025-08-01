@@ -19,15 +19,9 @@ struct CategoryView: View {
                         // 🔄 Loading shimmer only when initial data is not loaded
                         if viewModel.isLoading && viewModel.categoryData?.isEmpty ?? true {
                             shimmerView
-                        }
-                        
-                        // ❌ Show error if any
-                        else if !viewModel.errorMessage.isEmpty {
-                            ErrorMessageView(message: viewModel.errorMessage)
-                        }
-
-                        // ✅ Actual content
-                        else if let data = viewModel.categoryData, !data.isEmpty {
+                        } else if !viewModel.errorMessage.isEmpty {
+                            EmptyCategoryViewNew()
+                        } else if let data = viewModel.categoryData, !data.isEmpty {
                             LazyVStack(spacing: 15) {
                                 ForEach(data.indices, id: \.self) { index in
                                     let category = data[index]
@@ -56,12 +50,10 @@ struct CategoryView: View {
                                         .padding(.top, 10)
                                 }
                             }
+                        } else if let data = viewModel.categoryData, data.isEmpty {
+                            EmptyCategoryViewNew()
                         }
 
-                        // 🔁 Just in case data is nil (edge case)
-                        else {
-                            shimmerView
-                        }
                     }
                     .padding(.bottom, 16)
                 }

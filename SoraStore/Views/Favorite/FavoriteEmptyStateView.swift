@@ -19,10 +19,11 @@ struct FavoriteEmptyStateView: View {
     var body: some View {
         VStack {
             VStack(spacing: 16) {
+                Spacer()
                 ZStack {
                     Circle()
                         .fill(AppColors.buttonBgLightColor)
-                        .frame(width: w * 0.171, height: w * 0.171)
+                        .frame(width: w * 0.271, height: w * 0.271)
                         .shadow(color: .gray.opacity(0.3), radius: shadowRadius)
 
                     Image("imgFavorite")
@@ -37,7 +38,7 @@ struct FavoriteEmptyStateView: View {
                             withAnimation(.interpolatingSpring(stiffness: 120, damping: 10).delay(0.1)) {
                                 scale = 1.3
                                 opacity = 1.0
-                                shadowRadius = 8
+                                shadowRadius = 4
                             }
 
                             // Settle into heartbeat loop
@@ -45,7 +46,7 @@ struct FavoriteEmptyStateView: View {
                                 withAnimation(Animation.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
                                     scale = 1.15
                                     opacity = 0.85
-                                    shadowRadius = 12
+                                    shadowRadius = 8
                                 }
 
                                 // Optional wiggle
@@ -56,7 +57,7 @@ struct FavoriteEmptyStateView: View {
                         }
                 }
 
-                VStack(spacing: 2) {
+                VStack(spacing: 6) {
                     MyMontserratText(
                         text: "favoriteEmpty",
                         fontSize: w * 0.043,
@@ -74,6 +75,7 @@ struct FavoriteEmptyStateView: View {
                     )
                 }
                 .padding(.horizontal, 20)
+                Spacer()
             }
 
             Spacer()
