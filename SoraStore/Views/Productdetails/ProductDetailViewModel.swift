@@ -54,7 +54,7 @@ class ProductDetailViewModel: ObservableObject {
         isLoading = false
     }
     
-    func addToCard(product_id: String, attributesChoosen: [[String: Any]]) async {
+    func addToCart(product_id: String, attributesChoosen: [[String: Any]], quantity: String) async {
         addTocarterrorMessage = ""
         let endUrl = APIConstants.Endpoints.addToCart + product_id
         var params = [String: Any]()
@@ -64,8 +64,9 @@ class ProductDetailViewModel: ObservableObject {
 //        var attributes = attributesChoosen
 //        let list = attributes.removeFirst()
         
-        LoaderManager2.shared.show()
+        //LoaderManager2.shared.show()
         // or if `params` can directly accept the array, you might not need .toJSON()
+        params[APIConstants.bodyParams.kquantity] = quantity
         params[APIConstants.bodyParams.kAttributesChoosen] = attributesChoosen // Or directly: attributesChoosen
 
         do {
@@ -75,7 +76,7 @@ class ProductDetailViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
             )
-            LoaderManager2.shared.hide()
+          //  LoaderManager2.shared.hide()
             showSuccessToast = true
             
             if response.status ?? false {
@@ -116,14 +117,58 @@ class ProductDetailViewModel: ObservableObject {
         }
         LoaderManager2.shared.hide()
     }
+    
+    
+    func addToCartNew(product_id: String, quantity: String) async {
+        addTocarterrorMessage = ""
+        let endUrl = APIConstants.Endpoints.addToCart + product_id
+        var params = [String: Any]()
+        params[APIConstants.bodyParams.kquantity] = quantity
+
+        do {
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .post,
+                params,
+                responseType: AddToCartResponse.self
+            )
+            LoaderManager2.shared.hide()
+            showSuccessToast = true
+            
+            if response.status ?? false {
+                self.addCardResponse = response
+                SnackBarManager.shared.show(
+                    title: "addedtoCart",
+                    message: response.message ?? "Item successfully added to your cart.",
+                    type: .success
+                )
+            } else {
+                // Scenario 2: API reported a logical failure (e.g., out of stock, invalid attributes)
+                debugPrint("Add to cart error: \(response.message ?? "")")
+                let apiErrorMessage = response.message ?? "Couldn't add item to cart. Please try again."
+                self.addTocarterrorMessage = apiErrorMessage
+
+                SnackBarManager.shared.show(
+                    title: "addFailed",
+                    message: apiErrorMessage,
+                    type: .error
+                )
+            }
+
+        } catch {
+            self.addTocarterrorMessage = error.localizedDescription
+            debugPrint("Add to cart fetch error: \(error.localizedDescription)")
+           
+        }
+        LoaderManager2.shared.hide()
+    }
+    
     func addToFavorite(product_id:String) async {
-        
         addTocarterrorMessage = ""
         let endUrl = APIConstants.Endpoints.favoriteProducts 
         
         var params = [String:Any]()
         params[APIConstants.bodyParams.kProductId] = product_id
-        
         
           do {
               let response: AddToCartResponse = try await NetworkService.shared.performRequest(
@@ -137,11 +182,7 @@ class ProductDetailViewModel: ObservableObject {
               if response.status ?? false {
                   // Scenario 1: API reports success
                   self.addCardResponse = response
-                  if productDetail?.wishlist_status == "true" {
-                      productDetail?.wishlist_status = "false"
-                  } else {
-                      productDetail?.wishlist_status = "true"
-                  }
+                  productDetail?.isfavourite?.toggle()
 
                   debugPrint("Favorite/Card operation success: \(response.message ?? "")")
                   self.addTocarterrorMessage = response.message ?? "" // Store API message for internal use

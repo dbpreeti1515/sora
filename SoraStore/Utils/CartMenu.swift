@@ -1,0 +1,43 @@
+//
+//  CartMenu.swift
+//  SoraStore
+//
+//  Created by Developer Bazaar Technologies on 06/08/25.
+//
+
+import SwiftUI
+
+struct CartMenu: View {
+    @ObservedObject var bottomValueUpdate: BottomViewModel
+    @Binding var offsetY: CGFloat
+    
+    var body: some View {
+        
+        ZStack(alignment: .topTrailing) {
+            Image("cart")
+                .resizable()
+                .scaledToFill()
+                .clipped()
+                .padding(w * 0.02)
+                .foregroundStyle(AppColors.primary)
+                .background(AppColors.primary.opacity(0.05))
+                .frame(width: w * 0.11, height: w * 0.11)
+                .clipShape(Circle())
+            // Cart Item Count Badge
+              if bottomValueUpdate.cartItemCount > 0 {
+                  Text("\(bottomValueUpdate.cartItemCount)")
+                      .font(localizationManager.currentLanguage == "ar" ?
+                            .custom("Rubik", size: w * 0.0214) :
+                            .custom("Montserrat", size: w * 0.0214))
+                      .fontWeight(.bold)
+                      .foregroundColor(.white)
+                      .frame(width: 18, height: 18)
+                      .background(Circle().fill(AppColors.primary))
+                      .offset(x: 6, y: offsetY)
+                      .scaleEffect(bottomValueUpdate.cartItemCount > 0 ? 1.2 : 1.0) // Scale the badge for animation
+                      .animation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5), value: bottomValueUpdate.cartItemCount) // Apply drop animation
+              }
+        }
+    }
+}
+

@@ -12,6 +12,7 @@ struct ProductCard: View {
     let onCartTap: (() -> Void)?
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    
     var body: some View {
         
         VStack (alignment: .leading) {

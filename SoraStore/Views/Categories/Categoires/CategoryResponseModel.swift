@@ -24,7 +24,7 @@ struct CategoryResponseModel : Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
-        meta <- map["meta"]
+        meta <- map["pagination"]
     }
 
 }
@@ -44,7 +44,7 @@ struct MetaModel : Mappable {
     mutating func mapping(map: Map) {
         currentPage <- map["currentPage"]
         perPage <- map["perPage"]
-        totalItems <- map["totalItems"]
+        totalItems <- map["totalProducts"]
         totalPages <- map["totalPages"]
     }
 

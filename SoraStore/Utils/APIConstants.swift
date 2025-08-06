@@ -53,6 +53,7 @@ struct APIConstants {
         static let guestCart =      "cart/guest/get-cart"
         static let checkout     =      "cart/checkout/"
         static let guestCheckout     =      "cart/guest-checkout"
+        static let getcount     =            "cart/count"
       
         
         //Home

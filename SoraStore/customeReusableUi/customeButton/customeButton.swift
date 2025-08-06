@@ -8,8 +8,7 @@ import SwiftUI
 
 
 struct CustomButton: View {
-    private let screenWidth = UIScreen.main.bounds.width
-    private let screenHeight = UIScreen.main.bounds.height
+
     @StateObject private var localizationManager = LocalizationManager.shared
 
     var title: String
@@ -42,14 +41,13 @@ struct CustomButton: View {
                     // dynamic corner radius
             }
                 .frame(maxWidth: .infinity)
-                .frame(height: height ?? screenHeight * 0.08)
+                .frame(height: height ?? h * 0.08)
                 .background(backgroundColor)
-                .cornerRadius(cornerRadius ?? screenWidth  * 0.054)
+                .cornerRadius(cornerRadius ?? w  * 0.054)
+                
             
-           
         }
         
-       
     }
 }
 

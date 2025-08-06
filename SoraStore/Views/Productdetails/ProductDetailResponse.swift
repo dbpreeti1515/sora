@@ -42,7 +42,8 @@ struct ProductDetail : Mappable {
     var shape : String?
     var usage : String?
     var available_stock : Int?
-    var wishlist_status : String?
+    var cartCount : Int?
+    var isfavourite : Bool?
     var added_to_cart : String?
 
     
@@ -55,7 +56,8 @@ struct ProductDetail : Mappable {
 
     mutating func mapping(map: Map) {
         available_stock <- map["available_stock"]
-        wishlist_status <- map["wishlist_status"]
+        isfavourite <- map["isfavourite"]
+        cartCount <- map["cartCount"]
         added_to_cart <- map["added_to_cart"]
         
         id <- map["id"]

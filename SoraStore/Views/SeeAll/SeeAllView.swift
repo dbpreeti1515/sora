@@ -10,6 +10,8 @@ import SwiftUI
 
 struct SeeAllView: View {
     @StateObject private var viewModel = SeeAllViewModel()
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
     @State private var searchText: String = ""
     @EnvironmentObject var router: AppRouter
     @State var categoriesId: Int?
@@ -20,7 +22,8 @@ struct SeeAllView: View {
 
     private let screenWidth = UIScreen.main.bounds.width
     private let screenHeight = UIScreen.main.bounds.height
-
+    @State private var offsetY: CGFloat = -8
+    
     var body: some View {
         VStack(spacing: 0) {
             // Header
@@ -32,15 +35,7 @@ struct SeeAllView: View {
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
                 }) {
-                    Image("cart")
-                        .resizable()
-                        .scaledToFill()
-                        .clipped()
-                        .padding(screenWidth * 0.02)
-                        .foregroundStyle(AppColors.primary)
-                        .background(AppColors.primary.opacity(0.05))
-                        .frame(width: screenWidth * 0.11, height: screenWidth * 0.11)
-                        .clipShape(Circle())
+                    CartMenu(bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
                 }
             }
             .padding(.horizontal, screenHeight * 0.015)
@@ -134,11 +129,60 @@ struct SeeAllView: View {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: screenWidth * 0.043) {
                             ForEach(viewModel.products.indices, id: \.self) { index in
                                 let product = viewModel.products[index]
+                                
                                 Button(action: {
                                     router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                                 }) {
-                                    ProductCard1(product: product, onHeartTap: {}, onCartTap: {})
-                                        .padding(.bottom, geo.size.width * 0.012)
+                                    
+                                 ProductGridCard(product: product) {
+                                    
+                                     Task {
+                                         await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                                         if favoriteModel.addCardResponse?.status ?? false {
+                                             viewModel.products[index].isfavourite?.toggle()
+                                            
+                                         }
+                                     }
+                                 } onAddProductQuantity: {
+                                     let currentQuantity =  viewModel.products[index].quantity
+                                     let updatedQuantity = (currentQuantity ?? 0) + 1
+                                     offsetY = -80
+                                     Task {
+                                         await favoriteModel.addToCartNew(
+                                             product_id: product.id?.description ?? "0",
+                                             quantity: "\(updatedQuantity)"
+                                         )
+
+                                         if favoriteModel.addCardResponse?.status ?? false {
+                                             viewModel.products[index].quantity = updatedQuantity
+                                             bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
+                                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                                 offsetY = -4
+                                             }
+                                         }
+                                     }
+                                 } onRemovePrudctQuantity: {
+                                     
+                                         let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                                        offsetY = -80
+                                         Task {
+                                             await favoriteModel.addToCartNew(
+                                                 product_id: product.id?.description ?? "0",
+                                                 quantity: "\(updatedQuantity)"
+                                             )
+
+                                             if favoriteModel.addCardResponse?.status ?? false {
+                                                 viewModel.products[index].quantity = updatedQuantity
+                                                 if updatedQuantity != 0 {
+                                                     bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                 }
+                                             }
+                                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                                 offsetY = -4
+                                             }
+                                         }
+                                 }
+                                 .padding(.bottom, geo.size.width * 0.012)
                                 }
                                 .onAppear {
                                     if index == viewModel.products.count - 1,

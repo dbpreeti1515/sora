@@ -19,6 +19,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var errorMessageProduct = ""
     @Published var subCategoryResponse: SubCategoryResponseModel?
     @Published var productResponse: [ProductModel]?
+  
     @Published var meta: MetaModel?
     // Add Card
     @Published var showSuccessToast: Bool = false

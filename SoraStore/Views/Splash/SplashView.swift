@@ -7,7 +7,7 @@ struct SplashView: View {
     @EnvironmentObject var localizationManager: LocalizationManager
     @State private var isLoggedIn = SessionManager.shared.isLoggedIn
     @State private var isSplashFinished = false
-    
+    @StateObject private var viewModel = GlobalApisViewModel()
     var body: some View {
      
         Group {
@@ -41,7 +41,7 @@ struct SplashView: View {
                 .edgesIgnoringSafeArea(.all)
                 .environmentObject(localizationManager)
                 .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                               SessionManager.shared.tabBarViewColor = "#8A4C3D"
                             withAnimation {
                                 self.isSplashFinished = true
@@ -63,6 +63,10 @@ struct SplashView: View {
                         setAppBadge(count: 0)
                        
                     }
+                    Task {
+                        await viewModel.getCartCount()
+                    }
+                   
                 }
             }
         }

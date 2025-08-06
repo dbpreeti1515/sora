@@ -214,8 +214,8 @@ struct LoginView: View {
         }
         .enableSwipeBack()
         .onAppear(perform: {
-//            email = "dbpramodtomar@gmail.com"
-//            password = "Pramod@123"
+            email = "pty1@gmail.com"
+            password = "Pramod@123"
      
             Messaging.messaging().token { token, error in
                 if let token = token {

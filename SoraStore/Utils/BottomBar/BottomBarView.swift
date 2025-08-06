@@ -3,8 +3,7 @@ struct BottomNavBar: View {
     @State private var selectedTab: Int = 0
     @EnvironmentObject var router: AppRouter
     @StateObject private var localizationManager = LocalizationManager.shared
-    private let w = UIScreen.main.bounds.width
-    private let h = UIScreen.main.bounds.height
+    @StateObject private var bageValueModel = BottomViewModel.shared
   
     let tabs = [
         (selectedIcon: ImageUtils.BottomBarIcons.homeSelected, unselectedIcon: ImageUtils.BottomBarIcons.homeUnselected, title: "Home"),
@@ -48,12 +47,46 @@ struct BottomNavBar: View {
                             #endif
                         } label: {
                             HStack(spacing: w * 0.015) {
-                                Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: w * 0.05, height: w * 0.05)
-                                    .foregroundColor(selectedTab == i ? .white : .gray)
+                                if i == 2 {
+                                    ZStack(alignment: .topTrailing) {
+                                        Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
+                                            .renderingMode(.template)
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(width: w * 0.05, height: w * 0.05)
+                                            .foregroundColor(selectedTab == i ? .white : .gray)
+                                        
+                                        if bageValueModel.cartItemCount > 0 {
+                                            Text("\(bageValueModel.cartItemCount)")
+                                                .font(localizationManager.currentLanguage == "ar"
+                                                      ? .custom("Rubik", size: w * 0.0214)
+                                                      : .custom("Montserrat", size: w * 0.0214))
+                                                .fontWeight(.bold)
+                                                .foregroundColor(selectedTab == i ? AppColors.primary : Color.white)
+                                                .frame(width: 17, height: 17)
+                                                .background(
+                                                    Circle().fill(selectedTab == i ? Color.white : AppColors.primary)
+                                                )
+                                                .overlay(
+                                                    Circle()
+                                                        .stroke(
+                                                            selectedTab == i ? AppColors.primary : Color.white,
+                                                            lineWidth: selectedTab == i ? 1 : 0
+                                                        )
+                                                )
+                                                .offset(x: 6, y: -4)
+                                        }
+                                    }
+                                    
+                                } else {
+                                    Image(selectedTab == i ? tabs[i].selectedIcon : tabs[i].unselectedIcon)
+                                        .renderingMode(.template)
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fit)
+                                        .frame(width: w * 0.05, height: w * 0.05)
+                                        .foregroundColor(selectedTab == i ? .white : .gray)
+                                }
+                          
                                 if selectedTab == i {
 //                                    MyMontserratText(text:tabs[i].title, fontSize:w*0.032, color:.white, fontWeight:.bold)
                                     Text(Bundle.localizedString(forKey: tabs[i].title))

@@ -63,7 +63,9 @@ struct HomeView: View {
                                         ProductSection(
                                             title: homeCategory.type ?? "",
                                             id: homeCategory.id,
-                                            products: products
+                                            products: products,
+                                            index: index,
+                                            homeViewModel: homeViewModel
                                         )
                                         .onAppear {
                                             let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
@@ -259,13 +261,17 @@ struct HomeView: View {
     }
 }
 
+
 struct ProductSection: View {
     var title: String?
     var id: Int?
     var products: [ProductModel]?
+    var index: Int
     @EnvironmentObject var router: AppRouter
-    let screenHeight = UIScreen.main.bounds.height
-    let screenWidth = UIScreen.main.bounds.width
+    @ObservedObject var homeViewModel: HomeViewModel
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
+   
     
     var body: some View {
         LazyVStack {
@@ -276,20 +282,61 @@ struct ProductSection: View {
                 }
             )
             
-            
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: screenWidth * 0.025) {
-                    ForEach(products ?? []) { product in
-                        Button {
-                            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
-                        } label: {
-                            ProductCard1(
-                                product: product,
-                                onHeartTap: { print("Added to favorites") },
-                                onCartTap: { print("Added to cart") }
-                            )
+                LazyHStack(spacing: w * 0.025) {
+                    if let products = products {
+                        ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
+                            Button {
+                                router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+                            } label: {
+                                ProductCard1(product: product) {
+                                    Task {
+                                        await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                                        if favoriteModel.addCardResponse?.status ?? false {
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite?.toggle()
+                                        }
+                                    }
+                                    
+                                } onAddProductQuantity: {
+                                    let currentQuantity = homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity
+                                    let updatedQuantity = (currentQuantity ?? 0) + 1
+
+                                    Task {
+                                        await favoriteModel.addToCartNew(
+                                            product_id: product.id?.description ?? "0",
+                                            quantity: "\(updatedQuantity)"
+                                        )
+
+                                        if favoriteModel.addCardResponse?.status ?? false {
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
+                                            bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
+                                        }
+                                    }
+                                } onRemovePrudctQuantity: {
+                                    if let product = homeViewModel.homeCategoryProducts[index].products?[safe: newIndex] {
+                                        let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+
+                                        Task {
+                                            await favoriteModel.addToCartNew(
+                                                product_id: product.id?.description ?? "0",
+                                                quantity: "\(updatedQuantity)"
+                                            )
+
+                                            if favoriteModel.addCardResponse?.status ?? false {
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
+                                                if updatedQuantity != 0 {
+                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                }
+                                               
+                                            }
+                                        }
+                                    }
+                                }
+
+                            }
                         }
                     }
+                 
                 }
                 .padding(.horizontal, UIScreen.main.bounds.width * 0.0534)
             }

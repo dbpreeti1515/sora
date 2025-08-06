@@ -6,6 +6,7 @@ struct CartView: View {
 
     @State private var userAddress: AddressModel? = nil
     @StateObject private var viewModel = CartVViewModel()
+    @StateObject private var globalViewModel = GlobalApisViewModel()
     
     var fromWare: String
 
@@ -15,8 +16,6 @@ struct CartView: View {
 
     @State private var navigateToNext = false
 
-    private let h = UIScreen.main.bounds.height
-    private let w = UIScreen.main.bounds.width
     @Binding var selectedTab: Int
     @EnvironmentObject var router:AppRouter
     @State var isAddProductStatus: Bool = false
@@ -109,6 +108,7 @@ struct CartView: View {
                                                     } else if SessionManager.shared.isLoggedIn {
                                                         Task {
                                                             await deleteProduct(id: productId, index: index)
+                                                            await globalViewModel.getCartCount()
                                                         }
                                                     }
                                                     
@@ -473,7 +473,7 @@ struct CartItemView: View {
     var product: CartProductModel?
     let onQuantityChange: ((_ productId: Int, _ newQuantity: Int) -> Void)?
     let onDelete: ((_ productId: Int) -> Void)?
-
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
 
@@ -555,6 +555,7 @@ struct CartItemView: View {
                         Button(action: {
                             if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
                                 onQuantityChange?(product.id ?? 0, currentQty - 1)
+                                bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
                             }
                         }) {
                             Image("imgMin")
@@ -582,6 +583,7 @@ struct CartItemView: View {
                                     )
                                 } else {
                                     onQuantityChange?(product.id ?? 0, currentQty + 1)
+                                    bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
                                 }
                             }
                         }) {

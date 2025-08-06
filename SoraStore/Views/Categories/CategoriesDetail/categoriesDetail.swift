@@ -3,6 +3,10 @@ import SwiftUI
 struct CategoryDetailView: View {
     var category: CategoryModel?
     @StateObject private var viewModel = CategoriesDetailViewModel()
+    
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    
     @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
 
@@ -17,6 +21,9 @@ struct CategoryDetailView: View {
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
     @State private var scrolling = false
+    @State private var offsetY: CGFloat = -4
+    
+    
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
@@ -186,14 +193,8 @@ struct CategoryDetailView: View {
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
                 }) {
-                    Image(ImageUtils.ProductViewImage.cart)
-                        .resizable()
-                        .scaledToFit()
-                        .foregroundStyle(accentColor)
-                        .padding(geo.size.width * 0.03)
-                        .frame(width: geo.size.width * 0.12, height: geo.size.width * 0.12)
-                        .background(Color.white.opacity(0.5))
-                        .clipShape(Circle())
+                    CartMenu(bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
+                  
                 }
             }
             .padding(.horizontal)
@@ -214,7 +215,33 @@ struct CategoryDetailView: View {
                        // .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
 
             subcategoryTabBar(geo: geo)
+            HStack {
+                MyMontserratText(text:"\(viewModel.meta?.totalItems ?? 0) Results",fontSize: geo.size.width * 0.027, color: AppColors.threeText, fontWeight: .medium)
+                Spacer()
                 
+                HStack {
+                    Image(systemName: "arrow.up.arrow.down")
+                     
+                    MyMontserratText(
+                        text: "Sort by",
+                        fontSize: geo.size.width * 0.027,
+                        color: AppColors.threeText,
+                        fontWeight: .medium
+                    )
+                }
+
+                HStack {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    
+                    MyMontserratText(
+                        text: "Filter by",
+                        fontSize: geo.size.width * 0.027,
+                        color: AppColors.threeText,
+                        fontWeight: .medium
+                    )
+                }
+            }
+            .padding(.horizontal, w * 0.055)
           
         }
         .onChange(of: scale, { oldValue, newValue in
@@ -313,65 +340,96 @@ struct CategoryDetailView: View {
         }
         .background(.clear)
     }
-
+    
     @ViewBuilder
     func productListView(geo: GeometryProxy) -> some View {
         VStack {
-//            if viewModel.isLoadingProduct {
-//                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
-//                    ForEach(0..<6, id: \.self) { _ in
-//                        ProductCardShimmer()
-//                    }
-//                }.padding(.horizontal, 12)
-//            } else
-            
             if let productList = viewModel.productResponse, productList.isEmpty {
                 Spacer()
                 EmptyProductView(colors: $accentColor)
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
-              
-                    VStack {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                            ForEach(productList) { productDetail in
-                                Button(action: {
-                                    router.navigate(to: .productDetailView(productId: productDetail.id, attributesSeletedChoosen: nil))
-                                }) {
-                                    ProductCard1(
-                                        product: productDetail,
-                                        onHeartTap: {
-                                            print("Product added to wishlist")
-                                        },
-                                        onCartTap: {
-                                            Task {
-                                             //   await addtoCardApiCall(product_id: productDetail.id ?? 0)
-                                            }
-                                        }
-                                    )
-                                    .padding(.bottom, w * 0.012)
-                                }
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                        ForEach(productList, id: \.id) { product in
+                            productCardView(product: product, geo: geo)
                                 .onAppear {
-                                    // Check if this is the last product, and if we can and should load more
-                                    if productDetail.id == productList.last?.id && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
+                                    if product.id == productList.last?.id,
+                                       viewModel.canLoadMorePages,
+                                       !viewModel.isLoadingProduct {
                                         Task {
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                         }
                                     }
                                 }
-                            }
                         }
                     }
-                    //.frame(height: geo.size.height - 50, alignment: .center)
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
                 }
                 .scrollDisabled(productList.count <= 4)
-               
-               
             }
         }
-       .frame(alignment: .center)
+        .frame(alignment: .center)
+    }
+
+    @ViewBuilder
+    func productCardView(product: ProductModel, geo: GeometryProxy) -> some View {
+        Button(action: {
+            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+        }) {
+            ProductGridCard(product: product) {
+                Task {
+                    await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.productResponse?[index].isfavourite?.toggle()
+                    }
+                }
+            } onAddProductQuantity: {
+                let currentQuantity = product.quantity ?? 0
+                let updatedQuantity = currentQuantity + 1
+                offsetY = -80
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.productResponse?[index].quantity = updatedQuantity
+                        bottomValueUpdate.cartItemCount += 1
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                            offsetY = -4
+                        }
+                    }
+                }
+            } onRemovePrudctQuantity: {
+                let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                offsetY = -80
+                
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.productResponse?[index].quantity = updatedQuantity
+                        
+                        if updatedQuantity != 0 {
+                            bottomValueUpdate.cartItemCount -= 1
+                        }
+                    }
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                        offsetY = -4
+                    }
+                }
+            }
+            .padding(.bottom, geo.size.width * 0.012)
+        }
     }
 
     func getSubCategoryApi() async {
@@ -417,7 +475,7 @@ struct ScrollOffsetKey: PreferenceKey {
 
 struct CategoryDetailView_Previews: PreviewProvider {
     static let json = [
-          "id": 222,
+          "id": 233,
               "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/222-1753705160258.png",
               "name": "Energy and Fitness",
               "background_image": "",

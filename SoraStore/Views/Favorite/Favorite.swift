@@ -9,11 +9,11 @@ import SwiftUI
 
 
 struct Favorite: View {
-    let h = UIScreen.main.bounds.height
-    let w = UIScreen.main.bounds.width
 
     // 1. Initialize the FavoriteProductsViewModel as a StateObject
     @StateObject private var viewModel = FavoriteProductsViewModel()
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
 
     @EnvironmentObject var router: AppRouter
     @State private var newLoader = true // Controls whether the entire overlay is present
@@ -50,15 +50,7 @@ struct Favorite: View {
                                 
                                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
                                         ForEach(products) { product in // Use product.id for identifiable ForEach
-                                            Button(action: {
-                                                router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil)) // Or .productDetailView(product: product)
-                                            }) {
-                                                ProductCard1(
-                                                    product: product,
-                                                    onHeartTap: { print("Heart tapped for \(String(describing: product.name))") },
-                                                    onCartTap: { print("Cart tapped for \(product.name ?? "")") }
-                                                )
-                                            }
+                                            productCardView(product: product)
                                         }
                                     }
                                     .padding(.horizontal, w * 0.04)
@@ -158,6 +150,58 @@ struct Favorite: View {
             } else {
                 debugPrint("Favorite products fetch failed.")
             }
+        }
+    }
+    
+    @ViewBuilder
+    func productCardView(product: ProductModel) -> some View {
+        Button(action: {
+            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+        }) {
+            ProductGridCard(product: product) {
+                Task {
+                    await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index =  viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.favoriteProducts?[index].isfavourite?.toggle()
+                    }
+                }
+            } onAddProductQuantity: {
+                let currentQuantity = product.quantity ?? 0
+                let updatedQuantity = currentQuantity + 1
+                
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.favoriteProducts?[index].quantity = updatedQuantity
+                        bottomValueUpdate.cartItemCount += 1
+                    }
+                }
+            } onRemovePrudctQuantity: {
+                let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
+                        viewModel.favoriteProducts?[index].quantity = updatedQuantity
+                        
+                        if updatedQuantity != 0 {
+                            bottomValueUpdate.cartItemCount -= 1
+                        }
+                    }
+                }
+            }
+            
         }
     }
 }

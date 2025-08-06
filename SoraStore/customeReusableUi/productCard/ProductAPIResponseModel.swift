@@ -37,6 +37,7 @@ struct ProductModel: Mappable ,  Identifiable {
     var discount_percentage : String?
     var image : String?
     var background_image : String?
+    var isfavourite : Bool?
     var quantity :Int?
 
     init?(map: Map) {
@@ -52,7 +53,8 @@ struct ProductModel: Mappable ,  Identifiable {
         discount_percentage <- map["discount_percentage"]
         image <- map["image"]
         background_image <- map["background_image"]
-        quantity <- map["quantity"]
+        isfavourite <- map["isfavourite"]
+        quantity <- map["cartCount"]
     }
 }
 

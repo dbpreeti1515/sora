@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "sharee.png",
+      "filename" : "Icon button.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "sharee 1.png",
+      "filename" : "Icon button@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "sharee 2.png",
+      "filename" : "Icon button@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

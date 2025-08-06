@@ -4,6 +4,7 @@ import CoreData
 
 struct ProductDetailView: View {
     @StateObject private var viewModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
     @State private var isFeaturesExpanded = false
     @State private var currentPage = 0
     @State private var isProductDetailsExpanded = false
@@ -19,14 +20,20 @@ struct ProductDetailView: View {
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
-    private func addToCart() {
+    
+    
+    @Namespace private var animationZoom
+    @State private var isZoomedIn = false
+    @State private var offsetY: CGFloat = -4
+    
+    private func addToCart(quantity:String) {
 //        guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
 //            SnackBarManager.shared.show(
 //                title: "outofStock",
 //                message: "msgProductQty",
 //                type: .warning
 //            )
-//            return
+//            return 
 //        }
 
   
@@ -69,7 +76,7 @@ struct ProductDetailView: View {
         } else if SessionManager.shared.isLoggedIn {
             Task {
                 // selectedValues is already in the correct format for your API if it matches the JSON example
-                await viewModel.addToCard(product_id: productId.description, attributesChoosen: selectedValues)
+                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: quantity)
             }
         }
     }
@@ -95,6 +102,25 @@ struct ProductDetailView: View {
     var body: some View {
        
         VStack {
+            HStack {
+                BackButton()
+                Spacer()
+                Image("imgIcons")
+                    .resizable()
+                    .scaledToFill()
+                    .clipped()
+                    .frame(width: w * 0.204, height: w * 0.0986)
+                   
+                Spacer()
+                Button(action: {
+                    router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
+                }) {
+                    CartMenu(bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
+                }
+            }
+            .padding(.horizontal, h * 0.015)
+            
+            
             GeometryReader { geometry in
                 VStack {
                     if let details = viewModel.productDetail {
@@ -102,20 +128,14 @@ struct ProductDetailView: View {
                             ScrollView {
                                 LazyVStack(alignment: .leading, spacing: 12) {
                                     ZStack(alignment: .top) {
-                                        CarouselView(images: details.images, geometry: geometry, currentPage: $currentPage)
+                                        
+                                        CarouselView(images: details.images, geometry: geometry, animation: animationZoom, currentPage: $currentPage)
                                         
                                         HeaderButtonsView(
                                             geometry: geometry,
                                             details: viewModel.productDetail,
                                             
                                             shareProduct: {
-                                                //                                        SnackBarManager.shared.show(
-                                                //                                          title: "Under Development", // A more friendly title
-                                                //                                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
-                                                //                                          type: .info
-                                                //                                        )
-                                                
-                                                // downloadImage(from:  details.images?.first ?? "")
                                                 showShareSheet = true
                                             },
                                             addToFavorite: {
@@ -129,6 +149,11 @@ struct ProductDetailView: View {
                                                 } else if SessionManager.shared.isLoggedIn {
                                                     Task { await viewModel.addToFavorite(product_id: productId.description) }
                                                 }
+                                            }, actionZoomHandle: {
+                                                withAnimation(.easeInOut(duration: 0.3)) {
+                                                      isZoomedIn = true
+                                                  }
+                                                
                                             }
                                         )
                                         .sheet(isPresented: $showShareSheet) {
@@ -152,26 +177,8 @@ struct ProductDetailView: View {
                                         
                                         
                                         AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
-                                        
-                                        if let attributes = attributesSeletedChoosen, !attributes.isEmpty {
-                                            
-                                            CustomButton(title:  "alreadyCart",height: w * 0.16, fontWeight: .bold) {
-                                                SnackBarManager.shared.show(
-                                                    title: "",
-                                                    message: "alreadyInCart",
-                                                    type: .warning
-                                                )
-                                            }
-                                            .padding(.top , 12)
-                                            
-                                        } else {
-                                            
-                                            CustomButton(title: "Add to Cart",height: w * 0.16, fontWeight: .bold) {
-                                                addToCart()
-                                            }
-                                            .padding(.top , 12)
-                                        }
-                                        
+                                        addToCartViewButtom(details: details)
+
                                         
                                         FeaturesSectionView(
                                             features: details.features,
@@ -193,12 +200,28 @@ struct ProductDetailView: View {
                                     SimilarProducts(
                                         title: "similarProducts" , // Provide default value for optional
                                         id: details.id,
-                                        products: details.similarProducts
+                                        products: details.similarProducts,
+                                        productDetail: viewModel,
+                                        bottomValueUpdate: bottomValueUpdate,
+                                        offsetY: $offsetY
                                     )
                                     .padding(.top , 12)
                                 }
                                 
                             }
+                            .refreshable {
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                      isZoomedIn = true
+                                  }
+                            }
+                          
+                            
+                            if isZoomedIn {
+                                ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
+                                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                                            .zIndex(10)
+                            }
+                            
                             if newLoader {
                                 Color.white
                                     .ignoresSafeArea()
@@ -216,7 +239,6 @@ struct ProductDetailView: View {
                         }
                     } else if !viewModel.errorMessage.isEmpty {
                         VStack {
-                            HeaderView(title: "")
                             Spacer()
                             ErrorMessageView(message: viewModel.errorMessage)
                                 .foregroundColor(.red)
@@ -226,7 +248,6 @@ struct ProductDetailView: View {
                         
                     } else {
                         VStack {
-                            HeaderView(title: "")
                             Spacer()
                             ErrorMessageView(message: "")
                                 .foregroundColor(.red)
@@ -301,15 +322,110 @@ struct ProductDetailView: View {
         }
         return nil
     }
+    
+    @ViewBuilder
+    func addToCartViewButtom(details: ProductDetail) -> some View {
+        HStack {
+            if details.cartCount == 0 {
+                MyMontserratText(text: "Add to Cart", color: AppColors.primary, fontWeight:.bold)
+                    .frame(height: h * 0.07)
+                    .frame(maxWidth: .infinity)
+                    .onTapGesture {
+                        offsetY = -80
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) { // Add animation for smooth transition
+                           // Task {
+                                addToCart(quantity: "1")
+                                if viewModel.addCardResponse?.status ?? false {
+                                    viewModel.productDetail?.cartCount = 1
+                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
+                                    offsetY = -4
+                                }
+                            //}
+                        }
+                    }
+            } else {
+                Spacer()
+                
+                // Remove Product Button
+                Image("imgRemoveProduct")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: w * 0.048, height: w * 0.048)
+                    .foregroundStyle(Color.white)
+                    .onTapGesture {
+                        offsetY = -80
+                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {  // Add animation for removing item
+                            //Task {
+                                let cartCount = (details.cartCount ?? 0) - 1
+                                let updatedQuantity = max(cartCount, 0)
+                                addToCart(quantity: "\(updatedQuantity)")
+                                if viewModel.addCardResponse?.status ?? false {
+                                    viewModel.productDetail?.cartCount = updatedQuantity
+                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount - 1
+                                    offsetY = -4
+                                }
+                            }
+                        //}
+                    }
+                
+                // Cart count display
+                MyMontserratText(text: "\(details.cartCount ?? 0)", color: .white)
+                    .frame(height: w * 0.048)
+                    .scaleEffect(details.cartCount == 0 ? 1.0 : 1.1) // Scale effect when cart count changes
+                    .animation(.easeInOut(duration: 0.3), value: details.cartCount)
+                
+                // Add Product Button
+                Image("addProduct")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: w * 0.048, height: w * 0.048)
+                    .onTapGesture {
+                        offsetY = -80
+                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {  // Add animation for adding item
+                           // Task {
+                                let cartCount = (details.cartCount ?? 0) + 1
+                                addToCart(quantity: "\(cartCount)")
+                                if viewModel.addCardResponse?.status ?? false {
+                                    viewModel.productDetail?.cartCount = cartCount
+                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
+                                    offsetY = -4
+                                }
+                          //  }
+                        }
+                    }
+                Spacer()
+            }
+        }
+        .padding(w * 0.02)
+        .frame(height: h * 0.08)
+        .frame(maxWidth: .infinity)
+        .background(details.cartCount == 0 ? Color.white : AppColors.primary)
+        .clipShape(RoundedRectangle(cornerRadius: w * 0.0427))
+        .overlay(
+            RoundedRectangle(cornerRadius: w * 0.0427)
+                .stroke(AppColors.primary, lineWidth: 2)
+                .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
+        )
+        .animation(.easeInOut(duration: 0.3), value: details.cartCount) // Add animation for background color change
+    }
 }
+
+
+
 
 struct SimilarProducts: View {
     var title: String?
     var id: Int?
     var products: [ProductModel]?
     @EnvironmentObject var router: AppRouter
+    @ObservedObject var productDetail: ProductDetailViewModel
+    @ObservedObject var bottomValueUpdate: BottomViewModel
+    @Binding var offsetY: CGFloat
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
+    
+   
+    @StateObject private var favoriteModel = ProductDetailViewModel()
     
     var body: some View {
         LazyVStack {
@@ -342,16 +458,70 @@ struct SimilarProducts: View {
                         Button {
                             router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                         } label: {
-                            ProductCard1(
-                                product: product,
-                                onHeartTap: { print("Added to favorites") },
-                                onCartTap: { print("Added to cart") }
-                            )
+                            productCardView(product: product)
                         }
                     }
                 }
                 .padding(.horizontal, screenWidth * 0.04)
             }
+        }
+    }
+    
+    @ViewBuilder
+    func productCardView(product: ProductModel) -> some View {
+        Button(action: {
+            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+        }) {
+            ProductCard1(product: product) {
+                Task {
+                    await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index =  productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].isfavourite?.toggle()
+                    }
+                }
+            } onAddProductQuantity: {
+                let currentQuantity = product.quantity ?? 0
+                let updatedQuantity = currentQuantity + 1
+                offsetY = -80
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].quantity = updatedQuantity
+                        bottomValueUpdate.cartItemCount += 1
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                            offsetY = -4
+                        }
+                    }
+                }
+            } onRemovePrudctQuantity: {
+                let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                offsetY = -80
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].quantity = updatedQuantity
+                        
+                        if updatedQuantity != 0 {
+                            bottomValueUpdate.cartItemCount -= 1
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                offsetY = -4
+                            }
+                        }
+                    }
+                }
+            }
+            
         }
     }
 }
@@ -363,31 +533,32 @@ struct HeaderButtonsView: View {
     let shareProduct: () -> Void
     @EnvironmentObject var router: AppRouter
     let addToFavorite: () -> Void
+    let actionZoomHandle: () -> Void
   
 
     var body: some View {
         HStack(alignment: .top) {
             Button(action: {
-                router.navigateBack()
+                actionZoomHandle()
             }) {
-                Image("imgbackArrow")
+                Image("imgZoom")
                     .padding(geometry.size.width * 0.03)
-                    .background(AppColors.textFieldBgColor)
+                   // .background(AppColors.textFieldBgColor)
                     .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
                     .clipShape(Circle())
             }
             Spacer()
             VStack {
                 Button(action: addToFavorite) {
-                    Image(details?.wishlist_status == "true" ? "imglike" : "heartt") // Conditional image
+                    Image(details?.isfavourite == true ? "imglike" : "heartt") // Conditional image
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
                                     .padding(10)
                                     .background(AppColors.textFieldBgColor)
                                     .clipShape(Circle())
-                                    .foregroundColor(details?.wishlist_status == "true"  ? .red : AppColors.primary) // Change color based on state
-                                    .accessibilityLabel(details?.wishlist_status == "true"  ? "Remove from favorites" : "Add to favorites")
+                                    .foregroundColor(details?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
+                                    .accessibilityLabel(details?.isfavourite == true ? "Remove from favorites" : "Add to favorites")
                 }
                 
                 Button(action: shareProduct) {
@@ -413,6 +584,7 @@ struct HeaderButtonsView: View {
 struct CarouselView: View {
     let images: [String]?
     let geometry: GeometryProxy
+    var animation: Namespace.ID
     @Binding var currentPage: Int
 
     var body: some View {
@@ -442,6 +614,7 @@ struct CarouselView: View {
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                .matchedGeometryEffect(id: "image", in: animation)
                 .frame(height: geometry.size.height * 0.4)
                 HStack(spacing: 5) {
                     ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
@@ -845,7 +1018,7 @@ struct ProductDetailsSectionView: View {
 }
 
 #Preview {
-    ProductDetailView(productId: 535, attributesSeletedChoosen: nil)
+    ProductDetailView(productId: 770, attributesSeletedChoosen: nil)
 }
 
 
@@ -984,4 +1157,90 @@ struct ShareSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+
+
+
+struct ZoomableImageView: View {
+    var animation: Namespace.ID
+    @Binding var isZoomedIn : Bool
+
+    
+    let images: [String]?
+    @Binding var currentPage: Int
+    
+    var body: some View {
+        
+        GeometryReader { geometry  in
+            VStack {
+               
+                if let images = images, !images.isEmpty {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                      isZoomedIn = false
+                                  }
+                            } label: {
+                                Image("imgCancel")
+                                    .padding(geometry.size.width * 0.03)
+                                    .background(AppColors.textFieldBgColor)
+                                    .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
+                                    .clipShape(Circle())
+                            }
+                           
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 20)
+                        Spacer(minLength: w * 0.1)
+                        TabView(selection: $currentPage) {
+                            ForEach(Array(images.enumerated()), id: \.element) { index, image in
+                                WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+                                    image
+                                        .resizable()
+                                        .scaledToFit()
+                                    
+                                } placeholder: {
+                                    
+                                    ProgressView()
+                                        .tint(AppColors.primary)
+                                        .frame(width: 42, height: 42, alignment: .center)
+                                       
+                                }
+                                    .indicator(.activity)
+                                    .scaledToFit()
+                                    .padding(.horizontal, 20)
+                                    .padding(.vertical, 20)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                                  
+                                    .tag(index)
+                            }
+                        }
+                        .matchedGeometryEffect(id: "image", in: animation)
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: geometry.size.height * 0.6)
+                        HStack(spacing: 5) {
+                            ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
+                                Capsule()
+                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                    .frame(width: index == currentPage ? 30 : 10, height: 5)
+                                    .accessibilityLabel("Page \(index + 1) of \(images.count)")
+                                    .onTapGesture {
+                                        currentPage = index
+                                        print("Selected page at index \(index)")
+                                    }
+                            }
+                        }
+                        .padding(.bottom, 10)
+                        Spacer()
+                    }
+                    .background(.ultraThinMaterial)
+                    
+                }
+            }
+
+        }
+    }
+}
+
 
