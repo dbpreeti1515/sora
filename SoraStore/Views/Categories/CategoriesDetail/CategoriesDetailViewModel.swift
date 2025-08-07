@@ -12,15 +12,15 @@ import Combine
 
 @MainActor
 class CategoriesDetailViewModel: ObservableObject {
-
+    
     @Published var errorMessage = ""
     @Published var isLoading = false
     @Published var isLoadingProduct = false
     @Published var errorMessageProduct = ""
     @Published var subCategoryResponse: SubCategoryResponseModel?
     @Published var productResponse: [ProductModel]?
-  
-    @Published var meta: MetaModel?
+    
+    @Published var meta: PaginationModel?
     // Add Card
     @Published var showSuccessToast: Bool = false
     @Published var addCardResponse: AddToCartResponse?
@@ -30,114 +30,141 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     
+    @Published  var selectedSortOption: String? = nil
+    @Published  var offersEnabled: Bool?
+    @Published  var outOfStockHideEnabled: Bool?
+    @Published  var minPrice: Double?
+    @Published  var maxPrice: Double?
+    
+    
+    
     func getSubCategory(category_id:String,completion: @escaping (Bool) -> Void) async {
-          isLoading = true
-          errorMessage = ""
-            let endUrl = APIConstants.Endpoints.subCategory + category_id + "?"
+        isLoading = true
+        errorMessage = ""
+        let endUrl = APIConstants.Endpoints.subCategory + category_id + "?"
         
-          do {
-              let response: SubCategoryResponseModel = try await NetworkService.shared.performRequest(
+        do {
+            let response: SubCategoryResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
-                  method: .get,
-                  responseType: SubCategoryResponseModel.self
-              )
-
-              if response.status ?? false {
-                  self.subCategoryResponse = response
-                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
-                  completion(true)
-              } else {
-                  self.errorMessage = response.message ?? ""
-                  completion(false)
-              }
-
-          } catch {
-              self.errorMessage = error.localizedDescription
-              debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
-              completion(false)
-          }
-          isLoading = false
-      }
+                method: .get,
+                responseType: SubCategoryResponseModel.self
+            )
+            
+            if response.status ?? false {
+                self.subCategoryResponse = response
+                debugPrint("get subcategory fetch success: \(response.message ?? "")")
+                completion(true)
+            } else {
+                self.errorMessage = response.message ?? ""
+                completion(false)
+            }
+            
+        } catch {
+            self.errorMessage = error.localizedDescription
+            debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
+            completion(false)
+        }
+        isLoading = false
+    }
     
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
         
-         isLoadingProduct = true
+        isLoadingProduct = true
         errorMessageProduct = ""
-            let endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
+        var endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
+        if selectedSortOption != nil {
+            endUrl += "&sort=\(selectedSortOption ?? "")"
+        }
         
-          do {
-              let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
+        if offersEnabled != nil {
+            endUrl += "&offer=\(offersEnabled ?? false)"
+        }
+        
+        if outOfStockHideEnabled != nil {
+            endUrl += "&outOfStock=\(outOfStockHideEnabled ?? false)"
+        }
+        
+        if minPrice != nil {
+            endUrl += "&minPrice=\(minPrice ?? 0)"
+        }
+        
+        if maxPrice != nil {
+            endUrl += "&maxPrice=\(maxPrice ?? 0)"
+        }
+        
+        do {
+            let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
-                  method: .get,
-                  responseType: ProductAPIResponseModel.self
-              )
-              meta = response.meta
-              if response.status ?? false {
-                  if page == 1 {
-                      productResponse = response.data
-                  } else {
-                      productResponse?.append(contentsOf: response.data ?? [])
-                  }
-
-                  // Meta-based pagination
-                  if let meta = response.meta {
-                      if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
-                          canLoadMorePages = false
-                      } else {
-                          page = (meta.currentPage ?? 1) + 1
-                          canLoadMorePages = true
-                      }
-                  } else {
-                      // Fallback: Use item count
-                      canLoadMorePages = (response.data?.count ?? 0) >= limit
-                      page += 1
-                  }
-                  isLoading = false
-                  self.errorMessageProduct = response.message ?? ""
-                  debugPrint("get subcategory fetch success: \(response.message ?? "")")
-                  completion(true)
-              } else {
-                  self.errorMessageProduct = response.message ?? ""
-                  completion(false)
-              }
-
-          } catch {
-              self.errorMessageProduct = error.localizedDescription
-              debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
-              completion(false)
-          }
+                method: .get,
+                responseType: ProductAPIResponseModel.self
+            )
+            meta = response.meta
+            if response.status ?? false {
+                if page == 1 {
+                    productResponse = response.data
+                } else {
+                    productResponse?.append(contentsOf: response.data ?? [])
+                }
+                
+                // Meta-based pagination
+                if let meta = response.meta {
+                    if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
+                        canLoadMorePages = false
+                    } else {
+                        page = (meta.currentPage ?? 1) + 1
+                        canLoadMorePages = true
+                    }
+                } else {
+                    // Fallback: Use item count
+                    canLoadMorePages = (response.data?.count ?? 0) >= limit
+                    page += 1
+                }
+                isLoading = false
+                self.errorMessageProduct = response.message ?? ""
+                debugPrint("get subcategory fetch success: \(response.message ?? "")")
+                completion(true)
+            } else {
+                self.errorMessageProduct = response.message ?? ""
+                completion(false)
+            }
+            
+        } catch {
+            self.errorMessageProduct = error.localizedDescription
+            debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
+            completion(false)
+        }
         isLoadingProduct = false
-      }
+    }
     
     func addToCard(product_id:String ,completion: @escaping (Bool) -> Void) async {
         
         addTocarterrorMessage = ""
         let endUrl = APIConstants.Endpoints.addToCart + product_id
         
-          do {
-              let response: AddToCartResponse = try await NetworkService.shared.performRequest(
+        do {
+            let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .post,
                 responseType: AddToCartResponse.self
-              )
-              showSuccessToast = true
-
-              if response.status ?? false {
-                  self.addCardResponse = response
-                  debugPrint("add to card success: \(response.message ?? "")")
-                  completion(true)
-              } else {
-                  debugPrint("add to card error: \(response.message ?? "")")
-                  self.addTocarterrorMessage = response.message ?? ""
-                  completion(false)
-              }
-
-          } catch {
-              self.addTocarterrorMessage = error.localizedDescription
-              debugPrint("get subcategory details fetch error: \(error.localizedDescription)")
-              completion(false)
-          }
-      }
+            )
+            showSuccessToast = true
+            
+            if response.status ?? false {
+                self.addCardResponse = response
+                debugPrint("add to card success: \(response.message ?? "")")
+                completion(true)
+            } else {
+                debugPrint("add to card error: \(response.message ?? "")")
+                self.addTocarterrorMessage = response.message ?? ""
+                completion(false)
+            }
+            
+        } catch {
+            self.addTocarterrorMessage = error.localizedDescription
+            debugPrint("get subcategory details fetch error: \(error.localizedDescription)")
+            completion(false)
+        }
+    }
 }
 
 

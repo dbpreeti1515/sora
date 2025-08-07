@@ -59,6 +59,7 @@ struct ProductDetailView: View {
                     message: "msgAddToCartSuccessfully",
                     type: .warning
                 )
+                CoreDataManager.shared.updateCartItemQuantity(productId:  productId.description, quantity: quantity + 1)
             } else {
                 print("First time adding")
                 self.viewModel.productDetail?.added_to_cart = "true"

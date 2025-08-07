@@ -9,9 +9,9 @@ import CoreData
 
 class CoreDataManager {
     static let shared = CoreDataManager()
-
+    
     let container: NSPersistentContainer
-
+    
     private init() {
         container = NSPersistentContainer(name: "SoraStoreModel") // ⚠️ Replace with your .xcdatamodeld filename
         container.loadPersistentStores { desc, error in
@@ -20,11 +20,11 @@ class CoreDataManager {
             }
         }
     }
-
+    
     var context: NSManagedObjectContext {
         container.viewContext
     }
-
+    
     func saveContext() {
         if context.hasChanges {
             do {
@@ -39,7 +39,7 @@ class CoreDataManager {
 
 
 extension CoreDataManager {
-
+    
     // Add new cart item
     func addCartItem(productId: String, quantity: Int, price: String, attribute: String) {
         let item = CartItemEntity(context: context)
@@ -49,13 +49,13 @@ extension CoreDataManager {
         item.attributes_choosen = attribute
         saveContext()
     }
-
+    
     // Update quantity for existing item
     func updateCartItemQuantity(productId: String, quantity: Int) {
         // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
         request.predicate = NSPredicate(format: "productId == %@", productId)
-
+        
         do {
             if let item = try context.fetch(request).first {
                 item.quantity = Int16(quantity)
@@ -68,12 +68,12 @@ extension CoreDataManager {
             debugPrint("❌ Update failed: \(error)")
         }
     }
-
-    func addOrUpdateCartItem(productId: String, quantity: Int) {
+    
+    func addOrUpdateCartItem(productId: String, quantity: Int,price :String , attribute:String?) {
         // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
         request.predicate = NSPredicate(format: "productId == %@", productId)
-
+        
         do {
             let items = try context.fetch(request)
             if let item = items.first {
@@ -82,18 +82,22 @@ extension CoreDataManager {
                 let newItem = CartItemEntity(context: context)
                 newItem.productId = Int32(productId) ?? 0
                 newItem.quantity = Int16(quantity)
+                newItem.price = price
+                if attribute != nil {
+                    newItem.attributes_choosen = attribute
+                }
             }
             saveContext()
         } catch {
             debugPrint("❌ Add/Update failed: \(error)")
         }
     }
-
+    
     func getCartItemQuantity(productId: String) -> Int? {
         // ⚠️ CORRECT ALTERNATIVE: Explicitly specify the Entity Name
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity") // <- Make sure "CartItemEntity" is the exact name of your Entity in the model
         request.predicate = NSPredicate(format: "productId == %@", productId)
-
+        
         do {
             let results = try context.fetch(request)
             return results.first.map { Int($0.quantity) }
@@ -126,13 +130,13 @@ extension CoreDataManager {
             return false
         }
     }
-
+    
     func getAllCartItemsAsJSON() -> String? {
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
-
+        
         do {
             let entities = try context.fetch(request)
-
+            
             let cartItems: [CartItems] = entities.map { entity in
                 CartItems(
                     productId: Int(entity.productId),
@@ -141,7 +145,7 @@ extension CoreDataManager {
                     attributes_choosen: entity.attributes_choosen ?? ""
                 )
             }
-
+            
             let jsonData = try JSONEncoder().encode(cartItems)
             return String(data: jsonData, encoding: .utf8)
         } catch {
@@ -150,8 +154,8 @@ extension CoreDataManager {
         }
     }
     
-
-
+    
+    
     func clearCart() {
         // Change "SoraStoreModel" to "CartItemEntity" here
         let request = NSFetchRequest<NSFetchRequestResult>(entityName: "CartItemEntity")
@@ -167,13 +171,13 @@ extension CoreDataManager {
             //    let changes = [NSDeletedObjectsKey: deleteRequest.result as! Set<NSManagedObjectID>]
             //    NSManagedObjectContext.mergeChanges(fromRemoteContextSave: changes, into: [context])
             // }
-
+            
             print("🗑️ Cart cleared")
         } catch {
             print("❌ Failed to clear cart: \(error)")
         }
     }
-
+    
     
 }
 

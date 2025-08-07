@@ -176,11 +176,15 @@ class CartVViewModel: ObservableObject {
                 // Now decode inner JSON string inside "attribute"
                 var cleanedArray: [[String: Any]] = []
                 for var item in outerArray {
-                    if let attributeString = item["attributes_choosen"] as? String,
+                    
+                    if let attributeString = item["attributes_choosen"] as? String, !attributeString.isEmpty,
                        let attributeData = attributeString.data(using: .utf8),
                        let attributeArray = try JSONSerialization.jsonObject(with: attributeData, options: []) as? [[String: Any]] {
                         item["attributes_choosen"] = attributeArray
+                    } else {
+                        item["attributes_choosen"] = ""
                     }
+                    
                     cleanedArray.append(item)
                 }
                 return cleanedArray

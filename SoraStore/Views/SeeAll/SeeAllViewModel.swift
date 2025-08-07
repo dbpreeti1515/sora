@@ -4,7 +4,7 @@ import Combine
 @MainActor
 class SeeAllViewModel: ObservableObject {
     @Published var products: [ProductModel] = []
-    @Published var meta: MetaModel?
+    @Published var meta: PaginationModel?
     @Published var categoryList: [CategoryListModel]?
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
@@ -16,6 +16,13 @@ class SeeAllViewModel: ObservableObject {
     @Published var page: Int = 1
     @Published var canLoadMorePages = true
     private var isLoadingMore = false
+    
+    @Published  var selectedSortOption: String? = nil
+    @Published  var offersEnabled: Bool?
+    @Published  var outOfStockHideEnabled: Bool?
+    @Published  var minPrice: Double?
+    @Published  var maxPrice: Double?
+    
 
     func resetProducts() {
         products = []
@@ -30,7 +37,29 @@ class SeeAllViewModel: ObservableObject {
         isLoading = page == 1
         errorMessage = nil
 
-        let endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
+        var endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
+        
+        if selectedSortOption != nil {
+            endUrl += "&sort=\(selectedSortOption ?? "")"
+        }
+        
+        if offersEnabled != nil {
+            endUrl += "&offer=\(offersEnabled ?? false)"
+        }
+        
+        if outOfStockHideEnabled != nil {
+            endUrl += "&outOfStock=\(outOfStockHideEnabled ?? false)"
+        }
+        
+        if minPrice != nil {
+            endUrl += "&minPrice=\(minPrice ?? 0)"
+        }
+        
+        if maxPrice != nil {
+            endUrl += "&maxPrice=\(maxPrice ?? 0)"
+        }
+        
+        
         LoaderManager.shared.show()
         do {
             let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(

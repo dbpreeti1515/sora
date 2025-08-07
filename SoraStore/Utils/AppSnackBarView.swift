@@ -18,19 +18,18 @@ struct AppSnackBarView: View {
                     HStack(spacing: 12) {
                         Image(systemName: snack.type.icon)
                             .resizable()
-                           // .foregroundColor(snack.type.color)
+                            .foregroundColor(snack.type.color)
                             .frame(width: width * 0.064, height: width * 0.064)
                         
                         // Title and Optional Message
                         VStack(alignment: .leading, spacing: 2) {
                             if !snack.title.isEmpty {
-                               // MyMontserratText(text: snack.title, fontSize: width * 0.0428, color: snack.type.color, fontWeight: .bold)
+                                MyMontserratText(text: snack.title, fontSize: width * 0.0428, color: snack.type.color, fontWeight: .bold)
                             }
                             
                             if !snack.message.isEmpty {
                                 Text(Bundle.localizedString(forKey: snack.message))
                                     .font(.custom("Montserrat", size: width * 0.032))
-                                
                                     .fontWeight(.medium)
                                     .foregroundColor(AppColors.threeText)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -58,10 +57,10 @@ struct AppSnackBarView: View {
                 .padding(.horizontal,w * 0.032)
                 .background(.white)
                 .cornerRadius(w * 0.04)
-               // .shadow(color: snack.type.color.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
+                .shadow(color: snack.type.color.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
                 .overlay {
-//                    RoundedRectangle(cornerRadius: w * 0.04)
-//                        .stroke(snack.type.color.opacity(0.5), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: w * 0.04)
+                        .stroke(snack.type.color.opacity(0.3), lineWidth: 1)
                        
                 }
                 .transition(.move(edge: .top).combined(with: .opacity)) // Move from top
@@ -115,14 +114,14 @@ class SnackBarManager: ObservableObject {
         self.type = type
         self.udid = UUID().uuidString
         withAnimation {
-           // isShowing = true
-            scheduleLocalNotification()
+            isShowing = true
+            //scheduleLocalNotification()
         }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             withAnimation {
-              //  self.isShowing = false
-                UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                self.isShowing = false
+               // UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
             }
         }
     }
@@ -156,59 +155,13 @@ class SnackBarManager: ObservableObject {
            }
        }
     
-    func createColoredSFImageAttachment() -> UNNotificationAttachment? {
-          // Create an SF Symbol image
-        guard let symbolImage = UIImage(systemName: self.type.icon) else {
-              print("Failed to create SF Symbol image.")
-              return nil
-          }
-          
-          // Apply color to the SF Symbol image
-        let coloredImage = renderImageWithColor(symbolImage, color: self.type.color) // Change to your desired color
-
-          // Save the image to a temporary directory
-          let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("coloredSymbolImage.png")
-          
-          do {
-              // Convert the colored image to PNG data
-              if let imageData = coloredImage.pngData() {
-                  try imageData.write(to: tempURL)
-                  
-                  // Create and return the attachment
-                  let attachment = try UNNotificationAttachment(identifier: "image", url: tempURL, options: nil)
-                  return attachment
-              } else {
-                  print("Failed to convert colored image to PNG data.")
-                  return nil
-              }
-          } catch {
-              print("Error creating attachment: \(error.localizedDescription)")
-              return nil
-          }
-      }
-    
-    func renderImageWithColor(_ image: UIImage, color: UIColor) -> UIImage {
-        // Tint the image with the provided color
-        let tintedImage = image.withRenderingMode(.alwaysTemplate)
-        
-        UIGraphicsBeginImageContextWithOptions(image.size, false, image.scale)
-        color.setFill()
-        
-        // Draw the image with the color applied
-        tintedImage.draw(in: CGRect(origin: .zero, size: image.size))
-        
-        // Get the new image with the applied color
-        let coloredImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        
-        return coloredImage ?? image
-    }
+ 
 }
 
 enum SnackBarType {
     case success, error, warning, info
     
-    var color: UIColor {
+    var color: Color {
         switch self {
         case .success: return .green
         case .error: return .red

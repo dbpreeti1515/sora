@@ -23,6 +23,14 @@ struct CategoryDetailView: View {
     @State private var scrolling = false
     @State private var offsetY: CGFloat = -4
     
+    @State private var selectedSortOption: String? = nil
+    @State private var showSortModal: Bool = false
+    
+    @State private var showFilterbyModal: Bool = false
+    @State private var offersEnabled: Bool?
+    @State private var outOfStockHideEnabled: Bool?
+    @State private var minPrice: Double = 0
+    @State private var maxPrice: Double = 1200
     
     var body: some View {
         GeometryReader { geo in
@@ -216,12 +224,16 @@ struct CategoryDetailView: View {
 
             subcategoryTabBar(geo: geo)
             HStack {
-                MyMontserratText(text:"\(viewModel.meta?.totalItems ?? 0) Results",fontSize: geo.size.width * 0.027, color: AppColors.threeText, fontWeight: .medium)
+                MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.027, color: AppColors.threeText, fontWeight: .medium)
                 Spacer()
-                
-                HStack {
-                    Image(systemName: "arrow.up.arrow.down")
-                     
+                 
+                HStack(spacing: 4) {
+                    Image("imgSortBy")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .foregroundStyle(AppColors.threeText)
+                        .frame(width: geo.size.width * 0.064, height: geo.size.width * 0.064)
+                    
                     MyMontserratText(
                         text: "Sort by",
                         fontSize: geo.size.width * 0.027,
@@ -229,9 +241,34 @@ struct CategoryDetailView: View {
                         fontWeight: .medium
                     )
                 }
+                .onTapGesture {
+                    showSortModal.toggle()
+                }
+                .sheet(isPresented: $showSortModal) {
+                    SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
+                        viewModel.selectedSortOption = value
+                        Task {
+                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
+                                    if status {
+                                        debugPrint("Product list fetch Success")
+                                    } else {
+                                        debugPrint("Product list fetch Failed")
+                                    }
+                            }
+                        }
+                    })
+                        .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                        
+                    
+                }
 
-                HStack {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
+                HStack(spacing: 4) {
+                    Image("imgFilterBy")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .foregroundStyle(AppColors.threeText)
+                        .frame(width: geo.size.width * 0.045, height: geo.size.width * 0.045)
                     
                     MyMontserratText(
                         text: "Filter by",
@@ -239,6 +276,30 @@ struct CategoryDetailView: View {
                         color: AppColors.threeText,
                         fontWeight: .medium
                     )
+                }
+                .onTapGesture {
+                    showFilterbyModal.toggle()
+                }
+                .sheet(isPresented: $showFilterbyModal) {
+                    FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
+                        viewModel.offersEnabled = offersEnabled
+                        viewModel.outOfStockHideEnabled = outofStock
+                        viewModel.minPrice = minPrice
+                        viewModel.maxPrice = maxPrice
+                        
+                        Task {
+                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
+                                    if status {
+                                        debugPrint("Product list fetch Success")
+                                    } else {
+                                        debugPrint("Product list fetch Failed")
+                                    }
+                            }
+                        }
+                        
+                    })
+                        .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
                 }
             }
             .padding(.horizontal, w * 0.055)

@@ -1893,6 +1893,12 @@
         }
       }
     },
+    "Max: KD %lld" : {
+
+    },
+    "Min: KD %lld" : {
+
+    },
     "missing%@" : {
       "extractionState" : "manual",
       "localizations" : {

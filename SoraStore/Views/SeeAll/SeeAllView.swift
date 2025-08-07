@@ -24,6 +24,15 @@ struct SeeAllView: View {
     private let screenHeight = UIScreen.main.bounds.height
     @State private var offsetY: CGFloat = -8
     
+    @State private var selectedSortOption: String? = nil
+    @State private var showSortModal: Bool = false
+    
+    @State private var showFilterbyModal: Bool = false
+    @State private var offersEnabled: Bool?
+    @State private var outOfStockHideEnabled: Bool?
+    @State private var minPrice: Double = 0
+    @State private var maxPrice: Double = 1200
+    
     var body: some View {
         VStack(spacing: 0) {
             // Header
@@ -106,8 +115,79 @@ struct SeeAllView: View {
                             }
                         }
                     }
+                     
                 }
+                
+                HStack {
+                    MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: w * 0.027, color: AppColors.threeText, fontWeight: .medium)
+                    Spacer()
+                     
+                    HStack(spacing: 4) {
+                        Image("imgSortBy")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .foregroundStyle(AppColors.threeText)
+                            .frame(width: w * 0.064, height: w * 0.064)
+                        
+                        MyMontserratText(
+                            text: "Sort by",
+                            fontSize: w * 0.027,
+                            color: AppColors.threeText,
+                            fontWeight: .medium
+                        )
+                    }
+                    .onTapGesture {
+                        showSortModal.toggle()
+                    }
+                    .sheet(isPresented: $showSortModal) {
+                        SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
+                            viewModel.selectedSortOption = value
+                            viewModel.resetProducts()
+                            Task {
+                                await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
+                            }
+                        })
+                            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                            .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                            
+                        
+                    }
 
+                    HStack(spacing: 4) {
+                        Image("imgFilterBy")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .foregroundStyle(AppColors.threeText)
+                            .frame(width: w * 0.045, height: w * 0.045)
+                        
+                        MyMontserratText(
+                            text: "Filter by",
+                            fontSize: w * 0.027,
+                            color: AppColors.threeText,
+                            fontWeight: .medium
+                        )
+                    }
+                    .onTapGesture {
+                        showFilterbyModal.toggle()
+                    }
+                    .sheet(isPresented: $showFilterbyModal) {
+                        FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
+                            viewModel.offersEnabled = offersEnabled
+                            viewModel.outOfStockHideEnabled = outofStock
+                            viewModel.minPrice = minPrice
+                            viewModel.maxPrice = maxPrice
+                            viewModel.resetProducts()
+                            
+                            Task {
+                                await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
+                            }
+                            
+                        })
+                            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                            .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                    }
+                }
+                .padding(.horizontal, w * 0.055)
 
             } else {
                 ErrorMessageView(message: viewModel.errorCateMessage ?? "")
@@ -144,27 +224,11 @@ struct SeeAllView: View {
                                          }
                                      }
                                  } onAddProductQuantity: {
-                                     let currentQuantity =  viewModel.products[index].quantity
-                                     let updatedQuantity = (currentQuantity ?? 0) + 1
                                      offsetY = -80
-                                     Task {
-                                         await favoriteModel.addToCartNew(
-                                             product_id: product.id?.description ?? "0",
-                                             quantity: "\(updatedQuantity)"
-                                         )
-
-                                         if favoriteModel.addCardResponse?.status ?? false {
-                                             viewModel.products[index].quantity = updatedQuantity
-                                             bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
-                                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                                 offsetY = -4
-                                             }
-                                         }
-                                     }
-                                 } onRemovePrudctQuantity: {
-                                     
-                                         let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
-                                        offsetY = -80
+                                     if SessionManager.shared.isLoggedIn {
+                                         let currentQuantity =  viewModel.products[index].quantity
+                                         let updatedQuantity = (currentQuantity ?? 0) + 1
+                                        
                                          Task {
                                              await favoriteModel.addToCartNew(
                                                  product_id: product.id?.description ?? "0",
@@ -173,14 +237,103 @@ struct SeeAllView: View {
 
                                              if favoriteModel.addCardResponse?.status ?? false {
                                                  viewModel.products[index].quantity = updatedQuantity
+                                                 bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
+                                              
+                                             }
+                                         }
+                                     } else if SessionManager.shared.isGuest {
+                                         guard let id = product.id?.description else {
+                                                 print("Invalid product")
+                                                 return
+                                             }
+
+                                             let productId = id
+                                             let price = product.price ?? "0"
+                                             let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                             let newQuantity = currentQuantity + 1
+
+                                             // Update local quantity
+                                            viewModel.products[index].quantity = newQuantity
+
+                                             // Add/update Core Data
+                                             CoreDataManager.shared.addOrUpdateCartItem(
+                                                 productId: productId,
+                                                 quantity: newQuantity,
+                                                 price: filteredPrice,
+                                                 attribute: nil
+                                             )
+
+                                             // Update cart count
+                                             bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
+
+                                             if currentQuantity == 0 {
+                                                 print("First time adding")
+                                             }
+                                     }
+                                     
+                                     withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                         offsetY = -4
+                                     }
+                              
+                                 } onRemovePrudctQuantity: {
+                                     offsetY = -80
+                                     if SessionManager.shared.isLoggedIn {
+                                         let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                                       
+                                         Task {
+                                             await favoriteModel.addToCartNew(
+                                                product_id: product.id?.description ?? "0",
+                                                quantity: "\(updatedQuantity)"
+                                             )
+                                             
+                                             if favoriteModel.addCardResponse?.status ?? false {
+                                                 viewModel.products[index].quantity = updatedQuantity
                                                  if updatedQuantity != 0 {
                                                      bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
                                                  }
                                              }
+                                         }
+                                     } else if SessionManager.shared.isGuest {
+                                         guard let id = product.id?.description else {
+                                                 print("Invalid product")
+                                                 return
+                                             }
+
+                                             let productId = id
+                                             let price = product.price ?? "0"
+                                             let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                                 if currentQuantity == 0 {
+                                                   let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
+                                                     viewModel.products[index].quantity = 0
+                                                 } else {
+                                                     let newQuantity = currentQuantity - 1
+
+                                                     // Update local quantity
+                                                     viewModel.products[index].quantity = newQuantity
+
+                                                     // Add/update Core Data
+                                                     CoreDataManager.shared.addOrUpdateCartItem(
+                                                         productId: productId,
+                                                         quantity: newQuantity,
+                                                         price: filteredPrice,
+                                                         attribute: nil
+                                                     )
+
+                                                     // Update cart count
+                                                     bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+
+                                                     if currentQuantity == 0 {
+                                                         print("First time adding")
+                                                     }
+                                                 }
+                                          }
+                                  
                                              withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
                                                  offsetY = -4
                                              }
-                                         }
+                                         
                                  }
                                  .padding(.bottom, geo.size.width * 0.012)
                                 }
@@ -191,6 +344,13 @@ struct SeeAllView: View {
                                             await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
                                         }
                                     }
+                                    if SessionManager.shared.isGuest {
+                                        if let id = product.id?.description {
+                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                            viewModel.products[index].quantity = currentQuantity
+                                        }
+                                    }
+                                    
                                 }
                             }
                         }

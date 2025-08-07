@@ -34,6 +34,7 @@ struct MetaModel : Mappable {
     var perPage : Int?
     var totalItems : Int?
     var totalPages : Int?
+    var limit : Int?
 
     
 
@@ -44,6 +45,7 @@ struct MetaModel : Mappable {
     mutating func mapping(map: Map) {
         currentPage <- map["currentPage"]
         perPage <- map["perPage"]
+        limit <- map["limit"]
         totalItems <- map["totalProducts"]
         totalPages <- map["totalPages"]
     }

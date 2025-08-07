@@ -13,7 +13,7 @@ struct ProductAPIResponseModel: Mappable {
     var status: Bool?
     var message: String?
     var data: [ProductModel]?
-    var meta: MetaModel?
+    var meta: PaginationModel?
    
     init?(map: Map) {
 
@@ -24,9 +24,32 @@ struct ProductAPIResponseModel: Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
-        meta <- map["meta"]
+        meta <- map["pagination"]
     }
 }
+
+struct PaginationModel : Mappable {
+    var currentPage : Int?
+    var perPage : Int?
+    var totalProducts : Int?
+    var totalPages : Int?
+
+    
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+        currentPage <- map["currentPage"]
+        perPage <- map["perPage"]
+        totalProducts <- map["totalProducts"]
+        totalPages <- map["totalPages"]
+    }
+
+}
+
+
 
 // MARK: - Product Data Model
 struct ProductModel: Mappable ,  Identifiable {

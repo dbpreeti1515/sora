@@ -28,6 +28,7 @@ struct ProductCard1: View {
     let onAddProductQuantity: (() -> Void)?
     let onRemovePrudctQuantity: (() -> Void)?
     @State private var animate: Bool = false
+    @State private var showShareSheet = false
     
     var body: some View {
         VStack {
@@ -91,22 +92,28 @@ struct ProductCard1: View {
                     .fixedSize(horizontal: false, vertical: true)
                     
                     Spacer()
-                    Button(action: {}) {
-                        Button {
-                            onHeartTap?()
-                        } label: {
-                            Image("sharee") // Conditional image
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.048, height: w * 0.048)
-                                .padding(w * 0.0214)
-                                .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
-                        }
-                        
-                        
+                    Button {
+                        showShareSheet.toggle()
+                    } label: {
+                        Image("sharee") // Conditional image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w * 0.048, height: w * 0.048)
+                            .padding(w * 0.0214)
+                            .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
                     }
                     
+                    
                 }
+                .sheet(isPresented: $showShareSheet) {
+                    //  if let image = downloadedImage {
+                    ShareSheet(activityItems: [
+                        product?.name ?? "",
+                        URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
+                    ])
+                    // }
+                }
+                
                  
                 HStack(spacing: 2) {
                     
@@ -143,6 +150,7 @@ struct ProductCard1: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer()
         }
+        
         .frame(width: w * 0.512, height: w * 0.71) // Fixed card size
         .background(Color.white)
         .shadow(color: Color.black.opacity(0.03), radius: w * 0.0427, x: 0, y: 1)
@@ -215,7 +223,7 @@ struct ProductGridCard: View {
     let onHeartTap: (() -> Void)?
     let onAddProductQuantity: (() -> Void)?
     let onRemovePrudctQuantity: (() -> Void)?
-    
+    @State private var showShareSheet = false
     var body: some View {
         VStack {
             // Product Image Section
@@ -280,22 +288,27 @@ struct ProductGridCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     
                     Spacer()
-                    Button(action: {}) {
-                        Button {
-                            onHeartTap?()
-                        } label: {
-                            Image("sharee") // Conditional image
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: w * 0.048, height: w * 0.048)
-                                .padding(w * 0.0214)
-                                .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
-                        }
-                        
-                        
+                    Button {
+                        showShareSheet.toggle()
+                    } label: {
+                        Image("sharee") // Conditional image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w * 0.048, height: w * 0.048)
+                            .padding(w * 0.0214)
+                            .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
                     }
                     
                 }
+                .sheet(isPresented: $showShareSheet) {
+                    //  if let image = downloadedImage {
+                    ShareSheet(activityItems: [
+                        product?.name ?? "",
+                        URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
+                    ])
+                    // }
+                }
+                
                 VStack(alignment: .leading) {
                     if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
                         MyMontserratText(

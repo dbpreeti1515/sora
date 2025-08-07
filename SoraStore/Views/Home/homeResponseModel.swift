@@ -117,7 +117,7 @@ struct HomeCategoryModel: Mappable, Identifiable {
         id <- map["id"]
         type <- map["type"]
         products <- map["products"]
-        productMeta <- map["productMeta"]
+        productMeta <- map["categoryMeta"]
     }
 }
 

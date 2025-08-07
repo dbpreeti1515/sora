@@ -286,6 +286,9 @@ struct ProductSection: View {
                 LazyHStack(spacing: w * 0.025) {
                     if let products = products {
                         ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
+                            
+                            
+                            
                             Button {
                                 router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                             } label: {
@@ -298,24 +301,11 @@ struct ProductSection: View {
                                     }
                                     
                                 } onAddProductQuantity: {
-                                    let currentQuantity = homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity
-                                    let updatedQuantity = (currentQuantity ?? 0) + 1
-
-                                    Task {
-                                        await favoriteModel.addToCartNew(
-                                            product_id: product.id?.description ?? "0",
-                                            quantity: "\(updatedQuantity)"
-                                        )
-
-                                        if favoriteModel.addCardResponse?.status ?? false {
-                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
-                                            bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
-                                        }
-                                    }
-                                } onRemovePrudctQuantity: {
-                                    if let product = homeViewModel.homeCategoryProducts[index].products?[safe: newIndex] {
-                                        let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
-
+                                   
+                                    if SessionManager.shared.isLoggedIn {
+                                        let currentQuantity = homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity
+                                        let updatedQuantity = (currentQuantity ?? 0) + 1
+                                        
                                         Task {
                                             await favoriteModel.addToCartNew(
                                                 product_id: product.id?.description ?? "0",
@@ -324,15 +314,107 @@ struct ProductSection: View {
 
                                             if favoriteModel.addCardResponse?.status ?? false {
                                                 homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
-                                                if updatedQuantity != 0 {
-                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-                                                }
-                                               
+                                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
                                             }
                                         }
+                                    } else if SessionManager.shared.isGuest {
+                                    guard let id = product.id?.description else {
+                                            print("Invalid product")
+                                            return
+                                        }
+
+                                        let productId = id
+                                        let price = product.price ?? "0"
+                                        let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                        let newQuantity = currentQuantity + 1
+
+                                        // Update local quantity
+                                        homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
+
+                                        // Add/update Core Data
+                                        CoreDataManager.shared.addOrUpdateCartItem(
+                                            productId: productId,
+                                            quantity: newQuantity,
+                                            price: filteredPrice,
+                                            attribute: nil
+                                        )
+
+                                        // Update cart count
+                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
+
+                                        if currentQuantity == 0 {
+                                            print("First time adding")
+                                        }
                                     }
+                                  
+                                } onRemovePrudctQuantity: {
+                                    if SessionManager.shared.isLoggedIn {
+                                        if let product = homeViewModel.homeCategoryProducts[index].products?[safe: newIndex] {
+                                            let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+
+                                            Task {
+                                                await favoriteModel.addToCartNew(
+                                                    product_id: product.id?.description ?? "0",
+                                                    quantity: "\(updatedQuantity)"
+                                                )
+
+                                                if favoriteModel.addCardResponse?.status ?? false {
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
+                                                    if updatedQuantity != 0 {
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else if SessionManager.shared.isGuest {
+                                        guard let id = product.id?.description else {
+                                                print("Invalid product")
+                                                return
+                                            }
+
+                                            let productId = id
+                                            let price = product.price ?? "0"
+                                            let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                                if currentQuantity == 0 {
+                                                  let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = 0
+                                                } else {
+                                                    let newQuantity = currentQuantity - 1
+
+                                                    // Update local quantity
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
+
+                                                    // Add/update Core Data
+                                                    CoreDataManager.shared.addOrUpdateCartItem(
+                                                        productId: productId,
+                                                        quantity: newQuantity,
+                                                        price: filteredPrice,
+                                                        attribute: nil
+                                                    )
+
+                                                    // Update cart count
+                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+
+                                                    if currentQuantity == 0 {
+                                                        print("First time adding")
+                                                    }
+                                                }
+                                        
+                                         
+                                    }
+                                  
                                 }
 
+                            }
+                            .onAppear {
+                                if SessionManager.shared.isGuest {
+                                    if let id = product.id?.description {
+                                         let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                        homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                    }
+                                }
                             }
                         }
                     }
