@@ -134,9 +134,9 @@ class ProductDetailViewModel: ObservableObject {
             )
             LoaderManager2.shared.hide()
             showSuccessToast = true
-            
+            self.addCardResponse = response
             if response.status ?? false {
-                self.addCardResponse = response
+                //self.addCardResponse = response
                 SnackBarManager.shared.show(
                     title: "addedtoCart",
                     message: response.message ?? "Item successfully added to your cart.",

@@ -59,7 +59,7 @@ struct CategoryDetailView: View {
                         .frame(height: 0)
                         VStack {
                             
-                        }.frame(height: geo.size.height * 0.390)
+                        }.frame(height: geo.size.height * 0.380)
                         productListView(geo: geo)
                     }
                     //.background(Color.pink)
@@ -201,7 +201,7 @@ struct CategoryDetailView: View {
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
                 }) {
-                    CartMenu(bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
+                    CartCategoryMenu(iconColor:accentColor,bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
                   
                 }
             }
@@ -224,7 +224,7 @@ struct CategoryDetailView: View {
 
             subcategoryTabBar(geo: geo)
             HStack {
-                MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.027, color: AppColors.threeText, fontWeight: .medium)
+                MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.028, color: AppColors.threeText, fontWeight: .bold)
                 Spacer()
                  
                 HStack(spacing: 4) {
@@ -236,14 +236,15 @@ struct CategoryDetailView: View {
                     
                     MyMontserratText(
                         text: "Sort by",
-                        fontSize: geo.size.width * 0.027,
+                        fontSize: geo.size.width * 0.028,
                         color: AppColors.threeText,
-                        fontWeight: .medium
+                        fontWeight: .bold
                     )
                 }
                 .onTapGesture {
                     showSortModal.toggle()
                 }
+              
                 .sheet(isPresented: $showSortModal) {
                     SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                         viewModel.selectedSortOption = value
@@ -272,9 +273,9 @@ struct CategoryDetailView: View {
                     
                     MyMontserratText(
                         text: "Filter by",
-                        fontSize: geo.size.width * 0.027,
+                        fontSize: geo.size.width * 0.028,
                         color: AppColors.threeText,
-                        fontWeight: .medium
+                        fontWeight: .bold
                     )
                 }
                 .onTapGesture {
@@ -422,6 +423,14 @@ struct CategoryDetailView: View {
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                         }
                                     }
+                                    if SessionManager.shared.isGuest {
+                                        if let id = product.id?.description {
+                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                                                viewModel.productResponse?[index].quantity = currentQuantity
+                                             }
+                                        }
+                                    }
                                 }
                         }
                     }
@@ -439,7 +448,7 @@ struct CategoryDetailView: View {
         Button(action: {
             router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
         }) {
-            ProductGridCard(product: product) {
+            ProductGridCard(product: product, color: accentColor) {
                 Task {
                     await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
                     if favoriteModel.addCardResponse?.status ?? false,
@@ -448,46 +457,132 @@ struct CategoryDetailView: View {
                     }
                 }
             } onAddProductQuantity: {
-                let currentQuantity = product.quantity ?? 0
-                let updatedQuantity = currentQuantity + 1
-                offsetY = -80
-                Task {
-                    await favoriteModel.addToCartNew(
-                        product_id: product.id?.description ?? "0",
-                        quantity: "\(updatedQuantity)"
-                    )
-                    
-                    if favoriteModel.addCardResponse?.status ?? false,
-                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                        viewModel.productResponse?[index].quantity = updatedQuantity
-                        bottomValueUpdate.cartItemCount += 1
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                            offsetY = -4
-                        }
-                    }
-                }
-            } onRemovePrudctQuantity: {
-                let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
                 offsetY = -80
                 
-                Task {
-                    await favoriteModel.addToCartNew(
-                        product_id: product.id?.description ?? "0",
-                        quantity: "\(updatedQuantity)"
-                    )
-                    
-                    if favoriteModel.addCardResponse?.status ?? false,
-                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                        viewModel.productResponse?[index].quantity = updatedQuantity
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                if SessionManager.shared.isLoggedIn {
+                    let currentQuantity = product.quantity ?? 0
+                    let updatedQuantity = currentQuantity + 1
+                  
+                    Task {
+                        await favoriteModel.addToCartNew(
+                            product_id: product.id?.description ?? "0",
+                            quantity: "\(updatedQuantity)"
+                        )
                         
-                        if updatedQuantity != 0 {
-                            bottomValueUpdate.cartItemCount -= 1
+                        if favoriteModel.addCardResponse?.status ?? false,
+                           let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                            viewModel.productResponse?[index].quantity = updatedQuantity
+                            bottomValueUpdate.cartItemCount += 1
+                           
                         }
                     }
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                } else if SessionManager.shared.isGuest {
+                    guard let id = product.id?.description else {
+                            print("Invalid product")
+                            return
+                        }
+
+                        let productId = id
+                        let price = product.price ?? "0"
+                        let filteredPrice = price.filter { "0123456789.".contains($0) }
+                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                        let newQuantity = currentQuantity + 1
+
+                           if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                               viewModel.productResponse?[index].quantity = newQuantity
+                            }
+                        // Update local quantity
+                     
+
+                        // Add/update Core Data
+                        CoreDataManager.shared.addOrUpdateCartItem(
+                            productId: productId,
+                            quantity: newQuantity,
+                            price: filteredPrice,
+                            attribute: nil
+                        )
+
+                        // Update cart count
+                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
+
+                        if currentQuantity == 0 {
+                            print("First time adding")
+                        }
+                }
+             
+                    offsetY = -4
+                }
+                
+            } onRemovePrudctQuantity: {
+              
+                offsetY = -80
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                if SessionManager.shared.isLoggedIn {
+                    let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                    Task {
+                        await favoriteModel.addToCartNew(
+                            product_id: product.id?.description ?? "0",
+                            quantity: "\(updatedQuantity)"
+                        )
+                        
+                        if favoriteModel.addCardResponse?.status ?? false,
+                           let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                            viewModel.productResponse?[index].quantity = updatedQuantity
+                            
+                            if updatedQuantity != 0 {
+                                bottomValueUpdate.cartItemCount -= 1
+                            }
+                        }
+                    }
+                } else if SessionManager.shared.isGuest {
+                    guard let id = product.id?.description else {
+                            print("Invalid product")
+                            return
+                        }
+
+                        let productId = id
+                        let price = product.price ?? "0"
+                        let filteredPrice = price.filter { "0123456789.".contains($0) }
+                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                            if currentQuantity == 0 {
+                              let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
+                               
+                                
+                                if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                                    viewModel.productResponse?[index].quantity = 0
+                                 }
+                                
+                            } else {
+                                let newQuantity = currentQuantity - 1
+
+                                // Update local quantity
+                               
+                                if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                                    viewModel.productResponse?[index].quantity = newQuantity
+                                    
+                                 }
+                                // Add/update Core Data
+                                CoreDataManager.shared.addOrUpdateCartItem(
+                                    productId: productId,
+                                    quantity: newQuantity,
+                                    price: filteredPrice,
+                                    attribute: nil
+                                )
+
+                                // Update cart count
+                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+
+                                if currentQuantity == 0 {
+                                    print("First time adding")
+                                }
+                            }
+                      }
+             
+                   
                         offsetY = -4
                     }
-                }
+                
             }
             .padding(.bottom, geo.size.width * 0.012)
         }

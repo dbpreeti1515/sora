@@ -115,8 +115,9 @@ struct HomeView: View {
                         .overlay(
                             VStack {
                                 LottieView1("loading_animation")
-                                    .frame(width: 300, height: 300) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                   
+                                    //.offset(x: 50)
+                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   // .background(Color.red)
                             }
                         )
                         .transition(.opacity) // This transition applies when 'newLoader' changes

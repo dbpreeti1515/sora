@@ -47,8 +47,13 @@ class CartVViewModel: ObservableObject {
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message ?? ""
+             //   self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: response.message ?? "Item quantity updated successfully.",
+                    type: .error
+                )
                 debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
@@ -96,8 +101,13 @@ class CartVViewModel: ObservableObject {
                // completion(true) // Indicate success
             } else {
                 // If API reports an error, set the errorMessage
-                self.errorMessage = response.message ?? ""
+              //  self.errorMessage = response.message ?? ""
                 // Log the API-reported error message
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: response.message ?? "Item quantity updated successfully.",
+                    type: .error
+                )
                 debugPrint("Cart list fetch failed: \(response.message ?? "")")
               //  completion(false) // Indicate failure
             }
@@ -369,11 +379,12 @@ class CartVViewModel: ObservableObject {
             )
             LoaderManager.shared.hide()
             // Check the status from the API response
+             BottomViewModel.shared.cartItemCount = 0
                    if response.status ?? false {
                        // Scenario 1: Checkout successful according to API
                        print("Checkout API call success: \(response.message ?? "")")
                        complationHandle(true) // Signal success
-
+                     
                        SnackBarManager.shared.show(
                            title: "orderPlaced",
                            message: response.message ?? "Your order has been placed successfully. Thank you!",
@@ -436,6 +447,7 @@ class CartVViewModel: ObservableObject {
             )
             LoaderManager.shared.hide()
             // Check the status from the API response
+            BottomViewModel.shared.cartItemCount = 0
                    if response.status ?? false {
                        // Scenario 1: Checkout successful according to API
                        print("Checkout API call success: \(response.message ?? "")")

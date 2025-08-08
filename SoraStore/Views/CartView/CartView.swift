@@ -100,15 +100,20 @@ struct CartView: View {
                                                          if isDeleted  {
                                                                 print("Product deleted successfully (Guest).")
                                                                 viewModel.cartResponseModel?.data?.products?.remove(at: index)
+                                                               BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+                                                             
                                                                 await viewModel.getGuestCartList()
+                                                             
                                                             } else {
                                                                 print("Failed to delete the product (Guest).")
                                                             }
                                                         }
                                                     } else if SessionManager.shared.isLoggedIn {
                                                         Task {
+                                                           
                                                             await deleteProduct(id: productId, index: index)
                                                             await globalViewModel.getCartCount()
+                                                          
                                                         }
                                                     }
                                                     
@@ -394,7 +399,7 @@ struct CartView: View {
                     viewModel.cartResponseModel?.data?.calculations = response?.data?.calculations
                 }
                 
-                //Task { await viewModel.getCartList() }
+                //Task { await viewModel.getCartList()}
                 
             } else {
                 isAddProductStatus = true
@@ -491,15 +496,27 @@ struct CartItemView: View {
 
                 // MARK: - Product Info
                 VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top) {
+                        MyMontserratText(
+                            text: product.name ?? "",
+                            fontSize: w * 0.032,
+                            color: .black,
+                            fontWeight: .bold,
+                            maxLines:1
+                        ) .padding(.top,4)
+                        Spacer()
+                        Button(action: {
+                            onDelete?(product.id ?? 0)
+                        }) {
+                            Image("imgDelete")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: w * 0.053, height: w * 0.053)
+                        }
+                    }
+                
                     
-                    MyMontserratText(
-                        text: product.name ?? "",
-                        fontSize: w * 0.032,
-                        color: .black,
-                        fontWeight: .bold,
-                        maxLines:1
-                    ) .padding(.top,4)
-                    
+                  
                     VStack(alignment: .leading,spacing: 4) {
                         HStack(spacing: 6) {
                             MyMontserratText(
@@ -526,77 +543,132 @@ struct CartItemView: View {
                         }
                         .padding(.leading , -4)
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
-                            VStack(alignment: .leading) {
-                                ForEach(attributes_choosen, id: \.name) { attributes in
-                                    if let name = attributes.name, !name.isEmpty {
-                                        MyMontserratText(
-                                            text: "\(name): \(attributes.value ?? "") ",
-                                            fontSize: w * 0.032,
-                                            color: AppColors.secondaryText,
-                                            fontWeight: .medium
-                                        )
+                            HStack(alignment: .top) {
+                                VStack(alignment: .leading) {
+                                    ForEach(attributes_choosen, id: \.name) { attributes in
+                                        if let name = attributes.name, !name.isEmpty {
+                                            MyMontserratText(
+                                                text: "\(name): \(attributes.value ?? "") ",
+                                                fontSize: w * 0.032,
+                                                color: AppColors.secondaryText,
+                                                fontWeight: .medium
+                                            )
+                                        }
+                                    }
+                            }
+                                
+                                HStack {
+                                    Spacer()
+                                    VStack(alignment: .trailing, spacing: 4) {
+                                        HStack(spacing: 4) {
+                                            Button(action: {
+                                                if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
+                                                    onQuantityChange?(product.id ?? 0, currentQty - 1)
+                                                    bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
+                                                }
+                                            }) {
+                                                Image("imgMin")
+                                                    .resizable()
+                                                    .scaledToFill()
+                                                    .frame(width: w * 0.0734 , height: w * 0.0734)
+                                                    .padding(2)
+                                            }
+                                            .disabled((Int(product.quantity ?? "0") ?? 0) <= 1)
+                                            
+                                            MyMontserratText(
+                                                text: product.quantity ?? "0",
+                                                fontSize:  w * 0.032,
+                                                color: .black,
+                                                fontWeight: .semibold
+                                            )
+                                         
+                                            
+                                            Button(action: {
+                                                if let currentQty = Int(product.quantity ?? "0") {
+                                                    if Int(product.available_stock ?? "0") ?? 0 <= currentQty {
+                                                        SnackBarManager.shared.show(
+                                                            title: "QuantityReached",
+                                                            message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(product.available_stock ?? "0") items are available for this product." : "يتوفر فقط \(product.available_stock ?? "0") من هذا المنتج.", // Changed message to indicate stock limit
+                                                            type: .error // Assuming a .error type exists for visual indication of a problem
+                                                        )
+                                                    } else {
+                                                        onQuantityChange?(product.id ?? 0, currentQty + 1)
+                                                        bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
+                                                    }
+                                                }
+                                            }) {
+                                                Image("imgAdd")
+                                                    .resizable()
+                                                    .scaledToFill()
+                                                    .frame(width: w * 0.0634 , height: w * 0.0634)
+                                                    .padding(2)
+                                            }
+                                        }
+                                        .padding(.horizontal, 2)
+                                        .background(AppColors.bgPriceColor)
+                                        .cornerRadius(15)
                                     }
                                 }
+                      
                             }
-                        }
-                    }
-                }
-                Spacer(minLength: 2)
-                    // MARK: - Quantity Controls
-                VStack(alignment: .trailing, spacing: 4) {
-                    Button(action: {
-                        onDelete?(product.id ?? 0)
-                    }) {
-                        Image("imgDelete")
-                            .frame(width: w * 0.043, height: w * 0.043)
-                    }
-                    
-                    HStack(spacing: 0) {
-                        Button(action: {
-                            if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
-                                onQuantityChange?(product.id ?? 0, currentQty - 1)
-                                bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
-                            }
-                        }) {
-                            Image("imgMin")
-                                .resizable()
-                                .frame(width: w * 0.0534 , height: w * 0.0534)
-                                .padding(2)
-                        }
-                        .disabled((Int(product.quantity ?? "0") ?? 0) <= 1)
-                        
-                        MyMontserratText(
-                            text: product.quantity ?? "0",
-                            fontSize:  w * 0.032,
-                            color: .black,
-                            fontWeight: .semibold
-                        )
-                     
-                        
-                        Button(action: {
-                            if let currentQty = Int(product.quantity ?? "0") {
-                                if Int(product.available_stock ?? "0") ?? 0 <= currentQty {
-                                    SnackBarManager.shared.show(
-                                        title: "QuantityReached",
-                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(product.available_stock ?? "0") items are available for this product." : "يتوفر فقط \(product.available_stock ?? "0") من هذا المنتج.", // Changed message to indicate stock limit
-                                        type: .error // Assuming a .error type exists for visual indication of a problem
-                                    )
-                                } else {
-                                    onQuantityChange?(product.id ?? 0, currentQty + 1)
-                                    bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
+                        } else {
+                            HStack {
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 4) {
+                                    HStack(spacing: 4) {
+                                        Button(action: {
+                                            if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
+                                                onQuantityChange?(product.id ?? 0, currentQty - 1)
+                                                bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
+                                            }
+                                        }) {
+                                            Image("imgMin")
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: w * 0.0734 , height: w * 0.0734)
+                                                .padding(2)
+                                        }
+                                        .disabled((Int(product.quantity ?? "0") ?? 0) <= 1)
+                                        
+                                        MyMontserratText(
+                                            text: product.quantity ?? "0",
+                                            fontSize:  w * 0.032,
+                                            color: .black,
+                                            fontWeight: .semibold
+                                        )
+                                     
+                                        
+                                        Button(action: {
+                                            if let currentQty = Int(product.quantity ?? "0") {
+                                                if Int(product.available_stock ?? "0") ?? 0 <= currentQty {
+                                                    SnackBarManager.shared.show(
+                                                        title: "QuantityReached",
+                                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(product.available_stock ?? "0") items are available for this product." : "يتوفر فقط \(product.available_stock ?? "0") من هذا المنتج.", // Changed message to indicate stock limit
+                                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                                    )
+                                                } else {
+                                                    onQuantityChange?(product.id ?? 0, currentQty + 1)
+                                                    bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
+                                                }
+                                            }
+                                        }) {
+                                            Image("imgAdd")
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: w * 0.0634 , height: w * 0.0634)
+                                                .padding(2)
+                                        }
+                                    }
+                                    .padding(.horizontal, 2)
+                                    .background(AppColors.bgPriceColor)
+                                    .cornerRadius(15)
                                 }
                             }
-                        }) {
-                            Image("imgAdd")
-                                .resizable()
-                                .frame(width: w * 0.0534 , height: w * 0.0534)
-                                .padding(2)
+
                         }
                     }
-                    .padding(.horizontal, 2)
-                    .background(AppColors.bgPriceColor)
-                    .cornerRadius(15)
                 }
+                
             }
             .padding(w * 0.032)
             .background(Color.white)

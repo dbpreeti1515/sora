@@ -64,130 +64,134 @@ struct SeeAllView: View {
                 }
                 .padding(.bottom)
             } else if let categoryList = viewModel.categoryList, !categoryList.isEmpty {
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: screenWidth * 0.03) {
-                            ForEach(categoryList) { category in
-                                Button(action: {
-                                    if categoriesId == category.id ?? 0 {
-                                        
-                                    } else {
-                                        Task {
-                                            selectedTab = category.type ?? ""
-                                            categoriesName = selectedTab
-                                            categoriesId = category.id ?? 0
-
-                                            // 👇 Scroll to the selected category type
-                                            withAnimation {
-                                                proxy.scrollTo(category.type ?? "", anchor: .center)
-                                            }
-
-                                            viewModel.resetProducts()
-                                            await viewModel.fetchProductList(categoryId: String(category.id ?? 0))
-                                        }
-                                    }
-                                    
-                                }) {
-                                    MyMontserratText(
-                                        text: category.type ?? "",
-                                        fontSize: screenWidth * 0.028,
-                                        color: selectedTab == (category.type ?? "") ? .white : .black,
-                                        fontWeight: selectedTab == (category.type ?? "") ? .bold : .medium
-                                    )
-                                    .padding(.vertical, screenHeight * 0.015)
-                                    .padding(.horizontal, screenWidth * 0.04)
-                                    .background(
-                                        selectedTab == (category.type ?? "") ? AppColors.primary : AppColors.lightYelloColour
-                                    )
-                                    .cornerRadius(screenHeight * 0.020)
-                                }
-                                .id(category.type ?? "") // 👈 Use type as ID for scrollTo
-                            }
-                        }
-                        .padding(.horizontal, screenHeight * 0.02)
-                        .padding(.vertical, screenHeight * 0.02)
-                    }
-                    .onAppear {
-                        // 👇 Scroll to pre-selected tab on appear
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                            withAnimation {
-                                proxy.scrollTo(selectedTab, anchor: .center)
-                            }
-                        }
-                    }
-                     
-                }
                 
-                HStack {
-                    MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: w * 0.027, color: AppColors.threeText, fontWeight: .medium)
-                    Spacer()
-                     
-                    HStack(spacing: 4) {
-                        Image("imgSortBy")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .foregroundStyle(AppColors.threeText)
-                            .frame(width: w * 0.064, height: w * 0.064)
-                        
-                        MyMontserratText(
-                            text: "Sort by",
-                            fontSize: w * 0.027,
-                            color: AppColors.threeText,
-                            fontWeight: .medium
-                        )
-                    }
-                    .onTapGesture {
-                        showSortModal.toggle()
-                    }
-                    .sheet(isPresented: $showSortModal) {
-                        SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
-                            viewModel.selectedSortOption = value
-                            viewModel.resetProducts()
-                            Task {
-                                await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
-                            }
-                        })
-                            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
-                            .transition(.opacity.animation(.easeOut(duration: 0.2)))
-                            
-                        
-                    }
+                VStack(spacing: 0) {
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: screenWidth * 0.03) {
+                                ForEach(categoryList) { category in
+                                    Button(action: {
+                                        if categoriesId == category.id ?? 0 {
+                                            
+                                        } else {
+                                            Task {
+                                                selectedTab = category.type ?? ""
+                                                categoriesName = selectedTab
+                                                categoriesId = category.id ?? 0
 
-                    HStack(spacing: 4) {
-                        Image("imgFilterBy")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .foregroundStyle(AppColors.threeText)
-                            .frame(width: w * 0.045, height: w * 0.045)
-                        
-                        MyMontserratText(
-                            text: "Filter by",
-                            fontSize: w * 0.027,
-                            color: AppColors.threeText,
-                            fontWeight: .medium
-                        )
-                    }
-                    .onTapGesture {
-                        showFilterbyModal.toggle()
-                    }
-                    .sheet(isPresented: $showFilterbyModal) {
-                        FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
-                            viewModel.offersEnabled = offersEnabled
-                            viewModel.outOfStockHideEnabled = outofStock
-                            viewModel.minPrice = minPrice
-                            viewModel.maxPrice = maxPrice
-                            viewModel.resetProducts()
-                            
-                            Task {
-                                await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
+                                                // 👇 Scroll to the selected category type
+                                                withAnimation {
+                                                    proxy.scrollTo(category.type ?? "", anchor: .center)
+                                                }
+
+                                                viewModel.resetProducts()
+                                                await viewModel.fetchProductList(categoryId: String(category.id ?? 0))
+                                            }
+                                        }
+                                        
+                                    }) {
+                                        MyMontserratText(
+                                            text: category.type ?? "",
+                                            fontSize: screenWidth * 0.028,
+                                            color: selectedTab == (category.type ?? "") ? .white : .black,
+                                            fontWeight: selectedTab == (category.type ?? "") ? .bold : .medium
+                                        )
+                                        .padding(.vertical, screenHeight * 0.015)
+                                        .padding(.horizontal, screenWidth * 0.04)
+                                        .background(
+                                            selectedTab == (category.type ?? "") ? AppColors.primary : AppColors.lightYelloColour
+                                        )
+                                        .cornerRadius(screenHeight * 0.020)
+                                    }
+                                    .id(category.type ?? "") // 👈 Use type as ID for scrollTo
+                                }
                             }
-                            
-                        })
-                            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
-                            .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                            .padding(.horizontal, screenHeight * 0.02)
+                            .padding(.vertical, screenHeight * 0.02)
+                        }
+                        .onAppear {
+                            // 👇 Scroll to pre-selected tab on appear
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                withAnimation {
+                                    proxy.scrollTo(selectedTab, anchor: .center)
+                                }
+                            }
+                        }
+                         
                     }
+                    
+                    HStack {
+                        MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: w * 0.028, color: AppColors.threeText, fontWeight: .bold)
+                        Spacer()
+                         
+                        HStack(spacing: 4) {
+                            Image("imgSortBy")
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .foregroundStyle(AppColors.threeText)
+                                .frame(width: w * 0.064, height: w * 0.064)
+                            
+                            MyMontserratText(
+                                text: "Sort by",
+                                fontSize: w * 0.028,
+                                color: AppColors.threeText,
+                                fontWeight: .bold
+                            )
+                        }
+                        .onTapGesture {
+                            showSortModal.toggle()
+                        }
+                        .sheet(isPresented: $showSortModal) {
+                            SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
+                                viewModel.selectedSortOption = value
+                                viewModel.resetProducts()
+                                Task {
+                                    await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
+                                }
+                            })
+                                .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                                
+                            
+                        }
+
+                        HStack(spacing: 4) {
+                            Image("imgFilterBy")
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .foregroundStyle(AppColors.threeText)
+                                .frame(width: w * 0.045, height: w * 0.045)
+                            
+                            MyMontserratText(
+                                text: "Filter by",
+                                fontSize: w * 0.028,
+                                color: AppColors.threeText,
+                                fontWeight: .bold
+                            )
+                        }
+                        .onTapGesture {
+                            showFilterbyModal.toggle()
+                        }
+                        .sheet(isPresented: $showFilterbyModal) {
+                            FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
+                                viewModel.offersEnabled = offersEnabled
+                                viewModel.outOfStockHideEnabled = outofStock
+                                viewModel.minPrice = minPrice
+                                viewModel.maxPrice = maxPrice
+                                viewModel.resetProducts()
+                                
+                                Task {
+                                    await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
+                                }
+                                
+                            })
+                                .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                        }
+                    }
+                    .padding(.horizontal, w * 0.055)
                 }
-                .padding(.horizontal, w * 0.055)
+            
 
             } else {
                 ErrorMessageView(message: viewModel.errorCateMessage ?? "")
@@ -225,6 +229,7 @@ struct SeeAllView: View {
                                      }
                                  } onAddProductQuantity: {
                                      offsetY = -80
+                                     withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
                                      if SessionManager.shared.isLoggedIn {
                                          let currentQuantity =  viewModel.products[index].quantity
                                          let updatedQuantity = (currentQuantity ?? 0) + 1
@@ -270,14 +275,14 @@ struct SeeAllView: View {
                                              if currentQuantity == 0 {
                                                  print("First time adding")
                                              }
-                                     }
-                                     
-                                     withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                       }
                                          offsetY = -4
-                                     }
+                                    }
                               
                                  } onRemovePrudctQuantity: {
                                      offsetY = -80
+                                     
+                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
                                      if SessionManager.shared.isLoggedIn {
                                          let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
                                        
@@ -330,9 +335,8 @@ struct SeeAllView: View {
                                                  }
                                           }
                                   
-                                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
                                                  offsetY = -4
-                                             }
+                                            }
                                          
                                  }
                                  .padding(.bottom, geo.size.width * 0.012)

@@ -18,27 +18,21 @@ final class LoaderManager2: ObservableObject {
             self.isLoading = true
            
             // Animate opacity and scale
-           // withAnimation(.easeInOut(duration: 0.4)) {
+            withAnimation(.easeInOut(duration: 0.3)) {
                 self.overlayOpacity = 0.5
                 self.animateScale = true
-           // }
+            }
         }
     }
 
     func hide() {
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+  
+            withAnimation(.easeInOut(duration: 0.3)) { // Adjusted fade-out duration
                 self.overlayOpacity = 0.0
                 self.animateScale = true// Start the fade-out animation
+                self.isLoading = false
             }
 
-            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-            // This duration should match or be slightly longer than the 'withAnimation' duration.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { // Matches fade-out duration
-                self.isLoading = false // Remove the loader entirely
-            }
-        }
     }
 }
 
@@ -69,3 +63,5 @@ struct GlobalLoaderView2: View {
     }
     
 }
+
+

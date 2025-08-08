@@ -63,10 +63,13 @@ struct SplashView: View {
                         setAppBadge(count: 0)
                        
                     }
-                    Task {
-                        await viewModel.getCartCount()
-                    }
-                   
+                        if SessionManager.shared.isLoggedIn {
+                            Task {
+                                await viewModel.getCartCount()
+                            }
+                        } else {
+                            BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+                        }
                 }
             }
         }

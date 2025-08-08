@@ -592,7 +592,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأقسام"
+            "value" : "الفئات"
           }
         },
         "en" : {
@@ -609,7 +609,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأقسام"
+            "value" : "الفئات"
           }
         },
         "en" : {
@@ -3476,7 +3476,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رؤية الكل"
+            "value" : "عرض الكل"
           }
         },
         "en" : {

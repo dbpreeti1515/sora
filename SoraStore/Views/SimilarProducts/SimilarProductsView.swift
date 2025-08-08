@@ -66,27 +66,12 @@ struct SimilarProductsView: View {
                                             }
                                         }
                                     } onAddProductQuantity: {
-                                        let currentQuantity =  viewModel.products[index].quantity
-                                        let updatedQuantity = (currentQuantity ?? 0) + 1
                                         offsetY = -80
-                                        Task {
-                                            await favoriteModel.addToCartNew(
-                                                product_id: product.id?.description ?? "0",
-                                                quantity: "\(updatedQuantity)"
-                                            )
-
-                                            if favoriteModel.addCardResponse?.status ?? false {
-                                                viewModel.products[index].quantity = updatedQuantity
-                                              
-                                                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                                    offsetY = -4
-                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
-                                                }
-                                            }
-                                        }
-                                    } onRemovePrudctQuantity: {
-                                          offsetY = -80
-                                            let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                        if SessionManager.shared.isLoggedIn {
+                                            let currentQuantity =  viewModel.products[index].quantity
+                                            let updatedQuantity = (currentQuantity ?? 0) + 1
+                                           
                                             Task {
                                                 await favoriteModel.addToCartNew(
                                                     product_id: product.id?.description ?? "0",
@@ -95,16 +80,111 @@ struct SimilarProductsView: View {
 
                                                 if favoriteModel.addCardResponse?.status ?? false {
                                                     viewModel.products[index].quantity = updatedQuantity
+                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
+                                                 
+                                                }
+                                            }
+                                        } else if SessionManager.shared.isGuest {
+                                            guard let id = product.id?.description else {
+                                                    print("Invalid product")
+                                                    return
+                                                }
+
+                                                let productId = id
+                                                let price = product.price ?? "0"
+                                                let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                                let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                                let newQuantity = currentQuantity + 1
+
+                                                // Update local quantity
+                                               viewModel.products[index].quantity = newQuantity
+
+                                                // Add/update Core Data
+                                                CoreDataManager.shared.addOrUpdateCartItem(
+                                                    productId: productId,
+                                                    quantity: newQuantity,
+                                                    price: filteredPrice,
+                                                    attribute: nil
+                                                )
+
+                                                // Update cart count
+                                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
+
+                                                if currentQuantity == 0 {
+                                                    print("First time adding")
+                                                }
+                                        }
+                                        
+                                     
+                                            offsetY = -4
+                                        }
+                                    } onRemovePrudctQuantity: {
+                                        offsetY = -80
+                                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                        if SessionManager.shared.isLoggedIn {
+                                            let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                                          
+                                            Task {
+                                                await favoriteModel.addToCartNew(
+                                                   product_id: product.id?.description ?? "0",
+                                                   quantity: "\(updatedQuantity)"
+                                                )
+                                                
+                                                if favoriteModel.addCardResponse?.status ?? false {
+                                                    viewModel.products[index].quantity = updatedQuantity
                                                     if updatedQuantity != 0 {
-                                                            bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount -  1
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
                                                     }
                                                 }
-                                                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                                    offsetY = -4
+                                            }
+                                        } else if SessionManager.shared.isGuest {
+                                            guard let id = product.id?.description else {
+                                                    print("Invalid product")
+                                                    return
                                                 }
+
+                                                let productId = id
+                                                let price = product.price ?? "0"
+                                                let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                                let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                                    if currentQuantity == 0 {
+                                                      let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
+                                                        viewModel.products[index].quantity = 0
+                                                    } else {
+                                                        let newQuantity = currentQuantity - 1
+
+                                                        // Update local quantity
+                                                        viewModel.products[index].quantity = newQuantity
+
+                                                        // Add/update Core Data
+                                                        CoreDataManager.shared.addOrUpdateCartItem(
+                                                            productId: productId,
+                                                            quantity: newQuantity,
+                                                            price: filteredPrice,
+                                                            attribute: nil
+                                                        )
+
+                                                        // Update cart count
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+
+                                                        if currentQuantity == 0 {
+                                                            print("First time adding")
+                                                        }
+                                                    }
+                                             }
+                                         
+                                                offsetY = -4
                                             }
                                     }
                                     .padding(.bottom, geo.size.width * 0.012)
+                                }
+                                .onAppear {
+                                    if SessionManager.shared.isGuest {
+                                        if let id = product.id?.description {
+                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                            viewModel.products[index].quantity = currentQuantity
+                                        }
+                                    }
                                 }
                               
                             }
@@ -115,7 +195,6 @@ struct SimilarProductsView: View {
                 }
                 .refreshable {
                     Task {
-                       
                         await viewModel.fetchSimilarProductsList(id: categoriesId?.description ?? "0")
                     }
                 }

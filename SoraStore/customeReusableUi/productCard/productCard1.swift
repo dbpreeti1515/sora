@@ -29,7 +29,7 @@ struct ProductCard1: View {
     let onRemovePrudctQuantity: (() -> Void)?
     @State private var animate: Bool = false
     @State private var showShareSheet = false
-    
+  
     var body: some View {
         VStack {
             // Product Image Section
@@ -218,6 +218,7 @@ struct QuantityButton: View {
 
 struct ProductGridCard: View {
     let product: ProductModel?
+    var color: Color = AppColors.primary
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     let onHeartTap: (() -> Void)?
@@ -263,7 +264,7 @@ struct ProductGridCard: View {
                     Spacer()
                     VStack {
                         Spacer()
-                        AnimatedAddToCartView(product: product, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
+                        AnimatedAddToCartView(product: product,color: color, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
                     }
                     
                 }
@@ -429,7 +430,7 @@ struct ProductCard1Preview: PreviewProvider {
 
 struct AnimatedAddToCartView: View {
     var product: ProductModel?
-    
+    var color: Color = AppColors.primary
     @Namespace private var animationNamespace
     @State private var isExpanded = false
     @State private var tapped = false
@@ -485,7 +486,7 @@ struct AnimatedAddToCartView: View {
                     .frame(maxWidth: isExpanded ? w * 0.25 : w * 0.12, maxHeight: w * 0.1)
                     .background(
                         RoundedRectangle(cornerRadius: w * 0.0214)
-                            .fill(AppColors.primary)
+                            .fill(color)
                             .shadow(color: .black.opacity(0.2), radius: tapped ? 4 : 2, x: 0, y: 2)
                             .animation(.easeInOut(duration: 0.2), value: tapped)
                     )
@@ -502,7 +503,7 @@ struct AnimatedAddToCartView: View {
                             .frame(height:w * 0.1)
                             .background(
                                 RoundedRectangle(cornerRadius: w * 0.0214)
-                                    .fill(AppColors.primary)
+                                    .fill(color)
                                     .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 2)
                             )
                             .scaleEffect(tapped ? 0.95 : 1.0)
@@ -520,7 +521,7 @@ struct AnimatedAddToCartView: View {
                             .frame(height: w * 0.1)
                             .background(
                                 RoundedRectangle(cornerRadius: w * 0.0214)
-                                    .fill(AppColors.primary)
+                                    .fill(color)
                                     .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 2)
                             )
                             .scaleEffect(tapped ? 0.95 : 1.0)

@@ -68,7 +68,7 @@ class CategoriesDetailViewModel: ObservableObject {
     }
     
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
-        
+        LoaderManager2.shared.show()
         isLoadingProduct = true
         errorMessageProduct = ""
         var endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
@@ -133,6 +133,7 @@ class CategoriesDetailViewModel: ObservableObject {
             debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
             completion(false)
         }
+        LoaderManager2.shared.hide()
         isLoadingProduct = false
     }
     

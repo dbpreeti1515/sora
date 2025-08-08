@@ -27,53 +27,21 @@ struct ProductDetailView: View {
     @State private var offsetY: CGFloat = -4
     
     private func addToCart(quantity:String) {
-//        guard let stock = viewModel.productDetail?.available_stock, stock > 0 else {
-//            SnackBarManager.shared.show(
-//                title: "outofStock",
-//                message: "msgProductQty",
-//                type: .warning
-//            )
-//            return 
-//        }
 
-  
-        
-        if let missing = isSelectionValid {
-            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
-            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
-
-            SnackBarManager.shared.show(
-                title: title,
-                message:  message,
-                type: .warning
-            )
-            return
-        }
  
 
         if SessionManager.shared.isGuest {
-            if let quantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) {
-                print("Already in cart: quantity = \(quantity)")
-                SnackBarManager.shared.show(
-                    title: "addedtoCart",
-                    message: "msgAddToCartSuccessfully",
-                    type: .warning
-                )
-                CoreDataManager.shared.updateCartItemQuantity(productId:  productId.description, quantity: quantity + 1)
+            if quantity == "0" {
+              let status = CoreDataManager.shared.deleteCardProduct(productId:  productId.description)
             } else {
                 print("First time adding")
                 self.viewModel.productDetail?.added_to_cart = "true"
                 let price = viewModel.productDetail?.discounted_price ?? ""
                 
                 let filtered = price.filter { "0123456789.".contains($0) }
-                CoreDataManager.shared.addCartItem(productId: productId.description, quantity: 1, price:  filtered, attribute: selectedValues.toJSON() ?? "")
-                
-                SnackBarManager.shared.show (
-                    title: "addedtoCart",
-                    message: "msgAddToCartSuccessfully",
-                    type: .success
-                )
+                CoreDataManager.shared.addOrUpdateCartItem(productId: productId.description, quantity: Int(quantity) ?? 0, price:  filtered, attribute: selectedValues.toJSON() ?? "")
             }
+         
         } else if SessionManager.shared.isLoggedIn {
             Task {
                 // selectedValues is already in the correct format for your API if it matches the JSON example
@@ -270,9 +238,16 @@ struct ProductDetailView: View {
 
                     overlayOpacity = 0.8 // Ensure full opacity at the start
                     await viewModel.fetchProductDetail(id: productId)
+                    
                     for items in attributesSeletedChoosen ?? [] {
                         selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
                     }
+                    
+                    if SessionManager.shared.isGuest {
+                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
+                        viewModel.productDetail?.cartCount = currentQuantity
+                    }
+                    
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
                         withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
                             overlayOpacity = 0.0 // Start the fade-out animation
@@ -332,17 +307,36 @@ struct ProductDetailView: View {
                     .frame(height: h * 0.07)
                     .frame(maxWidth: .infinity)
                     .onTapGesture {
-                        offsetY = -80
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) { // Add animation for smooth transition
-                           // Task {
-                                addToCart(quantity: "1")
-                                if viewModel.addCardResponse?.status ?? false {
-                                    viewModel.productDetail?.cartCount = 1
-                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                    offsetY = -4
-                                }
-                            //}
-                        }
+                        
+                              if let missing = isSelectionValid {
+                                  let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+                                  let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
+
+                                  SnackBarManager.shared.show(
+                                      title: title,
+                                      message:  message,
+                                      type: .warning
+                                  )
+                                  return
+                              } else {
+                                  offsetY = -80
+                                  addToCart(quantity: "1")
+                                  withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                  if SessionManager.shared.isLoggedIn {
+                                      if viewModel.addCardResponse?.status ?? false {
+                                          viewModel.productDetail?.cartCount = 1
+                                          bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
+                                         
+                                      }
+                                  } else if SessionManager.shared.isGuest {
+                                      viewModel.productDetail?.cartCount = 1
+                                      bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
+                                  }
+                                      offsetY = -4
+                                 }
+                              }
+                        
+                    
                     }
             } else {
                 Spacer()
@@ -354,19 +348,40 @@ struct ProductDetailView: View {
                     .frame(width: w * 0.048, height: w * 0.048)
                     .foregroundStyle(Color.white)
                     .onTapGesture {
-                        offsetY = -80
-                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {  // Add animation for removing item
-                            //Task {
-                                let cartCount = (details.cartCount ?? 0) - 1
-                                let updatedQuantity = max(cartCount, 0)
-                                addToCart(quantity: "\(updatedQuantity)")
-                                if viewModel.addCardResponse?.status ?? false {
+                        if let missing = isSelectionValid {
+                            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+                            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
+
+                            SnackBarManager.shared.show(
+                                title: title,
+                                message:  message,
+                                type: .warning
+                            )
+                            return
+                        } else {
+                            
+                            offsetY = -80
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                if SessionManager.shared.isLoggedIn {
+                                    let cartCount = (details.cartCount ?? 0) - 1
+                                    let updatedQuantity = max(cartCount, 0)
+                                    addToCart(quantity: "\(updatedQuantity)")
+                                    if viewModel.addCardResponse?.status ?? false {
+                                        viewModel.productDetail?.cartCount = updatedQuantity
+                                        bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount - 1
+                                        
+                                    }
+                                } else if SessionManager.shared.isGuest {
+                                    let cartCount = (details.cartCount ?? 0) - 1
+                                    let updatedQuantity = max(cartCount, 0)
+                                    addToCart(quantity: "\(updatedQuantity)")
                                     viewModel.productDetail?.cartCount = updatedQuantity
                                     bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount - 1
-                                    offsetY = -4
                                 }
+                                // Add animation for removing
+                                offsetY = -4
                             }
-                        //}
+                        }
                     }
                 
                 // Cart count display
@@ -381,17 +396,36 @@ struct ProductDetailView: View {
                     .scaledToFit()
                     .frame(width: w * 0.048, height: w * 0.048)
                     .onTapGesture {
-                        offsetY = -80
-                             withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {  // Add animation for adding item
-                           // Task {
-                                let cartCount = (details.cartCount ?? 0) + 1
-                                addToCart(quantity: "\(cartCount)")
-                                if viewModel.addCardResponse?.status ?? false {
+                        if let missing = isSelectionValid {
+                            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+                            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
+
+                            SnackBarManager.shared.show(
+                                title: title,
+                                message:  message,
+                                type: .warning
+                            )
+                            return
+                        } else {
+                            offsetY = -80
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                if SessionManager.shared.isLoggedIn {
+                                    let cartCount = (details.cartCount ?? 0) + 1
+                                    addToCart(quantity: "\(cartCount)")
+                                    if viewModel.addCardResponse?.status ?? false {
+                                        viewModel.productDetail?.cartCount = cartCount
+                                        bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
+                                        
+                                    }
+                                } else if SessionManager.shared.isGuest {
+                                    let cartCount = (details.cartCount ?? 0) + 1
+                                    addToCart(quantity: "\(cartCount)")
                                     viewModel.productDetail?.cartCount = cartCount
                                     bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                    offsetY = -4
                                 }
-                          //  }
+                                // Add animation for adding item
+                                offsetY = -4
+                            }
                         }
                     }
                 Spacer()

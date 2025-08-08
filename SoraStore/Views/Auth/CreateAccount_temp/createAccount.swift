@@ -129,6 +129,7 @@ struct CreateAccountView: View {
 
             }
         }
+        .preferredColorScheme(.light)
         .enableSwipeBack()
 //        .onAppear {
 //            viewModel.fullName = "Pramod tomar"

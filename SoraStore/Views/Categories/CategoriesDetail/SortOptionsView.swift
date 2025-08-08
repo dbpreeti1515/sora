@@ -27,22 +27,35 @@ struct SortOptionsView: View {
             
             // Container for the options list
             VStack(spacing: 20) {
-                HStack {
-                    Spacer()
-                    MyMontserratText(text: "Choose a sort option", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
-                    Spacer()
-                    Button {
-                        // Cancel button action
-                        dismiss()
-                    } label: {
-                        Image("imgCancel")
-                            .padding(w * 0.03)
-                            .frame(width: w * 0.1067, height: w * 0.1067)
-                            .clipShape(Circle())
+                VStack(spacing: 5) {
+                    HStack {
+                        Button {
+                            // Cancel button action
+                            // dismiss()
+                        } label: {
+                            Image("")
+                                .padding(w * 0.03)
+                                .frame(width: w * 0.1067, height: w * 0.1067)
+                                .clipShape(Circle())
+                        }
+                        Spacer()
+                        MyMontserratText(text: "Choose a sort option", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
+                        Spacer()
+                        Button {
+                            // Cancel button action
+                            dismiss()
+                        } label: {
+                            Image("imgCancel")
+                                .padding(w * 0.03)
+                                .frame(width: w * 0.1067, height: w * 0.1067)
+                                .clipShape(Circle())
+                        }
+                       
                     }
+                    .padding(.top, 5)
+                    Divider()
                 }
-                
-                Divider()
+               
                 
                 // ScrollView for sorting options
                 ScrollView {
@@ -75,3 +88,8 @@ struct SortOptionsView: View {
     }
 }
 
+#Preview {
+    SortOptionsView(selectedSortOption:  .constant("value"), completionHandle: { value in
+        
+    })
+}

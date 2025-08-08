@@ -24,7 +24,7 @@ struct ProductAPIResponseModel: Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
-        meta <- map["pagination"]
+        meta <- map["meta"]
     }
 }
 
@@ -43,7 +43,7 @@ struct PaginationModel : Mappable {
     mutating func mapping(map: Map) {
         currentPage <- map["currentPage"]
         perPage <- map["perPage"]
-        totalProducts <- map["totalProducts"]
+        totalProducts <- map["totalItems"]
         totalPages <- map["totalPages"]
     }
 

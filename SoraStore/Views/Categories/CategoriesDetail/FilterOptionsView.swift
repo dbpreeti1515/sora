@@ -1,5 +1,5 @@
 import SwiftUI
-
+import Combine
 struct FilterOptionsView: View {
     @Binding var offersEnabled: Bool?
     @Binding var outOfStockHideEnabled: Bool?
@@ -12,29 +12,50 @@ struct FilterOptionsView: View {
     @Environment(\.dismiss) private var dismiss
     let totalMin: Double = 0
     let totalMax: Double = 1200
+    @State private var keyboardHeight: CGFloat = 0
+       @State private var showKeyboard: Bool = false
+    
+
     
     var body: some View {
+       
         VStack {
-            Spacer(minLength: h / 2.7)
-            
+            Spacer(minLength: h / 3)
+            //Spacer()
             // Container for the options list
             VStack(spacing: 20) {
-                HStack {
-                    Spacer()
-                    MyMontserratText(text: "Filter By", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
-                    Spacer()
-                    Button {
-                        // Cancel button action
-                        dismiss()
-                    } label: {
+                VStack(spacing: 5) {
+                    HStack {
+                        Button {
+                            // Cancel button action
+                           // dismiss()
+                        } label: {
+                            Image("")
+                                .padding(w * 0.03)
+                                .frame(width: w * 0.1067, height: w * 0.1067)
+                                .clipShape(Circle())
+                        }
+                        Spacer()
+                        MyMontserratText(text: "Filter By", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
+                           
+                        Spacer()
+             
                         Image("imgCancel")
                             .padding(w * 0.03)
                             .frame(width: w * 0.1067, height: w * 0.1067)
                             .clipShape(Circle())
+                            .onTapGesture {
+                                dismiss()
+                            }
+                           
+                       
                     }
+                    .padding(.top, 5)
+                    
+                    
+                    Divider()
                 }
-                
-                Divider()
+            
                 
                 // ScrollView for sorting options
                 ScrollView {
@@ -68,7 +89,14 @@ struct FilterOptionsView: View {
                                    
                                     TextField("",value: $minPrice, formatter: NumberFormatter())
                                         .keyboardType(.numberPad)
+                                        .multilineTextAlignment(.center)
                                         .frame(width: 60)
+                                        .onChange(of: minPrice) { oldValue, newValue in
+                                            if minPrice > totalMax {
+                                                minPrice = totalMax
+                                            }
+                                        }
+                                        
                                    
                                     MyMontserratText(text: "KD", fontSize: w * 0.043, fontWeight: .medium)
                                 }
@@ -83,7 +111,13 @@ struct FilterOptionsView: View {
                                 
                                 TextField("",value: $maxPrice, formatter: NumberFormatter())
                                     .keyboardType(.numberPad)
+                                    .multilineTextAlignment(.center)
                                     .frame(width: 60)
+                                    .onChange(of: maxPrice) { oldValue, newValue in
+                                        if maxPrice >  totalMax {
+                                            maxPrice = totalMax
+                                        }
+                                    }
                                
                                 MyMontserratText(text: "KD", fontSize: w *  0.043, fontWeight: .medium)
                             }
@@ -91,10 +125,10 @@ struct FilterOptionsView: View {
                             .background(Color.white)
                             .cornerRadius(10)
                             .shadow(radius: 1)
-                            
                          
                         }
                         .padding(.horizontal)
+                        
                         VStack {
                             HStack {
                                 MyMontserratText(text: "Offers", fontSize: w *  0.043)
@@ -163,10 +197,17 @@ struct FilterOptionsView: View {
             // .padding(.horizontal) // Optional padding to keep content inside the screen
            
         }
+           .onTapGesture {
+               // Dismiss the keyboard on tap
+               ValidationManager.shared.hideKeyboard()
+           }
         .edgesIgnoringSafeArea(.bottom)
+        .padding(.bottom, showKeyboard ? keyboardHeight : 0)
     }
-    
+   // private var cancellables = Set<AnyCancellable>()
 }
+
+
 
 #Preview {
     FilterOptionsView(offersEnabled: .constant(true), outOfStockHideEnabled: .constant(true),minPrice: .constant(0),maxPrice: .constant(1200))

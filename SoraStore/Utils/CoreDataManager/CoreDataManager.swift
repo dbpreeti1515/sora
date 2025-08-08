@@ -78,6 +78,10 @@ extension CoreDataManager {
             let items = try context.fetch(request)
             if let item = items.first {
                 item.quantity = Int16(quantity)
+                item.price = price
+                if attribute != nil {
+                    item.attributes_choosen = attribute
+                }
             } else {
                 let newItem = CartItemEntity(context: context)
                 newItem.productId = Int32(productId) ?? 0
@@ -105,6 +109,19 @@ extension CoreDataManager {
         } catch {
             debugPrint("❌ Fetch failed: \(error)")
             return nil
+        }
+    }
+    
+    func getTotalCartQuantity() -> Int {
+        let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")
+        
+        do {
+            let results = try context.fetch(request)
+            let totalQuantity = results.reduce(0) { $0 + Int($1.quantity) }
+            return totalQuantity
+        } catch {
+            debugPrint("❌ Fetch failed: \(error)")
+            return 0
         }
     }
     
