@@ -9,13 +9,6 @@ import SwiftUI
 
 let h = UIScreen.main.bounds.height
 let w = UIScreen.main.bounds.width
-class BottomViewModel: ObservableObject {
-    static let shared = BottomViewModel()
-    
-    @Published var cartItemCount: Int = 0
-    
-    private init() {}
-}
 
 // MARK: - Category Model
 struct Category: Identifiable {

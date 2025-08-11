@@ -7,6 +7,7 @@ struct CartView: View {
     @State private var userAddress: AddressModel? = nil
     @StateObject private var viewModel = CartVViewModel()
     @StateObject private var globalViewModel = GlobalApisViewModel()
+    @StateObject private var store = ProductStore.shared
     
     var fromWare: String
 
@@ -87,6 +88,7 @@ struct CartView: View {
                                                         print("Product \(productId): New quantity \(newQuantity)")
                                                         Task {
                                                             await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
+                                                            store.addOrUpdateProduct(productId: productId.description, count: newQuantity, favourite: false)
                                                         }
                                                     }
                                                 }
@@ -110,9 +112,11 @@ struct CartView: View {
                                                         }
                                                     } else if SessionManager.shared.isLoggedIn {
                                                         Task {
-                                                           
+                                                            store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: false)
+                                                            
                                                             await deleteProduct(id: productId, index: index)
                                                             await globalViewModel.getCartCount()
+                                                           
                                                           
                                                         }
                                                     }

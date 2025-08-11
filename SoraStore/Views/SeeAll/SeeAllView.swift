@@ -12,6 +12,7 @@ struct SeeAllView: View {
     @StateObject private var viewModel = SeeAllViewModel()
     @StateObject private var favoriteModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
     @State private var searchText: String = ""
     @EnvironmentObject var router: AppRouter
     @State var categoriesId: Int?
@@ -197,17 +198,18 @@ struct SeeAllView: View {
                 ErrorMessageView(message: viewModel.errorCateMessage ?? "")
             }
 
-            // Products
-            if viewModel.isLoading && viewModel.products.isEmpty {
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: screenWidth * 0.043) {
-                        ForEach(0..<8) { _ in
-                            ProductCardShimmer()
-                        }
-                    }
-                    .padding(.horizontal, screenWidth * 0.04)
-                }
-            } else if !viewModel.products.isEmpty {
+//            // Products
+//            if viewModel.isLoading && viewModel.products.isEmpty {
+//                ScrollView {
+//                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: screenWidth * 0.043) {
+//                        ForEach(0..<8) { _ in
+//                            ProductCardShimmer()
+//                        }
+//                    }
+//                    .padding(.horizontal, screenWidth * 0.04)
+//                }
+//            } else
+            if !viewModel.products.isEmpty {
                 GeometryReader { geo in
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: screenWidth * 0.043) {
@@ -219,14 +221,17 @@ struct SeeAllView: View {
                                 }) {
                                     
                                  ProductGridCard(product: product) {
-                                    
+                                
                                      Task {
                                          await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
                                          if favoriteModel.addCardResponse?.status ?? false {
                                              viewModel.products[index].isfavourite?.toggle()
-                                            
+                                             store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.products[index].quantity ?? 0, favourite: viewModel.products[index].isfavourite  ?? false)
+                                       
                                          }
                                      }
+                                     
+                                     
                                  } onAddProductQuantity: {
                                      offsetY = -80
                                      withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
@@ -243,9 +248,11 @@ struct SeeAllView: View {
                                              if favoriteModel.addCardResponse?.status ?? false {
                                                  viewModel.products[index].quantity = updatedQuantity
                                                  bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
-                                              
+                                                 store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: updatedQuantity, favourite: viewModel.products[index].isfavourite  ?? false)
                                              }
                                          }
+                                         
+                                
                                      } else if SessionManager.shared.isGuest {
                                          guard let id = product.id?.description else {
                                                  print("Invalid product")
@@ -297,6 +304,8 @@ struct SeeAllView: View {
                                                  if updatedQuantity != 0 {
                                                      bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
                                                  }
+                                                 
+                                                 store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: updatedQuantity, favourite: viewModel.products[index].isfavourite  ?? false)
                                              }
                                          }
                                      } else if SessionManager.shared.isGuest {
@@ -309,9 +318,13 @@ struct SeeAllView: View {
                                              let price = product.price ?? "0"
                                              let filteredPrice = price.filter { "0123456789.".contains($0) }
                                              let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                                                 if currentQuantity == 0 {
+                                             let updatedLocal = max((currentQuantity) - 1, 0)
+                                                 if updatedLocal == 0 {
                                                    let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
                                                      viewModel.products[index].quantity = 0
+                                                     if status {
+                                                         bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                     }
                                                  } else {
                                                      let newQuantity = currentQuantity - 1
 
@@ -368,9 +381,9 @@ struct SeeAllView: View {
                         await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
                     }
                 }
-            } else if viewModel.products.isEmpty && !viewModel.isLoading {
+            } else if viewModel.products.isEmpty && !viewModel.errorMessage.isEmpty {
+                EmptyProductView(colors: AppColors.primary)
                 Spacer()
-                ErrorMessageView(message: "Product not available for this category.")
             }
 
             Spacer()

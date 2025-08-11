@@ -6,6 +6,7 @@ struct CategoryDetailView: View {
     
     @StateObject private var favoriteModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
     
     @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
@@ -334,7 +335,7 @@ struct CategoryDetailView: View {
                 }
             } else if !viewModel.errorMessage.isEmpty {
                 Spacer()
-                EmptyProductView(colors: $accentColor)
+                EmptyProductView(colors: accentColor)
                 Spacer()
             } else if let data = viewModel.subCategoryResponse?.data, !data.isEmpty {
                 ScrollViewReader { scrollView in
@@ -408,7 +409,7 @@ struct CategoryDetailView: View {
         VStack {
             if let productList = viewModel.productResponse, productList.isEmpty {
                 Spacer()
-                EmptyProductView(colors: $accentColor)
+                EmptyProductView(colors: accentColor)
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {
@@ -454,6 +455,8 @@ struct CategoryDetailView: View {
                     if favoriteModel.addCardResponse?.status ?? false,
                        let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                         viewModel.productResponse?[index].isfavourite?.toggle()
+                        store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
+                        
                     }
                 }
             } onAddProductQuantity: {
@@ -474,7 +477,7 @@ struct CategoryDetailView: View {
                            let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                             viewModel.productResponse?[index].quantity = updatedQuantity
                             bottomValueUpdate.cartItemCount += 1
-                           
+                            store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
                         }
                     }
                 } else if SessionManager.shared.isGuest {
@@ -530,6 +533,8 @@ struct CategoryDetailView: View {
                            let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                             viewModel.productResponse?[index].quantity = updatedQuantity
                             
+                            store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
+                            
                             if updatedQuantity != 0 {
                                 bottomValueUpdate.cartItemCount -= 1
                             }
@@ -545,14 +550,16 @@ struct CategoryDetailView: View {
                         let price = product.price ?? "0"
                         let filteredPrice = price.filter { "0123456789.".contains($0) }
                         let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                            if currentQuantity == 0 {
+                        let updatedLocal = max((currentQuantity) - 1, 0)
+                            if updatedLocal == 0 {
                               let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
-                               
-                                
                                 if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                                     viewModel.productResponse?[index].quantity = 0
+                                    
                                  }
-                                
+                                if status {
+                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                }
                             } else {
                                 let newQuantity = currentQuantity - 1
 

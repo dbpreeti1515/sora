@@ -7,7 +7,7 @@ class SeeAllViewModel: ObservableObject {
     @Published var meta: PaginationModel?
     @Published var categoryList: [CategoryListModel]?
     @Published var isLoading: Bool = false
-    @Published var errorMessage: String? = nil
+    @Published var errorMessage: String = ""
 
     @Published var isCateLoading: Bool = false
     @Published var errorCateMessage: String? = nil
@@ -35,7 +35,7 @@ class SeeAllViewModel: ObservableObject {
 
         isLoadingMore = true
         isLoading = page == 1
-        errorMessage = nil
+        errorMessage = ""
 
         var endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
         
@@ -71,17 +71,23 @@ class SeeAllViewModel: ObservableObject {
             meta = response.meta
             if response.status == true {
                 let newProducts = response.data ?? []
-                if page == 1 {
-                    products = newProducts
+                if newProducts.isEmpty {
+                    errorMessage = response.message ?? "Something went wrong"
+                    products = []
                 } else {
-                    products.append(contentsOf: newProducts)
-                }
+                    if page == 1 {
+                        products = newProducts
+                    } else {
+                        products.append(contentsOf: newProducts)
+                    }
 
-                if newProducts.count < limit {
-                    canLoadMorePages = false
-                } else {
-                    page += 1
+                    if newProducts.count < limit {
+                        canLoadMorePages = false
+                    } else {
+                        page += 1
+                    }
                 }
+            
             } else {
                 errorMessage = response.message ?? "Something went wrong"
                 products = []

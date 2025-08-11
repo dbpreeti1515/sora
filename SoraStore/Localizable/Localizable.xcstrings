@@ -592,7 +592,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الفئات"
+            "value" : "الأقسام"
           }
         },
         "en" : {
@@ -609,7 +609,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الفئات"
+            "value" : "الأقسام"
           }
         },
         "en" : {
@@ -3689,7 +3689,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استكشف الآن"
+            "value" : "تصفح الان"
           }
         },
         "en" : {
@@ -4303,7 +4303,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عربة التسوق الخاصة بك فارغة!"
+            "value" : "عربتك فارغة"
           }
         },
         "en" : {

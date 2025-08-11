@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct EmptyProductView: View {
-    @Binding var colors: Color
+     var colors: Color
     @State private var iconDrop = false
     @State private var glowPulse = false
     @State private var showText = false
@@ -61,7 +61,7 @@ struct EmptyProductView: View {
 // Preview with a random color
 struct EmptyProductView_Previews: PreviewProvider {
     static var previews: some View {
-        EmptyProductView(colors: .constant(.red))
+        EmptyProductView(colors: AppColors.primary)
             .previewLayout(.sizeThatFits)
             .padding()
     }

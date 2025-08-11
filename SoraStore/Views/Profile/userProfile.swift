@@ -291,6 +291,7 @@ struct userProfile: View {
     
     func logoutAndReset() {
         SessionManager.shared.logout()
+        BottomViewModel.shared.cartItemCount = 0
         router.setRoot(.changeAccount)
     }
 }

@@ -14,11 +14,14 @@ struct Favorite: View {
     @StateObject private var viewModel = FavoriteProductsViewModel()
     @StateObject private var favoriteModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
 
     @EnvironmentObject var router: AppRouter
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
+ 
+    
     var body: some View {
   
             VStack {
@@ -164,6 +167,8 @@ struct Favorite: View {
                     if favoriteModel.addCardResponse?.status ?? false,
                        let index =  viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
                         viewModel.favoriteProducts?[index].isfavourite?.toggle()
+                        store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.favoriteProducts?[index].quantity ?? 0, favourite: false)
+                        viewModel.favoriteProducts?.remove(at: index)
                     }
                 }
             } onAddProductQuantity: {
@@ -180,6 +185,7 @@ struct Favorite: View {
                        let index = viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
                         viewModel.favoriteProducts?[index].quantity = updatedQuantity
                         bottomValueUpdate.cartItemCount += 1
+                        store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: updatedQuantity, favourite: false)
                     }
                 }
             } onRemovePrudctQuantity: {
@@ -195,6 +201,7 @@ struct Favorite: View {
                        let index = viewModel.favoriteProducts?.firstIndex(where: { $0.id == product.id }) {
                         viewModel.favoriteProducts?[index].quantity = updatedQuantity
                         
+                        store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: updatedQuantity, favourite: false)
                         if updatedQuantity != 0 {
                             bottomValueUpdate.cartItemCount -= 1
                         }

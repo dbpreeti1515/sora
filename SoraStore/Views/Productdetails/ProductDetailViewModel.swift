@@ -54,7 +54,7 @@ class ProductDetailViewModel: ObservableObject {
         isLoading = false
     }
     
-    func addToCart(product_id: String, attributesChoosen: [[String: Any]], quantity: String) async {
+    func addToCart(product_id: String, attributesChoosen: [[String: Any]], quantity: String, completionHandle:@escaping(_ response:AddToCartResponse?)-> Void) async {
         addTocarterrorMessage = ""
         let endUrl = APIConstants.Endpoints.addToCart + product_id
         var params = [String: Any]()
@@ -78,10 +78,11 @@ class ProductDetailViewModel: ObservableObject {
             )
           //  LoaderManager2.shared.hide()
             showSuccessToast = true
+            self.addCardResponse = response
             
             if response.status ?? false {
                 // Scenario 1: Product successfully added to cart according to API
-                self.addCardResponse = response
+               
                 debugPrint("Add to cart success: \(response.message ?? "")")
                 self.addTocarterrorMessage = response.message ?? ""
 
@@ -98,6 +99,7 @@ class ProductDetailViewModel: ObservableObject {
                     type: .success
                 )
             } else {
+              //  self.addCardResponse = response
                 // Scenario 2: API reported a logical failure (e.g., out of stock, invalid attributes)
                 debugPrint("Add to cart error: \(response.message ?? "")")
                 let apiErrorMessage = response.message ?? "Couldn't add item to cart. Please try again."
@@ -109,13 +111,16 @@ class ProductDetailViewModel: ObservableObject {
                     type: .error
                 )
             }
+            
+            completionHandle(response)
 
         } catch {
             self.addTocarterrorMessage = error.localizedDescription
             debugPrint("Add to cart fetch error: \(error.localizedDescription)")
+            completionHandle(nil)
            
         }
-        LoaderManager2.shared.hide()
+       // LoaderManager2.shared.hide()
     }
     
     

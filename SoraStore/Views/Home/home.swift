@@ -6,10 +6,12 @@ import UserNotifications // For setAppBadge
 
 struct HomeView: View {
     @StateObject private var homeViewModel = HomeViewModel()
+    @StateObject private var viewModel = GlobalApisViewModel()
     @Binding var selectedTab: Int
     @EnvironmentObject var router: AppRouter
     @StateObject var localizationManager = LocalizationManager.shared
     @EnvironmentObject var pushManager: PushNotificationManager
+    @StateObject private var store = ProductStore.shared
 
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
@@ -54,7 +56,7 @@ struct HomeView: View {
  
                             if !homeViewModel.errorMessages.isEmpty {
                                 // Show error banners or fallback UI
-                                fallbackSection()
+                                EmptyStateHomeView()
                             } else if !homeViewModel.homeCategoryProducts.isEmpty {
                                 
                                 // Show actual sections
@@ -115,8 +117,8 @@ struct HomeView: View {
                         .overlay(
                             VStack {
                                 LottieView1("loading_animation")
-                                    //.offset(x: 50)
-                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                    //.offset(x:25)
+                                    .frame(width: 75, height: 75) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    // .background(Color.red)
                             }
                         )
@@ -152,10 +154,11 @@ struct HomeView: View {
             // 1. Ensure full opacity and loader is present at the start of refresh
             overlayOpacity = 1.0
             newLoader = true
-
+           
             Task {
+                await viewModel.getCartCount()
                 await homeViewModel.fetchAllData(forceRefresh: true)
-
+                store.removeProductAll()
                 // 2. Introduce a slightly longer, more noticeable "hold" delay
                 // This gives the user time to register the completed refresh.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
@@ -183,7 +186,8 @@ struct HomeView: View {
             overlayOpacity = 1.0 // Ensure full opacity at the start
 
             await homeViewModel.fetchAllData()
-
+            await viewModel.getCartCount()
+            store.removeProductAll()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
@@ -240,11 +244,11 @@ struct HomeView: View {
                 screenWidth: screenWidth
             )
             .padding(.top, screenHeight * 0.02)
-
-            BrandSection(
-                headingText: TextUtils.HomeViewText.brands,
-                brands: homeViewModel.brands
-            )
+//
+//            BrandSection(
+//                headingText: TextUtils.HomeViewText.brands,
+//                brands: homeViewModel.brands
+//            )
         }
     }
 
@@ -272,7 +276,8 @@ struct ProductSection: View {
     @ObservedObject var homeViewModel: HomeViewModel
     @StateObject private var favoriteModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
-   
+    @StateObject private var store = ProductStore.shared
+
     
     var body: some View {
         LazyVStack {
@@ -287,8 +292,6 @@ struct ProductSection: View {
                 LazyHStack(spacing: w * 0.025) {
                     if let products = products {
                         ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
-                            
-                            
                             
                             Button {
                                 router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
@@ -362,9 +365,9 @@ struct ProductSection: View {
 
                                                 if favoriteModel.addCardResponse?.status ?? false {
                                                     homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
-                                                    if updatedQuantity != 0 {
+                                                   // if updatedQuantity != 0 {
                                                         bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-                                                    }
+                                                   // }
                                                 }
                                             }
                                         }
@@ -378,9 +381,13 @@ struct ProductSection: View {
                                             let price = product.price ?? "0"
                                             let filteredPrice = price.filter { "0123456789.".contains($0) }
                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                                                if currentQuantity == 0 {
+                                            let updatedLocal = max((currentQuantity) - 1, 0)
+                                                if updatedLocal == 0 {
                                                   let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
                                                     homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = 0
+                                                    if status {
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                    }
                                                 } else {
                                                     let newQuantity = currentQuantity - 1
 
@@ -402,9 +409,7 @@ struct ProductSection: View {
                                                         print("First time adding")
                                                     }
                                                 }
-                                        
-                                         
-                                    }
+                                      }
                                   
                                 }
 
@@ -414,6 +419,28 @@ struct ProductSection: View {
                                     if let id = product.id?.description {
                                          let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
                                         homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                    }
+                                } else if SessionManager.shared.isLoggedIn {
+                                    if let id = product.id?.description {
+                                        if store.hasProduct(productId: id) {
+                                            // Get current store values
+                                            let currentQuantity = store.getProductCount(productId: id)
+                                            let isFavFromStore = store.isFavourite(productId: id)
+                                            
+                                            // Make sure product.quantity is never nil
+                                            let serverQuantity = product.quantity ?? 0
+                                           // let serverFav = product.isfavourite ?? false
+                                            
+                                            // Always keep the higher quantity
+                                           // let finalQuantity = max(serverQuantity, currentQuantity)
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                            
+                                            // Favourite is true if either store OR server says so
+                                           // let finalFavStatus = isFavFromStore || serverFav
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
+                                        } else {
+                                            print("❌ Product not found")
+                                        }
                                     }
                                 }
                             }
@@ -474,10 +501,10 @@ struct BannerView: View {
             if viewModel.isLoading {
                 bannersLoaderView()
             } else if !viewModel.errorMessages.isEmpty {
-                ErrorMessageView(message: viewModel.errorMessages)
-                Text(viewModel.errorMessages)
-                    .padding()
-                    .frame(height: screenHeight * 0.25)
+//                ErrorMessageView(message: viewModel.errorMessages)
+//                Text(viewModel.errorMessages)
+//                    .padding()
+//                    .frame(height: screenHeight * 0.25)
             } else if !bannersToShow.isEmpty {
                 Group {
                     if bannerType == "Header" {

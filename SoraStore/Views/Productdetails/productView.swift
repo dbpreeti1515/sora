@@ -5,6 +5,7 @@ import CoreData
 struct ProductDetailView: View {
     @StateObject private var viewModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
     @State private var isFeaturesExpanded = false
     @State private var currentPage = 0
     @State private var isProductDetailsExpanded = false
@@ -27,12 +28,14 @@ struct ProductDetailView: View {
     @State private var offsetY: CGFloat = -4
     
     private func addToCart(quantity:String) {
-
- 
-
+        
+        
         if SessionManager.shared.isGuest {
             if quantity == "0" {
-              let status = CoreDataManager.shared.deleteCardProduct(productId:  productId.description)
+                let status = CoreDataManager.shared.deleteCardProduct(productId:  productId.description)
+                if status {
+                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount
+                }
             } else {
                 print("First time adding")
                 self.viewModel.productDetail?.added_to_cart = "true"
@@ -41,18 +44,20 @@ struct ProductDetailView: View {
                 let filtered = price.filter { "0123456789.".contains($0) }
                 CoreDataManager.shared.addOrUpdateCartItem(productId: productId.description, quantity: Int(quantity) ?? 0, price:  filtered, attribute: selectedValues.toJSON() ?? "")
             }
-         
+            
         } else if SessionManager.shared.isLoggedIn {
             Task {
                 // selectedValues is already in the correct format for your API if it matches the JSON example
-                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: quantity)
+                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: quantity, completionHandle: { response in
+                    
+                })
             }
         }
     }
-
+    
     func downloadImage(from urlString: String) {
         guard let url = URL(string: urlString) else { return }
-
+        
         URLSession.shared.dataTask(with: url) { data, _, error in
             if let data = data, let image = UIImage(data: data) {
                 DispatchQueue.main.async {
@@ -66,10 +71,10 @@ struct ProductDetailView: View {
             }
         }.resume()
     }
- 
-
+    
+    
     var body: some View {
-       
+        
         VStack {
             HStack {
                 BackButton()
@@ -79,7 +84,7 @@ struct ProductDetailView: View {
                     .scaledToFill()
                     .clipped()
                     .frame(width: w * 0.204, height: w * 0.0986)
-                   
+                
                 Spacer()
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
@@ -114,14 +119,18 @@ struct ProductDetailView: View {
                                                         message: "msgLoginfeature",
                                                         type: .warning
                                                     )
-                                                  
+                                                    
                                                 } else if SessionManager.shared.isLoggedIn {
-                                                    Task { await viewModel.addToFavorite(product_id: productId.description) }
+                                                    Task {
+                                                        await viewModel.addToFavorite(product_id: productId.description)
+                                                        
+                                                        store.addOrUpdateProduct(productId: productId.description, count: details.cartCount ?? 0, favourite: details.isfavourite ?? false)
+                                                    }
                                                 }
                                             }, actionZoomHandle: {
                                                 withAnimation(.easeInOut(duration: 0.3)) {
-                                                      isZoomedIn = true
-                                                  }
+                                                    isZoomedIn = true
+                                                }
                                                 
                                             }
                                         )
@@ -147,7 +156,7 @@ struct ProductDetailView: View {
                                         
                                         AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
                                         addToCartViewButtom(details: details)
-
+                                        
                                         
                                         FeaturesSectionView(
                                             features: details.features,
@@ -180,15 +189,15 @@ struct ProductDetailView: View {
                             }
                             .refreshable {
                                 withAnimation(.easeInOut(duration: 0.3)) {
-                                      isZoomedIn = true
-                                  }
+                                    isZoomedIn = true
+                                }
                             }
-                          
+                            
                             
                             if isZoomedIn {
                                 ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
                                     .transition(.scale(scale: 0.9).combined(with: .opacity))
-                                            .zIndex(10)
+                                    .zIndex(10)
                             }
                             
                             if newLoader {
@@ -199,7 +208,7 @@ struct ProductDetailView: View {
                                         VStack {
                                             LottieView1("loading_animation")
                                                 .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                               
+                                            
                                         }
                                     )
                                     .transition(.opacity) // This transition applies when 'newLoader' changes
@@ -232,10 +241,10 @@ struct ProductDetailView: View {
                         .background(AppColors.cartBgColor)
                 }
                 //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
-               // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
+                // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
                 .task {
                     newLoader = true     // Show loader initially
-
+                    
                     overlayOpacity = 0.8 // Ensure full opacity at the start
                     await viewModel.fetchProductDetail(id: productId)
                     
@@ -252,30 +261,30 @@ struct ProductDetailView: View {
                         withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
                             overlayOpacity = 0.0 // Start the fade-out animation
                         }
-
+                        
                         // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
                         // This duration should match or be slightly longer than the 'withAnimation' duration.
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
                             newLoader = false // Remove the loader entirely
                         }
                     }
-
+                    
                 }
                 .scrollIndicators(.hidden)
-               //
+                //
             }
             
         }
         .enableSwipeBack()
-   
+        
     }
-
+    
     var isSelectionValid: String? {
         guard let productDetail = viewModel.productDetail else { return nil }
-
+        
         // Get all required attributes (colors + other attributes)
         var requiredAttributeNames: Set<String> = []
-
+        
         if let colors = productDetail.available_colors, !colors.isEmpty {
             requiredAttributeNames.insert(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") // Assuming "color" is the attribute name for colors
         }
@@ -286,7 +295,7 @@ struct ProductDetailView: View {
                 }
             }
         }
-
+        
         // Check if all required attributes have a selected value in selectedValues
         for requiredName in requiredAttributeNames {
             let hasSelection = selectedValues.contains { dict in
@@ -303,132 +312,9 @@ struct ProductDetailView: View {
     func addToCartViewButtom(details: ProductDetail) -> some View {
         HStack {
             if details.cartCount == 0 {
-                MyMontserratText(text: "Add to Cart", color: AppColors.primary, fontWeight:.bold)
-                    .frame(height: h * 0.07)
-                    .frame(maxWidth: .infinity)
-                    .onTapGesture {
-                        
-                              if let missing = isSelectionValid {
-                                  let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
-                                  let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
-
-                                  SnackBarManager.shared.show(
-                                      title: title,
-                                      message:  message,
-                                      type: .warning
-                                  )
-                                  return
-                              } else {
-                                  offsetY = -80
-                                  addToCart(quantity: "1")
-                                  withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                  if SessionManager.shared.isLoggedIn {
-                                      if viewModel.addCardResponse?.status ?? false {
-                                          viewModel.productDetail?.cartCount = 1
-                                          bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                         
-                                      }
-                                  } else if SessionManager.shared.isGuest {
-                                      viewModel.productDetail?.cartCount = 1
-                                      bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                  }
-                                      offsetY = -4
-                                 }
-                              }
-                        
-                    
-                    }
+                addToCartButton(details: details)
             } else {
-                Spacer()
-                
-                // Remove Product Button
-                Image("imgRemoveProduct")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: w * 0.048, height: w * 0.048)
-                    .foregroundStyle(Color.white)
-                    .onTapGesture {
-                        if let missing = isSelectionValid {
-                            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
-                            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
-
-                            SnackBarManager.shared.show(
-                                title: title,
-                                message:  message,
-                                type: .warning
-                            )
-                            return
-                        } else {
-                            
-                            offsetY = -80
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                if SessionManager.shared.isLoggedIn {
-                                    let cartCount = (details.cartCount ?? 0) - 1
-                                    let updatedQuantity = max(cartCount, 0)
-                                    addToCart(quantity: "\(updatedQuantity)")
-                                    if viewModel.addCardResponse?.status ?? false {
-                                        viewModel.productDetail?.cartCount = updatedQuantity
-                                        bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount - 1
-                                        
-                                    }
-                                } else if SessionManager.shared.isGuest {
-                                    let cartCount = (details.cartCount ?? 0) - 1
-                                    let updatedQuantity = max(cartCount, 0)
-                                    addToCart(quantity: "\(updatedQuantity)")
-                                    viewModel.productDetail?.cartCount = updatedQuantity
-                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount - 1
-                                }
-                                // Add animation for removing
-                                offsetY = -4
-                            }
-                        }
-                    }
-                
-                // Cart count display
-                MyMontserratText(text: "\(details.cartCount ?? 0)", color: .white)
-                    .frame(height: w * 0.048)
-                    .scaleEffect(details.cartCount == 0 ? 1.0 : 1.1) // Scale effect when cart count changes
-                    .animation(.easeInOut(duration: 0.3), value: details.cartCount)
-                
-                // Add Product Button
-                Image("addProduct")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: w * 0.048, height: w * 0.048)
-                    .onTapGesture {
-                        if let missing = isSelectionValid {
-                            let message = LocalizationManager.shared.currentLanguage == "en" ? "Please select \(missing) before adding to cart." : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
-                            let title = LocalizationManager.shared.currentLanguage == "en" ? "Missing \(missing.capitalized)" : "\(missing.capitalized) مفقود"
-
-                            SnackBarManager.shared.show(
-                                title: title,
-                                message:  message,
-                                type: .warning
-                            )
-                            return
-                        } else {
-                            offsetY = -80
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                                if SessionManager.shared.isLoggedIn {
-                                    let cartCount = (details.cartCount ?? 0) + 1
-                                    addToCart(quantity: "\(cartCount)")
-                                    if viewModel.addCardResponse?.status ?? false {
-                                        viewModel.productDetail?.cartCount = cartCount
-                                        bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                        
-                                    }
-                                } else if SessionManager.shared.isGuest {
-                                    let cartCount = (details.cartCount ?? 0) + 1
-                                    addToCart(quantity: "\(cartCount)")
-                                    viewModel.productDetail?.cartCount = cartCount
-                                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount + 1
-                                }
-                                // Add animation for adding item
-                                offsetY = -4
-                            }
-                        }
-                    }
-                Spacer()
+                cartQuantityControls(details: details)
             }
         }
         .padding(w * 0.02)
@@ -441,11 +327,126 @@ struct ProductDetailView: View {
                 .stroke(AppColors.primary, lineWidth: 2)
                 .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
         )
-        .animation(.easeInOut(duration: 0.3), value: details.cartCount) // Add animation for background color change
+        .animation(.easeInOut(duration: 0.3), value: details.cartCount)
     }
+    
+    private func addToCartButton(details: ProductDetail) -> some View {
+        MyMontserratText(text: "Add to Cart", color: AppColors.primary, fontWeight: .bold)
+            .frame(height: h * 0.07)
+            .frame(maxWidth: .infinity)
+            .onTapGesture {
+                handleAddTap(details: details)
+            }
+    }
+    
+    private func cartQuantityControls(details: ProductDetail) -> some View {
+        HStack {
+            Spacer()
+            
+            // Remove
+            Image("imgRemoveProduct")
+                .resizable()
+                .scaledToFit()
+                .frame(width: w * 0.048, height: w * 0.048)
+                .foregroundStyle(Color.white)
+                .onTapGesture {
+                    handleRemoveTap(details: details)
+                }
+          
+            // Count
+            MyMontserratText(text: "\(details.cartCount ?? 0)", color: .white, fontWeight: .bold)
+                .scaleEffect(details.cartCount == 0 ? 1.0 : 1.1)
+                .animation(.easeInOut(duration: 0.3), value: details.cartCount)
+                .padding(.horizontal)
+          
+            // Add
+            Image("addProduct")
+                .resizable()
+                .scaledToFit()
+                .frame(width: w * 0.048, height: w * 0.048)
+                .foregroundStyle(Color.white)
+                .onTapGesture {
+                    handleAddTap(details: details)
+                }
+            
+            Spacer()
+        }
+    }
+    
+    private func handleAddTap(details: ProductDetail) {
+        if let missing = isSelectionValid {
+            showMissingSelectionMessage(missing: missing)
+            return
+        }
+        
+        offsetY = -80
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+            if SessionManager.shared.isLoggedIn {
+                let cartCount = (details.cartCount ?? 0) + 1
+                Task {
+                    await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: cartCount.description) { response in
+                        if response?.status ?? false {
+                            viewModel.productDetail?.cartCount = cartCount
+                            bottomValueUpdate.cartItemCount += 1
+                            
+                            store.addOrUpdateProduct(productId: productId.description, count: cartCount, favourite: viewModel.productDetail?.isfavourite ?? false)
+                        }
+                    }
+                }
+            } else if SessionManager.shared.isGuest {
+                let cartCount = (details.cartCount ?? 0) + 1
+                addToCart(quantity: "\(cartCount)")
+                viewModel.productDetail?.cartCount = cartCount
+                bottomValueUpdate.cartItemCount += 1
+            }
+            offsetY = -4
+        }
+    }
+    
+    private func handleRemoveTap(details: ProductDetail) {
+        if let missing = isSelectionValid {
+            showMissingSelectionMessage(missing: missing)
+            return
+        }
+        
+        offsetY = -80
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+            if SessionManager.shared.isLoggedIn {
+                let updatedQuantity = max((details.cartCount ?? 0) - 1, 0)
+                Task {
+                    await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: updatedQuantity.description) { response in
+                        if response?.status ?? false {
+                            viewModel.productDetail?.cartCount = updatedQuantity
+                            bottomValueUpdate.cartItemCount -= 1
+                            store.addOrUpdateProduct(productId: productId.description, count: updatedQuantity, favourite: viewModel.productDetail?.isfavourite ?? false)
+                        }
+                    }
+                }
+            } else if SessionManager.shared.isGuest {
+                let updatedQuantity = max((details.cartCount ?? 0) - 1, 0)
+                addToCart(quantity: "\(updatedQuantity)")
+                viewModel.productDetail?.cartCount = updatedQuantity
+                bottomValueUpdate.cartItemCount -= 1
+            }
+            offsetY = -4
+        }
+    }
+    private func showMissingSelectionMessage(missing: String) {
+        let message = LocalizationManager.shared.currentLanguage == "en"
+        ? "Please select \(missing) before adding to cart."
+        : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+        let title = LocalizationManager.shared.currentLanguage == "en"
+        ? "Missing \(missing.capitalized)"
+        : "\(missing.capitalized) مفقود"
+        
+        SnackBarManager.shared.show(
+            title: title,
+            message: message,
+            type: .warning
+        )
+    }
+    
 }
-
-
 
 
 struct SimilarProducts: View {
@@ -1068,8 +1069,8 @@ struct ExpandableTextView: View {
         VStack(alignment: .leading, spacing: 4) {
             ZStack(alignment: .topLeading) {
                 Text(text)
-                    .font(.custom("Montserrat-Regular", size: 16))
-                    .foregroundColor(.black)
+                    .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
+                    .foregroundColor(AppColors.threeText)
                     .lineLimit(expanded ? nil : lineLimit)
                     .background(
                         Text(text)
@@ -1078,7 +1079,7 @@ struct ExpandableTextView: View {
                             .background(GeometryReader { proxy in
                                 Color.clear.onAppear {
                                     let totalHeight = proxy.size.height
-                                    let lineHeight = UIFont(name: "Montserrat-Regular", size: 16)?.lineHeight ?? 20
+                                    let lineHeight = UIFont(name: localizationManager.currentLanguage == "ar" ? "Rubik" : "Montserrat", size: 16)?.lineHeight ?? 20
                                     
                                     // If text takes more than lineLimit * lineHeight, it's truncated
                                     if totalHeight > lineHeight * CGFloat(lineLimit) {
@@ -1096,7 +1097,8 @@ struct ExpandableTextView: View {
                     expanded.toggle()
                 }) {
                     Text(expanded ? "Show Less" : "Read More")
-                        .font(.custom("Montserrat-SemiBold", size: 14))
+                        .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 14): .custom("Montserrat", size: 14))
+                        .fontWeight(.bold)
                         .foregroundColor(AppColors.primary)
                 }
             }

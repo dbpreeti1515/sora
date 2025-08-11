@@ -56,11 +56,33 @@ struct ProductCard1: View {
                                 .clipShape(Circle())
                                 .foregroundColor(product?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
                         }
-                        .padding(.leading, w * 0.032)
-                        .padding(.top,  w * 0.032)
+                   
                         
                         Spacer()
                         
+                        Button {
+                            showShareSheet.toggle()
+                        } label: {
+                            Image("sharee") // Conditional image
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: w * 0.048, height: w * 0.048)
+                                .padding(w * 0.0214)
+                                .background(AppColors.textFieldBgColor)
+                                .clipShape(Circle())
+                        }
+                        
+                    }
+                    .padding(.leading, w * 0.032)
+                    .padding(.trailing, w * 0.032)
+                    .padding(.top,  w * 0.032)
+                    .sheet(isPresented: $showShareSheet) {
+                        //  if let image = downloadedImage {
+                        ShareSheet(activityItems: [
+                            product?.name ?? "",
+                            URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
+                        ])
+                        // }
                     }
                     
                     
@@ -81,7 +103,7 @@ struct ProductCard1: View {
             
             // Product Text Section
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
+              
                     MyMontserratText(
                         text: product?.name ?? "",
                         fontSize: w * 0.0374,
@@ -90,29 +112,8 @@ struct ProductCard1: View {
                     )
                     .padding(.top, 4)
                     .fixedSize(horizontal: false, vertical: true)
-                    
-                    Spacer()
-                    Button {
-                        showShareSheet.toggle()
-                    } label: {
-                        Image("sharee") // Conditional image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: w * 0.048, height: w * 0.048)
-                            .padding(w * 0.0214)
-                            .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
-                    }
-                    
-                    
-                }
-                .sheet(isPresented: $showShareSheet) {
-                    //  if let image = downloadedImage {
-                    ShareSheet(activityItems: [
-                        product?.name ?? "",
-                        URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
-                    ])
-                    // }
-                }
+              
+            
                 
                  
                 HStack(spacing: 2) {
@@ -232,13 +233,13 @@ struct ProductGridCard: View {
                 
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
                     .scaledToFit()
-                    .frame(width: w * 0.27, height: w * 0.328)
+                    .frame(width: w * 0.27, height: w * 0.3)
                     .cornerRadius(5)
                     .frame(alignment: .topLeading)
                 
-                HStack {
+                VStack {
                     
-                    VStack {
+                    HStack {
                         Button {
                             onHeartTap?()
                         } label: {
@@ -251,15 +252,33 @@ struct ProductGridCard: View {
                                 .clipShape(Circle())
                                 .foregroundColor(product?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
                         }
-                        .padding(.leading, w * 0.032)
-                        .padding(.top,  w * 0.032)
+                       
                         
                         Spacer()
-                        
+                        Button {
+                            showShareSheet.toggle()
+                        } label: {
+                            Image("sharee") // Conditional image
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: w * 0.048, height: w * 0.048)
+                                .padding(w * 0.0214)
+                                .background(AppColors.textFieldBgColor)
+                                .clipShape(Circle())
+                        }
                         
                     }
-                    
-                    
+                    .padding(.leading, w * 0.032)
+                    .padding(.trailing, w * 0.032)
+                    .padding(.top,  w * 0.032)
+                    .sheet(isPresented: $showShareSheet) {
+                        //  if let image = downloadedImage {
+                        ShareSheet(activityItems: [
+                            product?.name ?? "",
+                            URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
+                        ])
+                        // }
+                    }
                     
                     Spacer()
                     VStack {
@@ -270,7 +289,7 @@ struct ProductGridCard: View {
                 }
              
             }
-            .frame(width: w * 0.427,height: w * 0.48) // Controlled height
+            .frame(width: w * 0.427,height: w * 0.39) // Controlled height
             .background(AppColors.cartBgColor)
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             
@@ -278,7 +297,7 @@ struct ProductGridCard: View {
             
             // Product Text Section
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
+            
                     MyMontserratText(
                         text: product?.name ?? "",
                         fontSize: w * 0.0374,
@@ -287,28 +306,8 @@ struct ProductGridCard: View {
                     )
                     .padding(.top, 4)
                     .fixedSize(horizontal: false, vertical: true)
-                    
-                    Spacer()
-                    Button {
-                        showShareSheet.toggle()
-                    } label: {
-                        Image("sharee") // Conditional image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: w * 0.048, height: w * 0.048)
-                            .padding(w * 0.0214)
-                            .clipShape(RoundedRectangle(cornerRadius:w * 0.0214))
-                    }
-                    
-                }
-                .sheet(isPresented: $showShareSheet) {
-                    //  if let image = downloadedImage {
-                    ShareSheet(activityItems: [
-                        product?.name ?? "",
-                        URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
-                    ])
-                    // }
-                }
+                 
+                
                 
                 VStack(alignment: .leading) {
                     if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
@@ -347,7 +346,7 @@ struct ProductGridCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer()
         }
-        .frame(width: w * 0.427, height: w * 0.763) // Fixed card size
+        .frame(width: w * 0.427, height: w * 0.63) // Fixed card size
         .background(Color.white)
         .shadow(color: Color.black.opacity(0.03), radius: w * 0.0427, x: 0, y: 1)
         .cornerRadius(w * 0.0427)

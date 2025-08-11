@@ -147,9 +147,13 @@ struct SimilarProductsView: View {
                                                 let price = product.price ?? "0"
                                                 let filteredPrice = price.filter { "0123456789.".contains($0) }
                                                 let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                                                    if currentQuantity == 0 {
+                                                let updatedLocal = max((currentQuantity) - 1, 0)
+                                                    if updatedLocal == 0 {
                                                       let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
                                                         viewModel.products[index].quantity = 0
+                                                        if status {
+                                                            bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                        }
                                                     } else {
                                                         let newQuantity = currentQuantity - 1
 
