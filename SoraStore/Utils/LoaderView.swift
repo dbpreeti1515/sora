@@ -14,25 +14,23 @@ final class LoaderManager: ObservableObject {
         DispatchQueue.main.async {
             self.message = message
             self.isLoading = true
-            withAnimation(.easeInOut(duration: 0.4)) { // Smooth fade-in
+           // withAnimation(.easeInOut(duration: 0.4)) { // Smooth fade-in
                 self.overlayOpacity = 0.8
                 self.scaleEffect = 1.0
-            }
+           // }
         }
     }
 
     func hide() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            withAnimation(.easeInOut(duration: 0.5)) { // Smooth fade-out
-                self.overlayOpacity = 0.0
-                self.scaleEffect = 0.9
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    self.isLoading = false
-                }
-            }
+        DispatchQueue.main.async {
+            //  DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            // withAnimation(.easeInOut(duration: 0.4)) { // Smooth fade-out
+            self.overlayOpacity = 0.0
+            self.scaleEffect = 0.9
+            self.isLoading = false
+            // }
+            //  }
         }
-    
     }
 }
 

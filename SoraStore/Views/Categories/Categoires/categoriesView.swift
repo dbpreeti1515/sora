@@ -97,14 +97,9 @@ struct CategoryView: View {
                 await viewModel.resetAndReload { status in
                     
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                        overlayOpacity = 0.0 // Start the fade-out animation
-                    }
-
-                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                    // This duration should match or be slightly longer than the 'withAnimation' duration.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+                    withAnimation {
+                        overlayOpacity = 1.0
                         newLoader = false // Remove the loader entirely
                     }
                 }
@@ -119,14 +114,9 @@ struct CategoryView: View {
             overlayOpacity = 1.0
             newLoader = true
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.0 // Start the fade-out animation
-                }
-
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+                withAnimation {
+                    overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
                 }
             }

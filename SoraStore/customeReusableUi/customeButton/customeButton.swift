@@ -12,7 +12,7 @@ struct CustomButton: View {
     @StateObject private var localizationManager = LocalizationManager.shared
 
     var title: String
-    var font: Font = .custom("Montserrat-SemiBold", size: 16)
+    var font: CGFloat = 16
     var titleColor: Color = .white
     var backgroundColor: Color = AppColors.primary
     var cornerRadius: CGFloat?
@@ -34,10 +34,8 @@ struct CustomButton: View {
                                 .frame(width: w * 0.064, height: w * 0.064)
                 }
              
-                Text(Bundle.localizedString(forKey: title))
-                    .font(font)
-                    .fontWeight(fontWeight)
-                    .foregroundColor(titleColor)
+                MyMontserratText(text: title, fontSize: font, color:titleColor, fontWeight: fontWeight)
+                
                     // dynamic corner radius
             }
                 .frame(maxWidth: .infinity)

@@ -36,7 +36,7 @@ struct FilterOptionsView: View {
                                 .clipShape(Circle())
                         }
                         Spacer()
-                        MyMontserratText(text: "Filter By", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
+                        MyMontserratText(text: "Filterby", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
                            
                         Spacer()
              
@@ -67,13 +67,11 @@ struct FilterOptionsView: View {
                             RangeSliderView(minValue: $minPrice, maxValue: $maxPrice, totalRange: 0...1200)
                                
                             HStack {
-                                Text("Min: KD \(Int(totalMin))")
-                                    .font(.custom("Montserrat-Regular", size: 12))
-                                    .foregroundColor(.gray)
+                                MyMontserratText(text: "Min: KD \(Int(totalMin))", fontSize: w *  0.032, color: AppColors.threeText)
+                         
                                 Spacer()
-                                Text("Max: KD \(Int(totalMax))")
-                                    .font(.custom("Montserrat-Regular", size: 12))
-                                    .foregroundColor(.gray)
+                                MyMontserratText(text: "Max: KD \(Int(totalMax))", fontSize: w *  0.032, color: AppColors.threeText)
+                           
                             }
                             .padding(.horizontal)
                         }
@@ -96,6 +94,7 @@ struct FilterOptionsView: View {
                                                 minPrice = totalMax
                                             }
                                         }
+                                        .disabled(true)
                                         
                                    
                                     MyMontserratText(text: "KD", fontSize: w * 0.043, fontWeight: .medium)
@@ -118,6 +117,7 @@ struct FilterOptionsView: View {
                                             maxPrice = totalMax
                                         }
                                     }
+                                    .disabled(true)
                                
                                 MyMontserratText(text: "KD", fontSize: w *  0.043, fontWeight: .medium)
                             }
@@ -146,7 +146,7 @@ struct FilterOptionsView: View {
                             
                             
                             HStack {
-                                MyMontserratText(text: "Hide Out of Stock", fontSize: w *  0.043)
+                                MyMontserratText(text: "hideStock", fontSize: w *  0.043)
                                 Spacer()
                                 Toggle("",  isOn: Binding(
                                     get: { outOfStockHideEnabled ?? false },
@@ -167,7 +167,7 @@ struct FilterOptionsView: View {
                                 }
                                 .shadow(radius: 4)
                                 
-                                CustomButton(title: "Clear",titleColor: AppColors.primary,backgroundColor: .white,height: w * 0.16,fontWeight: .bold) {
+                                CustomButton(title: "clear",titleColor: AppColors.primary,backgroundColor: .white,height: w * 0.16,fontWeight: .bold) {
                                     offersEnabled = false
                                     outOfStockHideEnabled = false
                                     minPrice = 0

@@ -93,11 +93,11 @@ class ProductDetailViewModel: ObservableObject {
                     productDetail?.added_to_cart = "true"
                 }
 
-                SnackBarManager.shared.show(
-                    title: "addedtoCart",
-                    message: response.message ?? "Item successfully added to your cart.",
-                    type: .success
-                )
+//                SnackBarManager.shared.show(
+//                    title: "addedtoCart",
+//                    message: response.message ?? "Item successfully added to your cart.",
+//                    type: .success
+//                )
             } else {
               //  self.addCardResponse = response
                 // Scenario 2: API reported a logical failure (e.g., out of stock, invalid attributes)
@@ -142,11 +142,11 @@ class ProductDetailViewModel: ObservableObject {
             self.addCardResponse = response
             if response.status ?? false {
                 //self.addCardResponse = response
-                SnackBarManager.shared.show(
-                    title: "addedtoCart",
-                    message: response.message ?? "Item successfully added to your cart.",
-                    type: .success
-                )
+//                SnackBarManager.shared.show(
+//                    title: "addedtoCart",
+//                    message: response.message ?? "Item successfully added to your cart.",
+//                    type: .success
+//                )
             } else {
                 // Scenario 2: API reported a logical failure (e.g., out of stock, invalid attributes)
                 debugPrint("Add to cart error: \(response.message ?? "")")
@@ -193,11 +193,11 @@ class ProductDetailViewModel: ObservableObject {
                   self.addTocarterrorMessage = response.message ?? "" // Store API message for internal use
                   
                   // Display a success message
-                  SnackBarManager.shared.show(
-                      title: "success",
-                      message: response.message ?? "Item added to your list successfully.",
-                      type: .success // Explicitly a success message
-                  )
+//                  SnackBarManager.shared.show(
+//                      title: "success",
+//                      message: response.message ?? "Item added to your list successfully.",
+//                      type: .success // Explicitly a success message
+//                  )
                   // If you uncommented 'completion(true)' in your original code, keep it here.
 
               } else {

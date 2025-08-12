@@ -8,10 +8,12 @@ struct SplashView: View {
     @State private var isLoggedIn = SessionManager.shared.isLoggedIn
     @State private var isSplashFinished = false
     @StateObject private var viewModel = GlobalApisViewModel()
+ 
+    
     var body: some View {
      
         Group {
-            if self.isSplashFinished  {
+           if self.isSplashFinished  {
                 if SessionManager.shared.isLoggedIn {
                     BottomNavBar()
                       

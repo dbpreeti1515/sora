@@ -105,44 +105,69 @@ struct ProductDetailView: View {
                                         
                                         CarouselView(images: details.images, geometry: geometry, animation: animationZoom, currentPage: $currentPage)
                                         
-                                        HeaderButtonsView(
-                                            geometry: geometry,
-                                            details: viewModel.productDetail,
-                                            
-                                            shareProduct: {
-                                                showShareSheet = true
-                                            },
-                                            addToFavorite: {
-                                                if SessionManager.shared.isGuest {
-                                                    SnackBarManager.shared.show(
-                                                        title: "Log in",
-                                                        message: "msgLoginfeature",
-                                                        type: .warning
-                                                    )
-                                                    
-                                                } else if SessionManager.shared.isLoggedIn {
-                                                    Task {
-                                                        await viewModel.addToFavorite(product_id: productId.description)
+                                        VStack {
+                                            HeaderButtonsView(
+                                                geometry: geometry,
+                                                details: viewModel.productDetail,
+                                                
+                                                shareProduct: {
+                                                    showShareSheet = true
+                                                },
+                                                addToFavorite: {
+                                                    if SessionManager.shared.isGuest {
+                                                        SnackBarManager.shared.show(
+                                                            title: "Log in",
+                                                            message: "msgLoginfeature",
+                                                            type: .warning
+                                                        )
                                                         
-                                                        store.addOrUpdateProduct(productId: productId.description, count: details.cartCount ?? 0, favourite: details.isfavourite ?? false)
+                                                    } else if SessionManager.shared.isLoggedIn {
+                                                        Task {
+                                                            await viewModel.addToFavorite(product_id: productId.description)
+                                                            
+                                                            store.addOrUpdateProduct(productId: productId.description, count: details.cartCount ?? 0, favourite: details.isfavourite ?? false)
+                                                        }
+                                                    }
+                                                }, actionZoomHandle: {
+                                                    withAnimation(.easeInOut(duration: 0.3)) {
+                                                        isZoomedIn = true
+                                                    }
+                                                    
+                                                }
+                                            )
+                                            .sheet(isPresented: $showShareSheet) {
+                                                //  if let image = downloadedImage {
+                                                ShareSheet(activityItems: [
+                                                    details.name ?? "",
+                                                    details.description ?? "",
+                                                    URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
+                                                ])
+                                                // }
+                                            }
+                                            
+                                            Spacer()
+                                            
+                                            if let images = details.images {
+                                                HStack(spacing: 5) {
+                                                    ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
+                                                        Capsule()
+                                                            .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                                            .frame(width: index == currentPage ? 30 : 10, height: 5)
+                                                            .accessibilityLabel("Page \(index + 1) of \(images.count)")
+                                                            .onTapGesture {
+                                                                currentPage = index
+                                                                print("Selected page at index \(index)")
+                                                            }
                                                     }
                                                 }
-                                            }, actionZoomHandle: {
-                                                withAnimation(.easeInOut(duration: 0.3)) {
-                                                    isZoomedIn = true
-                                                }
-                                                
+                                                .padding(.bottom, 10)
                                             }
-                                        )
-                                        .sheet(isPresented: $showShareSheet) {
-                                            //  if let image = downloadedImage {
-                                            ShareSheet(activityItems: [
-                                                details.name ?? "",
-                                                details.description ?? "",
-                                                URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
-                                            ])
-                                            // }
+                                            
+                                       
                                         }
+                                        
+                                
+                                       // Spacer()
                                     }
                                     
                                     VStack(spacing: 12) {
@@ -622,17 +647,24 @@ struct CarouselView: View {
     let geometry: GeometryProxy
     var animation: Namespace.ID
     @Binding var currentPage: Int
-
+    @State private var imageOpacity: Double = 0.0
+    
     var body: some View {
         if let images = images, !images.isEmpty {
             VStack {
-                Spacer(minLength: w * 0.1)
+              //  Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
                         WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
                             image
-                                .resizable()
-                                .scaledToFit()
+                                        .resizable()
+                                        .scaledToFit()
+                                        .opacity(imageOpacity)
+                                        .onAppear {
+                                            withAnimation(.easeInOut(duration: 0.5)) {
+                                                imageOpacity = 1.0
+                                            }
+                                        }
                             
                         } placeholder: {
                             
@@ -643,29 +675,15 @@ struct CarouselView: View {
                         }
                             .indicator(.activity)
                             .scaledToFit()
-                            .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
+                            .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+                        
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                          
                             .tag(index)
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 .matchedGeometryEffect(id: "image", in: animation)
                 .frame(height: geometry.size.height * 0.4)
-                HStack(spacing: 5) {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
-                        Capsule()
-                            .fill(index == currentPage ? AppColors.primary : Color.gray)
-                            .frame(width: index == currentPage ? 30 : 10, height: 5)
-                            .accessibilityLabel("Page \(index + 1) of \(images.count)")
-                            .onTapGesture {
-                                currentPage = index
-                                print("Selected page at index \(index)")
-                            }
-                    }
-                }
-                .padding(.bottom, 10)
-                Spacer()
             }
             .background(AppColors.cartBgColor)
             
@@ -949,9 +967,12 @@ struct FeaturesSectionView: View {
     var body: some View {
         VStack {
             HStack {
-                Text("Features")
-                    .font(TextStyle.Bold16.font)
-                    .foregroundColor(TextStyle.Bold16.color)
+                MyMontserratText(
+                    text: "Features",
+                    fontSize: w * 0.0374,
+                    color: .black,
+                    fontWeight: .bold
+                )
                 Spacer()
                 Image(systemName: "chevron.down")
                     .foregroundColor(AppColors.primary)
@@ -1005,9 +1026,12 @@ struct ProductDetailsSectionView: View {
     var body: some View {
         VStack {
             HStack {
-                Text("Product Details")
-                    .font(TextStyle.Bold16.font)
-                    .foregroundColor(TextStyle.Bold16.color)
+                MyMontserratText(
+                    text: "Product Details",
+                    fontSize: w * 0.0374,
+                    color: .black,
+                    fontWeight: .bold
+                )
                 Spacer()
                 Image(systemName: "chevron.down")
                     .foregroundColor(AppColors.primary)

@@ -19,6 +19,8 @@ struct SoraStoreApp: App {
     @StateObject private var appRouter = AppRouter()
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject var pushManager = PushNotificationManager.shared
+ 
+
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([Item.self])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
@@ -54,6 +56,7 @@ struct SoraStoreApp: App {
                 .environmentObject(appRouter)
                 .environmentObject(pushManager)
                 .environmentObject(localizationManager)
+              
                 .environment(\.managedObjectContext, CoreDataManager.shared.context)
                 .environment(\.locale, Locale(identifier: localizationManager.currentLanguage))
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
@@ -61,6 +64,7 @@ struct SoraStoreApp: App {
                 GlobalLoaderView()
                 GlobalLoaderView2()
                 AppSnackBarView()
+                //GlobalNoInternetView()
             }
             .onAppear {
                 pushManager.requestPermission()

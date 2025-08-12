@@ -8,9 +8,11 @@ import SwiftUI
 
 struct AddressCardView: View {
     var address: AddressModel?
-   private let h = UIScreen.main.bounds.height
-   private let w = UIScreen.main.bounds.width
     var editAction: () -> Void
+    @State private var houseNo = "House"
+    @State private var street = "Street"
+    @State private var block = "Block"
+    
 
    var body: some View {
        VStack(alignment: .leading, spacing: 10) {
@@ -41,7 +43,7 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                    text: "House \(address?.house_no ?? ""), Street \(address?.street ?? ""), Block \(address?.block ?? "")",
+                    text: "\(houseNo) \(address?.house_no ?? ""), \(street) \(address?.street ?? ""), \(block) \(address?.block ?? "")",
                     fontSize: w * 0.0374,
                     color: AppColors.threeText,
                     fontWeight: .regular
@@ -65,6 +67,11 @@ struct AddressCardView: View {
                     fontWeight: .regular
                    )
                }
+           }
+           .onAppear {
+               houseNo = Bundle.localizedString(forKey: "houseNo")
+               street = Bundle.localizedString(forKey: "street")
+               block = Bundle.localizedString(forKey: "block")
            }
 
            HStack(spacing: 8) {
@@ -95,8 +102,6 @@ struct AddressCardView: View {
 
 
 struct AddressShimmerView: View {
-    private let h = UIScreen.main.bounds.height
-    private let w = UIScreen.main.bounds.width
     
     var body: some View {
         VStack {

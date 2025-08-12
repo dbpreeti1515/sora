@@ -43,12 +43,12 @@ struct MyOrderCard: View {
                     }
                     
                     HStack {
-                        MyMontserratText(text: "Items",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
-                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+                        MyMontserratText(text: "Items",fontSize: w*0.0267,color: AppColors.threeText,fontWeight: .regular)
+                        MyMontserratText(text: "\(detail?.items ?? 0)",fontSize: w*0.0267,color: AppColors.threeText,fontWeight: .regular)
                     }
                     
                    
-                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+                    MyMontserratText(text: detail?.amount ?? "0.0",fontSize: w*0.0267,color: AppColors.threeText,fontWeight: .regular)
                     
                     if let statusString = detail?.status?.lowercased(),
                        let orderStatus = OrderStatus(caseInsensitive: statusString) {

@@ -31,7 +31,7 @@ struct ProfileHeaderView: View {
                                          color: .black,
                                          fontWeight: .medium)
                         if let phoneNumber = profileData.phoneNumber, !phoneNumber.isEmpty {
-                            MyMontserratText(text: phoneNumber
+                            MyMontserratText(text: (profileData.countryCode ?? "") + " " + phoneNumber
                                              ,fontSize: w * 0.0374,
                                              color: .black,
                                              fontWeight: .medium)

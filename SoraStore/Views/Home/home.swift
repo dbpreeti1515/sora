@@ -13,10 +13,7 @@ struct HomeView: View {
     @EnvironmentObject var pushManager: PushNotificationManager
     @StateObject private var store = ProductStore.shared
 
-    let screenHeight = UIScreen.main.bounds.height
-    let screenWidth = UIScreen.main.bounds.width
-    // @State private var loaderVisible = false // Can be removed if not used
-    // @State private var showLoaderOverlay = true // Can be removed if not used
+  
 
     @State private var hasLoaded = false
     @State private var newLoader = true // Controls whether the entire overlay is present
@@ -30,21 +27,27 @@ struct HomeView: View {
                 notificationAction: { print("Notification clicked") },
                 searchAction: { router.navigate(to: .searchScreen) }
             )
-            .padding(.horizontal, screenWidth * 0.045)
+            .padding(.horizontal, w * 0.045)
             //.padding(.bottom, screenHeight * 0.0214)
 
             Spacer()
             ZStack(alignment: .center) {
               //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(spacing: screenWidth * 0.043) {
+                
+                    ScrollView(showsIndicators: true) {
+                       
+                        LazyVStack(spacing: w * 0.043) {
                             // Header Banner
-                            BannerView(
-                                viewModel: homeViewModel,
-                                bannerType: "Header",
-                                screenHeight: screenHeight,
-                                screenWidth: screenWidth
-                            )
+                            
+                            if let headerBanners = homeViewModel.headerBanners, !headerBanners.isEmpty  {
+                                BannerView(
+                                    viewModel: homeViewModel,
+                                    bannerType: "Header",
+                                    screenHeight: h,
+                                    screenWidth: w
+                                )
+                            }
+                         
 
                             // Categories
                             if let category = homeViewModel.categories, !category.isEmpty  {
@@ -61,34 +64,35 @@ struct HomeView: View {
                                 
                                 // Show actual sections
                                 ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
-                                    if let products = homeCategory.products, !products.isEmpty {
-                                        ProductSection(
-                                            title: homeCategory.type ?? "",
-                                            id: homeCategory.id,
-                                            products: products,
-                                            index: index,
-                                            homeViewModel: homeViewModel
-                                        )
-                                        .onAppear {
-                                            let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-                                            print("Index: \(index), Last: \(isLastItem), CanLoadMore: \(homeViewModel.canLoadMorePages), IsLoadingMore: \(homeViewModel.isLoadingMore)")
-                                            var canLoadMorePages: Bool {
-                                                homeViewModel.currentPage < homeViewModel.totalPages
-                                            }
+                                  
+                                        if index == 2 {
+                                            middleBanner()
+                                            
+                                        }
+                                        if let products = homeCategory.products, !products.isEmpty {
+                                            ProductSection(
+                                                title: homeCategory.type ?? "",
+                                                id: homeCategory.id,
+                                                products: products,
+                                                index: index,
+                                                homeViewModel: homeViewModel
+                                            )
+                                            .onAppear {
+                                                let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                                 var canLoadMorePages: Bool {
+                                                     homeViewModel.currentPage < homeViewModel.totalPages
+                                                 }
 
-                                            if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-                                                homeViewModel.isLoadingMore = true
-                                                Task {
-                                                    await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-                                                    homeViewModel.isLoadingMore = false
-                                                }
+                                                 if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                                     homeViewModel.isLoadingMore = true
+                                                     Task {
+                                                         await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                         homeViewModel.isLoadingMore = false
+                                                     }
+                                                 }
                                             }
                                         }
-                                    }
-                                    // Add middle banner after the second section
-                                    if index == 2 {
-                                        middleBanner()
-                                    }
+                                    
                                 }
 
                                 // ⏳ Show loading indicator for fetching more if it's loading additional data
@@ -98,12 +102,12 @@ struct HomeView: View {
                                 }
                             }
                         }
-                        .padding(.bottom , screenWidth * 0.05)
+                        .padding(.bottom , w * 0.05)
                         
                         if (homeViewModel.headerBanners?.isEmpty ?? true) &&
                            (homeViewModel.categories?.isEmpty ?? true) &&
                             (homeViewModel.homeCategoryProducts.isEmpty) &&
-                           (homeViewModel.middleBanners?.isEmpty ?? true) {
+                            (homeViewModel.middleBanners?.isEmpty ?? true) && !homeViewModel.errorMessages.isEmpty  {
                             EmptyStateHomeView()
                         }
                     }
@@ -117,8 +121,8 @@ struct HomeView: View {
                         .overlay(
                             VStack {
                                 LottieView1("loading_animation")
-                                    //.offset(x:25)
-                                    .frame(width: 75, height: 75) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   //  .offset(x:25)
+                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    // .background(Color.red)
                             }
                         )
@@ -161,17 +165,13 @@ struct HomeView: View {
                 store.removeProductAll()
                 // 2. Introduce a slightly longer, more noticeable "hold" delay
                 // This gives the user time to register the completed refresh.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                        overlayOpacity = 0.0 // Start the fade-out animation
+                
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+                        withAnimation {
+                            overlayOpacity = 1.0
+                            newLoader = false // Remove the loader entirely
+                        }
                     }
-
-                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                    // This duration should match or be slightly longer than the 'withAnimation' duration.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                        newLoader = false // Remove the loader entirely
-                    }
-                }
                 
             }
         }
@@ -190,14 +190,9 @@ struct HomeView: View {
             store.removeProductAll()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.0 // Start the fade-out animation
-                }
-
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+                withAnimation {
+                    overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
                 }
             }
@@ -233,35 +228,16 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Reusable Banner + Brand Section
-    @ViewBuilder
-    func fallbackSection() -> some View {
-        LazyVStack(spacing: 16) {
-            BannerView(
-                viewModel: homeViewModel,
-                bannerType: "Middle",
-                screenHeight: screenHeight,
-                screenWidth: screenWidth
-            )
-            .padding(.top, screenHeight * 0.02)
-//
-//            BrandSection(
-//                headingText: TextUtils.HomeViewText.brands,
-//                brands: homeViewModel.brands
-//            )
-        }
-    }
-
     @ViewBuilder
     func middleBanner() -> some View {
         if !(homeViewModel.middleBanners?.isEmpty ?? false) {
             BannerView(
                 viewModel: homeViewModel,
                 bannerType: "Middle",
-                screenHeight: screenHeight,
-                screenWidth: screenWidth
+                screenHeight: h,
+                screenWidth: w
             )
-            .padding(.top, screenHeight * 0.02)
+            .padding(.top, h * 0.02)
         }
     }
 }
@@ -428,7 +404,7 @@ struct ProductSection: View {
                                             let isFavFromStore = store.isFavourite(productId: id)
                                             
                                             // Make sure product.quantity is never nil
-                                            let serverQuantity = product.quantity ?? 0
+                                           // let serverQuantity = product.quantity ?? 0
                                            // let serverFav = product.isfavourite ?? false
                                             
                                             // Always keep the higher quantity
@@ -464,6 +440,7 @@ struct BannerView: View {
     @EnvironmentObject var router: AppRouter
     @StateObject var localizationManager = LocalizationManager.shared
     @State private var timer: Timer?
+    @State private var imageOpacity: Double = 0.0
     
     private var bannersToShow: [Banner1] {
         if bannerType == "Header" {
@@ -512,19 +489,26 @@ struct BannerView: View {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 let banner = bannersToShow[index]
                                 ZStack(alignment: .leading) {
+                                  
                                     WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
                                         image
                                             .resizable()
                                             .scaledToFill()
+                                            .opacity(imageOpacity)
+                                              .onAppear {
+                                                  withAnimation(.easeInOut(duration: 0.5)) {
+                                                      imageOpacity = 1.0
+                                                  }
+                                              }
                                     } placeholder: {
                                         ProgressView()
                                             .tint(AppColors.primary)
                                             .frame(width: 42, height: 42, alignment: .center)
                                     }
                                     .indicator(.activity)
+                                    .scaledToFill()
                                     .frame(maxWidth: screenWidth, maxHeight: .infinity)
-                                   // .cornerRadius(10)
-                                    .clipShape(Rectangle())
+                               
 
                                     HStack {
                                         VStack(alignment: .leading, spacing: screenHeight * 0.01) {
@@ -541,7 +525,7 @@ struct BannerView: View {
                                             }
                                         }
                                         .padding(.horizontal, screenWidth * 0.0534)
-                                        Spacer(minLength: screenWidth / 3)
+                                         Spacer(minLength: screenWidth / 3)
                                     }
                                 }
                                 .tag(index)
@@ -576,6 +560,11 @@ struct BannerView: View {
                                         image
                                             .resizable()
                                             .scaledToFill()
+                                            .onAppear {
+                                                withAnimation(.easeInOut(duration: 0.5)) {
+                                                    imageOpacity = 1.0
+                                                }
+                                            }
                                     } placeholder: {
                                         ProgressView()
                                             .tint(AppColors.primary)
@@ -748,78 +737,6 @@ struct HeadingWithCateSeeAll: View {
     }
 }
 
-struct BrandSection: View {
-    let headingText: String
-    let brands: [Brand1]?
-    
-    var body: some View {
-        VStack {
-            HeadingWithSeeAll(
-                headingText: headingText,
-                seeAllAction: {
-                    print("See All tapped!")
-                }
-            )
-            .padding(.top, UIScreen.main.bounds.height * 0.015)
-            
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: UIScreen.main.bounds.width * 0.025) {
-                    ForEach(brands ?? []) { brand in
-                        BrandItem(brand: brand) {
-                            print("\(brand.name ?? "") tapped!")
-                        }
-                    }
-                }
-                .padding(.horizontal, UIScreen.main.bounds.width * 0.04)
-            }
-        }
-    }
-}
-
-struct BrandItem: View {
-    let brand: Brand1
-    let action: () -> Void
-    
-    var body: some View {
-        VStack {
-            Button(action: {
-                action()
-            }) {
-                AsyncImage(url: URL(string: brand.logo ?? "")) { phase in
-                    if let image = phase.image {
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } else if phase.error != nil {
-                        Color.gray
-                            .overlay(Text("Error").foregroundColor(.white))
-                    } else {
-                        ProgressView()
-                    }
-                }
-                .frame(width: UIScreen.main.bounds.width * 0.18, height: UIScreen.main.bounds.height * 0.08)
-                .clipShape(Circle())
-                .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2))
-                .shadow(radius: 7)
-            }
-            
-            MyMontserratText(
-                text: brand.name ?? "",
-                fontSize: UIScreen.main.bounds.width * 0.03,
-                fontWeight: .bold
-            )
-            .frame(width: UIScreen.main.bounds.width * 0.2)
-        }
-        .background(Color.white)
-        .cornerRadius(15)
-        .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-        .frame(width: UIScreen.main.bounds.width * 0.26, height: UIScreen.main.bounds.height * 0.14)
-        .overlay(
-            RoundedRectangle(cornerRadius: 17)
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-        )
-    }
-}
 
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {

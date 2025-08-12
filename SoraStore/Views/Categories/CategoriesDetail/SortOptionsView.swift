@@ -13,12 +13,12 @@ struct SortOptionsView: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var options: [SortOption] = [
-          SortOption(key: "Most Recent", value: "latest"),
-          SortOption(key: "Lowest Price", value: "lowest"),
-          SortOption(key: "Highest Price", value: "highest"),
-          SortOption(key: "A to Z", value: "a-z"),
-          SortOption(key: "Z to A", value: "z-a"),
-          SortOption(key: "Best Selling", value: "bestselling")
+          SortOption(key: "mostRecent", value: "latest"),
+          SortOption(key: "lowestPrice", value: "lowest"),
+          SortOption(key: "highestPrice", value: "highest"),
+          SortOption(key: "AtoZ", value: "a-z"),
+          SortOption(key: "ZtoA", value: "z-a"),
+          SortOption(key: "bestSelling", value: "bestselling")
       ]
     
     var body: some View {
@@ -39,7 +39,7 @@ struct SortOptionsView: View {
                                 .clipShape(Circle())
                         }
                         Spacer()
-                        MyMontserratText(text: "Choose a sort option", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
+                        MyMontserratText(text: "chooseOption", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
                         Spacer()
                         Button {
                             // Cancel button action

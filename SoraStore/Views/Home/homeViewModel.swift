@@ -136,6 +136,7 @@ class HomeViewModel: ObservableObject {
               if response.status == true, let newItems = response.data {
                   if page == 1 {
                       homeCategoryProducts = newItems
+                   
                   } else {
                       homeCategoryProducts.append(contentsOf: newItems)
                   }

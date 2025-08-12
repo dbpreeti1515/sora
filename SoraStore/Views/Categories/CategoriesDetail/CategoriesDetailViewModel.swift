@@ -99,6 +99,7 @@ class CategoriesDetailViewModel: ObservableObject {
                 responseType: ProductAPIResponseModel.self
             )
             meta = response.meta
+            LoaderManager2.shared.hide()
             if response.status ?? false {
                 if page == 1 {
                     productResponse = response.data
@@ -129,6 +130,7 @@ class CategoriesDetailViewModel: ObservableObject {
             }
             
         } catch {
+            LoaderManager2.shared.hide()
             self.errorMessageProduct = error.localizedDescription
             debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
             completion(false)

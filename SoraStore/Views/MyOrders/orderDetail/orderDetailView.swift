@@ -66,6 +66,30 @@ struct OrderDetailView: View {
                                   }
                                   Spacer(minLength: w * 0.096)
                                   
+                                  SectionHeader(title: "contactDetails", fontSize: w * 0.0427)
+                                  VStack(alignment: .leading) {
+                                      MyMontserratText(
+                                          text: orderDetails.contactDetails?.name ?? "",
+                                          fontSize: w * 0.0374,
+                                          fontWeight: .bold,
+                                          maxLines: 1
+                                      )
+                                      .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
+                                      
+                                      MyMontserratText(
+                                          text: (orderDetails.contactDetails?.country_code ?? "") +  (orderDetails.contactDetails?.phone_number ?? ""),
+                                          fontSize: w * 0.0374,
+                                          color:AppColors.threeText
+                                      ).padding(.bottom,2)
+                                      
+                                      
+                                      Text(orderDetails.contactDetails?.addressDetails ?? "")
+                                          .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0374): .custom("Montserrat", size: w*0.0374))
+                                          .fontWeight(.regular)
+                                          .foregroundColor(AppColors.threeText)
+                                 
+                                  }
+                                  Spacer(minLength: w * 0.0427)
                                   
                                   SectionHeader(title: "Items", fontSize: w * 0.04)
                                   Spacer(minLength: w * 0.0427)
@@ -77,34 +101,6 @@ struct OrderDetailView: View {
                                               router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
                                           }
                                       }
-                                  }
-                                  Spacer(minLength: w * 0.096)
-                                  
-                                  SectionHeader(title: "orderDetails", fontSize: w * 0.0427)
-                                  
-           
-                                  
-                                  VStack(alignment: .leading) {
-                                      MyMontserratText(
-                                          text: orderDetails.contactDetails?.name ?? "",
-                                          fontSize: w * 0.035,
-                                          fontWeight: .bold,
-                                          maxLines: 1
-                                      )
-                                      .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
-                                      
-                                      MyMontserratText(
-                                          text: (orderDetails.contactDetails?.country_code ?? "") +  (orderDetails.contactDetails?.phone_number ?? ""),
-                                          fontSize: w * 0.035,
-                                          color:AppColors.threeText
-                                      ).padding(.bottom,2)
-                                      
-                                      
-                                      Text(orderDetails.contactDetails?.addressDetails ?? "")
-                                          .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.032): .custom("Montserrat", size: w*0.032))
-                                          .fontWeight(.regular)
-                                          .foregroundColor(AppColors.threeText)
-                                 
                                   }
                                   
                                   Spacer(minLength: w * 0.096)

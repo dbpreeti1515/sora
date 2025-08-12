@@ -12,68 +12,66 @@ import SDWebImage
 /// A custom image view that loads images from a URL, caches them, and displays a shimmer effect while loading.
 struct ImageView: View {
     let urlString: String
-    var placeholderImage:String? = "placeholder_image"
-    
+    var placeholderImage: String? = "placeholder_image"
     var shimmerWidth: CGFloat? = nil
     var shimmerHeight: CGFloat? = nil
     var targetSize: CGSize? = nil // Optional target size for downscaling
-
+    
     @State private var loadedImage: UIImage? = nil
     @State private var isLoading: Bool = true
     @State private var hasError: Bool = false
     @State private var retryCount: Int = 0
     private let maxRetries: Int = 2
+    
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
-        //.imageTransformer: SDImageResizingTransformer(size: CGSize(width: w, height:  h / 2), scaleMode: .aspectFit),
         .imageScaleFactor: UIScreen.main.scale,
         .storeCacheType: SDImageCacheType.all.rawValue
     ]
     
-  
+    @State private var imageOpacity: Double = 0.0
     
-        
     var body: some View {
-            WebImage(url: URL(string: urlString),options: [.highPriority, .retryFailed], context: imageLoadingContext) { image in
-                image
-                    .resizable()
-                    .scaledToFit()
-                   
-            } placeholder: {
-                if urlString.isEmpty {
-                         // Show a local image if URL is empty
-                    Image(placeholderImage ?? "placeholder_image") // Replace with your actual asset name
-                             .resizable()
-                             .scaledToFill()
-                            
-                 
-                     } else {
-                         // While loading shimmer
-                       //  ShimmerView()
+        WebImage(url: URL(string: urlString),
+                 options: [.highPriority, .retryFailed],
+                 context: imageLoadingContext) { image in
+            image
+                .resizable()
+                .scaledToFit()
+                .opacity(imageOpacity)
+                .onAppear {
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        imageOpacity = 1.0
+                    }
                 }
+            
+        } placeholder: {
+            if urlString.isEmpty {
+                Image(placeholderImage ?? "placeholder_image")
+                    .resizable()
+                    .scaledToFill()
+            } else {
+             
             }
-           
-            .indicator(.activity) // Activity Indicator
-            .scaledToFill()
-            .transition(.fade(duration: 0.2))
-        
-       
+        }
+        .indicator(.activity)
+        .scaledToFill()
     }
     
-
+    
     /// Loads the image from cache or network with retry logic.
     private func loadImage() async {
         // Reset states
         isLoading = true
         hasError = false
         loadedImage = nil
-
+        
         // Check cache first
         if let cached = ImageCacheManager.shared.getImage(forKey: urlString) {
             loadedImage = cached
             isLoading = false
             return
         }
-
+        
         // Validate URL
         guard let url = URL(string: urlString), !urlString.isEmpty else {
             hasError = true
@@ -81,7 +79,7 @@ struct ImageView: View {
             print("ImageView Error: Invalid URL - \(urlString) at \(Date())")
             return
         }
-
+        
         // Retry loop
         while retryCount <= maxRetries {
             do {
@@ -90,11 +88,11 @@ struct ImageView: View {
                     print("ImageView Error: Bad HTTP response (\((response as? HTTPURLResponse)?.statusCode ?? 0)) for \(urlString) at \(Date())")
                     throw URLError(.badServerResponse)
                 }
-
+                
                 if let uiImage = await resizeImage(data: data) {
                     loadedImage = uiImage
-                //let targetSize = CGSize(width: 400, height: 400) // Adjust target size based on display needs
-                  //     ,,  let uiImages = uiImage.downsample(to: targetSize)
+                    //let targetSize = CGSize(width: 400, height: 400) // Adjust target size based on display needs
+                    //     ,,  let uiImages = uiImage.downsample(to: targetSize)
                     ImageCacheManager.shared.setImage(uiImage, forKey: urlString)
                 } else {
                     throw URLError(.cannotDecodeContentData)
@@ -111,15 +109,15 @@ struct ImageView: View {
                 try? await Task.sleep(nanoseconds: 1_000_000_000) // 1-second delay before retry
             }
         }
-
+        
         isLoading = false
     }
-
+    
     /// Resizes the image to the target size or a default size if specified.
     private func resizeImage(data: Data) async -> UIImage? {
         guard let image = UIImage(data: data) else { return nil }
         guard let targetSize = targetSize else { return image } // Return original if no target size
-
+        
         let renderer = UIGraphicsImageRenderer(size: targetSize)
         return renderer.image { _ in
             image.draw(in: CGRect(origin: .zero, size: targetSize))
@@ -132,14 +130,14 @@ extension UIImage {
     func downsample(to size: CGSize, scale: CGFloat = UIScreen.main.scale) -> UIImage? {
         let imageRatio = self.size.width / self.size.height
         let viewRatio = size.width / size.height
-
+        
         var newSize = size
         if imageRatio > viewRatio {
             newSize.height = size.width / imageRatio
         } else {
             newSize.width = size.height * imageRatio
         }
-
+        
         let renderer = UIGraphicsImageRenderer(size: newSize, format: self.imageRendererFormat)
         return renderer.image { _ in
             self.draw(in: CGRect(origin: .zero, size: newSize))
@@ -198,7 +196,7 @@ extension UIImage {
 // MARK: - ImageView with Caching
 //struct ImageView: View {
 //    let urlString: String
-//    
+//
 //
 //    // the ImageView itself is constrained by its parent for the actual image,
 //    // but ShimmerView might need dimensions.
@@ -223,7 +221,7 @@ extension UIImage {
 //                        image
 //                        .resizable()
 //                        .scaledToFill()
-//            
+//
 //                        .task(id: urlString) { // Re-run task if urlString changes
 //                              if let uiImage = image.toUIImage() {
 //                                  ImageCacheManager.shared.setImage(uiImage, forKey: urlString)
@@ -231,7 +229,7 @@ extension UIImage {
 //                                  print("Failed to convert SwiftUI.Image to UIImage for caching.")
 //                            }
 //                        }
-//          
+//
 //                case .failure:
 //                    Color.gray.opacity(0.5) // Show a gray color if the image fails to load
 //                @unknown default:

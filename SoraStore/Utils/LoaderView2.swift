@@ -19,7 +19,7 @@ final class LoaderManager2: ObservableObject {
            
             // Animate opacity and scale
             withAnimation(.easeInOut(duration: 0.3)) {
-                self.overlayOpacity = 0.5
+                self.overlayOpacity = 0.6
                 self.animateScale = true
             }
         }
@@ -27,11 +27,25 @@ final class LoaderManager2: ObservableObject {
 
     func hide() {
   
-            withAnimation(.easeInOut(duration: 0.3)) { // Adjusted fade-out duration
-                self.overlayOpacity = 0.0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                self.overlayOpacity = 0.0 // Start the fade-out animation
                 self.animateScale = true// Start the fade-out animation
-                self.isLoading = false
             }
+
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { // Matches fade-out duration
+                self.isLoading = false // Remove the loader entirely
+            }
+        }
+        
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+//            withAnimation {
+//                self.overlayOpacity = 0.0
+//                self.isLoading = false
+//            }
+//        }
 
     }
 }
@@ -44,9 +58,9 @@ struct GlobalLoaderView2: View {
             if loader.isLoading {
                 ZStack {
                     Color.white
-                        .background(ignoresSafeAreaEdges: .top)
-                        .padding(.top, w * 0.13)
-                        .opacity(loader.overlayOpacity)
+                       // .background(ignoresSafeAreaEdges: .top)
+                       // .padding(.top, w * 0.13)
+                       
 
                     VStack {
                         LottieView1("loading_animation")
@@ -54,6 +68,8 @@ struct GlobalLoaderView2: View {
                     }
                 }
                 .transition(.opacity)
+                .ignoresSafeArea(edges: .all)
+                .opacity(loader.overlayOpacity)
                 .zIndex(1000)
                 .animation(.easeInOut(duration: 0.4), value: loader.isLoading)
             }

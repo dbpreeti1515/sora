@@ -71,6 +71,7 @@ struct MyAddressesView: View {
                       }
                   }
               }
+              
               Spacer()
           }
           .enableSwipeBack()
@@ -99,9 +100,9 @@ struct MyAddressesView: View {
    
     var addNewAddressButton: some View {
            HStack(alignment: .center, spacing: 8) {
-               Image(systemName: "plus")
+               Image("imgAddAddress")
                              .font(.system(size: w * 0.045, weight: .bold))
-                             .foregroundColor(Color.brown)
+                             //.foregroundColor(Color.brown)
                              .font(.system(size: w * 0.04, weight: .bold))
                              .foregroundColor(AppColors.primary)
                              .frame(width: w * 0.06, height: w * 0.06)
@@ -247,9 +248,9 @@ struct NoAddressAddedView: View {
 
     var addNewAddressButton: some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "plus")
+            Image("imgAddAddress")
                 .font(.system(size: w * 0.045, weight: .bold))
-                .foregroundColor(Color.brown)
+               // .foregroundColor(Color.brown)
                 .frame(width: w * 0.06, height: w * 0.06)
                 .clipShape(Circle())
             

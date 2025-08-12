@@ -154,8 +154,9 @@ struct ProductCard1: View {
         
         .frame(width: w * 0.512, height: w * 0.71) // Fixed card size
         .background(Color.white)
-        .shadow(color: Color.black.opacity(0.03), radius: w * 0.0427, x: 0, y: 1)
+        .shadow(color: Color.black.opacity(0.03), radius: w * 0.0267, x: 0, y: 1)
         .cornerRadius(w * 0.0427)
+     //   .border(AppColors.primaryLight, width: <#T##CGFloat#>)
         .overlay {
             RoundedRectangle(cornerRadius: w * 0.0427)
                 .stroke(AppColors.primaryLight, lineWidth: 1)

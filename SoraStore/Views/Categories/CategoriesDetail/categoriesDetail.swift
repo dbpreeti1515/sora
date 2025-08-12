@@ -88,20 +88,20 @@ struct CategoryDetailView: View {
                 }
             
                 
-                if newLoader {
-                    Color.white
-                        .ignoresSafeArea()
-                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
-                        .overlay(
-                            VStack {
-                                LottieView1("loading_animation")
-                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                   
-                            }
-                        )
-                        .transition(.opacity) // This transition applies when 'newLoader' changes
-                        .zIndex(1)
-                }
+//                if newLoader {
+//                    Color.white
+//                        .ignoresSafeArea()
+//                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
+//                        .overlay(
+//                            VStack {
+//                                LottieView1("loading_animation")
+//                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+//                                   
+//                            }
+//                        )
+//                        .transition(.opacity) // This transition applies when 'newLoader' changes
+//                        .zIndex(1)
+//                }
 
             }
           
@@ -135,24 +135,25 @@ struct CategoryDetailView: View {
             guard !hasLoaded else { return }
             self.hasLoaded = true
            // LoaderManager.shared.show()
+//            overlayOpacity = 0.8
+//            newLoader = true
             Task {
                 await getSubCategoryApi()
                // LoaderManager.shared.hide()
             }
-            overlayOpacity = 0.8
-            newLoader = true
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.0 // Start the fade-out animation
-                }
-
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                    newLoader = false // Remove the loader entirely
-                }
-            }
+//        
+//            
+//            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+//                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+//                    overlayOpacity = 0.0 // Start the fade-out animation
+//                }
+//
+//                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+//                // This duration should match or be slightly longer than the 'withAnimation' duration.
+//                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+//                    newLoader = false // Remove the loader entirely
+//                }
+//            }
 
         }
      
@@ -210,6 +211,8 @@ struct CategoryDetailView: View {
             .padding(.top, safeTop)
             VStack {
               //  if progress <= 0.9999 {
+                
+            
                     ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
                         .scaledToFit()
                         .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
@@ -225,7 +228,7 @@ struct CategoryDetailView: View {
 
             subcategoryTabBar(geo: geo)
             HStack {
-                MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.028, color: AppColors.threeText, fontWeight: .bold)
+                MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "\(viewModel.meta?.totalProducts ?? 0) نتيجة" : "\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.028, color: AppColors.threeText, fontWeight: .bold)
                 Spacer()
                  
                 HStack(spacing: 4) {
@@ -273,7 +276,7 @@ struct CategoryDetailView: View {
                         .frame(width: geo.size.width * 0.045, height: geo.size.width * 0.045)
                     
                     MyMontserratText(
-                        text: "Filter by",
+                        text: "Filterby",
                         fontSize: geo.size.width * 0.028,
                         color: AppColors.threeText,
                         fontWeight: .bold
@@ -353,20 +356,20 @@ struct CategoryDetailView: View {
                                             viewModel.isLoadingProduct = true
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                         }
-                                        overlayOpacity = 0.7
-                                        newLoader = true
-                                        
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                                            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                                                overlayOpacity = 0.0 // Start the fade-out animation
-                                            }
-
-                                            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                                            // This duration should match or be slightly longer than the 'withAnimation' duration.
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                                                newLoader = false // Remove the loader entirely
-                                            }
-                                        }
+//                                        overlayOpacity = 0.7
+//                                        newLoader = true
+//                                        
+//                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+//                                            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+//                                                overlayOpacity = 0.0 // Start the fade-out animation
+//                                            }
+//
+//                                            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+//                                            // This duration should match or be slightly longer than the 'withAnimation' duration.
+//                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+//                                                newLoader = false // Remove the loader entirely
+//                                            }
+//                                        }
 
                                     }
                                   

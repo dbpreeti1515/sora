@@ -40,7 +40,7 @@ struct OrderDetailItemCard: View {
                    
                    
                     VStack(alignment: .leading, spacing: h * 0.007) {
-                        MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w*0.04,fontWeight: .regular, maxLines: 2)
+                        MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w*0.04,fontWeight: .medium, maxLines: 2)
                         
                         MyMontserratText(text: "Qty: \(itemsDetails?.quantity ?? 0)",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
                    

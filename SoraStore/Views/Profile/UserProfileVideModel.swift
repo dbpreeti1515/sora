@@ -159,7 +159,7 @@ class UserProfileVideModel : ObservableObject {
                 return
             }
 
-            guard let mobile = mobile?.removeSpaces(), !mobile.isEmpty else {
+            guard let mobiles = mobile?.removeSpaces(), !mobiles.isEmpty else {
                 validationField = .phoneNumber
                 validationMessage = TextUtils.validation.messages.kPhoneNumber
                 return

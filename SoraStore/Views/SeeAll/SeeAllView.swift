@@ -122,7 +122,9 @@ struct SeeAllView: View {
                     }
                     
                     HStack {
-                        MyMontserratText(text:"\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: w * 0.028, color: AppColors.threeText, fontWeight: .bold)
+                        MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "\(viewModel.meta?.totalProducts ?? 0) نتيجة" : "\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: w * 0.028, color: AppColors.threeText, fontWeight: .bold)
+                        
+                        
                         Spacer()
                          
                         HStack(spacing: 4) {
@@ -164,7 +166,7 @@ struct SeeAllView: View {
                                 .frame(width: w * 0.045, height: w * 0.045)
                             
                             MyMontserratText(
-                                text: "Filter by",
+                                text: "Filterby",
                                 fontSize: w * 0.028,
                                 color: AppColors.threeText,
                                 fontWeight: .bold

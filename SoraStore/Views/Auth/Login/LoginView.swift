@@ -215,8 +215,8 @@ struct LoginView: View {
         .enableSwipeBack()
         .preferredColorScheme(.light)
         .onAppear(perform: {
-            //email = "pty1@gmail.com"
-           // password = "Pramod@123"
+            email = "pty1@gmail.com"
+            password = "Pramod@123"
      
             Messaging.messaging().token { token, error in
                 if let token = token {

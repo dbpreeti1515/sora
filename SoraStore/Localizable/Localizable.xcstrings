@@ -437,6 +437,23 @@
         }
       }
     },
+    "AtoZ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "من الألف إلى الياء"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A to Z"
+          }
+        }
+      }
+    },
     "AuthenticationRequired" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -467,6 +484,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Available Stock:"
+          }
+        }
+      }
+    },
+    "bestSelling" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأكثر مبيعًا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Selling"
           }
         }
       }
@@ -604,7 +638,7 @@
       }
     },
     "Categories" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -715,6 +749,40 @@
         }
       }
     },
+    "chooseOption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر خيار الترتيب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a sort option"
+          }
+        }
+      }
+    },
+    "clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
     "Close" : {
 
     },
@@ -736,7 +804,7 @@
       }
     },
     "Code (Optional)" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -894,6 +962,12 @@
     "contactDetails" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل الاتصال"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1292,6 +1366,7 @@
       }
     },
     "Error" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1343,7 +1418,7 @@
       }
     },
     "Favorite" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1398,11 +1473,29 @@
       }
     },
     "Features" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "المميزات"
+          }
+        }
+      }
+    },
+    "Filterby" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تصفية حسب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by"
           }
         }
       }
@@ -1475,6 +1568,23 @@
         }
       }
     },
+    "from" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from"
+          }
+        }
+      }
+    },
     "Full Name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1522,6 +1632,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Have an issue? Contact us"
+          }
+        }
+      }
+    },
+    "hideStock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء غير المتوفر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Out of Stock"
+          }
+        }
+      }
+    },
+    "highestPrice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعلى سعر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest Price"
           }
         }
       }
@@ -1614,13 +1758,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المنتجات"
+            "value" : "العناصر:"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Items"
+            "value" : "Items:"
           }
         }
       }
@@ -1630,9 +1774,6 @@
     },
     "KD %.3f" : {
 
-    },
-    "Key 4" : {
-      "extractionState" : "manual"
     },
     "Languages" : {
       "extractionState" : "manual",
@@ -1873,6 +2014,23 @@
         }
       }
     },
+    "lowestPrice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أقل سعر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lowest Price"
+          }
+        }
+      }
+    },
     "Main Content" : {
 
     },
@@ -1894,10 +2052,26 @@
       }
     },
     "Max: KD %lld" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحد الأقصى: د.ك %lld"
+          }
+        }
+      }
     },
     "Min: KD %lld" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحد الأدنى: د.ك %lld"
+          }
+        }
+      }
     },
     "missing%@" : {
       "extractionState" : "manual",
@@ -1929,6 +2103,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing Coupon Code"
+          }
+        }
+      }
+    },
+    "mostRecent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأحدث"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most Recent"
           }
         }
       }
@@ -2569,7 +2760,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "العناوين"
+            "value" : "عنواني"
           }
         },
         "en" : {
@@ -2666,7 +2857,7 @@
       }
     },
     "No categories available" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2682,8 +2873,11 @@
     "No Data Found" : {
 
     },
+    "No Internet Connection" : {
+
+    },
     "No Products Yet" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2734,7 +2928,7 @@
       }
     },
     "Notifications" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2746,6 +2940,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "Offers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عروض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers"
           }
         }
       }
@@ -3093,6 +3304,9 @@
         }
       }
     },
+    "Please check your connection and try again." : {
+
+    },
     "Please log in to continue" : {
       "localizations" : {
         "ar" : {
@@ -3171,6 +3385,7 @@
       }
     },
     "Product Details" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3412,6 +3627,9 @@
           }
         }
       }
+    },
+    "Retry" : {
+
     },
     "sameDayDelivery" : {
       "extractionState" : "manual",
@@ -3866,6 +4084,23 @@
         }
       }
     },
+    "Sort by" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترتيب حسب"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by"
+          }
+        }
+      }
+    },
     "Start Shopping" : {
       "localizations" : {
         "ar" : {
@@ -3967,7 +4202,7 @@
 
     },
     "There are no items to show right now. Try adding or refreshing." : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4013,6 +4248,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fun Finds. Smart Savings"
+          }
+        }
+      }
+    },
+    "to" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to"
           }
         }
       }
@@ -4344,6 +4596,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your new password"
+          }
+        }
+      }
+    },
+    "ZtoA" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من الياء إلى الألف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z to A"
           }
         }
       }
