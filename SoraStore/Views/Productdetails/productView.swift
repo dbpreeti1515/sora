@@ -399,6 +399,19 @@ struct ProductDetailView: View {
     }
     
     private func handleAddTap(details: ProductDetail) {
+        
+        let quantity = details.cartCount ?? 0
+        let stock_quantity = details.available_stock ?? 0
+        
+        if stock_quantity <= quantity {
+            SnackBarManager.shared.show(
+                title: "QuantityReached",
+                message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
+                type: .error // Assuming a .error type exists for visual indication of a problem
+            )
+            return
+        }
+        
         if let missing = isSelectionValid {
             showMissingSelectionMessage(missing: missing)
             return
@@ -673,6 +686,7 @@ struct CarouselView: View {
                                 .frame(width: 42, height: 42, alignment: .center)
                                
                         }
+                      
                             .indicator(.activity)
                             .scaledToFit()
                             .frame(width: geometry.size.width, height: geometry.size.height * 0.4)

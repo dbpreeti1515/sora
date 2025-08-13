@@ -13,14 +13,15 @@ struct FilterOptionsView: View {
     let totalMin: Double = 0
     let totalMax: Double = 1200
     @State private var keyboardHeight: CGFloat = 0
-       @State private var showKeyboard: Bool = false
+    @State private var showKeyboard: Bool = false
     
-
+    
     
     var body: some View {
-       
+        
         VStack {
             Spacer(minLength: h / 3)
+            
             //Spacer()
             // Container for the options list
             VStack(spacing: 20) {
@@ -28,7 +29,7 @@ struct FilterOptionsView: View {
                     HStack {
                         Button {
                             // Cancel button action
-                           // dismiss()
+                            // dismiss()
                         } label: {
                             Image("")
                                 .padding(w * 0.03)
@@ -37,9 +38,9 @@ struct FilterOptionsView: View {
                         }
                         Spacer()
                         MyMontserratText(text: "Filterby", fontSize: w * 0.0427, color: .black, fontWeight: .medium)
-                           
+                        
                         Spacer()
-             
+                        
                         Image("imgCancel")
                             .padding(w * 0.03)
                             .frame(width: w * 0.1067, height: w * 0.1067)
@@ -47,15 +48,15 @@ struct FilterOptionsView: View {
                             .onTapGesture {
                                 dismiss()
                             }
-                           
-                       
+                        
+                        
                     }
                     .padding(.top, 5)
                     
                     
                     Divider()
                 }
-            
+                
                 
                 // ScrollView for sorting options
                 ScrollView {
@@ -63,15 +64,15 @@ struct FilterOptionsView: View {
                         
                         // Slider
                         VStack(spacing: 8) {
-                           
+                            
                             RangeSliderView(minValue: $minPrice, maxValue: $maxPrice, totalRange: 0...1200)
-                               
+                            
                             HStack {
-                                MyMontserratText(text: "Min: KD \(Int(totalMin))", fontSize: w *  0.032, color: AppColors.threeText)
-                         
+                                MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "الحد الأدنى: د.ك \(totalMin)" :  "Min: KD \(totalMin)", fontSize: w *  0.032, color: AppColors.threeText)
+                                
                                 Spacer()
-                                MyMontserratText(text: "Max: KD \(Int(totalMax))", fontSize: w *  0.032, color: AppColors.threeText)
-                           
+                                MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "الحد الأقصى: د.ك \(totalMax)" : "Max: KD \(totalMax)", fontSize: w *  0.032, color: AppColors.threeText)
+                                
                             }
                             .padding(.horizontal)
                         }
@@ -81,24 +82,24 @@ struct FilterOptionsView: View {
                         
                         // From/To fields
                         HStack(spacing: 12) {
-                           
-                                HStack {
-                                    MyMontserratText(text: "from", fontSize: w *  0.043)
-                                   
-                                    TextField("",value: $minPrice, formatter: NumberFormatter())
-                                        .keyboardType(.numberPad)
-                                        .multilineTextAlignment(.center)
-                                        .frame(width: 60)
-                                        .onChange(of: minPrice) { oldValue, newValue in
-                                            if minPrice > totalMax {
-                                                minPrice = totalMax
-                                            }
+                            
+                            HStack {
+                                MyMontserratText(text: "from", fontSize: w *  0.043)
+                                
+                                TextField("",value: $minPrice, formatter: NumberFormatter())
+                                    .keyboardType(.numberPad)
+                                    .multilineTextAlignment(.center)
+                                    .frame(width: 60)
+                                    .onChange(of: minPrice) { oldValue, newValue in
+                                        if minPrice > totalMax {
+                                            minPrice = totalMax
                                         }
-                                        .disabled(true)
-                                        
-                                   
-                                    MyMontserratText(text: "KD", fontSize: w * 0.043, fontWeight: .medium)
-                                }
+                                    }
+                                    .disabled(true)
+                                
+                                
+                                MyMontserratText(text: "KD", fontSize: w * 0.043, fontWeight: .medium)
+                            }
                             
                             .padding()
                             .background(Color.white)
@@ -118,14 +119,14 @@ struct FilterOptionsView: View {
                                         }
                                     }
                                     .disabled(true)
-                               
+                                
                                 MyMontserratText(text: "KD", fontSize: w *  0.043, fontWeight: .medium)
                             }
                             .padding()
                             .background(Color.white)
                             .cornerRadius(10)
                             .shadow(radius: 1)
-                         
+                            
                         }
                         .padding(.horizontal)
                         
@@ -137,7 +138,7 @@ struct FilterOptionsView: View {
                                     get: { offersEnabled ?? false },
                                     set: { newValue in
                                         offersEnabled = newValue
-                                      
+                                        
                                     }
                                 ))
                                 .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
@@ -152,7 +153,7 @@ struct FilterOptionsView: View {
                                     get: { outOfStockHideEnabled ?? false },
                                     set: { newValue in
                                         outOfStockHideEnabled = newValue
-                                      
+                                        
                                     }
                                 ))
                                 .toggleStyle(CustomToggleStyle(onColor: AppColors.primary, offColor: Color.gray.opacity(0.3), knobSize: 28))
@@ -161,7 +162,7 @@ struct FilterOptionsView: View {
                             
                             HStack {
                                 CustomButton(title: "Apply",height: w * 0.16,fontWeight: .bold) {
-                               
+                                    
                                     completionHandle?(offersEnabled, outOfStockHideEnabled, minPrice, maxPrice)
                                     dismiss()
                                 }
@@ -180,13 +181,13 @@ struct FilterOptionsView: View {
                                         .stroke(AppColors.primary, lineWidth: 2)
                                         .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
                                 )
-                               
+                                
                             }
                         }
                         .padding(.horizontal)
                         
                         .padding(.horizontal)
-                    
+                        
                     }
                 }
                 
@@ -195,16 +196,18 @@ struct FilterOptionsView: View {
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5) // Shadow effect
             // .padding(.horizontal) // Optional padding to keep content inside the screen
-           
+            
         }
-           .onTapGesture {
-               // Dismiss the keyboard on tap
-               ValidationManager.shared.hideKeyboard()
-           }
+        .environmentObject(localizationManager)
+     //   .environment(localizationManager.currentLanguage)
+        .onTapGesture {
+            // Dismiss the keyboard on tap
+            ValidationManager.shared.hideKeyboard()
+        }
         .edgesIgnoringSafeArea(.bottom)
         .padding(.bottom, showKeyboard ? keyboardHeight : 0)
     }
-   // private var cancellables = Set<AnyCancellable>()
+    // private var cancellables = Set<AnyCancellable>()
 }
 
 
@@ -217,26 +220,27 @@ struct RangeSliderView: View {
     @Binding var minValue: Double
     @Binding var maxValue: Double
     let totalRange: ClosedRange<Double>
-
+    
     private let circleSize: CGFloat = 20
-
+    
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-
+            
             ZStack {
                 Capsule()
                     .fill(AppColors.primary.opacity(0.2))
                     .frame(height: 6)
-
+                
                 let leftPosition = position(for: minValue, in: width)
                 let rightPosition = position(for: maxValue, in: width)
-
+                
                 Capsule()
                     .fill(AppColors.primary)
                     .frame(width: rightPosition - leftPosition, height: 6)
                     .offset(x: leftPosition + (rightPosition - leftPosition)/2 - width / 2)
-
+                 
+                
                 Circle()
                     .fill(Color.white)
                     .stroke(
@@ -244,6 +248,7 @@ struct RangeSliderView: View {
                         lineWidth: 5
                     )
                     .frame(width: circleSize, height: circleSize)
+                  
                     .overlay(
                         ZStack {
                             SpeechBubble().fill(Color.gray.opacity(0.55))
@@ -251,11 +256,11 @@ struct RangeSliderView: View {
                                 .frame(minHeight: 40)
                                 .offset(y: -38)
                             MyMontserratText(text: "\(Int(minValue))", fontSize: w * 0.032, color: .black, fontWeight: .medium)
-                                        .padding(.vertical, 4)
-                                        .offset(y: -42)
+                                .padding(.vertical, 4)
+                                .offset(y: -42)
                         }
-                            
-                       
+                        
+                        
                     )
                     .position(x: leftPosition, y: 25)
                     .gesture(
@@ -267,7 +272,7 @@ struct RangeSliderView: View {
                                 }
                             }
                     )
-
+                
                 Circle()
                     .fill(Color.white)
                     .stroke(
@@ -284,8 +289,8 @@ struct RangeSliderView: View {
                                 .frame(minHeight: 40)
                                 .offset(y: -38)
                             MyMontserratText(text: "\(Int(maxValue))", fontSize: w * 0.032, color: .black, fontWeight: .medium)
-                                        .padding(.vertical, 4)
-                                        .offset(y: -42)
+                                .padding(.vertical, 4)
+                                .offset(y: -42)
                         }
                     )
                     .position(x: rightPosition, y: 25)
@@ -304,12 +309,12 @@ struct RangeSliderView: View {
         .frame(height: 50)
         .padding(.horizontal , 20)
     }
-
+    
     private func position(for value: Double, in width: CGFloat) -> CGFloat {
         let ratio = (value - totalRange.lowerBound) / (totalRange.upperBound - totalRange.lowerBound)
         return CGFloat(ratio) * width
     }
-
+    
     private func value(from position: CGFloat, width: CGFloat) -> Double {
         let ratio = max(0, min(1, position / width))
         let value = Double(ratio) * (totalRange.upperBound - totalRange.lowerBound) + totalRange.lowerBound

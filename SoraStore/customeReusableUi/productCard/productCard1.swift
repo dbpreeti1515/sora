@@ -45,7 +45,17 @@ struct ProductCard1: View {
                     
                     HStack {
                         Button {
-                            onHeartTap?()
+                            if SessionManager.shared.isGuest {
+                                SnackBarManager.shared.show(
+                                    title: "Log in",
+                                    message: "msgLoginfeature",
+                                    type: .warning
+                                )
+                                
+                            } else {
+                                onHeartTap?()
+                            }
+                           
                         } label: {
                             Image(product?.isfavourite == true ? "imglike" : "heartt") // Conditional image
                                 .resizable()
@@ -105,7 +115,7 @@ struct ProductCard1: View {
             VStack(alignment: .leading, spacing: 2) {
               
                     MyMontserratText(
-                        text: product?.name ?? "",
+                        text: product?.name?.capitalized ?? "",
                         fontSize: w * 0.0374,
                         fontWeight: .bold,
                         maxLines: 2
@@ -242,7 +252,15 @@ struct ProductGridCard: View {
                     
                     HStack {
                         Button {
-                            onHeartTap?()
+                            if SessionManager.shared.isGuest {
+                                SnackBarManager.shared.show(
+                                    title: "Log in",
+                                    message: "msgLoginfeature",
+                                    type: .warning
+                                )
+                            } else {
+                                onHeartTap?()
+                            }
                         } label: {
                             Image(product?.isfavourite == true ? "imglike" : "heartt") // Conditional image
                                 .resizable()
@@ -300,7 +318,7 @@ struct ProductGridCard: View {
             VStack(alignment: .leading, spacing: 2) {
             
                     MyMontserratText(
-                        text: product?.name ?? "",
+                        text: product?.name?.capitalized ?? "",
                         fontSize: w * 0.0374,
                         fontWeight: .bold,
                         maxLines: 2
@@ -479,7 +497,19 @@ struct AnimatedAddToCartView: View {
                             .scaleEffect(isExpanded ? 1 : 0.8)
                             .animation(.easeOut(duration: 0.25).delay(0.15), value: isExpanded)
                             .onTapGesture {
-                                onAddProduct?()
+                                let quantity = product?.quantity ?? 0
+                                let stock_quantity = product?.stock_quantity ?? 0
+                                
+                                if stock_quantity <= quantity {
+                                    SnackBarManager.shared.show(
+                                        title: "QuantityReached",
+                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
+                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                    )
+                                } else {
+                                    onAddProduct?()
+                                }
+                                
                             }
                     }
                     .padding(w * 0.0214)
@@ -527,8 +557,20 @@ struct AnimatedAddToCartView: View {
                             .scaleEffect(tapped ? 0.95 : 1.0)
                             .matchedGeometryEffect(id: "cartButton", in: animationNamespace)
                             .onTapGesture {
-                                buttonBounce()
-                                onAddProduct?()
+                                let quantity = product?.quantity ?? 0
+                                let stock_quantity = product?.stock_quantity ?? 0
+                                
+                                if stock_quantity <= quantity {
+                                    SnackBarManager.shared.show(
+                                        title: "QuantityReached",
+                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
+                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                    )
+                                } else {
+                                    buttonBounce()
+                                    onAddProduct?()
+                                }
+                                
                                
                             }
                     }

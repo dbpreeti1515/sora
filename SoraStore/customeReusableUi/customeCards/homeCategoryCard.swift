@@ -32,7 +32,8 @@ struct HomeCategoryCardView: View {
             MyMontserratText(
                 text: category.name ?? "",
                 fontSize: w * 0.0267,
-                color: Color(hex: "#433C36"),
+                color: AppColors.threeText,
+                fontWeight: .medium,
                 maxLines: 2,
                 textAlign: .center
             ).frame(maxWidth: .infinity,alignment: .center)

@@ -47,6 +47,7 @@ struct CartMenu: View {
 
 struct CartCategoryMenu: View {
     var iconColor:Color = AppColors.primary
+    var imgBgColor:Color = AppColors.primary
     
     @ObservedObject var bottomValueUpdate: BottomViewModel
     @Binding var offsetY: CGFloat
@@ -60,8 +61,8 @@ struct CartCategoryMenu: View {
                 .scaledToFill()
                 .clipped()
                 .padding(w * 0.02)
+                .background(iconColor.opacity(0.1))
                 .foregroundStyle(iconColor)
-                .background(Color.white.opacity(0.5))
                 .frame(width: w * 0.11, height: w * 0.11)
                 .clipShape(Circle())
             // Cart Item Count Badge

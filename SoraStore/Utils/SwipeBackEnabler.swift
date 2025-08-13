@@ -1,36 +1,39 @@
-//
-//  SwipeBackEnabler.swift
-//  SoraStore
-//
-//  Created by Developer Bazaar Technologies on 28/07/25.
-//
-
 import SwiftUI
+import UIKit
 
 struct SwipeBackEnabler: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        let controller = EnableSwipeBackController()
-        return controller
+        EnableSwipeBackController()
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        // No repeated logic here — prevents re-trigger on every SwiftUI update
+    }
 }
 
-/// Custom view controller that enables swipe back when added to a UINavigationController
+/// A controller that enables swipe-back gesture only once in its lifecycle
 final class EnableSwipeBackController: UIViewController {
+    private var didEnableSwipe = false
+    
     override func didMove(toParent parent: UIViewController?) {
         super.didMove(toParent: parent)
         
-        // Enable swipe back gesture if inside a UINavigationController
-        if let nav = parent?.navigationController {
-            nav.interactivePopGestureRecognizer?.isEnabled = true
-            nav.interactivePopGestureRecognizer?.delegate = nil
+        guard let nav = parent?.navigationController, !didEnableSwipe else { return }
+        
+        if let gesture = nav.interactivePopGestureRecognizer {
+            gesture.isEnabled = true
+            gesture.delegate = nil
         }
+        
+        didEnableSwipe = true
     }
 }
 
 extension View {
     func enableSwipeBack() -> some View {
-        background(SwipeBackEnabler()) // more predictable than ZStack
+        self.background(
+            SwipeBackEnabler()
+                .allowsHitTesting(false) // Prevents blocking touches
+        )
     }
 }

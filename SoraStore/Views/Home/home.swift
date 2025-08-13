@@ -18,7 +18,7 @@ struct HomeView: View {
     @State private var hasLoaded = false
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire overlay
-
+    @State private var refreshID = UUID()
     var body: some View {
 
         VStack {
@@ -132,11 +132,40 @@ struct HomeView: View {
                 }
             }
         }
-        .onChange(of: localizationManager.currentLanguage) {oldValue, newLang in
-            print("🔄 Language changed to \(newLang)")
-            Task {
-                await homeViewModel.fetchAllData()
-            }
+        .id(refreshID)
+        .onChange(of: localizationManager.currentLanguage) { oldValue, newLang in
+            // 1. Ensure full opacity and loader is present at the start of refresh
+            overlayOpacity = 1.0
+             newLoader = true
+             
+             // Clear data
+             resetData()
+             
+             // Force UI reload (optional if you want a hard reset)
+             withAnimation(.easeInOut) {
+                 refreshID = UUID()
+             }
+             
+             Task {
+                 await viewModel.getCartCount()
+                 await homeViewModel.fetchAllData(forceRefresh: true)
+                 store.removeProductAll()
+                 
+                 if SessionManager.shared.isLoggedIn {
+                     await viewModel.getCartCount()
+                 } else if SessionManager.shared.isGuest {
+                     BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+                 }
+                 
+                 // Delay for loader animation
+                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                     withAnimation(.easeOut) {
+                         newLoader = false
+                         overlayOpacity = 0
+                     }
+                 }
+             }
+            
         }
         // push Notification Handle
         .onChange(of: pushManager.payload) {oldValue, newValue in
@@ -172,7 +201,12 @@ struct HomeView: View {
                             newLoader = false // Remove the loader entirely
                         }
                     }
-                
+            }
+            if SessionManager.shared.isLoggedIn {
+                await viewModel.getCartCount()
+                store.removeProductAll()
+            } else if SessionManager.shared.isGuest {
+                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
             }
         }
 
@@ -186,8 +220,13 @@ struct HomeView: View {
             overlayOpacity = 1.0 // Ensure full opacity at the start
 
             await homeViewModel.fetchAllData()
-            await viewModel.getCartCount()
-            store.removeProductAll()
+            if SessionManager.shared.isLoggedIn {
+                await viewModel.getCartCount()
+                store.removeProductAll()
+            } else if SessionManager.shared.isGuest {
+                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+            }
+           
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
@@ -204,7 +243,12 @@ struct HomeView: View {
                 .background(Color.white)
         }
     }
-
+    
+    func resetData() {
+        homeViewModel.homeCategoryProducts.removeAll()
+        homeViewModel.categories?.removeAll()
+        homeViewModel.headerBanners?.removeAll()
+    }
     func setAppBadge(count: Int) {
         if #available(iOS 17.0, *) {
             UNUserNotificationCenter.current().setBadgeCount(count) { error in

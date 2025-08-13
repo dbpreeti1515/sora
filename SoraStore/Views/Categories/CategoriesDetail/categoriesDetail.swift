@@ -33,6 +33,9 @@ struct CategoryDetailView: View {
     @State private var minPrice: Double = 0
     @State private var maxPrice: Double = 1200
     
+    @State private var backgroundColor: Color = AppColors.primary
+    @State private var foregroundColor: Color = AppColors.primary
+    
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
@@ -88,20 +91,20 @@ struct CategoryDetailView: View {
                 }
             
                 
-//                if newLoader {
-//                    Color.white
-//                        .ignoresSafeArea()
-//                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
-//                        .overlay(
-//                            VStack {
-//                                LottieView1("loading_animation")
-//                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-//                                   
-//                            }
-//                        )
-//                        .transition(.opacity) // This transition applies when 'newLoader' changes
-//                        .zIndex(1)
-//                }
+                if newLoader {
+                    Color.white
+                        .ignoresSafeArea()
+                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                        .overlay(
+                            VStack {
+                                LottieView1("loading_animation")
+                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   
+                            }
+                        )
+                        .transition(.opacity) // This transition applies when 'newLoader' changes
+                        .zIndex(1)
+                }
 
             }
           
@@ -128,32 +131,38 @@ struct CategoryDetailView: View {
         .enableSwipeBack()
    
         .onAppear {
-             accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+            backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
+            foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
+                
             imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
             // SessionManager.shared.tabBarViewColor = category?.color_code_dark
             
             guard !hasLoaded else { return }
             self.hasLoaded = true
-           // LoaderManager.shared.show()
-//            overlayOpacity = 0.8
-//            newLoader = true
+            // LoaderManager.shared.show()
+            overlayOpacity = 1.0
+            newLoader = true
             Task {
                 await getSubCategoryApi()
-               // LoaderManager.shared.hide()
+                // LoaderManager.shared.hide()
             }
-//        
-//            
-//            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-//                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-//                    overlayOpacity = 0.0 // Start the fade-out animation
-//                }
-//
-//                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-//                // This duration should match or be slightly longer than the 'withAnimation' duration.
-//                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-//                    newLoader = false // Remove the loader entirely
-//                }
-//            }
+            
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.85 // Start the fade-out animation
+                }
+                
+                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+            
+         }
 
         }
      
@@ -174,24 +183,27 @@ struct CategoryDetailView: View {
         let scale = 1.0 - (progress * 0.60) // scale from 1.0 to 0.6
         let yOffset = -progress * 35
         @State var overlayOpacity: CGFloat = scale
-      
+       
         
         VStack {
             
             HStack {
+                
+           
+                
+                
                 Button(action: {
                     SessionManager.shared.tabBarViewColor = nil
                     router.navigateBack()
                 }) {
                     Image("imgbackArrowCategory")
                         .padding(geo.size.width * 0.03)
-                        .background(Color.white.opacity(0.5))
-                        .foregroundStyle(accentColor)
+                        .background(backgroundColor.opacity(0.1))
+                        .foregroundStyle(backgroundColor)
                         .frame(width: geo.size.width * 0.11, height: geo.size.width * 0.11)
                         .clipShape(Circle())
                 }
                 
-           
                 
                 Spacer()
                 MyMontserratText(text: category?.name ?? "Demo",fontSize: geo.size.width * 0.042, color: .black, fontWeight: .bold)
@@ -203,7 +215,7 @@ struct CategoryDetailView: View {
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
                 }) {
-                    CartCategoryMenu(iconColor:accentColor,bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
+                    CartCategoryMenu(iconColor:backgroundColor ,imgBgColor: foregroundColor,bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
                   
                 }
             }
@@ -263,6 +275,9 @@ struct CategoryDetailView: View {
                         }
                     })
                         .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                        .onTapGesture {
+                            debugPrint("dismiss")
+                        }
                         .transition(.opacity.animation(.easeOut(duration: 0.2)))
                         
                     
@@ -356,21 +371,6 @@ struct CategoryDetailView: View {
                                             viewModel.isLoadingProduct = true
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
                                         }
-//                                        overlayOpacity = 0.7
-//                                        newLoader = true
-//                                        
-//                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-//                                            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-//                                                overlayOpacity = 0.0 // Start the fade-out animation
-//                                            }
-//
-//                                            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-//                                            // This duration should match or be slightly longer than the 'withAnimation' duration.
-//                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-//                                                newLoader = false // Remove the loader entirely
-//                                            }
-//                                        }
-
                                     }
                                   
                                 }) {
@@ -379,10 +379,10 @@ struct CategoryDetailView: View {
                                                      color: selectedTab?.name == category.name ? Color.white : Color.black, fontWeight: selectedTab?.name == category.name ? .bold : .medium)
                                     .padding(.vertical, geo.size.height * 0.015)
                                     .padding(.horizontal, geo.size.width * 0.04)
-                                    .background(selectedTab?.name == category.name ? accentColor : AppColors.lightYelloColour)
+                                    .background(selectedTab?.name == category.name ? Color(hex: self.category?.image_background_color ?? "#FFFFFF") : AppColors.lightYelloColour)
                                     .cornerRadius(geo.size.height * 0.020)
                                 }
-                                .id(selectedTab?.name)
+                                .id(category.category_id ?? 0)
                             }
                         }
                        
@@ -390,18 +390,15 @@ struct CategoryDetailView: View {
                         .padding(.bottom, geo.size.height * 0.01)
                         .padding(.leading, w * 0.045)
                     }
-                   
-                    .zIndex(2)
                     .onAppear {
-                        withAnimation {
-                            scrollView.scrollTo(selectedTab?.name, anchor: .center)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                            withAnimation {
+                                scrollView.scrollTo(selectedTab?.category_id ?? 0, anchor: .center)
+                            }
                         }
                     }
                 
                 }
-                
-         
-              
             }
         }
         .background(.clear)
@@ -452,7 +449,7 @@ struct CategoryDetailView: View {
         Button(action: {
             router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
         }) {
-            ProductGridCard(product: product, color: accentColor) {
+            ProductGridCard(product: product, color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")) {
                 Task {
                     await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
                     if favoriteModel.addCardResponse?.status ?? false,
@@ -607,7 +604,13 @@ struct CategoryDetailView: View {
                 debugPrint("Category details fetch Failed")
             }
         }
-        await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+        await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: selectedTab?.id?.description ?? "0") { status in
+            if status {
+                debugPrint("Product list fetch Success")
+            } else {
+                debugPrint("Product list fetch Failed")
+            }
+        }
     }
 
     func getSubCategoryAccodingProductList(subCategoryId: Int) async {

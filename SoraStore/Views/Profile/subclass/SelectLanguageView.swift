@@ -11,6 +11,8 @@ import SwiftUI
 struct SelectLanguageView: View {
    
     @Binding var showModal: Bool
+    var handle:((_ status:Bool?)->Void)?
+    
     @Environment(\.dismiss) private var dismiss // For dismissing the sheet/modal
 
     // Access screen dimensions for proportional sizing
@@ -47,10 +49,11 @@ struct SelectLanguageView: View {
         }
     }
 
-    init(showModal: Binding<Bool>) {
+    init(showModal: Binding<Bool>, handle: ((_ status: Bool?) -> Void)? = nil) {
         let initialLang = LocalizationManager.shared.currentLanguage == "ar" ? Language.arabic : Language.english
         _selectedLanguage = State(initialValue: initialLang)
         self._showModal = showModal
+        self.handle = handle
     }
 
     // MARK: Body
@@ -150,9 +153,10 @@ struct SelectLanguageView: View {
                 CustomButton(title: "Save", fontWeight: .bold) {
                     print("Selected language: \(selectedLanguage.rawValue)")
                      localizationManager.changeLanguage(to: selectedLanguage.languageCode)
+                    
                     Task {
                         await viewModel.updateLanguage(to:selectedLanguage.languageCode) { status, mesage in
-                            
+                            handle?(true)
                         }
                     }
                     showModal = false

@@ -67,6 +67,78 @@ class CategoriesDetailViewModel: ObservableObject {
         isLoading = false
     }
     
+    func getSubCategoryAccordingProductListNew(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
+       // LoaderManager2.shared.show()
+        isLoadingProduct = true
+        errorMessageProduct = ""
+        var endUrl = APIConstants.Endpoints.categoryAccordingProduct + "&subcategoryId=\(subCategory_id)"  + "&limit=\(limit)" + "&page=\(page)"
+        if selectedSortOption != nil {
+            endUrl += "&sort=\(selectedSortOption ?? "")"
+        }
+        
+        if offersEnabled != nil {
+            endUrl += "&offer=\(offersEnabled ?? false)"
+        }
+        
+        if outOfStockHideEnabled != nil {
+            endUrl += "&outOfStock=\(outOfStockHideEnabled ?? false)"
+        }
+        
+        if minPrice != nil {
+            endUrl += "&minPrice=\(minPrice ?? 0)"
+        }
+        
+        if maxPrice != nil {
+            endUrl += "&maxPrice=\(maxPrice ?? 0)"
+        }
+        
+        do {
+            let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .get,
+                responseType: ProductAPIResponseModel.self
+            )
+            meta = response.meta
+           // LoaderManager2.shared.hide()
+            if response.status ?? false {
+                if page == 1 {
+                    productResponse = response.data
+                } else {
+                    productResponse?.append(contentsOf: response.data ?? [])
+                }
+                
+                // Meta-based pagination
+                if let meta = response.meta {
+                    if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
+                        canLoadMorePages = false
+                    } else {
+                        page = (meta.currentPage ?? 1) + 1
+                        canLoadMorePages = true
+                    }
+                } else {
+                    // Fallback: Use item count
+                    canLoadMorePages = (response.data?.count ?? 0) >= limit
+                    page += 1
+                }
+                isLoading = false
+                self.errorMessageProduct = response.message ?? ""
+                debugPrint("get subcategory fetch success: \(response.message ?? "")")
+                completion(true)
+            } else {
+                self.errorMessageProduct = response.message ?? ""
+                completion(false)
+            }
+            
+        } catch {
+           // LoaderManager2.shared.hide()
+            self.errorMessageProduct = error.localizedDescription
+            debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
+            completion(false)
+        }
+       // LoaderManager2.shared.hide()
+        isLoadingProduct = false
+    }
+    
     func getSubCategoryAccordingProductList(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
         LoaderManager2.shared.show()
         isLoadingProduct = true

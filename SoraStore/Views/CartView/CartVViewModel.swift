@@ -234,11 +234,11 @@ class CartVViewModel: ObservableObject {
                         self.cartResponseModel?.data?.calculations = response.data?.calculations
                         complationHandle(response, nil) // Signal success with the updated model
 
-                        SnackBarManager.shared.show(
-                            title: "CartUpdated",
-                            message: response.message ?? "Item quantity updated successfully.",
-                            type: .success
-                        )
+//                        SnackBarManager.shared.show(
+//                            title: "CartUpdated",
+//                            message: response.message ?? "Item quantity updated successfully.",
+//                            type: .success
+//                        )
                     } else {
                         // Scenario 2: API reported a logical failure (e.g., item out of stock for that quantity)
                         let apiErrorMessage = response.message ?? "Could not update item quantity. Please try again."

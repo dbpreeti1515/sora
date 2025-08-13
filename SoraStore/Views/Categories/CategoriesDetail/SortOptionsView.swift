@@ -24,6 +24,7 @@ struct SortOptionsView: View {
     var body: some View {
         VStack {
             Spacer(minLength: h / 2.5)
+             
             
             // Container for the options list
             VStack(spacing: 20) {
@@ -78,12 +79,14 @@ struct SortOptionsView: View {
                     }
                 }
             }
+           
             .background(Color.white)
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5) // Shadow effect
            // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
+        .environmentObject(localizationManager)
         .edgesIgnoringSafeArea(.bottom)
     }
 }

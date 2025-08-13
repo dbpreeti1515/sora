@@ -1,109 +1,126 @@
 import SwiftUI
+import Foundation
 
 struct AppSnackBarView: View {
     @ObservedObject var snack = SnackBarManager.shared
     let width = UIScreen.main.bounds.width
-    let height = UIScreen.main.bounds.height
-    let lineLimit = 2
-    @State private var snackHeight: CGFloat = 75
-    @State private var dragOffset = CGSize.zero
+    
     @State private var scale: CGFloat = 1.0
-    @State private var pinchThreshold: CGFloat = 0.5 // threshold to close the snackbar on pinch
+    @State private var showMessage: Bool = false
+    @State private var scaleEffect: Bool = false
     
     var body: some View {
         if snack.isShowing {
             VStack {
-                HStack(alignment: .center, spacing: 12) {
-
-                    HStack(spacing: 12) {
-                        Image(systemName: snack.type.icon)
-                            .resizable()
-                            .foregroundColor(snack.type.color)
-                            .frame(width: width * 0.064, height: width * 0.064)
+                HStack(spacing: 6) {
+                    // Logo animation
+                    Image("imgLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle().stroke(Color.white.opacity(0.6), lineWidth: 2)
+                        )
+                        .frame(width: showMessage ? width * 0.12 : width * 0.098, height: showMessage ? width * 0.12 : width * 0.098)
+                        .padding(7)
+                        .transition(.scale)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: snack.isShowing)
                         
-                        // Title and Optional Message
+                    
+                    if showMessage {
                         VStack(alignment: .leading, spacing: 2) {
                             if !snack.title.isEmpty {
-                                MyMontserratText(text: snack.title, fontSize: width * 0.0428, color: snack.type.color, fontWeight: .bold)
+                                MyMontserratText(
+                                    text: snack.title,
+                                    fontSize: width * 0.04,
+                                    color: .white,
+                                    fontWeight: .bold
+                                )
                             }
-                            
                             if !snack.message.isEmpty {
                                 Text(Bundle.localizedString(forKey: snack.message))
                                     .font(.custom("Montserrat", size: width * 0.032))
                                     .fontWeight(.medium)
-                                    .foregroundColor(AppColors.threeText)
+                                    .foregroundColor(.white)
                                     .fixedSize(horizontal: false, vertical: true)
-                                   
+                                    .transition(.opacity)
                             }
                         }
-                        .padding(.vertical)
-                       
+                        .padding(.vertical, showMessage ? width * 0.02 : 8)
+                        .animation(.easeInOut(duration: 0.3).delay(0.1), value: showMessage) // Shorter delay here
                         
                         Spacer()
                         
                         Button {
-                            snack.isShowing = false
+                            dismissSnack()
                         } label: {
                             Image("imgCancelSnackBar")
                                 .resizable()
                                 .frame(width: width * 0.064, height: width * 0.064)
                         }
-                        //.padding(.trailing)
                     }
-                   
                 }
-                //.frame(maxWidth: .infinity, maxHeight: snackHeight)
+                .padding(.horizontal, showMessage ? width * 0.02 : 0)
+                .background(AppColors.primary)
+                .cornerRadius(width * 0.2)
+                .shadow(color: Color.black.opacity(0.15), radius: width * 0.08, x: 0, y: 6)   // Main depth
+                .shadow(color: Color.black.opacity(0.05), radius: width * 0.15, x: 0, y: 10)
+                .scaleEffect(scale)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .padding(.top, 30)
              
-                .padding(.horizontal,w * 0.032)
-                .background(.white)
-                .cornerRadius(w * 0.04)
-                .shadow(color: snack.type.color.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
-                .overlay {
-                    RoundedRectangle(cornerRadius: w * 0.04)
-                        .stroke(snack.type.color.opacity(0.3), lineWidth: 1)
-                       
-                }
-                .transition(.move(edge: .top).combined(with: .opacity)) // Move from top
-                .padding(.top, 30) // Space from the top of the screen
-                .animation(.spring(response: 0.5, dampingFraction: 0.8, blendDuration: 0.5), value: snack.isShowing) // Improved spring animation
-               
                 Spacer()
             }
             .padding(.horizontal)
             .padding(.top, 30)
-            .ignoresSafeArea(edges: .top) // Ignore top-safe area
-            .animation(.easeInOut(duration: 0.3), value: snack.isShowing)
-           
-            .gesture(
-                MagnificationGesture()
-                    .onChanged { value in
-                        scale = value // Update scale based on pinch gesture
-                    }
-                    .onEnded { value in
-                        if scale < pinchThreshold {  // If pinch reaches threshold, hide snackbar
-                            snack.isShowing = false
-                        }
-                        scale = 1.0  // Reset the scale after pinch
-                    }
-            )
+            .ignoresSafeArea(edges: .top)
+            .onAppear {
+                // Faster animation to show
+                withAnimation(.easeInOut(duration: 0.3).delay(0.1)) { // Faster appearance timing
+                    scaleEffect = true
+                }
+                withAnimation(.easeInOut(duration: 0.5).delay(0.2)) { // Faster reveal for message
+                    showMessage = true
+                }
+                
+                // Auto-dismiss
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Faster auto-dismiss
+                    dismissSnack()
+                }
+            }
+            .environmentObject(localizationManager)
+        }
+    }
+    
+    private func dismissSnack() {
+        withAnimation(.easeInOut(duration: 0.2).delay(0.3)) {
+            scaleEffect = false
+        }
+    
+        withAnimation(.easeInOut(duration: 0.4).delay(0.3)) {
+            showMessage = false
+        }
+    
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            withAnimation(.easeInOut(duration: 0.3).delay(0.2)) {
+                snack.isShowing = false
+            }
         }
     }
 }
 
-#Preview("1") {
+#Preview("SnackBar") {
     let manager = SnackBarManager.shared
-    manager.show(title: "Success!", message: "Your account has been created successfully! \nWelcome", type: .success)
-    
-    return AppSnackBarView()
+    manager.show(title: "Success!", message: "Your account has been created successfully!", type: .success)
+    return AppSnackBarView() .environmentObject(localizationManager)
 }
 
 class SnackBarManager: ObservableObject {
     static let shared = SnackBarManager()
     
     @Published var isShowing = false
-    @Published var title: String = ""
-    @Published var message: String = ""
-    @Published var udid: String = ""
+    @Published var title = ""
+    @Published var message = ""
     @Published var type: SnackBarType = .error
     
     private init() {}
@@ -112,50 +129,18 @@ class SnackBarManager: ObservableObject {
         self.title = title
         self.message = message
         self.type = type
-        self.udid = UUID().uuidString
-        withAnimation {
-            isShowing = true
-            //scheduleLocalNotification()
-        }
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        DispatchQueue.main.async {
             withAnimation {
-                self.isShowing = false
-               // UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                self.isShowing = true
+            }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                withAnimation(.easeInOut(duration: 0.3).delay(0.2)) {
+                    self.isShowing = false
+                }
             }
         }
     }
-    
-    func scheduleLocalNotification() {
-           let content = UNMutableNotificationContent()
-        let title = Bundle.localizedString(forKey: self.title)
-        
-        content.title = title
-        content.body = Bundle.localizedString(forKey: self.message)
-        content.sound = .default
-        
-//        if let attachment = createColoredSFImageAttachment() {
-//                content.attachments = [attachment]
-//            }
-        //content.userInfo = ["icon": self.type.icon]
-           
-           // Configure the trigger (after 5 seconds)
-           let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-           
-           // Create the request
-           let request = UNNotificationRequest(identifier: self.udid, content: content, trigger: trigger)
-           
-           // Add the request to the notification center
-           UNUserNotificationCenter.current().add(request) { error in
-               if let error = error {
-                   print("Error scheduling notification: \(error.localizedDescription)")
-               } else {
-                   print("Notification scheduled!")
-               }
-           }
-       }
-    
- 
 }
 
 enum SnackBarType {
@@ -169,14 +154,4 @@ enum SnackBarType {
         case .info: return .blue
         }
     }
-    
-    var icon: String {
-        switch self {
-        case .success: return "checkmark.circle.fill"
-        case .error: return "xmark.octagon.fill"
-        case .warning: return "exclamationmark.triangle.fill"
-        case .info: return "info.circle.fill"
-        }
-    }
 }
-
