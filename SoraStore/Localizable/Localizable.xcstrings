@@ -302,6 +302,16 @@
         }
       }
     },
+    "Airplane Mode" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع الطائرة"
+          }
+        }
+      }
+    },
     "alreadyCart" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -701,6 +711,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change Password"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
           }
         }
       }
@@ -1602,6 +1629,23 @@
         }
       }
     },
+    "geustAddressMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى تزويدنا بعنوان التسليم حتى نتمكن من إرسال طلبك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please provide your delivery address so we can send your order."
+          }
+        }
+      }
+    },
     "governoratecity" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2107,6 +2151,16 @@
         }
       }
     },
+    "Mobile Data" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات الهاتف"
+          }
+        }
+      }
+    },
     "mostRecent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2522,13 +2576,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يوجد اتصال بالإنترنت. يرجى التحقق من إعدادات الشبكة."
+            "value" : "أنت غير متصل. يرجى التحقق من الاتصال والمحاولة مرة أخرى."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No internet connection. Please check your network settings."
+            "value" : "You’re offline. Please check your connection and try again."
           }
         }
       }
@@ -2873,9 +2927,6 @@
     "No Data Found" : {
 
     },
-    "No Internet Connection" : {
-
-    },
     "No Products Yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2889,6 +2940,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Products Yet"
+          }
+        }
+      }
+    },
+    "noInternet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد اتصال بالإنترنت"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Internet"
           }
         }
       }
@@ -3216,6 +3284,23 @@
         }
       }
     },
+    "outofStockMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المنتج غير متوفر حالياً. يرجى التحقق مرة أخرى لاحقاً."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This product is currently out of stock. Please check back later."
+          }
+        }
+      }
+    },
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -3303,9 +3388,6 @@
           }
         }
       }
-    },
-    "Please check your connection and try again." : {
-
     },
     "Please log in to continue" : {
       "localizations" : {
@@ -3483,6 +3565,23 @@
         }
       }
     },
+    "qty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكمية:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qty:"
+          }
+        }
+      }
+    },
     "QuantityReached" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3628,7 +3727,7 @@
         }
       }
     },
-    "Retry" : {
+    "Retry network request" : {
 
     },
     "sameDayDelivery" : {
@@ -4354,6 +4453,23 @@
         }
       }
     },
+    "tryAgain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
     "unexpectedError" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4503,6 +4619,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We couldn't understand the information received. Please try again later."
+          }
+        }
+      }
+    },
+    "Wi‑Fi" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "واي فاي"
           }
         }
       }

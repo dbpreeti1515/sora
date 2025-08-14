@@ -37,7 +37,7 @@ class AppRouter: ObservableObject {
     func navigateBack() {
         path.removeLast()
     }
-    
+ 
     func navigationNumberOfBack(index:Int?) {
         let steps = min(index ?? 1, path.count)
         path.removeLast(steps)

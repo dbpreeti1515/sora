@@ -78,7 +78,11 @@ struct ProductModel: Mappable ,  Identifiable {
         image <- map["image"]
         background_image <- map["background_image"]
         isfavourite <- map["isfavourite"]
-        quantity <- map["cartCount"]
+        if let cartCount = map.JSON["cartCount"] {
+            quantity <- map["cartCount"]
+        } else {
+            quantity <- map["quantity"]
+        }
         stock_quantity <- map["stock_quantity"]
     }
 }

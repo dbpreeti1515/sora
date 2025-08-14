@@ -367,9 +367,9 @@ struct SeeAllView: View {
                                         if let id = product.id?.description {
                                              let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
                                             viewModel.products[index].quantity = currentQuantity
+                                            bottomValueUpdate.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
                                         }
                                     }
-                                    
                                 }
                             }
                         }
@@ -390,6 +390,16 @@ struct SeeAllView: View {
 
             Spacer()
         }
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   await viewModel.fetchCategorys()
+                   selectedTab = categoriesName ?? ""
+                   await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
+            }
+        })
+
         .task {
             await viewModel.fetchCategorys()
             selectedTab = categoriesName ?? ""

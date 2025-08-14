@@ -41,7 +41,7 @@ struct OrderDetailView: View {
                                       if let statusString = orderDetails.orderDetails?.order_status?.lowercased(),
                                          let orderStatus = OrderStatus(caseInsensitive: statusString) {
                                           MyMontserratText(
-                                              text: statusString.capitalized,
+                                            text: orderStatus.localizedName,
                                               fontSize: w * 0.035,
                                               color: orderStatus.textColor,
                                               fontWeight: .regular

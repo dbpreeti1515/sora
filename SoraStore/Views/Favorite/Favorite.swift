@@ -20,7 +20,8 @@ struct Favorite: View {
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
- 
+    @State private var refreshID = UUID()
+    @Binding var selectedTab: Int
     
     var body: some View {
   
@@ -92,54 +93,46 @@ struct Favorite: View {
                 }
                
             }
-         
+            .id(refreshID)
+            .environmentObject(localizationManager)
+            .noInternetOverlay(onRetry: {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                   if NetworkMonitor.shared.isConnected {
+                       // maybe refresh your API or UI here
+                        apiCall()
+                   }
+            })
+
         .navigationBarBackButtonHidden(true) // Hide the back button
         .navigationBarHidden(true)
    
         .task {
-            if SessionManager.shared.isLoggedIn {
-              //  guard !hasLoaded else { return }
-                      //self.hasLoaded = true
-                      overlayOpacity = 1.0
-                      newLoader = true
-                      await fetchFavoriteProducts()
-                      
-                      
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                          withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                              overlayOpacity = 0.0 // Start the fade-out animation
-                          }
-
-                          // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                          // This duration should match or be slightly longer than the 'withAnimation' duration.
-                          DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                              newLoader = false // Remove the loader entirely
-                          }
-                      }
-            }
+            apiCall()
        
         }
         // 3. Add pull-to-refresh functionality
         .refreshable {
-            if SessionManager.shared.isLoggedIn {
-                overlayOpacity = 1.0
-                newLoader = true
-                Task {
-                    await fetchFavoriteProducts(forceRefresh: true)
+            apiCall()
+        }
+    }
+    
+    func apiCall() {
+        if SessionManager.shared.isLoggedIn {
+            overlayOpacity = 1.0
+            newLoader = true
+            Task {
+                await fetchFavoriteProducts()
+            }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.0 // Start the fade-out animation
                 }
-                
-      
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                        overlayOpacity = 0.0 // Start the fade-out animation
-                    }
 
-                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                    // This duration should match or be slightly longer than the 'withAnimation' duration.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                        newLoader = false // Remove the loader entirely
-                    }
+                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+                // This duration should match or be slightly longer than the 'withAnimation' duration.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                    newLoader = false // Remove the loader entirely
                 }
             }
         }
@@ -159,6 +152,9 @@ struct Favorite: View {
     @ViewBuilder
     func productCardView(product: ProductModel) -> some View {
         Button(action: {
+            NavigationCallbackManager.shared.onMyOrderCompletion = {
+                         selectedTab = 0
+              }
             router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
         }) {
             ProductGridCard(product: product) {
@@ -214,5 +210,5 @@ struct Favorite: View {
 }
 
 #Preview {
-    Favorite()
+    Favorite(selectedTab: .constant(0))
 }

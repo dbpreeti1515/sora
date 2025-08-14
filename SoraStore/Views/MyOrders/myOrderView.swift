@@ -84,6 +84,13 @@ struct MyOrderView: View {
          
               
             }
+            .noInternetOverlay(onRetry: {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                   if NetworkMonitor.shared.isConnected {
+                       // maybe refresh your API or UI here
+                       loginUserApiCall()
+                   }
+            })
             .enableSwipeBack()
             .refreshable {
                 loginUserApiCall()

@@ -19,7 +19,7 @@ final class LoaderManager2: ObservableObject {
            
             // Animate opacity and scale
             withAnimation(.easeInOut(duration: 0.3)) {
-                self.overlayOpacity = 0.6
+                self.overlayOpacity = 0.75
                 self.animateScale = true
             }
         }

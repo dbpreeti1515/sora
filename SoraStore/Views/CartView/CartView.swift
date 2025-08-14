@@ -59,13 +59,18 @@ struct CartView: View {
                         } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
                             // Combined empty cart conditions
                             EmptyCartView {
-                                selectedTab = 0
+                                if fromWare == "showBackButton" {
+                                    router.navigateToRootOfCurrentFlow()
+                                    NavigationCallbackManager.shared.onMyOrderCompletion?()
+                                } else {
+                                    selectedTab = 0
+                                }
+                               
                             }
                         } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
                             // Cart Items List
                             VStack(spacing: 24) {
                            
-                                
                                 VStack {
                                     HStack {
                                         MyMontserratText(text: "Products", fontSize: w * 0.0427, color: TextStyle.Medium24.color, fontWeight: .bold)
@@ -169,16 +174,29 @@ struct CartView: View {
                                 // Continue Button
                                 CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
                                     // showPayment = true
-                                    if userAddress?.id == nil {
-                                        SnackBarManager.shared.show(
-                                            title: "AddressRequired", // Clear, concise title
-                                            message: "msgAddressReq", // Action-oriented and polite message
-                                            type: .warning
-                                        )
-                                        return
+                                    if SessionManager.shared.isLoggedIn {
+                                        if userAddress?.id == nil {
+                                            SnackBarManager.shared.show(
+                                                title: "AddressRequired", // Clear, concise title
+                                                message: "msgAddressReq", // Action-oriented and polite message
+                                                type: .warning
+                                            )
+                                            return
+                                        }
+                                    } else if SessionManager.shared.isGuest {
+                                        if userAddress?.id == nil {
+                                            SnackBarManager.shared.show(
+                                                title: "AddressRequired", // Clear, concise title
+                                                message: "geustAddressMessage", // Action-oriented and polite message
+                                                type: .warning
+                                            )
+                                            return
+                                        }
                                     }
+                                
                                     
                                     if SessionManager.shared.isGuest {
+                                        
                                         Task {
                                             await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
                                                 let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
@@ -192,7 +210,7 @@ struct CartView: View {
                                                 }
                                             }
                                         }
-                                    } else {
+                                    } else if SessionManager.shared.isLoggedIn  {
                                         Task {
                                             paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
                                         }
@@ -262,32 +280,18 @@ struct CartView: View {
             .background(Color.white)
             .navigationBarBackButtonHidden(true) // Hide the back button
             .navigationBarHidden(true)
+        
+            .noInternetOverlay(onRetry: {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                   if NetworkMonitor.shared.isConnected {
+                       // maybe refresh your API or UI here
+                       await apiCall()
+                   }
+            })
+            
   
         .task {
-            
-           // guard !hasLoaded else { return }
-          //  self.hasLoaded = true
-            overlayOpacity = 0.8
-            newLoader = true
-           // Task {
-                if SessionManager.shared.isGuest {
-                    await viewModel.getGuestCartList()
-                } else if SessionManager.shared.isLoggedIn {
-                    await viewModel.getCartList()
-                }
-           // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.0 // Start the fade-out animation
-                }
-
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                    newLoader = false // Remove the loader entirely
-                }
-          //  }
-
-            //}
+            await apiCall()
         }
 
         .sheet(isPresented: $showPayment) {
@@ -322,6 +326,27 @@ struct CartView: View {
                 }
             )
         }
+    }
+    
+    func apiCall() async {
+        overlayOpacity = 0.8
+        newLoader = true
+       // Task {
+            if SessionManager.shared.isGuest {
+                await viewModel.getGuestCartList()
+            } else if SessionManager.shared.isLoggedIn {
+                await viewModel.getCartList()
+            }
+       // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+            }
+
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                newLoader = false // Remove the loader entirely
+            }
     }
     
     // ... (rest of your functions: updateGuestCard, updateQuantity, applyCouponCode, deleteProduct, CardEmptyView, paymentSuccessAndFailed, priceSummaryView, couponCodeApply) ...
@@ -533,8 +558,8 @@ struct CartItemView: View {
                             
                             MyMontserratText(
                                 text: product.price ?? "",
-                                fontSize: w * 0.032,
-                                color: AppColors.secondaryText,
+                                fontSize: w * 0.032,    
+                                color: AppColors.threeText,
                                 fontWeight: .medium // Or .light
                             ).strikethrough()
                             

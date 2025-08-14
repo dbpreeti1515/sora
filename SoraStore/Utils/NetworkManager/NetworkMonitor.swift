@@ -8,17 +8,19 @@
 import Combine
 import Network
 
-class NetworkMonitor: ObservableObject {
+
+final class NetworkMonitor: ObservableObject {
     static let shared = NetworkMonitor()
+
+    @Published private(set) var isConnected: Bool = true
+
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "NetworkMonitor")
-    
-    @Published var isConnected = true
 
     private init() {
-        monitor.pathUpdateHandler = { path in
+        monitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
-                self.isConnected = (path.status == .satisfied)
+                self?.isConnected = (path.status == .satisfied)
             }
         }
         monitor.start(queue: queue)

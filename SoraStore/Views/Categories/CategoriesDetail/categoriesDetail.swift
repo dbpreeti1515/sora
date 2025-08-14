@@ -35,7 +35,8 @@ struct CategoryDetailView: View {
     
     @State private var backgroundColor: Color = AppColors.primary
     @State private var foregroundColor: Color = AppColors.primary
-    
+    @State private var showEmptyView = false
+    @State private var delayTask: Task<Void, Never>? = nil
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
@@ -107,21 +108,7 @@ struct CategoryDetailView: View {
                 }
 
             }
-          
-//            .background(
-//                 // MARK: Example 3: Horizontal Gradient with Color Stops
-//                scrollOffset != 0.0 ?
-//                 AnyView(Color.white) : AnyView(LinearGradient(
-//                    gradient: Gradient(stops: [
-//                        .init(color: accentColor, location: 0.0),
-//                        .init(color: .white, location: 0.0),
-//                        .init(color: .white, location: 1.0),
-//                        
-//                    ]),
-//                    startPoint: .top,
-//                    endPoint: .bottom
-//                ))  // Make both branches return AnyView
-//             )
+
             .animation(.easeInOut(duration: 0.2), value: scrollOffset)
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
@@ -129,50 +116,50 @@ struct CategoryDetailView: View {
            
         }
         .enableSwipeBack()
-   
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                    apiCall()
+               }
+        })
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
-            backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
-            foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
-                
-            imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
-            // SessionManager.shared.tabBarViewColor = category?.color_code_dark
-            
-            guard !hasLoaded else { return }
-            self.hasLoaded = true
-            // LoaderManager.shared.show()
-            overlayOpacity = 1.0
-            newLoader = true
-            Task {
-                await getSubCategoryApi()
-                // LoaderManager.shared.hide()
-            }
-            
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.85 // Start the fade-out animation
-                }
-                
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                    newLoader = false // Remove the loader entirely
-                }
-            }
-            
-         }
-
+            apiCall()
         }
-     
-      
-     
-        //.navigationBarHidden(true)
-       // .edgesIgnoringSafeArea(.top)
-
-       
+   
     }
+    
+    func apiCall() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+        accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+        backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
+        foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
+            
+        imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+        // SessionManager.shared.tabBarViewColor = category?.color_code_dark
+        
+        guard !hasLoaded else { return }
+        self.hasLoaded = true
+        // LoaderManager.shared.show()
+        overlayOpacity = 1.0
+        newLoader = true
+        Task {
+            await getSubCategoryApi()
+            // LoaderManager.shared.hide()
+        }
+        
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Increased initial delay
+         
+            withAnimation(.easeInOut(duration: 1.0)) { // Adjusted fade-out duration
+                overlayOpacity = 1.0 // Start the fade-out animation
+                newLoader = false
+            }
+        }
+        
+      }
+    }
+    
     
     // MARK: - Header View
     @ViewBuilder
@@ -351,10 +338,6 @@ struct CategoryDetailView: View {
                             .shimmer()
                     }
                 }
-            } else if !viewModel.errorMessage.isEmpty {
-                Spacer()
-                EmptyProductView(colors: accentColor)
-                Spacer()
             } else if let data = viewModel.subCategoryResponse?.data, !data.isEmpty {
                 ScrollViewReader { scrollView in
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -368,8 +351,14 @@ struct CategoryDetailView: View {
                                         Task {
                                             viewModel.page = 1
                                             viewModel.canLoadMorePages = true
+                                            showEmptyView = false
                                             viewModel.isLoadingProduct = true
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                            
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                                                showEmptyView = true
+                                            }
+                                        
                                         }
                                     }
                                   
@@ -409,7 +398,9 @@ struct CategoryDetailView: View {
         VStack {
             if let productList = viewModel.productResponse, productList.isEmpty {
                 Spacer()
-                EmptyProductView(colors: accentColor)
+                if showEmptyView {
+                    EmptyProductView(colors: accentColor)
+                }
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                 ScrollView(showsIndicators: false) {

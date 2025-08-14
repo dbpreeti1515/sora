@@ -57,14 +57,15 @@ struct ProductCard1: View {
                             }
                            
                         } label: {
-                            Image(product?.isfavourite == true ? "imglike" : "heartt") // Conditional image
+                            Image(product?.isfavourite == true ? "imglike" : "heartt")
                                 .resizable()
+                               // .renderingMode(.template) // Use template mode if you want to tint
+                               // .foregroundColor(AppColors.primary) // Works now with template
                                 .scaledToFit()
-                                .frame(width: w *  0.048, height: w *  0.048)
+                                .frame(width: w * 0.048, height: w * 0.048)
                                 .padding(w * 0.0214)
                                 .background(AppColors.textFieldBgColor)
                                 .clipShape(Circle())
-                                .foregroundColor(product?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
                         }
                    
                         
@@ -262,14 +263,15 @@ struct ProductGridCard: View {
                                 onHeartTap?()
                             }
                         } label: {
-                            Image(product?.isfavourite == true ? "imglike" : "heartt") // Conditional image
+                            Image(product?.isfavourite == true ? "imglike" : "heartt")
                                 .resizable()
+                               // .renderingMode(.template) // Use template mode if you want to tint
+                              //  .foregroundColor(AppColors.primary) // Works now with template
                                 .scaledToFit()
-                                .frame(width: w *  0.048, height: w *  0.048)
+                                .frame(width: w * 0.048, height: w * 0.048)
                                 .padding(w * 0.0214)
                                 .background(AppColors.textFieldBgColor)
                                 .clipShape(Circle())
-                                .foregroundColor(product?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
                         }
                        
                         
@@ -503,8 +505,8 @@ struct AnimatedAddToCartView: View {
                                 if stock_quantity <= quantity {
                                     SnackBarManager.shared.show(
                                         title: "QuantityReached",
-                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
-                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                        message: "outofStockMessage", // Changed message to indicate stock limit
+                                        type: .warning // Assuming a .error type exists for visual indication of a problem
                                     )
                                 } else {
                                     onAddProduct?()
@@ -563,8 +565,8 @@ struct AnimatedAddToCartView: View {
                                 if stock_quantity <= quantity {
                                     SnackBarManager.shared.show(
                                         title: "QuantityReached",
-                                        message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
-                                        type: .error // Assuming a .error type exists for visual indication of a problem
+                                        message:"outofStockMessage", // Changed message to indicate stock limit
+                                        type: .warning // Assuming a .error type exists for visual indication of a problem
                                     )
                                 } else {
                                     buttonBounce()

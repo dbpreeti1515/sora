@@ -61,7 +61,7 @@ struct AppSnackBarView: View {
                     }
                 }
                 .padding(.horizontal, showMessage ? width * 0.02 : 0)
-                .background(AppColors.primary)
+                .background(snack.type.color)
                 .cornerRadius(width * 0.2)
                 .shadow(color: Color.black.opacity(0.15), radius: width * 0.08, x: 0, y: 6)   // Main depth
                 .shadow(color: Color.black.opacity(0.05), radius: width * 0.15, x: 0, y: 10)
@@ -148,9 +148,9 @@ enum SnackBarType {
     
     var color: Color {
         switch self {
-        case .success: return .green
+        case .success: return AppColors.primary
         case .error: return .red
-        case .warning: return .orange
+        case .warning: return AppColors.primary
         case .info: return .blue
         }
     }

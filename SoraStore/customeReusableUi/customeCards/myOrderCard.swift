@@ -53,7 +53,7 @@ struct MyOrderCard: View {
                     if let statusString = detail?.status?.lowercased(),
                        let orderStatus = OrderStatus(caseInsensitive: statusString) {
                         MyMontserratText(
-                            text: statusString.capitalized,
+                            text: orderStatus.localizedName,
                             fontSize: w * 0.032,
                             color: orderStatus.textColor,
                             fontWeight: .regular
@@ -85,7 +85,23 @@ enum OrderStatus: String, CaseIterable {
     case returned = "Returned"
     case canceled = "Canceled"
     case confirmed = "Confirmed"
-
+    
+    var localizedName: String {
+        switch self {
+           case .processing:
+               return localizationManager.currentLanguage == "en" ? "Processing" : "قيد المعالجة"
+           case .shipped:
+               return localizationManager.currentLanguage == "en" ? "Shipped" : "تم الشحن"
+           case .delivered:
+               return localizationManager.currentLanguage == "en" ? "Delivered" : "تم التوصيل"
+           case .returned:
+               return localizationManager.currentLanguage == "en" ? "Returned" : "تم الإرجاع"
+           case .canceled:
+               return localizationManager.currentLanguage == "en" ? "Canceled" : "تم الإلغاء"
+           case .confirmed:
+               return localizationManager.currentLanguage == "en" ? "Confirmed" : "تم التأكيد"
+           }
+      }
     
     var color: Color {
         switch self {

@@ -63,24 +63,35 @@ struct FAQView: View {
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarHidden(true)
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   await apiCall()
+            }
+        })
+     
         .task {
-            overlayOpacity = 1.0
-            newLoader = true
-                 await viewModel.fetchFAQs()
-            
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                    overlayOpacity = 0.0 // Start the fade-out animation
-                }
-
-                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                    newLoader = false // Remove the loader entirely
-                }
+            await apiCall()
+        }
+    }
+    
+    func apiCall() async {
+        overlayOpacity = 1.0
+        newLoader = true
+             await viewModel.fetchFAQs()
+        
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
             }
 
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                newLoader = false // Remove the loader entirely
+            }
         }
     }
     

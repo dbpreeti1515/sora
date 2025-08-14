@@ -16,6 +16,7 @@ struct HomeView: View {
   
 
     @State private var hasLoaded = false
+    @State private var loaderUI = false
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire overlay
     @State private var refreshID = UUID()
@@ -33,12 +34,12 @@ struct HomeView: View {
             Spacer()
             ZStack(alignment: .center) {
               //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
-                
+                if (loaderUI) {
+                    
                     ScrollView(showsIndicators: true) {
                        
                         LazyVStack(spacing: w * 0.043) {
                             // Header Banner
-                            
                             if let headerBanners = homeViewModel.headerBanners, !headerBanners.isEmpty  {
                                 BannerView(
                                     viewModel: homeViewModel,
@@ -57,17 +58,13 @@ struct HomeView: View {
                                 )
                             }
  
-                            if !homeViewModel.errorMessages.isEmpty {
-                                // Show error banners or fallback UI
-                                EmptyStateHomeView()
-                            } else if !homeViewModel.homeCategoryProducts.isEmpty {
+                             if !homeViewModel.homeCategoryProducts.isEmpty {
                                 
                                 // Show actual sections
                                 ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
                                   
                                         if index == 2 {
                                             middleBanner()
-                                            
                                         }
                                         if let products = homeCategory.products, !products.isEmpty {
                                             ProductSection(
@@ -75,7 +72,8 @@ struct HomeView: View {
                                                 id: homeCategory.id,
                                                 products: products,
                                                 index: index,
-                                                homeViewModel: homeViewModel
+                                                homeViewModel: homeViewModel,
+                                                globalView: viewModel
                                             )
                                             .onAppear {
                                                 let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
@@ -94,7 +92,7 @@ struct HomeView: View {
                                         }
                                     
                                 }
-
+                              //   middleBanner()
                                 // ⏳ Show loading indicator for fetching more if it's loading additional data
                                 if homeViewModel.isLoadingMore {
                                     ProgressView("Loading more...")
@@ -111,7 +109,7 @@ struct HomeView: View {
                             EmptyStateHomeView()
                         }
                     }
-
+                }
                 
                 // --- Loader Overlay ---
                 if newLoader {
@@ -126,6 +124,7 @@ struct HomeView: View {
                                    // .background(Color.red)
                             }
                         )
+                       
                         .transition(.opacity) // This transition applies when 'newLoader' changes
                         .zIndex(1)
                     
@@ -133,39 +132,16 @@ struct HomeView: View {
             }
         }
         .id(refreshID)
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                     apiCall()
+               }
+        })
         .onChange(of: localizationManager.currentLanguage) { oldValue, newLang in
             // 1. Ensure full opacity and loader is present at the start of refresh
-            overlayOpacity = 1.0
-             newLoader = true
-             
-             // Clear data
-             resetData()
-             
-             // Force UI reload (optional if you want a hard reset)
-             withAnimation(.easeInOut) {
-                 refreshID = UUID()
-             }
-             
-             Task {
-                 await viewModel.getCartCount()
-                 await homeViewModel.fetchAllData(forceRefresh: true)
-                 store.removeProductAll()
-                 
-                 if SessionManager.shared.isLoggedIn {
-                     await viewModel.getCartCount()
-                 } else if SessionManager.shared.isGuest {
-                     BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-                 }
-                 
-                 // Delay for loader animation
-                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                     withAnimation(.easeOut) {
-                         newLoader = false
-                         overlayOpacity = 0
-                     }
-                 }
-             }
-            
+            apiCall()
         }
         // push Notification Handle
         .onChange(of: pushManager.payload) {oldValue, newValue in
@@ -185,33 +161,16 @@ struct HomeView: View {
             handleDeepLink(url: urls)
         }).refreshable {
             // 1. Ensure full opacity and loader is present at the start of refresh
-            overlayOpacity = 1.0
-            newLoader = true
-           
-            Task {
-                await viewModel.getCartCount()
-                await homeViewModel.fetchAllData(forceRefresh: true)
-                store.removeProductAll()
-                // 2. Introduce a slightly longer, more noticeable "hold" delay
-                // This gives the user time to register the completed refresh.
-                
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
-                        withAnimation {
-                            overlayOpacity = 1.0
-                            newLoader = false // Remove the loader entirely
-                        }
-                    }
-            }
-            if SessionManager.shared.isLoggedIn {
-                await viewModel.getCartCount()
-                store.removeProductAll()
-            } else if SessionManager.shared.isGuest {
-                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-            }
+          
+            apiCall()
         }
 
         .task {
-
+            if SessionManager.shared.isLoggedIn {
+                await viewModel.getCartCount()
+            } else if SessionManager.shared.isGuest {
+                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+            }
             guard !hasLoaded else { return }
             homeViewModel.homeCategoryProducts = []
             hasLoaded = true
@@ -220,16 +179,11 @@ struct HomeView: View {
             overlayOpacity = 1.0 // Ensure full opacity at the start
 
             await homeViewModel.fetchAllData()
-            if SessionManager.shared.isLoggedIn {
-                await viewModel.getCartCount()
-                store.removeProductAll()
-            } else if SessionManager.shared.isGuest {
-                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-            }
-           
+          
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
+                loaderUI = true
                 withAnimation {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
@@ -242,6 +196,39 @@ struct HomeView: View {
                 .frame(height: 0)
                 .background(Color.white)
         }
+    }
+    
+    func apiCall() {
+        overlayOpacity = 1.0
+         newLoader = true
+         
+         // Clear data
+         resetData()
+         
+         // Force UI reload (optional if you want a hard reset)
+         withAnimation(.easeInOut) {
+             refreshID = UUID()
+         }
+         
+         Task {
+             await viewModel.getCartCount()
+             await homeViewModel.fetchAllData(forceRefresh: true)
+             store.removeProductAll()
+             
+             if SessionManager.shared.isLoggedIn {
+                 await viewModel.getCartCount()
+             } else if SessionManager.shared.isGuest {
+                 BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+             }
+             loaderUI = true
+             // Delay for loader animation
+             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                 withAnimation(.easeOut) {
+                     newLoader = false
+                     overlayOpacity = 0
+                 }
+             }
+         }
     }
     
     func resetData() {
@@ -294,6 +281,7 @@ struct ProductSection: View {
     var index: Int
     @EnvironmentObject var router: AppRouter
     @ObservedObject var homeViewModel: HomeViewModel
+    @ObservedObject var globalView: GlobalApisViewModel
     @StateObject private var favoriteModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
     @StateObject private var store = ProductStore.shared
@@ -435,12 +423,22 @@ struct ProductSection: View {
 
                             }
                             .onAppear {
+                            
                                 if SessionManager.shared.isGuest {
                                     if let id = product.id?.description {
-                                         let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
-                                        homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                        if CoreDataManager.shared.isProductAvailableLocally(productId: id) {
+                                               let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = false
+                                               bottomValueUpdate.cartItemCount =  CoreDataManager.shared.getTotalCartQuantity()
+                                        }
                                     }
                                 } else if SessionManager.shared.isLoggedIn {
+                                    Task {
+                                        await globalView.getCartCount()
+                                    }
+                                    
+                                   // await viewModel.getCartCount()
                                     if let id = product.id?.description {
                                         if store.hasProduct(productId: id) {
                                             // Get current store values
@@ -615,6 +613,7 @@ struct BannerView: View {
                                             .frame(width: 42, height: 42, alignment: .center)
                                     }
                                     .indicator(.activity)
+                                    .scaledToFill()
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     .cornerRadius(10)
                                     .clipShape(Rectangle())

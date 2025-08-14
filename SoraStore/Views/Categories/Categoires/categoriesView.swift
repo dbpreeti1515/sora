@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CategoryView: View {
+    @Binding var selectedTab: Int
     @StateObject private var viewModel = CategoriesViewModel()
     @EnvironmentObject var router: AppRouter
     @StateObject var localizationManager = LocalizationManager.shared
@@ -27,6 +28,9 @@ struct CategoryView: View {
                                     let category = data[index]
                                     
                                     Button {
+                                        NavigationCallbackManager.shared.onMyOrderCompletion = {
+                                                     selectedTab = 0
+                                          }
                                         router.navigate(to: .categoryDetailview(category: category))
                                     } label: {
                                         CategoryCardView(category: category)
@@ -88,6 +92,13 @@ struct CategoryView: View {
                    }
                }
         }
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   await apiCall()
+               }
+        })
         
         .refreshable {
             overlayOpacity = 1.0
@@ -97,24 +108,40 @@ struct CategoryView: View {
                 await viewModel.resetAndReload { status in
                     
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
                     withAnimation {
                         overlayOpacity = 1.0
                         newLoader = false // Remove the loader entirely
                     }
                 }
             }
-           
         }
+        
         .task {
-            
             guard !hasLoaded else { return }
             hasLoaded = true
             await apiCall()
             overlayOpacity = 1.0
             newLoader = true
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
+                withAnimation {
+                    overlayOpacity = 1.0
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+        }
+    }
+    
+    func apiCall() {
+        overlayOpacity = 1.0
+        newLoader = true
+       // viewModel.meta?.currentPage = 1
+        Task {
+            await viewModel.resetAndReload { status in
+                
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
                 withAnimation {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
@@ -140,5 +167,5 @@ struct CategoryView: View {
 
 
 #Preview {
-    CategoryView()
+    CategoryView(selectedTab: .constant(0))
 }

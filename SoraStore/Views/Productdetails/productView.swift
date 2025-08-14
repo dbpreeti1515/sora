@@ -267,41 +267,59 @@ struct ProductDetailView: View {
                 }
                 //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
                 // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
-                .task {
-                    newLoader = true     // Show loader initially
-                    
-                    overlayOpacity = 0.8 // Ensure full opacity at the start
-                    await viewModel.fetchProductDetail(id: productId)
-                    
-                    for items in attributesSeletedChoosen ?? [] {
-                        selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
-                    }
-                    
-                    if SessionManager.shared.isGuest {
-                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
-                        viewModel.productDetail?.cartCount = currentQuantity
-                    }
-                    
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                        withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                            overlayOpacity = 0.0 // Start the fade-out animation
-                        }
-                        
-                        // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                        // This duration should match or be slightly longer than the 'withAnimation' duration.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                            newLoader = false // Remove the loader entirely
-                        }
-                    }
-                    
-                }
+              
                 .scrollIndicators(.hidden)
                 //
             }
             
         }
+        .task {
+            await apiCall()
+        }
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   await apiCall()
+               }
+        })
         .enableSwipeBack()
         
+    }
+    
+    func  apiCall() async {
+        newLoader = true     // Show loader initially
+        
+        overlayOpacity = 0.8 // Ensure full opacity at the start
+        await viewModel.fetchProductDetail(id: productId)
+        
+        for items in attributesSeletedChoosen ?? [] {
+            selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
+        }
+        preloadAllProductImages(viewModel.productDetail?.images ?? [""])
+        if SessionManager.shared.isGuest {
+            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
+            viewModel.productDetail?.cartCount = currentQuantity
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+            }
+            
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                newLoader = false // Remove the loader entirely
+            }
+        }
+    }
+    
+    func preloadAllProductImages(_ urls: [String]) {
+        let validURLs = urls.compactMap { URL(string: $0) }
+        SDWebImagePrefetcher.shared.prefetchURLs(validURLs, progress: { _, _ in }, completed: { finishedCount, skippedCount in
+            print("Prefetch completed. Finished: \(finishedCount), Skipped: \(skippedCount)")
+        })
     }
     
     var isSelectionValid: String? {
@@ -406,7 +424,7 @@ struct ProductDetailView: View {
         if stock_quantity <= quantity {
             SnackBarManager.shared.show(
                 title: "QuantityReached",
-                message: LocalizationManager.shared.currentLanguage == "en" ? "Only \(stock_quantity) items are available for this product." : "يتوفر فقط \(stock_quantity) من هذا المنتج.", // Changed message to indicate stock limit
+                message: "outofStockMessage", // Changed message to indicate stock limit
                 type: .error // Assuming a .error type exists for visual indication of a problem
             )
             return
@@ -631,7 +649,7 @@ struct HeaderButtonsView: View {
                                     .padding(10)
                                     .background(AppColors.textFieldBgColor)
                                     .clipShape(Circle())
-                                    .foregroundColor(details?.isfavourite == true  ? .red : AppColors.primary) // Change color based on state
+                                    .foregroundColor(AppColors.primary) // Change color based on state
                                     .accessibilityLabel(details?.isfavourite == true ? "Remove from favorites" : "Add to favorites")
                 }
                 
@@ -713,7 +731,7 @@ struct ProductInfoView: View {
 
     var body: some View {
             VStack(spacing: 6) {
-                MyMontserratText(text: details.name ?? "", fontSize: w * 0.0534, fontWeight: .bold)
+                MyMontserratText(text: details.name?.capitalized ?? "", fontSize: w * 0.0534, fontWeight: .bold)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top,14)
         
@@ -1066,10 +1084,18 @@ struct ProductDetailsSectionView: View {
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
                    // showProductDetails("Brand",  details.brandname ?? "", geometry)
-                    showProductDetails("Product Name", details.name ?? "", geometry)
-                    showProductDetails("Material", details.material ?? "", geometry)
-                    showProductDetails("Shape", details.shape ?? "", geometry)
-                    showProductDetails("Usage", details.usage ?? "", geometry)
+                    if let name = details.name {
+                        showProductDetails("Product Name", name.capitalized, geometry)
+                    }
+                    if let material = details.material, !material.isEmpty {
+                        showProductDetails("Material", material.capitalized, geometry)
+                    }
+                    if let shape = details.shape, !shape.isEmpty {
+                        showProductDetails("Shape", shape.capitalized, geometry)
+                    }
+                    if let usage = details.usage, !usage.isEmpty {
+                        showProductDetails("Usage", usage.capitalized, geometry)
+                    }
                 }
             }
         }

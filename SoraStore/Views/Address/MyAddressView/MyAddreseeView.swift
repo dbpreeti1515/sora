@@ -80,6 +80,17 @@ struct MyAddressesView: View {
           .navigationBarBackButtonHidden(false)
          .toolbar(.hidden, for: .navigationBar)
           .background(Color.white.ignoresSafeArea()) // ✅ Extend background safely
+          .noInternetOverlay(onRetry: {
+              try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                 if NetworkMonitor.shared.isConnected {
+                     // maybe refresh your API or UI here
+                     if SessionManager.shared.isLoggedIn {
+                         Task {
+                             await viewModel.fetchMyAddressList()
+                         }
+                     }
+                 }
+          })
           .refreshable {
               if SessionManager.shared.isLoggedIn {
                   Task {

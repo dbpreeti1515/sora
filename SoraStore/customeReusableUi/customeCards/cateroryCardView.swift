@@ -48,5 +48,5 @@ struct CategoryCardView: View {
 
 
 #Preview {
-    CategoryView()
+    CategoryView(selectedTab: .constant(0))
 }

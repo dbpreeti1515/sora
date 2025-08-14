@@ -67,39 +67,18 @@ struct TermsConditionsView: View {
             }
             }
             .enableSwipeBack()
-            .refreshable {
-                newLoader = true
-
-                overlayOpacity = 1.0
-                await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                        overlayOpacity = 0.0 // Start the fade-out animation
-                    }
-
-                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                    // This duration should match or be slightly longer than the 'withAnimation' duration.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                        newLoader = false // Remove the loader entirely
-                    }
+            .noInternetOverlay(onRetry: {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                   if NetworkMonitor.shared.isConnected {
+                       // maybe refresh your API or UI here
+                       await apiCall()
                 }
+            })
+            .refreshable {
+                await apiCall()
             }
             .task {
-                newLoader = true
-
-                overlayOpacity = 1.0 
-                await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                    withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                        overlayOpacity = 0.0 // Start the fade-out animation
-                    }
-
-                    // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                    // This duration should match or be slightly longer than the 'withAnimation' duration.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                        newLoader = false // Remove the loader entirely
-                    }
-                }
+                await apiCall()
 
             }
               // Important: ignore safe area for VStack content
@@ -110,6 +89,24 @@ struct TermsConditionsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                   .background(Color.clear)// This removes top safe area inset
 
+    }
+    
+    func apiCall() async {
+        newLoader = true
+
+        overlayOpacity = 1.0
+        await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+            }
+
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+                newLoader = false // Remove the loader entirely
+            }
+        }
     }
     
     private func bulletPoint(_ text: String) -> some View {

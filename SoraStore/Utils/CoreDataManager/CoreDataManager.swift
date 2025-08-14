@@ -111,6 +111,19 @@ extension CoreDataManager {
             return nil
         }
     }
+    func isProductAvailableLocally(productId: String) -> Bool {
+        let request = NSFetchRequest<NSNumber>(entityName: "CartItemEntity")
+        request.predicate = NSPredicate(format: "productId == %@", productId)
+        request.resultType = .countResultType
+        
+        do {
+            let count = try context.count(for: request)
+            return count > 0
+        } catch {
+            debugPrint("❌ Count check failed: \(error)")
+            return false
+        }
+    }
     
     func getTotalCartQuantity() -> Int {
         let request = NSFetchRequest<CartItemEntity>(entityName: "CartItemEntity")

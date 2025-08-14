@@ -326,11 +326,11 @@ class UserProfileVideModel : ObservableObject {
             )
             if response.status ?? false {
                   // Scenario 1: Language update successful
-                  SnackBarManager.shared.show(
-                      title: "success",
-                      message: response.message ?? "Language updated successfully!",
-                      type: .success // Indicate success
-                  )
+//                  SnackBarManager.shared.show(
+//                      title: "success",
+//                      message: response.message ?? "Language updated successfully!",
+//                      type: .success // Indicate success
+//                  )
                   completion(true, response.message ?? "")
               } else {
                   // Scenario 2: API reported a logical failure (e.g., invalid language code)

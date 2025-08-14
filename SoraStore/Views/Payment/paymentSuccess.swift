@@ -60,7 +60,7 @@ struct PaymentSuccessView: View {
                         CustomButton(title: "done", height: w * 0.16,fontWeight: .bold) {
                             navigateToChangeAccount = true
                             if fromWare == "showBackButton" {
-                                router.navigationNumberOfBack(index: 3)
+                                router.navigateToRootOfCurrentFlow()
                             } else {
                                 router.navigateBack()
                             }

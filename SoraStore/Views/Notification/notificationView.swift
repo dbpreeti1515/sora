@@ -54,7 +54,17 @@ struct notificationView: View {
                 }
             }
         }
-  
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   if SessionManager.shared.isLoggedIn {
+                       Task {
+                           await viewModel.fetchNotification { status in }
+                       }
+                   }
+               }
+        })
         .navigationBarHidden(true) // Hide the default NavigationView bar
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea()) // White background for the entire screen
