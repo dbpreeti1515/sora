@@ -17,22 +17,19 @@ struct ImageView: View {
     var shimmerHeight: CGFloat? = nil
     var targetSize: CGSize? = nil // Optional target size for downscaling
     
-    @State private var loadedImage: UIImage? = nil
-    @State private var isLoading: Bool = true
-    @State private var hasError: Bool = false
-    @State private var retryCount: Int = 0
-    private let maxRetries: Int = 2
+
     
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
         .imageScaleFactor: UIScreen.main.scale,
-        .storeCacheType: SDImageCacheType.all.rawValue
+        .storeCacheType: SDImageCacheType.all.rawValue,
+        .imageThumbnailPixelSize : CGSize(width: 200, height: 200)
     ]
-    
+    @State private var aspectRatio: CGFloat? = nil
     @State private var imageOpacity: Double = 0.0
     
     var body: some View {
         WebImage(url: URL(string: urlString),
-                 options: [.highPriority, .retryFailed],
+                 options: [.highPriority, .retryFailed, .scaleDownLargeImages],
                  context: imageLoadingContext) { image in
             image
                 .resizable()
@@ -45,105 +42,27 @@ struct ImageView: View {
                 }
             
         } placeholder: {
-            if urlString.isEmpty {
-                Image(placeholderImage ?? "placeholder_image")
-                    .resizable()
-                    .scaledToFill()
-            } else {
-             
-            }
+            //if urlString.isEmpty {
+            Image("placeholder_image")
+                .resizable()
+                .scaledToFit()
+                .padding(10)
+            
+//            } else {
+//                ProgressView().tint(AppColors.primary)
+//            }
         }
-        .indicator(.activity)
+      //  .indicator(.activity)
+        
+        .transition(.opacity)
         .scaledToFill()
     }
     
     
-    /// Loads the image from cache or network with retry logic.
-    private func loadImage() async {
-        // Reset states
-        isLoading = true
-        hasError = false
-        loadedImage = nil
-        
-        // Check cache first
-        if let cached = ImageCacheManager.shared.getImage(forKey: urlString) {
-            loadedImage = cached
-            isLoading = false
-            return
-        }
-        
-        // Validate URL
-        guard let url = URL(string: urlString), !urlString.isEmpty else {
-            hasError = true
-            isLoading = false
-            print("ImageView Error: Invalid URL - \(urlString) at \(Date())")
-            return
-        }
-        
-        // Retry loop
-        while retryCount <= maxRetries {
-            do {
-                let (data, response) = try await URLSession.shared.data(from: url)
-                guard let httpResponse = response as? HTTPURLResponse, 200...299 ~= httpResponse.statusCode else {
-                    print("ImageView Error: Bad HTTP response (\((response as? HTTPURLResponse)?.statusCode ?? 0)) for \(urlString) at \(Date())")
-                    throw URLError(.badServerResponse)
-                }
-                
-                if let uiImage = await resizeImage(data: data) {
-                    loadedImage = uiImage
-                    //let targetSize = CGSize(width: 400, height: 400) // Adjust target size based on display needs
-                    //     ,,  let uiImages = uiImage.downsample(to: targetSize)
-                    ImageCacheManager.shared.setImage(uiImage, forKey: urlString)
-                } else {
-                    throw URLError(.cannotDecodeContentData)
-                }
-                break // Success, exit loop
-            } catch {
-                retryCount += 1
-                if retryCount > maxRetries {
-                    hasError = true
-                    print("ImageView Error: Failed to load \(urlString) after \(maxRetries) retries, Error: \(error.localizedDescription) at \(Date())")
-                    break
-                }
-                print("ImageView Retry \(retryCount) for \(urlString) due to \(error.localizedDescription) at \(Date())")
-                try? await Task.sleep(nanoseconds: 1_000_000_000) // 1-second delay before retry
-            }
-        }
-        
-        isLoading = false
-    }
-    
-    /// Resizes the image to the target size or a default size if specified.
-    private func resizeImage(data: Data) async -> UIImage? {
-        guard let image = UIImage(data: data) else { return nil }
-        guard let targetSize = targetSize else { return image } // Return original if no target size
-        
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
-        return renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: targetSize))
-        }
-    }
+
 }
 
 
-extension UIImage {
-    func downsample(to size: CGSize, scale: CGFloat = UIScreen.main.scale) -> UIImage? {
-        let imageRatio = self.size.width / self.size.height
-        let viewRatio = size.width / size.height
-        
-        var newSize = size
-        if imageRatio > viewRatio {
-            newSize.height = size.width / imageRatio
-        } else {
-            newSize.width = size.height * imageRatio
-        }
-        
-        let renderer = UIGraphicsImageRenderer(size: newSize, format: self.imageRendererFormat)
-        return renderer.image { _ in
-            self.draw(in: CGRect(origin: .zero, size: newSize))
-        }
-    }
-}
 //
 //struct ImageView: View {
 //    let urlString: String

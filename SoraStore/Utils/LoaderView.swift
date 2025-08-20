@@ -47,7 +47,7 @@ struct GlobalLoaderView: View {
 
                     VStack {
                         LottieView1("loading_animation")
-                            .offset(x:30)
+                          //  .offset(x:30)
                             .frame(width: 220, height: 220)
                             .scaleEffect(loader.scaleEffect)
                             .transition(.scale.combined(with: .opacity))

@@ -36,10 +36,11 @@ struct ProductCard1: View {
             ZStack() {
                 
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
-                    .scaledToFit()
-                    .frame(width: w * 0.35, height: h * 0.15)
+                    //.scaledToFill()
+                    .frame(width: w * 0.512, height: w * 0.48)
                     .cornerRadius(5)
                     .frame(alignment: .topLeading)
+                    //.background(Color.red)
                 
                 VStack {
                     
@@ -136,15 +137,25 @@ struct ProductCard1: View {
                             color: AppColors.primary,
                             fontWeight: .bold
                         )
+                        MyMontserratText(
+                            text: product?.price ?? "",
+                            fontSize: w * 0.032,
+                            color: AppColors.discountColor.opacity(0.7),
+                            fontWeight: .medium,
+                            decoration: .strikethrough
+                        )
+                    } else {
+                        MyMontserratText(
+                            text:  product?.price ?? "",
+                            fontSize:  w * 0.0375,
+                            color: AppColors.primary,
+                            fontWeight: .bold
+                        )
                     }
                     
-                    MyMontserratText(
-                        text: product?.price ?? "",
-                        fontSize: w * 0.032,
-                        color: AppColors.discountColor.opacity(0.7),
-                        fontWeight: .medium,
-                        decoration: .strikethrough
-                    )
+                    
+                    
+                   
                     
                     if let discount = product?.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
@@ -244,8 +255,8 @@ struct ProductGridCard: View {
             ZStack() {
                 
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
-                    .scaledToFit()
-                    .frame(width: w * 0.27, height: w * 0.3)
+                   // .scaledToFill()
+                    .frame(width: w * 0.427, height: w * 0.39)
                     .cornerRadius(5)
                     .frame(alignment: .topLeading)
                 
@@ -331,23 +342,32 @@ struct ProductGridCard: View {
                 
                 
                 VStack(alignment: .leading) {
-                    if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
-                        MyMontserratText(
-                            text: discounted_price,
-                            fontSize:  w * 0.0375,
-                            color: AppColors.primary,
-                            fontWeight: .bold
-                        )
-                    }
                     HStack(spacing: 2) {
                         
-                        MyMontserratText(
-                            text: product?.price ?? "",
-                            fontSize: w * 0.032,
-                            color: AppColors.discountColor.opacity(0.7),
-                            fontWeight: .medium,
-                            decoration: .strikethrough
-                        )
+                        VStack {
+                            if let discounted_price = product?.discounted_price, !discounted_price.isEmpty {
+                                MyMontserratText(
+                                    text: discounted_price,
+                                    fontSize:  w * 0.0375,
+                                    color: AppColors.primary,
+                                    fontWeight: .bold
+                                )
+                                MyMontserratText(
+                                    text: product?.price ?? "",
+                                    fontSize: w * 0.032,
+                                    color: AppColors.discountColor.opacity(0.7),
+                                    fontWeight: .medium,
+                                    decoration: .strikethrough
+                                )
+                            } else {
+                                MyMontserratText(
+                                    text:  product?.price ?? "",
+                                    fontSize:  w * 0.0375,
+                                    color: AppColors.primary,
+                                    fontWeight: .bold
+                                )
+                            }
+                        }
                         
                         if let discount = product?.discount_percentage, !discount.isEmpty {
                             MyMontserratText(
@@ -381,14 +401,16 @@ struct ProductGridCard: View {
 struct ProductCardGridPreview: PreviewProvider {
     
     static let json = [
-        "id": 770,
-        "name": "Multiple Kids toys Collection",
-        "price": "KD 454.00",
-        "discounted_price": "KD 408.6",
-        "discount_percentage": "10%",
-        "cartCount": 1,
-        "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/770_1754043266130-1754043266130.png",
-        "background_image": ""
+        "id": 821,
+                         "name": "toys pro",
+                         "price": "KD 25.000",
+                         "discounted_price": "",
+                         "discount_percentage": "",
+                         "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/821_1754913143711-1754913143711.jpeg",
+                         "background_image": "",
+                         "isfavourite": false,
+                         "cartCount": 0,
+                         "stock_quantity": 2
         
     ] as [String: Any]
     
@@ -424,15 +446,16 @@ struct ProductCardGridPreview: PreviewProvider {
 struct ProductCard1Preview: PreviewProvider {
     
     static let json = [
-        "id": 770,
-        "name": "Multiple Kids toys Collection",
-        "price": "KD 454.00",
-        "discounted_price": "KD 408.6",
-        "discount_percentage": "10%",
-        "cartCount": 1,
-        "isfavourite": false,
-        "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/770_1754043266130-1754043266130.png",
-        "background_image": ""
+        "id": 821,
+                         "name": "toys pro",
+                         "price": "KD 25.000",
+                         "discounted_price": "",
+                         "discount_percentage": "",
+                         "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/821_1754913143711-1754913143711.jpeg",
+                         "background_image": "",
+                         "isfavourite": false,
+                         "cartCount": 0,
+                         "stock_quantity": 2
     ] as [String: Any]
     
     static var previews: some View {

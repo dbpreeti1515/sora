@@ -258,14 +258,14 @@ struct CartView: View {
                       }
                   }
                 // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                     withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                         overlayOpacity = 0.0 // Start the fade-out animation
-                     }
-
                      // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
                      // This duration should match or be slightly longer than the 'withAnimation' duration.
-                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                         newLoader = false // Remove the loader entirely
+                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Matches fade-out duration
+                        // Remove the loader entirely
+                         withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                             overlayOpacity = 0.0 // Start the fade-out animation.
+                             newLoader = false
+                         }
                      }
                  //}
 
@@ -338,14 +338,16 @@ struct CartView: View {
                 await viewModel.getCartList()
             }
        // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                overlayOpacity = 0.0 // Start the fade-out animation
-            }
+           
 
             // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
             // This duration should match or be slightly longer than the 'withAnimation' duration.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                newLoader = false // Remove the loader entirely
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Matches fade-out duration
+                withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                    overlayOpacity = 0.0 // Start the fade-out animation
+                    newLoader = false
+                }
+                // Remove the loader entirely
             }
     }
     
@@ -548,27 +550,37 @@ struct CartItemView: View {
                   
                     VStack(alignment: .leading,spacing: 4) {
                         HStack(spacing: 6) {
-                            MyMontserratText(
-                                text: product.discounted_price ?? "",
-                                fontSize: w * 0.032,
-                                color: AppColors.threeText,
-                                fontWeight: .bold
-                            )
-                            
-                            
-                            MyMontserratText(
-                                text: product.price ?? "",
-                                fontSize: w * 0.032,    
-                                color: AppColors.threeText,
-                                fontWeight: .medium // Or .light
-                            ).strikethrough()
-                            
-                            MyMontserratText(
-                                text: product.discount_percentage ?? "",
-                                fontSize: w * 0.032,
-                                color: AppColors.customRed, // Use your accent color
-                                fontWeight: .bold
-                            )
+                            if let discounted_price = product.discounted_price, !discounted_price.isEmpty {
+                                MyMontserratText(
+                                    text: discounted_price,
+                                    fontSize:  w * 0.0375,
+                                    color: AppColors.primary,
+                                    fontWeight: .bold
+                                )
+                                MyMontserratText(
+                                    text: product.price ?? "",
+                                    fontSize: w * 0.032,
+                                    color: AppColors.discountColor.opacity(0.7),
+                                    fontWeight: .medium,
+                                    decoration: .strikethrough
+                                )
+                            } else {
+                                MyMontserratText(
+                                    text:  product.price ?? "",
+                                    fontSize:  w * 0.0375,
+                                    color: AppColors.primary,
+                                    fontWeight: .bold
+                                )
+                            }
+                        
+                            if let discount = product.discount_percentage, !discount.isEmpty {
+                                MyMontserratText(
+                                    text: discount,
+                                    fontSize: w * 0.03,
+                                    color: AppColors.redColor,
+                                    fontWeight: .bold
+                                )
+                            }
                         }
                         .padding(.leading , -4)
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {

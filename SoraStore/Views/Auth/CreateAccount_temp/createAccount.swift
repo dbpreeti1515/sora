@@ -8,17 +8,16 @@ import UIKit
 import SwiftUI
 
 struct CreateAccountView: View {
-//    @State private var fullName: String = ""
-//    @State private var email: String = ""
-//    @State private var phoneNumber: String = ""
-//    @State private var password: String = ""
-//    @State private var confirmPassword: String = ""
-//    @State private var countryCode: String = "+49" // Default to Germany
+
     let width = UIScreen.main.bounds.width
     @StateObject private var viewModel = CreateAccountViewModel()
+    @StateObject private var loginViewModel = LoginViewModel()
+    @StateObject private var authViewModel = AuthViewModel()
+    
     @State private var showAlert = false
     @State private var countryCode: String = "+1" // Example country code (US)
     @State private var mobPhoneNumber: String = "" // Phone number bound to PhoneNumberView
+  
     @EnvironmentObject var router : AppRouter
     @State private var hasLoaded = false
     @State private var newLoader = false // Controls whether the entire overlay is present
@@ -104,7 +103,55 @@ struct CreateAccountView: View {
                                 }
 
                             }
+                            // OR Section
+                            HStack {
+                                Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                    .frame(width: width * 0.34)
+                                MyMontserratText(text: "OR", fontSize: width * 0.032, color: AppColors.secondaryText, fontWeight: .regular)
+                                Rectangle().frame(height: 1).foregroundColor(.gray.opacity(0.3))
+                                    .frame(width: width * 0.34)
+                            }
+                            .padding(.vertical)
                             
+                            // Social Icons
+                            HStack(spacing: width * 0.028) {
+                                Button {
+                                    ValidationManager.shared.hideKeyboard()
+                                    authViewModel.signInWithGoogle { firstName, lastName, email, socialId in
+                                        Task {
+//                                            overlayOpacity = 0.8
+//                                            newLoader = true
+                                            await loginViewModel.socialLogin(first_name: firstName ?? "", last_name: lastName ?? "", social_type: "google", social_id: socialId ?? "", user_email: email ?? "")
+                                            
+                                            if SessionManager.shared.isLoggedIn {
+                                                router.setRoot(.mainApp)
+                                            }
+
+                                        }
+                                    }
+                                } label: {
+                                    Image("imgGo")
+                                        .resizable()
+                                        .frame(width: width * 0.19,height: width * 0.128)
+                                }
+                                
+                                
+                                
+                                //                            Image("imgFb")
+                                //                                .resizable()
+                                //                                .frame(width: width * 0.19,height: width * 0.128)
+                                
+                                Button {
+                                    ValidationManager.shared.hideKeyboard()
+                                    authViewModel.initiateAppleSignIn()
+                                    
+                                } label: {
+                                    Image("imgApp")
+                                        .resizable()
+                                        .frame(width: width * 0.19,height: width * 0.128)
+                                }
+                            }
+                            .frame(height: width * 0.128)
                             
                             
                             Spacer()
@@ -130,6 +177,24 @@ struct CreateAccountView: View {
             }
         }
         .preferredColorScheme(.light)
+        .onAppear(perform: {
+            // Set up the delegate's completion handler to update this view's state
+            authViewModel.appleSignInDelegate.didCompleteSignIn = { success, userDetails, error in
+                DispatchQueue.main.async {
+                    if success, let details = userDetails {
+                        Task {
+                            await loginViewModel.socialLogin(first_name: details.fullName ?? "", last_name: "", social_type: "apple", social_id: details.userIdentifier, user_email: details.email ?? "")
+                            
+                            if SessionManager.shared.isLoggedIn {
+                                router.setRoot(.mainApp)
+                            }
+                        }
+                        
+                    }
+                }
+            }
+            print("View appeared. In a production app, checking for existing Sign In with Apple credentials here.")
+        })
         .enableSwipeBack()
 //        .onAppear {
 //            viewModel.fullName = "Pramod tomar"

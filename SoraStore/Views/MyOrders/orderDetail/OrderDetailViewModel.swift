@@ -18,7 +18,7 @@ class OrderDetailViewModel: ObservableObject {
     // MARK: - Fetch Order Details
     func fetchOrderDetails(orderId: String) async {
         errorMessage = ""
-        LoaderManager.shared.show()
+        LoaderManager2.shared.show()
         
         let endpoint = APIConstants.Endpoints.orderDetail + orderId
         
@@ -28,7 +28,7 @@ class OrderDetailViewModel: ObservableObject {
                 method: .get,
                 responseType: OrderDetailResponseModel.self
             )
-            LoaderManager.shared.hide()
+            LoaderManager2.shared.hide()
             debugPrint("✅ Order detail fetch success:", response.message ?? "")
             
             if response.status ?? false {

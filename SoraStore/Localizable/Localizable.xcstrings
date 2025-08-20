@@ -737,14 +737,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدفع"
+            "state" : "needs_review",
+            "value" : "إتمام الشراء عند الاستلام"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checkout"
+            "value" : "Checkout with COD"
           }
         }
       }
@@ -2922,7 +2922,14 @@
       }
     },
     "No Categories Found" : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد فئات متاحة"
+          }
+        }
+      }
     },
     "No Data Found" : {
 
@@ -4298,7 +4305,14 @@
       }
     },
     "There are no categories to display right now. Please check back later." : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد فئات للعرض الآن. يرجى التحقق لاحقًا."
+          }
+        }
+      }
     },
     "There are no items to show right now. Try adding or refreshing." : {
       "extractionState" : "manual",

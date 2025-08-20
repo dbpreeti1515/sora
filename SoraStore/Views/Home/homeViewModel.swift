@@ -1,4 +1,5 @@
 import Foundation
+import SDWebImage
 import Combine
 
 @MainActor
@@ -86,7 +87,9 @@ class HomeViewModel: ObservableObject {
 
             if response.status ?? false {
                 headerBanners = response.data?.filter { $0.type == "Header" }
+                preloadAllHeaderImages(from: headerBanners ?? [])
                 middleBanners = response.data?.filter { $0.type == "Middle" }
+                preloadAllHeaderImages(from: middleBanners ?? [])
             } else {
                 errorMessages = response.message ?? ""
                 print("API reported success:false for banners with message: \(response.message ?? "")")
@@ -95,6 +98,19 @@ class HomeViewModel: ObservableObject {
             errorMessages = error.localizedDescription
             print("Banner Fetch Failed with NetworkError: \(error.localizedDescription)")
         }
+    }
+    
+    func preloadAllHeaderImages(from header: [Banner1]) {
+        if localizationManager.currentLanguage == "ar" {
+            let urls = header
+                .compactMap { URL(string: $0.image?.arImage ?? "")}
+             SDWebImagePrefetcher.shared.prefetchURLs(urls)
+        } else {
+            let urls = header
+                .compactMap { URL(string: $0.image?.enImage ?? "")}
+             SDWebImagePrefetcher.shared.prefetchURLs(urls)
+        }
+ 
     }
 
     private func getCategory() async {
@@ -114,11 +130,20 @@ class HomeViewModel: ObservableObject {
             } else {
                 errorMessages = response.message ?? "Error fetching categories"
             }
+            preloadAllCategoryImages(from: categories ?? [])
         } catch {
           //  errorMessages = error.localizedDescription
             print("Category fetch error: \(error.localizedDescription)")
         }
     }
+    
+    
+       func preloadAllCategoryImages(from categorys: [CategoryModel]) {
+           let urls = categorys
+               .compactMap { URL(string: $0.icon ?? "")}
+           
+           SDWebImagePrefetcher.shared.prefetchURLs(urls)
+       }
 
     func getHomeCategoryProducts(page: Int = 1, limit: Int = 10) async {
         isLoadingHomeCategoryProductsData = true
@@ -136,9 +161,10 @@ class HomeViewModel: ObservableObject {
               if response.status == true, let newItems = response.data {
                   if page == 1 {
                       homeCategoryProducts = newItems
-                   
+                      preloadAllProductImages(from: homeCategoryProducts)
                   } else {
                       homeCategoryProducts.append(contentsOf: newItems)
+                      preloadAllProductImages(from: homeCategoryProducts)
                   }
                   currentPage = page
                   totalPages = response.categoryMeta?.totalPages ?? 1
@@ -147,9 +173,16 @@ class HomeViewModel: ObservableObject {
               print("❌ Error: \(error.localizedDescription)")
           }
     }
-    
  
-
+    func preloadAllProductImages(from product: [HomeCategoryModel]) {
+        let urls = product
+            .compactMap { $0.products }
+            .flatMap { $0 }
+            .compactMap { URL(string: $0.image ?? "") }
+        
+        SDWebImagePrefetcher.shared.prefetchURLs(urls)
+    }
+    
     private func getBrands() async {
         isLoadingBrandData = true
 

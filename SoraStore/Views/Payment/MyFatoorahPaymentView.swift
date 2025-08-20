@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import MFSDK
+//import MFSDK
 
 
 
@@ -30,45 +30,45 @@ struct MyFatoorahPaymentView: UIViewControllerRepresentable {
 
     private func startPayment(on rootViewController: UIViewController) {
         // Setup MyFatoorah SDK Configuration
-        let token = "rLtt6JWvbUHDDhsZnfpAhpYk4dxYDQkbcPTyGaKp2TYqQgG7FGZ5Th_WD53Oq8Ebz6A53njUoo1w3pjU1D4vs_ZMqFiz_j0urb_BH9Oq9VZoKFoJEDAbRZepGcQanImyYrry7Kt6MnMdgfG5jn4HngWoRdKduNNyP4kzcp3mRv7x00ahkm9LAK7ZRieg7k1PDAnBIOG3EyVSJ5kK4WLMvYr7sCwHbHcu4A5WwelxYK0GMJy37bNAarSJDFQsJ2ZvJjvMDmfWwDVFEVe_5tOomfVNt6bOg9mexbGjMrnHBnKnZR1vQbBtQieDlQepzTZMuQrSuKn-t5XZM7V6fCW7oP-uXGX-sMOajeX65JOf6XVpk29DP6ro8WTAflCDANC193yof8-f5_EYY-3hXhJj7RBXmizDpneEQDSaSz5sFk0sV5qPcARJ9zGG73vuGFyenjPPmtDtXtpx35A-BVcOSBYVIWe9kndG3nclfefjKEuZ3m4jL9Gg1h2JBvmXSMYiZtp9MR5I6pvbvylU_PP5xJFSjVTIz7IQSjcVGO41npnwIxRXNRxFOdIUHn0tjQ-7LwvEcTXyPsHXcMD8WtgBh-wxR8aKX7WPSsT1O8d8reb2aR7K3rkV3K82K_0OgawImEpwSvp9MNKynEAJQS6ZHe_J_l77652xwPNxMRTMASk1ZsJL"
-        MFSettings.shared.configure(token: token, country: .kuwait, environment: .test)
-
-        let theme = MFTheme(navigationTintColor: .white, navigationBarTintColor: .lightGray, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
-        MFSettings.shared.setTheme(theme: theme)
-
-        // Initiate Payment
-        let invoiceValue = Decimal(amount)
-
-        let initiatePayment = MFInitiatePaymentRequest(invoiceAmount: invoiceValue, currencyIso: .kuwait_KWD)
-        MFPaymentRequest.shared.initiatePayment(request: initiatePayment, apiLanguage: .english) { (response) in
-            switch response {
-            case .success(let initiatePaymentResponse):
-                if let paymentMethods = initiatePaymentResponse.paymentMethods, !paymentMethods.isEmpty {
-                    let request = MFExecutePaymentRequest(invoiceValue: invoiceValue, paymentMethod: paymentMethods[0].paymentMethodId)
-
-                    // Execute Payment
-                    MFPaymentRequest.shared.executePayment(request: request, apiLanguage: .english) { (response, invoiceId) in
-                        switch response {
-                        case .success(let executePaymentResponse):
-                            print("Payment Status: \(executePaymentResponse.invoiceStatus ?? "")")
-                            print("Invoice ID: \(executePaymentResponse.invoiceID ?? 123 )")
-                            print("Transaction ID: \(executePaymentResponse.invoiceTransactions?[0].transactionID ?? "No Transaction ID")")
-                            // Send invoice ID and transaction ID to success handler
-                            onSuccess?(executePaymentResponse.invoiceID ?? 0, executePaymentResponse.invoiceTransactions?[0].transactionID ?? "No Transaction ID")
-                        case .failure(let failError):
-                            print("Error: \(failError.localizedDescription)")
-                            print("Transaction ID: \(invoiceId ?? "No Transaction ID")")
-                            // Send error message, invoice ID (if available), and transaction ID (if available)
-                            onFailure?(failError.localizedDescription, invoiceId, invoiceId)
-                        }
-                    }
-                }
-            case .failure(let failError):
-                print("Error: \(failError.localizedDescription)")
-                // Send failure error message and null invoice ID, transaction ID
-                onFailure?(failError.localizedDescription, nil, nil)
-            }
-        }
+//        let token = "rLtt6JWvbUHDDhsZnfpAhpYk4dxYDQkbcPTyGaKp2TYqQgG7FGZ5Th_WD53Oq8Ebz6A53njUoo1w3pjU1D4vs_ZMqFiz_j0urb_BH9Oq9VZoKFoJEDAbRZepGcQanImyYrry7Kt6MnMdgfG5jn4HngWoRdKduNNyP4kzcp3mRv7x00ahkm9LAK7ZRieg7k1PDAnBIOG3EyVSJ5kK4WLMvYr7sCwHbHcu4A5WwelxYK0GMJy37bNAarSJDFQsJ2ZvJjvMDmfWwDVFEVe_5tOomfVNt6bOg9mexbGjMrnHBnKnZR1vQbBtQieDlQepzTZMuQrSuKn-t5XZM7V6fCW7oP-uXGX-sMOajeX65JOf6XVpk29DP6ro8WTAflCDANC193yof8-f5_EYY-3hXhJj7RBXmizDpneEQDSaSz5sFk0sV5qPcARJ9zGG73vuGFyenjPPmtDtXtpx35A-BVcOSBYVIWe9kndG3nclfefjKEuZ3m4jL9Gg1h2JBvmXSMYiZtp9MR5I6pvbvylU_PP5xJFSjVTIz7IQSjcVGO41npnwIxRXNRxFOdIUHn0tjQ-7LwvEcTXyPsHXcMD8WtgBh-wxR8aKX7WPSsT1O8d8reb2aR7K3rkV3K82K_0OgawImEpwSvp9MNKynEAJQS6ZHe_J_l77652xwPNxMRTMASk1ZsJL"
+//        MFSettings.shared.configure(token: token, country: .kuwait, environment: .test)
+//
+//        let theme = MFTheme(navigationTintColor: .white, navigationBarTintColor: .lightGray, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
+//        MFSettings.shared.setTheme(theme: theme)
+//
+//        // Initiate Payment
+//        let invoiceValue = Decimal(amount)
+//
+//        let initiatePayment = MFInitiatePaymentRequest(invoiceAmount: invoiceValue, currencyIso: .kuwait_KWD)
+//        MFPaymentRequest.shared.initiatePayment(request: initiatePayment, apiLanguage: .english) { (response) in
+//            switch response {
+//            case .success(let initiatePaymentResponse):
+//                if let paymentMethods = initiatePaymentResponse.paymentMethods, !paymentMethods.isEmpty {
+//                    let request = MFExecutePaymentRequest(invoiceValue: invoiceValue, paymentMethod: paymentMethods[0].paymentMethodId)
+//
+//                    // Execute Payment
+//                    MFPaymentRequest.shared.executePayment(request: request, apiLanguage: .english) { (response, invoiceId) in
+//                        switch response {
+//                        case .success(let executePaymentResponse):
+//                            print("Payment Status: \(executePaymentResponse.invoiceStatus ?? "")")
+//                            print("Invoice ID: \(executePaymentResponse.invoiceID ?? 123 )")
+//                            print("Transaction ID: \(executePaymentResponse.invoiceTransactions?[0].transactionID ?? "No Transaction ID")")
+//                            // Send invoice ID and transaction ID to success handler
+//                            onSuccess?(executePaymentResponse.invoiceID ?? 0, executePaymentResponse.invoiceTransactions?[0].transactionID ?? "No Transaction ID")
+//                        case .failure(let failError):
+//                            print("Error: \(failError.localizedDescription)")
+//                            print("Transaction ID: \(invoiceId ?? "No Transaction ID")")
+//                            // Send error message, invoice ID (if available), and transaction ID (if available)
+//                            onFailure?(failError.localizedDescription, invoiceId, invoiceId)
+//                        }
+//                    }
+//                }
+//            case .failure(let failError):
+//                print("Error: \(failError.localizedDescription)")
+//                // Send failure error message and null invoice ID, transaction ID
+//                onFailure?(failError.localizedDescription, nil, nil)
+//            }
+//        }
     }
 }
 

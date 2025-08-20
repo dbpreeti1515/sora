@@ -108,8 +108,8 @@ struct CategoryView: View {
                 await viewModel.resetAndReload { status in
                     
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
-                    withAnimation {
+                DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
+                    withAnimation(.easeInOut(duration: 0.1)) {
                         overlayOpacity = 1.0
                         newLoader = false // Remove the loader entirely
                     }
@@ -124,8 +124,8 @@ struct CategoryView: View {
             overlayOpacity = 1.0
             newLoader = true
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
-                withAnimation {
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
+                withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
                 }
@@ -141,8 +141,8 @@ struct CategoryView: View {
             await viewModel.resetAndReload { status in
                 
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
-                withAnimation {
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
+                withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
                 }

@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Main Onboarding View
 struct OnboardingView: View {
     @State private var currentPage = 0
-    
+    @StateObject private var homeViewModel = HomeViewModel()
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
@@ -81,9 +81,9 @@ struct OnboardingView: View {
                //.background(AppColors.screenBg)
                // Adjust as needed for safe area
            }
-           .onAppear(perform: {
-              
-           })
+           .task {
+               await homeViewModel.fetchAllData()
+           }
            .background(AppColors.screenBg)
            .navigationBarHidden(true) // Deprecated, use .toolbar(.hidden, for: .navigationBar)
            .toolbar(.hidden, for: .navigationBar) // Hide the navigation bar

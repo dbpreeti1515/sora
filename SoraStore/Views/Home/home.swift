@@ -75,7 +75,10 @@ struct HomeView: View {
                                                 homeViewModel: homeViewModel,
                                                 globalView: viewModel
                                             )
+                                            
                                             .onAppear {
+                                          
+                                                
                                                 let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
                                                  var canLoadMorePages: Bool {
                                                      homeViewModel.currentPage < homeViewModel.totalPages
@@ -175,16 +178,16 @@ struct HomeView: View {
             homeViewModel.homeCategoryProducts = []
             hasLoaded = true
             newLoader = true     // Show loader initially
-
+            loaderUI = false
             overlayOpacity = 1.0 // Ensure full opacity at the start
 
             await homeViewModel.fetchAllData()
-          
+           
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
                 loaderUI = true
-                withAnimation {
+                withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
                 }
@@ -198,10 +201,12 @@ struct HomeView: View {
         }
     }
     
+
     func apiCall() {
+        BottomViewModel.shared.cartItemCount = 0
         overlayOpacity = 1.0
          newLoader = true
-         
+         loaderUI = false
          // Clear data
          resetData()
          
@@ -214,18 +219,19 @@ struct HomeView: View {
              await viewModel.getCartCount()
              await homeViewModel.fetchAllData(forceRefresh: true)
              store.removeProductAll()
-             
+            
              if SessionManager.shared.isLoggedIn {
                  await viewModel.getCartCount()
              } else if SessionManager.shared.isGuest {
                  BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
              }
-             loaderUI = true
+            
              // Delay for loader animation
-             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                 withAnimation(.easeOut) {
-                     newLoader = false
+             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) {
+                 loaderUI = true
+                 withAnimation(.easeInOut(duration: 0.1)) {
                      overlayOpacity = 0
+                     newLoader = false
                  }
              }
          }
@@ -543,9 +549,11 @@ struct BannerView: View {
                                                   }
                                               }
                                     } placeholder: {
-                                        ProgressView()
-                                            .tint(AppColors.primary)
-                                            .frame(width: 42, height: 42, alignment: .center)
+                                        Image("placeholder_image2")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(maxWidth: screenWidth, maxHeight: .infinity)
+                                            .padding(10)
                                     }
                                     .indicator(.activity)
                                     .scaledToFill()
@@ -608,9 +616,11 @@ struct BannerView: View {
                                                 }
                                             }
                                     } placeholder: {
-                                        ProgressView()
-                                            .tint(AppColors.primary)
-                                            .frame(width: 42, height: 42, alignment: .center)
+                                        Image("placeholder_image2")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(maxWidth: screenWidth, maxHeight: .infinity)
+                                            .padding(10)
                                     }
                                     .indicator(.activity)
                                     .scaledToFill()

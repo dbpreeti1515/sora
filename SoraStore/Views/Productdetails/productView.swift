@@ -103,7 +103,11 @@ struct ProductDetailView: View {
                                 LazyVStack(alignment: .leading, spacing: 12) {
                                     ZStack(alignment: .top) {
                                         
-                                        CarouselView(images: details.images, geometry: geometry, animation: animationZoom, currentPage: $currentPage)
+                                        CarouselView(images: details.images, geometry: geometry, animation: animationZoom, currentPage: $currentPage) {
+                                            withAnimation(.easeInOut(duration: 0.3)) {
+                                                isZoomedIn = true
+                                            }
+                                        }
                                         
                                         VStack {
                                             HeaderButtonsView(
@@ -132,7 +136,6 @@ struct ProductDetailView: View {
                                                     withAnimation(.easeInOut(duration: 0.3)) {
                                                         isZoomedIn = true
                                                     }
-                                                    
                                                 }
                                             )
                                             .sheet(isPresented: $showShareSheet) {
@@ -220,6 +223,8 @@ struct ProductDetailView: View {
                             
                             
                             if isZoomedIn {
+
+                                
                                 ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
                                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                                     .zIndex(10)
@@ -302,14 +307,14 @@ struct ProductDetailView: View {
             viewModel.productDetail?.cartCount = currentQuantity
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-            withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                 overlayOpacity = 0.0 // Start the fade-out animation
             }
             
             // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
             // This duration should match or be slightly longer than the 'withAnimation' duration.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
                 newLoader = false // Remove the loader entirely
             }
         }
@@ -679,13 +684,15 @@ struct CarouselView: View {
     var animation: Namespace.ID
     @Binding var currentPage: Int
     @State private var imageOpacity: Double = 0.0
-    
+    let actionZoomHandle: () -> Void
+    @State private var aspectRatio: CGFloat? = nil
     var body: some View {
         if let images = images, !images.isEmpty {
             VStack {
               //  Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
+                    
                         WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
                             image
                                         .resizable()
@@ -695,22 +702,28 @@ struct CarouselView: View {
                                             withAnimation(.easeInOut(duration: 0.5)) {
                                                 imageOpacity = 1.0
                                             }
+                                     
                                         }
                             
                         } placeholder: {
+                            Image("placeholder_image")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+                                .padding(10)
                             
-                            ProgressView()
-                                .tint(AppColors.primary)
-                                .frame(width: 42, height: 42, alignment: .center)
-                               
                         }
                       
+                      
                             .indicator(.activity)
-                            .scaledToFit()
+                            .scaledToFill()
                             .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
-                        
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .aspectRatio(aspectRatio, contentMode: .fit)
+                            //.clipShape(RoundedRectangle(cornerRadius: 20))
                             .tag(index)
+                            .onTapGesture {
+                                actionZoomHandle()
+                            }
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
@@ -720,7 +733,7 @@ struct CarouselView: View {
             .background(AppColors.cartBgColor)
             
         } else {
-            ErrorMessageView(message: "ImagesAvailable")
+          //  ErrorMessageView(message: "ImagesAvailable")
         }
     }
 }
@@ -736,12 +749,30 @@ struct ProductInfoView: View {
                     .padding(.top,14)
         
                 HStack(spacing: 6) {
+                    
+                    if let discounted_price = details.discounted_price, !discounted_price.isEmpty {
+                        MyMontserratText(
+                            text: discounted_price,
+                            fontSize:  w * 0.0375,
+                            color: AppColors.primary,
+                            fontWeight: .bold
+                        )
+                        MyMontserratText(
+                            text: details.price ?? "",
+                            fontSize: w * 0.032,
+                            color: AppColors.discountColor.opacity(0.7),
+                            fontWeight: .medium,
+                            decoration: .strikethrough
+                        )
+                    } else {
+                        MyMontserratText(
+                            text:  details.price ?? "",
+                            fontSize:  w * 0.0375,
+                            color: AppColors.primary,
+                            fontWeight: .bold
+                        )
+                    }
                 
-                    MyMontserratText(text: details.discounted_price ?? "",color: AppColors.threeText,
-                                     fontWeight: .bold)
-                       
-                    MyMontserratText(text: details.price ?? "",fontSize: w*0.033,color: AppColors.threeText, fontWeight: .regular)
-                        .strikethrough()
                     if let discount = details.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
                             text: discount,
@@ -750,6 +781,9 @@ struct ProductInfoView: View {
                             fontWeight: .bold
                         )
                     }
+                    
+                    Spacer()
+                 }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 //                HStack(spacing: 5) {
@@ -769,13 +803,11 @@ struct ProductInfoView: View {
 //                            fontWeight: .medium
 //                        )
 //                    }
-//                       
 //                }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                
             }
     }
-}
+
 
 struct DividerView: View {
     let thickness: CGFloat
@@ -1263,85 +1295,162 @@ struct ShareSheet: UIViewControllerRepresentable {
 
 struct ZoomableImageView: View {
     var animation: Namespace.ID
-    @Binding var isZoomedIn : Bool
+    @Binding var isZoomedIn: Bool
+    @State private var isScrollingView = true
 
-    
     let images: [String]?
     @Binding var currentPage: Int
-    
+
+    @State private var scale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    @State private var isImageZoomed = true
     var body: some View {
-        
-        GeometryReader { geometry  in
+        GeometryReader { geometry in
+
             VStack {
-               
                 if let images = images, !images.isEmpty {
                     VStack {
+                        // Close Button
                         HStack {
                             Spacer()
                             Button {
                                 withAnimation(.easeInOut(duration: 0.3)) {
-                                      isZoomedIn = false
-                                  }
+                                    isZoomedIn = false
+                                }
                             } label: {
                                 Image("imgCancel")
                                     .padding(geometry.size.width * 0.03)
                                     .background(AppColors.textFieldBgColor)
-                                    .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
+                                    .frame(width: geometry.size.width * 0.1067,
+                                           height: geometry.size.width * 0.1067)
                                     .clipShape(Circle())
                             }
-                           
                         }
                         .padding(.horizontal, 20)
-                        .padding(.vertical, 20)
-                        Spacer(minLength: w * 0.1)
+                        .padding(.top, 20)
+
+                        // Zoomable Images in TabView
                         TabView(selection: $currentPage) {
-                            ForEach(Array(images.enumerated()), id: \.element) { index, image in
-                                WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+                            ForEach(Array(images.enumerated()), id: \.element) { index, url in
+                                WebImage(url: URL(string: url),
+                                         options: [.highPriority, .retryFailed]) { image in
                                     image
                                         .resizable()
-                                        .scaledToFit()
+                                        .scaledToFill()
+                                       // .aspectRatio(contentMode: scale > 1 ? .fill : .fit)
+                                        .scaleEffect(scale)
+                                        .offset(offset)
+                                        // ✅ Gestures go on image instead of TabView
+                                    // Add this to your WebImage gestures
+                                    .onTapGesture(count: 2) {
+                                        withAnimation(.spring()) {
+                                            if scale == 1.0 {
+                                                scale = 2.0 // Or a predefined zoom level
+                                            } else {
+                                                scale = 1.0
+                                            }
+                                            lastScale = scale
+                                            offset = .zero
+                                            lastOffset = .zero
+                                        }
+                                    }
+                                        .gesture(
+                                            SimultaneousGesture(
+                                                MagnificationGesture()
+                                                    .onChanged { value in
+                                                        scale = lastScale * value
+                                                    }
+                                                    .onEnded { _ in
+                                                        withAnimation(.spring()) {
+                                                            if scale < 1 {
+                                                                scale = 1
+                                                            }
+                                                            lastScale = scale
+                                                            isImageZoomed = (scale < 1) // ✅ Update state
+                                                        }
+                                                    },
+                                                DragGesture()
+                                                    .onChanged { value in
+                                                        if scale > 1 { // allow pan only when zoomed
+                                                            offset = CGSize(
+                                                                width: lastOffset.width + value.translation.width,
+                                                                height: lastOffset.height + value.translation.height
+                                                            )
+                                                        }
+                                                    }
+                                                    .onEnded { _ in
+                                                        withAnimation(.spring()) {
+                                                            if scale <= 1 {
+                                                                offset = .zero
+                                                            }
+                                                            lastOffset = offset
+                                                        }
+                                                    }
+                                            )
+                                        )
+                                    
                                     
                                 } placeholder: {
-                                    
-                                    ProgressView()
-                                        .tint(AppColors.primary)
-                                        .frame(width: 42, height: 42, alignment: .center)
-                                       
+                                    Image("placeholder_image")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .padding(10)
                                 }
-                                    .indicator(.activity)
-                                    .scaledToFit()
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 20)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                  
-                                    .tag(index)
+                                .indicator(.activity)
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 20)
+                                .frame(width: geometry.size.width,
+                                       height: geometry.size.height * 0.5)
+                                
+                                .tag(index)
                             }
                         }
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
                         .matchedGeometryEffect(id: "image", in: animation)
-                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                        .frame(height: geometry.size.height * 0.6)
-                        HStack(spacing: 5) {
-                            ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
-                                Capsule()
-                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
-                                    .frame(width: index == currentPage ? 30 : 10, height: 5)
-                                    .accessibilityLabel("Page \(index + 1) of \(images.count)")
-                                    .onTapGesture {
-                                        currentPage = index
-                                        print("Selected page at index \(index)")
-                                    }
-                            }
+                        //.tabViewStyle(PageTabViewStyle(indexDisplayMode: scale > 1 ? .never : .always)) // Or a custom gesture
+                        .scrollDisabled(isImageZoomed)
+                        .frame(height: geometry.size.height - 70)
+                        .indexViewStyle(.page(backgroundDisplayMode: .always))
+                        // Remove gestures from here
+                        // .gesture(...)
+                        .onChange(of: currentPage) { oldValue, newValue in
+                            withAnimation(.spring()) {
+                                 scale = 1.0
+                                 lastScale = 1.0
+                                 offset = .zero
+                                 lastOffset = .zero
+                             }
                         }
-                        .padding(.bottom, 10)
+                        .onAppear {
+                            UIPageControl.appearance().currentPageIndicatorTintColor = .brown
+                            UIPageControl.appearance().pageIndicatorTintColor = .systemGray
+                            }
+
+                        // Page Indicator
+//                        HStack(spacing: 5) {
+//                            ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
+//                                Capsule()
+//                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
+//                                    .frame(width: index == currentPage ? 30 : 10, height: 5)
+//                                    .accessibilityLabel("Page \(index + 1) of \(images.count)")
+//                                    .onTapGesture {
+//                                        currentPage = index
+//                                    }
+//                            }
+//                        }
+//                        .padding(.bottom, 10)
+                        
                         Spacer()
                     }
                     .background(.ultraThinMaterial)
-                    
                 }
             }
-
+            .frame(height: h)
+           
         }
     }
 }
-
 

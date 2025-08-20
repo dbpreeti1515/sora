@@ -60,14 +60,14 @@ class SeeAllViewModel: ObservableObject {
         }
         
         
-        LoaderManager.shared.show()
+        LoaderManager2.shared.show()
         do {
             let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
                 endPoint: endUrl,
                 method: .get,
                 responseType: ProductAPIResponseModel.self
             )
-            LoaderManager.shared.hide()
+            LoaderManager2.shared.hide()
             meta = response.meta
             if response.status == true {
                 let newProducts = response.data ?? []

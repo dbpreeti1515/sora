@@ -35,6 +35,8 @@ struct SoraStoreApp: App {
     init() {
           let SVGCoder = SDImageSVGCoder.shared
           SDImageCodersManager.shared.addCoder(SVGCoder)
+        SDImageCache.shared.config.shouldCacheImagesInMemory = true
+        SDImageCache.shared.config.maxDiskSize = 500 * 1024 * 1024 // 500 MB
       }
 
     var body: some Scene {
@@ -161,9 +163,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             UIApplication.shared.registerForRemoteNotifications()
 
             // Set the delegate for handling incoming notifications while the app is in the foreground
-            UNUserNotificationCenter.current().delegate = self
-     
-
+        UNUserNotificationCenter.current().delegate = self
+      
        return true
     }
     
@@ -191,7 +192,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
        // MARK: - UNUserNotificationCenterDelegate (Handling Incoming Notifications)
 
       
-    
+  
 
     
     // Called when FCM generates a new registration token for the app

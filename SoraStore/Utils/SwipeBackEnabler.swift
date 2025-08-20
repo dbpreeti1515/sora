@@ -1,39 +1,29 @@
 import SwiftUI
 import UIKit
 
-struct SwipeBackEnabler: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        EnableSwipeBackController()
+extension UINavigationController: UIGestureRecognizerDelegate {
+    open override func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        // No repeated logic here — prevents re-trigger on every SwiftUI update
-    }
-}
-
-/// A controller that enables swipe-back gesture only once in its lifecycle
-final class EnableSwipeBackController: UIViewController {
-    private var didEnableSwipe = false
-    
-    override func didMove(toParent parent: UIViewController?) {
-        super.didMove(toParent: parent)
-        
-        guard let nav = parent?.navigationController, !didEnableSwipe else { return }
-        
-        if let gesture = nav.interactivePopGestureRecognizer {
-            gesture.isEnabled = true
-            gesture.delegate = nil
-        }
-        
-        didEnableSwipe = true
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return viewControllers.count > 1 // Only allow if there’s something to pop
     }
 }
 
 extension View {
     func enableSwipeBack() -> some View {
-        self.background(
-            SwipeBackEnabler()
-                .allowsHitTesting(false) // Prevents blocking touches
-        )
+        self.onAppear {
+            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let window = windowScene.windows.first,
+               let nav = window.rootViewController as? UINavigationController {
+                
+                if let gesture = nav.interactivePopGestureRecognizer {
+                    gesture.isEnabled = true
+                    gesture.delegate = nil
+                }
+            }
+        }
     }
 }

@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */ = {isa = PBXBuildFile; productRef = 43BF9B382E02D089008557F6 /* MyFatoorah */; };
 		43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255772E24E978006D87FD /* FirebaseAuth */; };
 		43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255792E24E978006D87FD /* FirebaseCore */; };
 		43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 43C2557B2E24E978006D87FD /* FirebaseCrashlytics */; };
@@ -116,7 +115,6 @@
 				43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */,
 				43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */,
 				43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */,
-				43BF9B392E02D089008557F6 /* MyFatoorah in Frameworks */,
 				73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */,
 				43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */,
 			);
@@ -194,7 +192,6 @@
 			name = SoraStore;
 			packageProductDependencies = (
 				73C78A102E01A1CE005C3712 /* Alamofire */,
-				43BF9B382E02D089008557F6 /* MyFatoorah */,
 				43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */,
 				43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */,
 				43EE437B2E1D1B8800BD373F /* Lottie */,
@@ -291,7 +288,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */,
-				43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */,
 				43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */,
 				43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 				43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */,
@@ -585,7 +581,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
@@ -629,7 +625,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
@@ -774,14 +770,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 2.0.132;
-			};
-		};
 		43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -841,11 +829,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		43BF9B382E02D089008557F6 /* MyFatoorah */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 43BF9B372E02D055008557F6 /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */;
-			productName = MyFatoorah;
-		};
 		43C255772E24E978006D87FD /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

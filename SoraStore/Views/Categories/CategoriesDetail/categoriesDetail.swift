@@ -37,6 +37,8 @@ struct CategoryDetailView: View {
     @State private var foregroundColor: Color = AppColors.primary
     @State private var showEmptyView = false
     @State private var delayTask: Task<Void, Never>? = nil
+    @State private var lastScrollOffset: CGFloat = 0
+    
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
@@ -44,13 +46,10 @@ struct CategoryDetailView: View {
             let minHeight = geo.size.height * 0.1
             let scrollRange = maxHeight - minHeight
             
-            let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
-            let currentHeight = max(0, baseHeight - scrollOffset)
+            //let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
+            //let currentHeight = max(0, baseHeight - scrollOffset)
             ZStack{
                 VStack(spacing: 0) {
-                    
-                  
-                    //
                     ScrollView(showsIndicators: false) {
                         GeometryReader { proxy in
                           Color.clear
@@ -67,10 +66,9 @@ struct CategoryDetailView: View {
                         }.frame(height: geo.size.height * 0.380)
                         productListView(geo: geo)
                     }
-                    //.background(Color.pink)
+                   
                    
                     .overlay(alignment: .top, content: {
-                       
                         headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
                            // .background(currentHeight == 0.0 ? accentColor : .clear)
                             .background(
@@ -89,6 +87,7 @@ struct CategoryDetailView: View {
                    // .background(Color.red)
                    // .scrollDisabled(viewModel.productResponse?.count ?? 0 <= 4)
                     .coordinateSpace(name: "scroll")
+                    
                 }
             
                 
@@ -109,7 +108,7 @@ struct CategoryDetailView: View {
 
             }
 
-            .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+            //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
            .navigationBarBackButtonHidden(true)
@@ -143,15 +142,22 @@ struct CategoryDetailView: View {
         // LoaderManager.shared.show()
         overlayOpacity = 1.0
         newLoader = true
+        showEmptyView = false
+            
         Task {
             await getSubCategoryApi()
             // LoaderManager.shared.hide()
+            if (viewModel.productResponse?.count ?? 0) == 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    showEmptyView = true
+                }
+            }
         }
         
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { // Increased initial delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Increased initial delay
          
-            withAnimation(.easeInOut(duration: 1.0)) { // Adjusted fade-out duration
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                 overlayOpacity = 1.0 // Start the fade-out animation
                 newLoader = false
             }
@@ -211,7 +217,6 @@ struct CategoryDetailView: View {
             VStack {
               //  if progress <= 0.9999 {
                 
-            
                     ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
                         .scaledToFit()
                         .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
@@ -249,8 +254,12 @@ struct CategoryDetailView: View {
                 }
               
                 .sheet(isPresented: $showSortModal) {
+                    
                     SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                         viewModel.selectedSortOption = value
+                        viewModel.page = 1
+                        viewModel.productResponse?.removeAll()
+                        showEmptyView = false
                         Task {
                             await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
                                     if status {
@@ -258,6 +267,11 @@ struct CategoryDetailView: View {
                                     } else {
                                         debugPrint("Product list fetch Failed")
                                     }
+                                if (viewModel.productResponse?.count ?? 0) == 0 {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                        showEmptyView = true
+                                    }
+                                }
                             }
                         }
                     })
@@ -293,7 +307,9 @@ struct CategoryDetailView: View {
                         viewModel.outOfStockHideEnabled = outofStock
                         viewModel.minPrice = minPrice
                         viewModel.maxPrice = maxPrice
-                        
+                        viewModel.page = 1
+                        viewModel.productResponse?.removeAll()
+                        showEmptyView = false
                         Task {
                             await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
                                     if status {
@@ -301,6 +317,11 @@ struct CategoryDetailView: View {
                                     } else {
                                         debugPrint("Product list fetch Failed")
                                     }
+                                if (viewModel.productResponse?.count ?? 0) == 0 {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                        showEmptyView = true
+                                    }
+                                }
                             }
                         }
                         
@@ -352,13 +373,14 @@ struct CategoryDetailView: View {
                                             viewModel.page = 1
                                             viewModel.canLoadMorePages = true
                                             showEmptyView = false
-                                            viewModel.isLoadingProduct = true
+                                            viewModel.isLoadingProduct = false
                                             await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
-                                            
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                                                showEmptyView = true
+                                            if (viewModel.productResponse?.count ?? 0) == 0 {
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                                    showEmptyView = true
+                                                }
                                             }
-                                        
+                                          
                                         }
                                     }
                                   
@@ -396,25 +418,41 @@ struct CategoryDetailView: View {
     @ViewBuilder
     func productListView(geo: GeometryProxy) -> some View {
         VStack {
-            if let productList = viewModel.productResponse, productList.isEmpty {
+            if(viewModel.productResponse?.count ?? 0) == 0{
                 Spacer()
                 if showEmptyView {
                     EmptyProductView(colors: accentColor)
                 }
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
-                ScrollView(showsIndicators: false) {
+              //  ScrollView(showsIndicators: false) {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                         ForEach(productList, id: \.id) { product in
                             productCardView(product: product, geo: geo)
-                                .onAppear {
-                                    if product.id == productList.last?.id,
-                                       viewModel.canLoadMorePages,
-                                       !viewModel.isLoadingProduct {
-                                        Task {
-                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                .background(
+                                    GeometryReader { geoProxy in
+                                        Color.clear.onAppear {
+                                            let minY = geoProxy.frame(in: .global).minY
+                                            let screenHeight = UIScreen.main.bounds.height
+
+                                            // Trigger only when it's truly near the bottom
+                                            if product.id == productList.last?.id,
+                                               minY < screenHeight,
+                                               viewModel.canLoadMorePages,
+                                               !viewModel.isLoadingProduct {
+                                                
+                                                Task {
+                                                    await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: (selectedTab?.id ?? 0).description) { status in
+                                                        
+                                                    }
+                                                   // await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                                }
+                                            }
                                         }
                                     }
+                                )
+                                .onAppear {
+
                                     if SessionManager.shared.isGuest {
                                         if let id = product.id?.description {
                                              let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
@@ -428,8 +466,13 @@ struct CategoryDetailView: View {
                     }
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
-                }
-                .scrollDisabled(productList.count <= 4)
+                    
+                    if viewModel.canLoadMorePages, !viewModel.isLoadingProduct {
+                        ProgressView()
+                                   .padding()
+                    }
+//                }
+//                .scrollDisabled(productList.count <= 4)
             }
         }
         .frame(alignment: .center)
