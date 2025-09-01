@@ -11,6 +11,7 @@ import UserNotifications
 import FirebaseMessaging
 import GoogleSignIn
 import SDWebImageSVGCoder
+import MFSDK
 
 @main
 struct SoraStoreApp: App {
@@ -149,6 +150,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
       
       // Set Messaging delegate to receive FCM token
         Messaging.messaging().delegate = self
+       MFSettings.shared.configure(token: APIConstants.mfTokenLive , baseURL: APIConstants.mfURLLive )
       
       // Request authorization for notifications
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in

@@ -1,6 +1,7 @@
 import SwiftUI
 struct BottomNavBar: View {
     @State private var selectedTab: Int = 0
+   // @State private var presentChangeLaunage: Bool = false
     @EnvironmentObject var router: AppRouter
     @StateObject private var localizationManager = LocalizationManager.shared
     @StateObject private var bageValueModel = BottomViewModel.shared
@@ -148,8 +149,10 @@ struct BottomNavBar: View {
     
     @ViewBuilder
     private func ProfileTab() -> some View {
-        userProfile(selectedTab: $selectedTab)
-            .tabItem { EmptyView() }.tag(4)
+    userProfile(selectedTab: $selectedTab)
+                .tabItem { EmptyView() }.tag(4)
+    
+        
     }
 }
 

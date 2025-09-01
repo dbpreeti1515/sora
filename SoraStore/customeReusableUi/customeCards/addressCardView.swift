@@ -35,7 +35,7 @@ struct AddressCardView: View {
                        .clipShape(Circle())
                }
            }
-
+           //, \(block) \(address?.block ?? "")"
            HStack(alignment: .top, spacing: 8) {
                Image("imgLocation")
                    .scaledToFit()
@@ -43,7 +43,7 @@ struct AddressCardView: View {
                    .frame(width: w * 0.05 , height: w * 0.05)
                VStack(alignment: .leading, spacing: 2) {
                    MyMontserratText(
-                    text: "\(houseNo) \(address?.house_no ?? ""), \(street) \(address?.street ?? ""), \(block) \(address?.block ?? "")",
+                    text: "\(houseNo) \(address?.house_no ?? ""), \(street) \(address?.street ?? "")",
                     fontSize: w * 0.0374,
                     color: AppColors.threeText,
                     fontWeight: .regular

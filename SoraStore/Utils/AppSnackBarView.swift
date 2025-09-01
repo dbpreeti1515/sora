@@ -149,9 +149,9 @@ enum SnackBarType {
     var color: Color {
         switch self {
         case .success: return AppColors.primary
-        case .error: return .red
+        case .error: return AppColors.primary
         case .warning: return AppColors.primary
-        case .info: return .blue
+        case .info: return AppColors.primary
         }
     }
 }

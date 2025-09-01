@@ -13,15 +13,10 @@ import SDWebImage
 struct ImageView: View {
     let urlString: String
     var placeholderImage: String? = "placeholder_image"
-    var shimmerWidth: CGFloat? = nil
-    var shimmerHeight: CGFloat? = nil
-    var targetSize: CGSize? = nil // Optional target size for downscaling
-    
-
-    
+   
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
         .imageScaleFactor: UIScreen.main.scale,
-        .storeCacheType: SDImageCacheType.all.rawValue,
+        .storeCacheType: SDImageCacheType.memory.rawValue,
         .imageThumbnailPixelSize : CGSize(width: 200, height: 200)
     ]
     @State private var aspectRatio: CGFloat? = nil
@@ -29,7 +24,7 @@ struct ImageView: View {
     
     var body: some View {
         WebImage(url: URL(string: urlString),
-                 options: [.highPriority, .retryFailed, .scaleDownLargeImages],
+                 options: [.retryFailed, .scaleDownLargeImages, .avoidAutoSetImage, .highPriority],
                  context: imageLoadingContext) { image in
             image
                 .resizable()
@@ -41,24 +36,18 @@ struct ImageView: View {
                     }
                 }
             
-        } placeholder: {
-            //if urlString.isEmpty {
+        }
+        
+        placeholder: {
             Image("placeholder_image")
                 .resizable()
                 .scaledToFit()
                 .padding(10)
-            
-//            } else {
-//                ProgressView().tint(AppColors.primary)
-//            }
         }
-      //  .indicator(.activity)
-        
+        .transition(.fade(duration: 0.25))
         .transition(.opacity)
         .scaledToFill()
     }
-    
-    
 
 }
 

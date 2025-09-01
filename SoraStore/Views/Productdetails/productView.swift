@@ -140,17 +140,17 @@ struct ProductDetailView: View {
                                             )
                                             .sheet(isPresented: $showShareSheet) {
                                                 //  if let image = downloadedImage {
-                                                ShareSheet(activityItems: [
-                                                    details.name ?? "",
-                                                    details.description ?? "",
-                                                    URL(string: APIConstants.shareUrl + "/product/\(productId)")!,
-                                                ])
-                                                // }
+                                                
+                                                let title =  details.name ?? ""
+                                                let description =  details.description ?? ""
+                                                let shareURL = URL(string: AppEnvironment.baseURL + "/product/\(productId)")!
+                                                let imageURL = URL(string: details.images?.first ?? "")!
+                                                ShareSheet(activityItems: [title, description, shareURL, imageURL])
                                             }
                                             
                                             Spacer()
                                             
-                                            if let images = details.images {
+                                            if let images = details.images, images.count > 1 {
                                                 HStack(spacing: 5) {
                                                     ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
                                                         Capsule()
@@ -166,11 +166,11 @@ struct ProductDetailView: View {
                                                 .padding(.bottom, 10)
                                             }
                                             
-                                       
+                                            
                                         }
                                         
-                                
-                                       // Spacer()
+                                        
+                                        // Spacer()
                                     }
                                     
                                     VStack(spacing: 12) {
@@ -223,9 +223,7 @@ struct ProductDetailView: View {
                             
                             
                             if isZoomedIn {
-
-                                
-                                ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
+                                 ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
                                     .transition(.scale(scale: 0.9).combined(with: .opacity))
                                     .zIndex(10)
                             }
@@ -272,7 +270,7 @@ struct ProductDetailView: View {
                 }
                 //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
                 // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
-              
+                
                 .scrollIndicators(.hidden)
                 //
             }
@@ -283,13 +281,12 @@ struct ProductDetailView: View {
         }
         .noInternetOverlay(onRetry: {
             try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
-               if NetworkMonitor.shared.isConnected {
-                   // maybe refresh your API or UI here
-                   await apiCall()
-               }
+            if NetworkMonitor.shared.isConnected {
+                // maybe refresh your API or UI here
+                await apiCall()
+            }
         })
         .enableSwipeBack()
-        
     }
     
     func  apiCall() async {
@@ -385,7 +382,25 @@ struct ProductDetailView: View {
             .onTapGesture {
                 handleAddTap(details: details)
             }
+        
     }
+//    func checkStockStatus(attributes: [ProductAttribute]) -> Bool {
+//        // Iterate through all product attributes to check stock for each selected value
+//        var status : Bool = true
+//        
+//            for attribute in attributes {
+//                // Check each selected value in the attribute
+//                for selectedValue in attribute.selectedValues ?? [] {
+//                    // If stock is 0 for any selected value, it's out of stock
+//                    if let stock = selectedValue.stock, let stockQuantity = Int(stock), stockQuantity == 0 {
+//                        status = false // Out of stock if any selected value has 0 stock
+//                    } else {
+//                        status = true
+//                    }
+//                }
+//            }
+//        return status // If no selected values are out of stock, return false
+//    }
     
     private func cartQuantityControls(details: ProductDetail) -> some View {
         HStack {
@@ -400,13 +415,13 @@ struct ProductDetailView: View {
                 .onTapGesture {
                     handleRemoveTap(details: details)
                 }
-          
+            
             // Count
             MyMontserratText(text: "\(details.cartCount ?? 0)", color: .white, fontWeight: .bold)
                 .scaleEffect(details.cartCount == 0 ? 1.0 : 1.1)
                 .animation(.easeInOut(duration: 0.3), value: details.cartCount)
                 .padding(.horizontal)
-          
+            
             // Add
             Image("addProduct")
                 .resizable()
@@ -422,7 +437,6 @@ struct ProductDetailView: View {
     }
     
     private func handleAddTap(details: ProductDetail) {
-        
         let quantity = details.cartCount ?? 0
         let stock_quantity = details.available_stock ?? 0
         
@@ -521,13 +535,13 @@ struct SimilarProducts: View {
     let screenHeight = UIScreen.main.bounds.height
     let screenWidth = UIScreen.main.bounds.width
     
-   
+    
     @StateObject private var favoriteModel = ProductDetailViewModel()
     
     var body: some View {
         LazyVStack {
             HStack {
-              
+                
                 MyMontserratText(text: title ?? "", fontSize: w * 0.0427,color: .black,
                                  fontWeight: .bold)
                 
@@ -546,8 +560,8 @@ struct SimilarProducts: View {
             }
             .padding(.horizontal)
             .padding(.bottom,4)
-    
-        
+            
+            
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: screenWidth * 0.025) {
@@ -631,8 +645,8 @@ struct HeaderButtonsView: View {
     @EnvironmentObject var router: AppRouter
     let addToFavorite: () -> Void
     let actionZoomHandle: () -> Void
-  
-
+    
+    
     var body: some View {
         HStack(alignment: .top) {
             Button(action: {
@@ -640,7 +654,7 @@ struct HeaderButtonsView: View {
             }) {
                 Image("imgZoom")
                     .padding(geometry.size.width * 0.03)
-                   // .background(AppColors.textFieldBgColor)
+                // .background(AppColors.textFieldBgColor)
                     .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
                     .clipShape(Circle())
             }
@@ -648,14 +662,14 @@ struct HeaderButtonsView: View {
             VStack {
                 Button(action: addToFavorite) {
                     Image(details?.isfavourite == true ? "imglike" : "heartt") // Conditional image
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
-                                    .padding(10)
-                                    .background(AppColors.textFieldBgColor)
-                                    .clipShape(Circle())
-                                    .foregroundColor(AppColors.primary) // Change color based on state
-                                    .accessibilityLabel(details?.isfavourite == true ? "Remove from favorites" : "Add to favorites")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
+                        .padding(10)
+                        .background(AppColors.textFieldBgColor)
+                        .clipShape(Circle())
+                        .foregroundColor(AppColors.primary) // Change color based on state
+                        .accessibilityLabel(details?.isfavourite == true ? "Remove from favorites" : "Add to favorites")
                 }
                 
                 Button(action: shareProduct) {
@@ -666,12 +680,12 @@ struct HeaderButtonsView: View {
                         .padding(10) // Padding around the image
                         .background(AppColors.textFieldBgColor)
                         .clipShape(Circle())
-
+                    
                 }
             }
-    
+            
         }
-    
+        
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         
@@ -684,26 +698,28 @@ struct CarouselView: View {
     var animation: Namespace.ID
     @Binding var currentPage: Int
     @State private var imageOpacity: Double = 0.0
+    @State private var aspectRatio: CGFloat = 1.0
     let actionZoomHandle: () -> Void
-    @State private var aspectRatio: CGFloat? = nil
+    @State private var imageWidth: CGFloat = 0
+    @State private var imageHeight: CGFloat = 0
+ 
     var body: some View {
         if let images = images, !images.isEmpty {
             VStack {
-              //  Spacer(minLength: w * 0.1)
+                //  Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
-                    
                         WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
                             image
-                                        .resizable()
-                                        .scaledToFit()
-                                        .opacity(imageOpacity)
-                                        .onAppear {
-                                            withAnimation(.easeInOut(duration: 0.5)) {
-                                                imageOpacity = 1.0
-                                            }
-                                     
-                                        }
+                                .resizable()
+                                .scaledToFit()
+                                .opacity(imageOpacity)
+                                .onAppear {
+                                    withAnimation(.easeInOut(duration: 0.5)) {
+                                        imageOpacity = 1.0
+                                    }
+                                    
+                                }
                             
                         } placeholder: {
                             Image("placeholder_image")
@@ -713,27 +729,35 @@ struct CarouselView: View {
                                 .padding(10)
                             
                         }
-                      
-                      
-                            .indicator(.activity)
-                            .scaledToFill()
-                            .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
-                            .aspectRatio(aspectRatio, contentMode: .fit)
-                            //.clipShape(RoundedRectangle(cornerRadius: 20))
-                            .tag(index)
-                            .onTapGesture {
-                                actionZoomHandle()
-                            }
+                        .onSuccess { uiImage, _, _ in
+                                  let size = uiImage.size
+                            DispatchQueue.main.async {
+                                   withAnimation(.easeInOut(duration: 0.3)) {   // 👈 smooth animation
+                                       imageWidth = size.width
+                                       imageHeight = size.height
+                                   }
+                               }
+                        }
+                        .scaledToFill() // keep correct aspect
+                        .transition(.fade(duration: 0.25))
+                        .tag(index)
+                        .onTapGesture {
+                            actionZoomHandle()
+                        }
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 .matchedGeometryEffect(id: "image", in: animation)
-                .frame(height: geometry.size.height * 0.4)
+                .frame(width: geometry.size.width,
+                           height: imageWidth > 0 ? geometry.size.width * (imageHeight / imageWidth) : geometry.size.height * 0.4)
             }
             .background(AppColors.cartBgColor)
             
         } else {
-          //  ErrorMessageView(message: "ImagesAvailable")
+            Image("placeholder_image")
+                .resizable()
+                .scaledToFit()
+                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
         }
     }
 }
@@ -741,81 +765,81 @@ struct CarouselView: View {
 struct ProductInfoView: View {
     let details: ProductDetail
     let geometry: GeometryProxy
-
+    
     var body: some View {
-            VStack(spacing: 6) {
-                MyMontserratText(text: details.name?.capitalized ?? "", fontSize: w * 0.0534, fontWeight: .bold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top,14)
-        
-                HStack(spacing: 6) {
-                    
-                    if let discounted_price = details.discounted_price, !discounted_price.isEmpty {
-                        MyMontserratText(
-                            text: discounted_price,
-                            fontSize:  w * 0.0375,
-                            color: AppColors.primary,
-                            fontWeight: .bold
-                        )
-                        MyMontserratText(
-                            text: details.price ?? "",
-                            fontSize: w * 0.032,
-                            color: AppColors.discountColor.opacity(0.7),
-                            fontWeight: .medium,
-                            decoration: .strikethrough
-                        )
-                    } else {
-                        MyMontserratText(
-                            text:  details.price ?? "",
-                            fontSize:  w * 0.0375,
-                            color: AppColors.primary,
-                            fontWeight: .bold
-                        )
-                    }
+        VStack(spacing: 6) {
+            MyMontserratText(text: details.name?.capitalized ?? "", fontSize: w * 0.0534, fontWeight: .bold)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top,14)
+            
+            HStack(spacing: 6) {
                 
-                    if let discount = details.discount_percentage, !discount.isEmpty {
-                        MyMontserratText(
-                            text: discount,
-                            fontSize: w * 0.03,
-                            color: AppColors.redColor,
-                            fontWeight: .bold
-                        )
-                    }
-                    
-                    Spacer()
-                 }
+                if let discounted_price = details.discounted_price, !discounted_price.isEmpty {
+                    MyMontserratText(
+                        text: discounted_price,
+                        fontSize:  w * 0.0375,
+                        color: AppColors.primary,
+                        fontWeight: .bold
+                    )
+                    MyMontserratText(
+                        text: details.price ?? "",
+                        fontSize: w * 0.032,
+                        color: AppColors.discountColor.opacity(0.7),
+                        fontWeight: .medium,
+                        decoration: .strikethrough
+                    )
+                } else {
+                    MyMontserratText(
+                        text:  details.price ?? "",
+                        fontSize:  w * 0.0375,
+                        color: AppColors.primary,
+                        fontWeight: .bold
+                    )
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-//                HStack(spacing: 5) {
-//                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
-//                    if (details.available_stock ?? 0) == 0 {
-//                        MyMontserratText(
-//                            text: "outofStock",
-//                            fontSize: geometry.size.width * 0.04,
-//                            color: .red,
-//                            fontWeight: .bold
-//                        )
-//                    } else {
-//                        MyMontserratText(
-//                            text: "\(details.available_stock ?? 0)",
-//                            fontSize: geometry.size.width * 0.04,
-//                            color: AppColors.primary,
-//                            fontWeight: .medium
-//                        )
-//                    }
-//                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                
+                if let discount = details.discount_percentage, !discount.isEmpty {
+                    MyMontserratText(
+                        text: discount,
+                        fontSize: w * 0.03,
+                        color: AppColors.redColor,
+                        fontWeight: .bold
+                    )
+                }
+                
+                Spacer()
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        //                HStack(spacing: 5) {
+        //                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
+        //                    if (details.available_stock ?? 0) == 0 {
+        //                        MyMontserratText(
+        //                            text: "outofStock",
+        //                            fontSize: geometry.size.width * 0.04,
+        //                            color: .red,
+        //                            fontWeight: .bold
+        //                        )
+        //                    } else {
+        //                        MyMontserratText(
+        //                            text: "\(details.available_stock ?? 0)",
+        //                            fontSize: geometry.size.width * 0.04,
+        //                            color: AppColors.primary,
+        //                            fontWeight: .medium
+        //                        )
+        //                    }
+        //                }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
 
 struct DividerView: View {
     let thickness: CGFloat
-
+    
     init(thickness: CGFloat = 1.5) {
         self.thickness = thickness
     }
-
+    
     var body: some View {
         Divider()
             .padding(.horizontal, 40)
@@ -831,18 +855,18 @@ struct ColorsView: View {
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]] // Correct type
     @Binding var selected: Bool // Still tracks if *any* color is selected
-
+    
     var body: some View {
         VStack (alignment: .leading) {
             if let colors = colors, !colors.isEmpty {
                 MyMontserratText(text: TextUtils.ProductViewText.availableColors, fontWeight: .bold)
                 ColorsListView(colors: colors, geometry: geometry, selectedValues: $selectedValues, selected: $selected)
             }
-//            else {
-//                ErrorMessageView(message: "msgColorNot")
-//            }
+            //            else {
+            //                ErrorMessageView(message: "msgColorNot")
+            //            }
         }
-       
+        
     }
 }
 
@@ -851,7 +875,7 @@ struct ColorsListView: View {
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]] // Correct type
     @Binding var selected: Bool
-
+    
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             Spacer(minLength: 5)
@@ -876,10 +900,10 @@ struct ColorsListView: View {
                     .padding(.leading ,4)
                     .padding(.trailing ,4)
                 }
-        }
+            }
             Spacer(minLength: 5)
-    }
-
+        }
+        
     }
 }
 
@@ -889,12 +913,11 @@ struct ColorItemView: View {
     let geometry: GeometryProxy
     let isSelected: Bool
     let onSelect: () -> Void
-
+    
     var body: some View {
-      
+        
         ImageView(urlString: color.image_url ?? "")
-            .scaledToFit()
-            .padding(w * 0.02)
+            .scaledToFill()
             .frame(width: w * 0.2134, height: w * 0.2134)
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: w *  0.0427))
@@ -912,10 +935,10 @@ struct AttributesView: View {
     let attributes: [ProductAttribute]?
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]] // Correct type
-
+    
     var body: some View {
         if let attributes = attributes, !attributes.isEmpty {
-       
+            
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(attributes, id: \.id) { attribute in
                     AttributeItemView(
@@ -936,7 +959,7 @@ struct AttributeItemView: View {
     // ✅ Dynamically determine grid layout
     private var dynamicColumns: [GridItem] {
         let count = attribute.selectedValues?.count ?? 0
-
+        
         switch count {
         case 0, 1:
             return [GridItem(.flexible())]
@@ -948,11 +971,11 @@ struct AttributeItemView: View {
             return Array(repeating: GridItem(.flexible()), count: 4)
         }
     }
-
+    
     private var attributeKey: String {
         attribute.name ?? ""
     }
-
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             MyMontserratText(
@@ -962,20 +985,17 @@ struct AttributeItemView: View {
                 fontWeight: .bold
             )
             if let values = attribute.selectedValues, !values.isEmpty {
-         
-                
-                LazyHStack(spacing: w * 0.032) {
-                    LazyVGrid(columns: dynamicColumns, alignment: .leading,
-                              spacing: geometry.size.width * 0.02) {
-                        ForEach(Array(values.enumerated()), id: \.element) { valueIndex, value in
-                            AttributeValueView(
-                                value: value,
-                                valueIndex: valueIndex,
-                                attributeKey: attributeKey,
-                                geometry: geometry,
-                                selectedValues: $selectedValues
-                            )
-                        }
+                LazyVGrid(columns: dynamicColumns,
+                          alignment: .leading,
+                          spacing: geometry.size.width * 0.02) {
+                    ForEach(values,id: \.value) { dict in
+                        AttributeValueView(
+                            value: dict,
+                            valueIndex: 0, // optional
+                            attributeKey: attributeKey,
+                            geometry: geometry,
+                            selectedValues: $selectedValues
+                        )
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -985,40 +1005,76 @@ struct AttributeItemView: View {
 }
 
 struct AttributeValueView: View {
-    let value: String
+    let value: SelectedValuesModel?
     let valueIndex: Int
     let attributeKey: String
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]] // Correct type
-
+    @StateObject private var viewModel = ProductDetailViewModel()
+    @State private var shake = false
     private var isSelected: Bool {
         selectedValues.contains { dict in
-            dict["name"] == attributeKey && dict["value"] == value
+            dict["name"] == attributeKey && dict["value"] == value?.value ?? ""
         }
     }
-
+    
     var body: some View {
-        MyMontserratText(
-            text: value,
-            fontSize: 10,
-            color: isSelected ? .white : .black,
-            fontWeight: .bold
-        )
-        .frame(width: geometry.size.width * 0.2, height: geometry.size.height * 0.04)
-        .background(isSelected ? AppColors.primary : AppColors.primaryLight)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-        )
-        .onTapGesture {
-            // Remove any existing selection for this attributeKey
-            selectedValues.removeAll { $0["name"] == attributeKey }
-            // Add the new selection
-            selectedValues.append(["name": attributeKey, "value": value])
-            print("Selected value for attribute \(attributeKey): \(value)")
+        
+        ZStack(alignment: .topTrailing) {
+            VStack {
+                MyMontserratText(
+                    text: value?.value ?? "",
+                    fontSize: 10,
+                    color: isSelected ? .white : .black,
+                    fontWeight: .bold
+                )
+                .frame(width: geometry.size.width * 0.2 ,height: geometry.size.height * 0.04)
+                .background( value?.stock == "0"
+                             ? Color.gray.opacity(0.2) // disabled look
+                             : (isSelected ? AppColors.primary : AppColors.primaryLight))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                )
+                .scaleEffect(isSelected ? 1.05 : 1.0) // 🔥 Animate selection scale
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+                .onTapGesture {
+                    guard let availableStock = Int(value?.stock ?? "0") else { return }
+                    let currentCartCount = viewModel.productDetail?.cartCount ?? 0
+                    
+                    if currentCartCount >= availableStock {
+//                        SnackBarManager.shared.show(
+//                            title: "Quantity Reached",
+//                            message: "Out of stock for this item.",
+//                            type: .error
+//                        )
+                        return
+                    }
+                    withAnimation(.spring()) {
+                                  // Update selection
+                    selectedValues.removeAll { $0["name"] == attributeKey }
+                    selectedValues.append(["name": attributeKey, "value": value?.value ?? ""])
+                        shake.toggle()
+                    }
+                }
+                .animation(.easeInOut(duration: 0.1).repeatCount(3, autoreverses: true), value: shake)
+                .accessibilityLabel("Select \(value?.value ?? "") for \(attributeKey), \(isSelected ? "selected" : "not selected"), at index \(valueIndex)")
+            }
+            
+            // Badge OUTSIDE (like Flipkart)
+            if value?.stock == "0" {
+                MyMontserratText( text: "outofStock", fontSize: w * 0.02, color: .white, fontWeight: .bold )
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(AppColors.redColor)
+                    .clipShape(Capsule())
+                    .offset(x: 6, y: -6) // moves it outside top-right corner
+                    .transition(.opacity.combined(with: .scale)) // 🔥 Smooth fade-in
+                    .animation(.easeInOut(duration: 0.3), value: value?.stock)
+            }
         }
-        .accessibilityLabel("Select \(value) for \(attributeKey), \(isSelected ? "selected" : "not selected"), at index \(valueIndex)")
+      
     }
 }
 
@@ -1027,7 +1083,7 @@ struct AttributeValueView: View {
 struct FeaturesSectionView: View {
     let features: [String]?
     @Binding var isExpanded: Bool
-
+    
     var body: some View {
         VStack {
             HStack {
@@ -1054,10 +1110,10 @@ struct FeaturesSectionView: View {
                 }
             }
             //.padding(.vertical, 10)
-          
+            
             if isExpanded {
                 VStack(alignment: .leading, spacing: 5) {
-                   
+                    
                     if let features = features, !features.isEmpty {
                         ForEach(Array(features.enumerated()), id: \.element) { index, feature in
                             HStack(alignment: .top,spacing:10) {
@@ -1077,7 +1133,7 @@ struct FeaturesSectionView: View {
                 }
             }
         }
-    
+        
         .background(Color.white)
     }
 }
@@ -1086,7 +1142,7 @@ struct ProductDetailsSectionView: View {
     let details: ProductDetail
     let geometry: GeometryProxy
     @Binding var isExpanded: Bool
-   
+    
     var body: some View {
         VStack {
             HStack {
@@ -1115,7 +1171,7 @@ struct ProductDetailsSectionView: View {
             .padding(.vertical, 10)
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
-                   // showProductDetails("Brand",  details.brandname ?? "", geometry)
+                    // showProductDetails("Brand",  details.brandname ?? "", geometry)
                     if let name = details.name {
                         showProductDetails("Product Name", name.capitalized, geometry)
                     }
@@ -1135,7 +1191,7 @@ struct ProductDetailsSectionView: View {
         .background(Color.white)
     }
     
-     func showProductDetails(_ key: String,_ value: String?,_ geometry: GeometryProxy) -> some View {
+    func showProductDetails(_ key: String,_ value: String?,_ geometry: GeometryProxy) -> some View {
         VStack {
             HStack {
                 MyMontserratText(text: "\(key)", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
@@ -1143,14 +1199,14 @@ struct ProductDetailsSectionView: View {
                 Spacer()
                 MyMontserratText(text: value ?? "", fontSize: geometry.size.width * 0.032, color: .black, fontWeight: .medium)
             }
-           // .padding(.horizontal)
+            // .padding(.horizontal)
             .padding(.bottom, 10)
         }
     }
 }
 
 #Preview {
-    ProductDetailView(productId: 770, attributesSeletedChoosen: nil)
+    ProductDetailView(productId: 983, attributesSeletedChoosen: nil)
 }
 
 
@@ -1202,116 +1258,36 @@ struct ExpandableTextView: View {
     }
 }
 
-
-struct BottomSheetView: View {
-    @Environment(\.presentationMode) var presentationMode
-    
-    var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 15) { // Added spacing for consistent gap between buttons
-                
-                // Title for Customer Service
-                Text("9am - 11pm Customer Service")
-                    .font(TextStyle.Medium20.font)
-                    .fontWeight(.bold)
-                    .padding(.top, 20)
-                
-                // WhatsApp Button
-                Button(action: {
-                    print("Call us on WhatsApp")
-                }) {
-                    HStack {
-                        Image(systemName: "phone.fill")
-                            .foregroundColor(.green)
-                        Text("Call us on WhatsApp 123456")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Make the button fill the available width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                // Phone Button
-                Button(action: {
-                    print("Call us on phone")
-                }) {
-                    HStack {
-                        Image(systemName: "phone.fill")
-                            .foregroundColor(.blue)
-                        Text("Call us on phone 123456")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Ensure uniform width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                // Email Button
-                Button(action: {
-                    print("Contact us via email")
-                }) {
-                    HStack {
-                        Image(systemName: "envelope.fill")
-                            .foregroundColor(.purple)
-                        Text("Contact us on mail abc@.com")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Ensure uniform width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                Spacer()
-            }
-            .padding()
-//            .frame(height: geometry.size.height * 0.4) // Set the sheet height to 40% of the screen height
-            .background(Color.white)
-           
-        }
-    }
-}
-
-
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
-
+    
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
     }
-
+    
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
-
-
 
 struct ZoomableImageView: View {
     var animation: Namespace.ID
     @Binding var isZoomedIn: Bool
     @State private var isScrollingView = true
-
+    
     let images: [String]?
     @Binding var currentPage: Int
-
+    
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
-
+    
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
     @State private var isImageZoomed = true
     var body: some View {
         GeometryReader { geometry in
-
+            
             VStack {
                 if let images = images, !images.isEmpty {
+                    
                     VStack {
                         // Close Button
                         HStack {
@@ -1331,126 +1307,146 @@ struct ZoomableImageView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 20)
-
+                        
                         // Zoomable Images in TabView
                         TabView(selection: $currentPage) {
                             ForEach(Array(images.enumerated()), id: \.element) { index, url in
-                                WebImage(url: URL(string: url),
-                                         options: [.highPriority, .retryFailed]) { image in
-                                    image
-                                        .resizable()
-                                        .scaledToFill()
-                                       // .aspectRatio(contentMode: scale > 1 ? .fill : .fit)
-                                        .scaleEffect(scale)
-                                        .offset(offset)
-                                        // ✅ Gestures go on image instead of TabView
-                                    // Add this to your WebImage gestures
-                                    .onTapGesture(count: 2) {
-                                        withAnimation(.spring()) {
-                                            if scale == 1.0 {
-                                                scale = 2.0 // Or a predefined zoom level
-                                            } else {
-                                                scale = 1.0
-                                            }
-                                            lastScale = scale
-                                            offset = .zero
-                                            lastOffset = .zero
-                                        }
-                                    }
-                                        .gesture(
-                                            SimultaneousGesture(
-                                                MagnificationGesture()
-                                                    .onChanged { value in
-                                                        scale = lastScale * value
-                                                    }
-                                                    .onEnded { _ in
-                                                        withAnimation(.spring()) {
-                                                            if scale < 1 {
-                                                                scale = 1
-                                                            }
-                                                            lastScale = scale
-                                                            isImageZoomed = (scale < 1) // ✅ Update state
-                                                        }
-                                                    },
-                                                DragGesture()
-                                                    .onChanged { value in
-                                                        if scale > 1 { // allow pan only when zoomed
-                                                            offset = CGSize(
-                                                                width: lastOffset.width + value.translation.width,
-                                                                height: lastOffset.height + value.translation.height
-                                                            )
-                                                        }
-                                                    }
-                                                    .onEnded { _ in
-                                                        withAnimation(.spring()) {
-                                                            if scale <= 1 {
-                                                                offset = .zero
-                                                            }
-                                                            lastOffset = offset
-                                                        }
-                                                    }
-                                            )
-                                        )
-                                    
-                                    
-                                } placeholder: {
-                                    Image("placeholder_image")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .padding(10)
-                                }
-                                .indicator(.activity)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 20)
-                                .frame(width: geometry.size.width,
-                                       height: geometry.size.height * 0.5)
-                                
-                                .tag(index)
+                                ZoomableImageViewSingle(imageURL: url, currentPage: $currentPage)
+                                    .tag(index)
                             }
                         }
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
                         .matchedGeometryEffect(id: "image", in: animation)
-                        //.tabViewStyle(PageTabViewStyle(indexDisplayMode: scale > 1 ? .never : .always)) // Or a custom gesture
-                        .scrollDisabled(isImageZoomed)
                         .frame(height: geometry.size.height - 70)
+                        .scrollDisabled(isImageZoomed)
                         .indexViewStyle(.page(backgroundDisplayMode: .always))
-                        // Remove gestures from here
-                        // .gesture(...)
-                        .onChange(of: currentPage) { oldValue, newValue in
-                            withAnimation(.spring()) {
-                                 scale = 1.0
-                                 lastScale = 1.0
-                                 offset = .zero
-                                 lastOffset = .zero
-                             }
-                        }
                         .onAppear {
                             UIPageControl.appearance().currentPageIndicatorTintColor = .brown
                             UIPageControl.appearance().pageIndicatorTintColor = .systemGray
-                            }
-
-                        // Page Indicator
-//                        HStack(spacing: 5) {
-//                            ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
-//                                Capsule()
-//                                    .fill(index == currentPage ? AppColors.primary : Color.gray)
-//                                    .frame(width: index == currentPage ? 30 : 10, height: 5)
-//                                    .accessibilityLabel("Page \(index + 1) of \(images.count)")
-//                                    .onTapGesture {
-//                                        currentPage = index
-//                                    }
-//                            }
-//                        }
-//                        .padding(.bottom, 10)
+                        }
+                        
                         
                         Spacer()
                     }
-                    .background(.ultraThinMaterial)
+                    
                 }
             }
+            .background(.ultraThinMaterial)
             .frame(height: h)
-           
+     
         }
     }
 }
 
+
+struct ZoomableImageViewSingle: View {
+    let imageURL: String
+    @Binding var currentPage: Int
+    @State private var scale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    
+    var body: some View {
+        GeometryReader { geo in
+            WebImage(url: URL(string:imageURL),
+                     options: [.highPriority, .retryFailed]) { image in
+                image
+                    .resizable()
+                    .aspectRatio(contentMode: scale > 1 ? .fill : .fit)
+                    .scaleEffect(scale)
+                    .offset(offset)
+                // ✅ Gestures go on image instead of TabView
+                // Add this to your WebImage gestures
+                    .onTapGesture(count: 2) {
+                        withAnimation(.spring()) {
+                            if scale == 1.0 {
+                                scale = 2.0 // Or a predefined zoom level
+                            } else {
+                                scale = 1.0
+                            }
+                            lastScale = scale
+                            offset = .zero
+                            lastOffset = .zero
+                        }
+                    }
+                    .gesture(
+                        SimultaneousGesture(
+                            // Pinch-to-zoom
+                            MagnificationGesture()
+                                .onChanged { value in
+                                    let delta = value / lastScale
+                                    lastScale = value
+                                    var newScale = scale * delta
+                                    newScale = min(max(newScale, 1), 4)
+                                    scale = newScale
+                                }
+                                .onEnded { _ in
+                                    lastScale = 1
+                                },
+                            // Only allow drag when zoomed
+                            scale > 1 ?  DragGesture()
+                                .onChanged { value in
+                                    guard scale > 1 else { return }
+                                    
+                                    // Detect layout direction
+                                    let isRTL = localizationManager.currentLanguage == "ar"
+                                    let directionMultiplier: CGFloat = isRTL ? -1 : 1
+                                    
+                                    offset = CGSize(
+                                        width: lastOffset.width + value.translation.width * directionMultiplier,
+                                        height: lastOffset.height + value.translation.height
+                                    )
+                                }
+                                .onEnded { _ in
+                                    guard scale > 1 else { return }
+                                    withAnimation {
+                                        offset = boundedOffset(for: offset, in: geo.size)
+                                        lastOffset = offset
+                                    }
+                                } : nil
+                        )
+                    )
+                
+                
+            } placeholder: {
+                Image("placeholder_image")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(10)
+            }
+          
+            .indicator(.activity)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 20)
+            .frame(width: geo.size.width,
+                   height: geo.size.height)
+            
+        }
+        .onChange(of: currentPage) { oldValue, newValue in
+            withAnimation(.spring()) {
+                scale = 1.0
+                lastScale = 1.0
+                offset = .zero
+                lastOffset = .zero
+            }
+        }
+//        .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
+//        .environmentObject(localizationManager)
+      
+      
+    }
+    
+    
+    
+    private func boundedOffset(for offset: CGSize, in size: CGSize) -> CGSize {
+        let maxX = (scale - 1) * size.width / 2
+        let maxY = (scale - 1) * size.height / 2
+        
+        let newX = min(max(offset.width, -maxX), maxX)
+        let newY = min(max(offset.height, -maxY), maxY)
+        
+        return CGSize(width: newX, height: newY)
+    }
+}

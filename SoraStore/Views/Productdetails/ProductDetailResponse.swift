@@ -45,10 +45,11 @@ struct ProductDetail : Mappable {
     var cartCount : Int?
     var isfavourite : Bool?
     var added_to_cart : String?
-
-    
+    var category_id :[Int]?
+    var subcategory_id :[Int]?
     var attributes : [ProductAttribute]?
     var similarProducts : [ProductModel]?
+    var variantsList : [VariantsModel]?
 
     init?(map: Map) {
 
@@ -56,6 +57,10 @@ struct ProductDetail : Mappable {
 
     mutating func mapping(map: Map) {
         available_stock <- map["available_stock"]
+        subcategory_id <- map["subcategory_id"]
+        category_id <- map["category_id"]
+        variantsList <- map["variants"]
+        
         isfavourite <- map["isfavourite"]
         cartCount <- map["cartCount"]
         added_to_cart <- map["added_to_cart"]
@@ -80,6 +85,53 @@ struct ProductDetail : Mappable {
 
 }
 
+struct VariantsModel: Mappable, Identifiable {
+    let id = UUID() // Generate a unique ID for each instance
+    var type: ItemType?
+    var stock: String?
+    var name: String?
+    var color: String?
+    var size: String?
+    var colorImage: String?
+
+    // Implement the initializer to handle the mapping
+    init?(map: Map) {
+        // Add any initialization logic here if needed
+    }
+
+    mutating func mapping(map: Map) {
+        type <- map["type"]
+        stock <- map["stock"]
+        name <- map["name"]
+        color <- map["color"]
+        size <- map["size"]
+        colorImage <- map["color_image"]
+    }
+}
+
+// ItemType enum
+enum ItemType: String, Identifiable, CaseIterable {
+    case single
+    case size_color
+    case color
+    case size
+    
+    var id: String { rawValue }
+
+    // Computed property for a user-friendly display name
+    var displayName: String {
+        switch self {
+        case .single:
+            return "Single"
+        case .size_color:
+            return "Size & Color"
+        case .color:
+            return "Color"
+        case .size:
+            return "Size"
+        }
+    }
+}
 
 struct ColorOption : Mappable, Identifiable {
     let id = UUID()
@@ -102,7 +154,7 @@ struct ColorOption : Mappable, Identifiable {
 struct ProductAttribute : Mappable, Identifiable {
     let id = UUID()
     var name : String?
-    var selectedValues : [String]?
+    var selectedValues : [SelectedValuesModel]?
 
     init?(map: Map) {
 
@@ -112,6 +164,22 @@ struct ProductAttribute : Mappable, Identifiable {
 
         name <- map["name"]
         selectedValues <- map["selectedValues"]
+    }
+
+}
+
+
+struct SelectedValuesModel : Mappable {
+    var value : String?
+    var stock : String?
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+        stock <- map["stock"]
+        value <- map["value"]
     }
 
 }

@@ -8,11 +8,21 @@
 enum AppEnvironment {
     static var baseURL: String {
         #if DEVELOPMENT
-        return "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
+        return "https://api.sorastore.shop"
         #elseif PRODUCTION
-        return "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
+        return "https://api.sorastore.shop"
         #else
-        return "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
+        return "https://king-prawn-app-3kxio.ondigitalocean.app"
         #endif
     }
+    
+    static var current: String {
+         #if DEVELOPMENT
+         return "Development"
+         #elseif PRODUCTION
+         return "Production"
+         #else
+         return "Unknown"
+         #endif
+     }
 }

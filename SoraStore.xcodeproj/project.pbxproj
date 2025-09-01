@@ -14,6 +14,7 @@
 		43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255842E24F3D9006D87FD /* GoogleSignIn */; };
 		43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255862E24F3DA006D87FD /* GoogleSignInSwift */; };
 		43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */; };
+		43D074F92E5C332C00B4DE2A /* MyFatoorah in Frameworks */ = {isa = PBXBuildFile; productRef = 43D074F82E5C332C00B4DE2A /* MyFatoorah */; };
 		43DF69682E3C9D74004A8CB4 /* SDWebImageSVGCoder in Frameworks */ = {isa = PBXBuildFile; productRef = 43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */; };
 		43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */ = {isa = PBXBuildFile; productRef = 43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */; };
 		43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 43EE437B2E1D1B8800BD373F /* Lottie */; };
@@ -106,6 +107,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				43D074F92E5C332C00B4DE2A /* MyFatoorah in Frameworks */,
 				43C2557E2E24E978006D87FD /* FirebaseMessaging in Frameworks */,
 				43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */,
 				43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */,
@@ -202,6 +204,7 @@
 				43C255842E24F3D9006D87FD /* GoogleSignIn */,
 				43C255862E24F3DA006D87FD /* GoogleSignInSwift */,
 				43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */,
+				43D074F82E5C332C00B4DE2A /* MyFatoorah */,
 			);
 			productName = SoraStore;
 			productReference = 8204128B2DB6707900BB99B8 /* SoraStore.app */;
@@ -294,6 +297,7 @@
 				43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				43DF69662E3C9D66004A8CB4 /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */,
+				43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8204128C2DB6707900BB99B8 /* Products */;
@@ -581,7 +585,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
@@ -589,9 +593,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Sign in with Apple requires this permission.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need access to your camera to take photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library to select photos.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app uses your Apple ID information (name and email) to create and personalize your account.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to let you take photos and upload them to your profile.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library so you can choose and upload photos from your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -601,7 +605,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
+				OTHER_SWIFT_FLAGS = "-DDEVELOPMENT";
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -625,7 +630,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
@@ -633,9 +638,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Sign in with Apple requires this permission.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "We need access to your camera to take photos.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "We need access to your photo library to select photos.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app uses your Apple ID information (name and email) to create and personalize your account.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to let you take photos and upload them to your profile.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library so you can choose and upload photos from your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -645,7 +650,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
+				OTHER_SWIFT_FLAGS = "-DPRODUCTION";
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -794,6 +800,14 @@
 				minimumVersion = 3.1.3;
 			};
 		};
+		43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1112.0.92;
+			};
+		};
 		43DF69662E3C9D66004A8CB4 /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SDWebImage/SDWebImageSVGCoder.git";
@@ -863,6 +877,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
 			productName = SDWebImageSwiftUI;
+		};
+		43D074F82E5C332C00B4DE2A /* MyFatoorah */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */;
+			productName = MyFatoorah;
 		};
 		43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */ = {
 			isa = XCSwiftPackageProductDependency;

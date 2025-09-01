@@ -9,6 +9,27 @@ import Foundation
 import ObjectMapper
 
 // Top-level response model
+struct ImageAllResponseModel : Mappable {
+    var status : Bool?
+    var message : String?
+    var data : [String]?
+ 
+
+    init?(map: Map) {
+
+    }
+
+    mutating func mapping(map: Map) {
+
+        status <- map["status"]
+        message <- map["message"]
+        data <- map["data"]
+     
+    }
+
+}
+
+
 struct CategoryResponseModel : Mappable {
     var status : Bool?
     var message : String?

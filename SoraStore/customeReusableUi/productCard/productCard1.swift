@@ -36,7 +36,7 @@ struct ProductCard1: View {
             ZStack() {
                 
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
-                    //.scaledToFill()
+                    .scaledToFill()
                     .frame(width: w * 0.512, height: w * 0.48)
                     .cornerRadius(5)
                     .frame(alignment: .topLeading)
@@ -52,7 +52,6 @@ struct ProductCard1: View {
                                     message: "msgLoginfeature",
                                     type: .warning
                                 )
-                                
                             } else {
                                 onHeartTap?()
                             }
@@ -89,21 +88,19 @@ struct ProductCard1: View {
                     .padding(.trailing, w * 0.032)
                     .padding(.top,  w * 0.032)
                     .sheet(isPresented: $showShareSheet) {
-                        //  if let image = downloadedImage {
-                        ShareSheet(activityItems: [
-                            product?.name ?? "",
-                            URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
-                        ])
-                        // }
+                        let title =  product?.name ?? ""
+                        let shareURL = URL(string: AppEnvironment.baseURL + "/product/\(product?.id ?? 0)")!
+                        let imageURL = URL(string: product?.image ?? "")!
+                            ShareSheet(activityItems: [title, shareURL, imageURL])
                     }
                     
                     
                     Spacer()
 
-                    HStack {
-                        Spacer()
-                        AnimatedAddToCartView(product: product, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
-                    }
+//                    HStack {
+//                        Spacer()
+//                      //  AnimatedAddToCartView(product: product, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
+//                    }
                 }
              
             }
@@ -153,9 +150,6 @@ struct ProductCard1: View {
                         )
                     }
                     
-                    
-                    
-                   
                     
                     if let discount = product?.discount_percentage, !discount.isEmpty {
                         MyMontserratText(
@@ -255,7 +249,7 @@ struct ProductGridCard: View {
             ZStack() {
                 
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
-                   // .scaledToFill()
+                     .scaledToFill()
                     .frame(width: w * 0.427, height: w * 0.39)
                     .cornerRadius(5)
                     .frame(alignment: .topLeading)
@@ -304,19 +298,17 @@ struct ProductGridCard: View {
                     .padding(.trailing, w * 0.032)
                     .padding(.top,  w * 0.032)
                     .sheet(isPresented: $showShareSheet) {
-                        //  if let image = downloadedImage {
-                        ShareSheet(activityItems: [
-                            product?.name ?? "",
-                            URL(string: APIConstants.shareUrl + "/product/\(product?.id ?? 0)")!,
-                        ])
-                        // }
+                        let title =  product?.name ?? ""
+                        let shareURL = URL(string: AppEnvironment.baseURL + "/product/\(product?.id ?? 0)")!
+                        let imageURL = URL(string: product?.image ?? "")!
+                        ShareSheet(activityItems: [title, shareURL, imageURL])
                     }
                     
                     Spacer()
-                    VStack {
-                        Spacer()
-                        AnimatedAddToCartView(product: product,color: color, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
-                    }
+//                    VStack {
+//                        Spacer()
+//                        AnimatedAddToCartView(product: product,color: color, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
+//                    }
                     
                 }
              
@@ -479,7 +471,7 @@ struct AnimatedAddToCartView: View {
     @State private var tapped = false
     let onAddProduct: (() -> Void)?
     let onRemoveProduct: (() -> Void)?
-    
+    @EnvironmentObject var router: AppRouter
     var body: some View {
         Spacer()
         
@@ -582,22 +574,21 @@ struct AnimatedAddToCartView: View {
                             .scaleEffect(tapped ? 0.95 : 1.0)
                             .matchedGeometryEffect(id: "cartButton", in: animationNamespace)
                             .onTapGesture {
-                                let quantity = product?.quantity ?? 0
-                                let stock_quantity = product?.stock_quantity ?? 0
-                                
-                                if stock_quantity <= quantity {
-                                    SnackBarManager.shared.show(
-                                        title: "QuantityReached",
-                                        message:"outofStockMessage", // Changed message to indicate stock limit
-                                        type: .warning // Assuming a .error type exists for visual indication of a problem
-                                    )
-                                } else {
-                                    buttonBounce()
-                                    onAddProduct?()
-                                }
-                                
-                               
-                            }
+                                router.navigate(to: .productDetailView(productId:product?.id, attributesSeletedChoosen: nil))
+//                                let quantity = product?.quantity ?? 0
+//                                let stock_quantity = product?.stock_quantity ?? 0
+//                                
+//                                if stock_quantity <= quantity {
+//                                    SnackBarManager.shared.show(
+//                                        title: "QuantityReached",
+//                                        message:"outofStockMessage", // Changed message to indicate stock limit
+//                                        type: .warning // Assuming a .error type exists for visual indication of a problem
+//                                    )
+//                                } else {
+//                                    buttonBounce()
+//                                    onAddProduct?()
+//                                }
+                        }
                     }
              
                 }

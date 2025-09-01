@@ -14,10 +14,12 @@ struct WhatsAppNumber {
 
 
 struct APIConstants {
-    
 
-    static let baseURL = "https://king-prawn-app-3kxio.ondigitalocean.app/api/"
-    static let shareUrl = "https://king-prawn-app-3kxio.ondigitalocean.app"
+    static let mfTokenLive = "YK5jUkAB4XmMwDLRJ1eozxmznk8_M_KmpNg702PT6g2KUMO1APFayv1mAPgRX7Ckx6SaRxiFoL1qYvpV_y47taFI0Tqg9RAXCkKHQPrqkrbYJ-pnYyEiJXKpULkmQ8Rhs8QjyPes1HqyYptO2AvtXXh0yD6vZlc7UQrNMzjGxQPG_frNvWQy_eRdlK5tclQgNyTS-48HH001HBWUxeGBDv3Hf2UzchfnbIQMrBFp4p6PYxyPWGrNpg0htIkH-qFOKgBmykJV9gKSzpfZQ_ZBN_SWnmpdiAy1atxLdE3Ll-5Owu5W0V178BxcYtbFwLXLffmryeDWgrTLv1Snge6jyPcMlGW85dsW_9ERfhTyt0LbpwbZeHN9DutXzgANd-qBI4BDpg4ZLHn6Adwm6j3zHtEVwHDKyHjH8RMNZjNjOGhluvaZLRo_ZSp5k08E68i5OkcPzsodt9-wI0G7AIqh94NTS0l1jsyOvOZzBE9BgNRT0l2Ss4BW5T3BdwXjxZBTP12TcGNFMVSRgppGMsvN2lS1GJJCEMQaUW9kQY0M82hLNwQFv-J_Pbst9PfTjyuPQ1EgKEd39mWHYltDce6_zAeRODXegpApe6YQraSGXUtYKRdZd3xhRPKI3AtEHgvkMsC9oi0VSGKVi6RrYmgylgbYtwJnqqW8GVvMzOMOkcOvWvEnpx5J45-1yq2pIUnMUavqLQ_ViAtHzZNVhblkhUlUGcxRZmJyOm1sjTxBWukwCs_c"
+    
+    static let mfURLLive = "https://api.myfatoorah.com/"
+    
+    static let medPoints = "/api/"
 
     struct Endpoints {
         //Auth
@@ -79,6 +81,7 @@ struct APIConstants {
         
         // My order List
         static let myOrders = "orders/my-orders"
+        static let getAllImages = "products/images"
         static let orderDetail = "orders/order-details/"
         
         // CMS Page

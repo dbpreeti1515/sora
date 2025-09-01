@@ -17,7 +17,7 @@ struct EditProfileView: View {
     @State private var name: String = ""
     @State private var email: String = ""
     @State private var phoneNumber: String = ""
-    @State private var countryCode: String = "+966"
+    @State private var countryCode: String = "+965"
     
     var w = UIScreen.main.bounds.size.width
     // Removed 'var profile:ProfileResponseModel?' from here.

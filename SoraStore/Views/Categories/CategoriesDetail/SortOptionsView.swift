@@ -86,6 +86,7 @@ struct SortOptionsView: View {
            // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
+        .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
         .environmentObject(localizationManager)
         .edgesIgnoringSafeArea(.bottom)
     }

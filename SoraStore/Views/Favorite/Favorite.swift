@@ -32,38 +32,63 @@ struct Favorite: View {
                         
                         ScrollView {
                             VStack {
-                                // Conditional UI based on ViewModel state
-                                if viewModel.isLoading {
-                                    // Show loading indicator (e.g., Shimmer or ProgressView)
-                                    VStack(spacing: 10) {
-                                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
-                                            ForEach(0..<8, id: \.self) { _ in
-                                                ProductCardShimmer()
-                                                   
-                                            }
-                                        }
-                                    }
-                                    .padding(.horizontal, w * 0.04)
-                                } else if !viewModel.errorMessage.isEmpty {
+//                                // Conditional UI based on ViewModel state
+//                                if viewModel.isLoading {
+//                                    // Show loading indicator (e.g., Shimmer or ProgressView)
+//                                    VStack(spacing: 10) {
+//                                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
+//                                            ForEach(0..<8, id: \.self) { _ in
+//                                                ProductCardShimmer()
+//                                                   
+//                                            }
+//                                        }
+//                                    }
+//                                    .padding(.horizontal, w * 0.04)
+//                                } else
+                                
+                                if !viewModel.errorMessage.isEmpty {
                                     // Show error message
                                     Spacer()
                                         .frame(height: 50)
                                     FavoriteEmptyStateView()
                                 } else if let products = viewModel.favoriteProducts, !products.isEmpty {
                                     // Display favorite products in a grid
-                                
                                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: w * 0.043) {
-                                        ForEach(products) { product in // Use product.id for identifiable ForEach
+                                        ForEach(Array(products.enumerated()), id: \.element.id) { index, product in
                                             productCardView(product: product)
+                                                .background(
+                                                    GeometryReader { geoProxy in
+                                                        Color.clear.onAppear {
+                                                            let minY = geoProxy.frame(in: .global).minY
+                                                            let screenHeight = UIScreen.main.bounds.height
+                                                            if index == products.count - 1,
+                                                               let meta = viewModel.meta,
+                                                               minY < screenHeight,
+                                                               viewModel.currentPage < (meta.totalPages ?? 1),
+                                                               !viewModel.isLoading {
+                                                                Task {
+                                                                    await viewModel.loadNextPage { _ in }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                )
                                         }
                                     }
                                     .padding(.horizontal, w * 0.04)
+                                    // ⏳ Show loading more indicator at bottom
+                                    if viewModel.isLoading && !(viewModel.favoriteProducts?.isEmpty ?? false) {
+                                        ProgressView()
+                                            .padding(.top, 10)
+                                    }
+                                    
                                 } else if let products = viewModel.favoriteProducts, products.isEmpty  {
                                     // No favorite products found
                                     Spacer()
                                         .frame(height: 50)
                                     FavoriteEmptyStateView()
                                 }
+                                
                             }
                             .padding(.bottom , w * 0.05)
                         }
@@ -135,7 +160,7 @@ struct Favorite: View {
 
     // Helper function to call the ViewModel's fetch method
     func fetchFavoriteProducts(forceRefresh: Bool = false) async {
-        await viewModel.getFavoriteProducts(forceRefresh: forceRefresh) { status in
+        await viewModel.resetAndReload { status in
             if status {
                 debugPrint("Favorite products fetch success.")
             } else {

@@ -61,9 +61,11 @@ struct CategoryDetailView: View {
                             }
                         }
                         .frame(height: 0)
+                        
                         VStack {
                             
                         }.frame(height: geo.size.height * 0.380)
+                        
                         productListView(geo: geo)
                     }
                    
@@ -177,13 +179,9 @@ struct CategoryDetailView: View {
         let yOffset = -progress * 35
         @State var overlayOpacity: CGFloat = scale
        
-        
         VStack {
             
             HStack {
-                
-           
-                
                 
                 Button(action: {
                     SessionManager.shared.tabBarViewColor = nil
@@ -214,6 +212,7 @@ struct CategoryDetailView: View {
             }
             .padding(.horizontal)
             .padding(.top, safeTop)
+            
             VStack {
               //  if progress <= 0.9999 {
                 
@@ -452,13 +451,36 @@ struct CategoryDetailView: View {
                                     }
                                 )
                                 .onAppear {
-
                                     if SessionManager.shared.isGuest {
                                         if let id = product.id?.description {
                                              let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
                                             if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                                                 viewModel.productResponse?[index].quantity = currentQuantity
                                              }
+                                        }
+                                    } else if SessionManager.shared.isLoggedIn {
+                                        if let id = product.id?.description {
+                                            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                                            if store.hasProduct(productId: id) {
+                                                // Get current store values
+                                                let currentQuantity = store.getProductCount(productId: id)
+                                                let isFavFromStore = store.isFavourite(productId: id)
+                                                
+                                                // Make sure product.quantity is never nil
+                                                // let serverQuantity = product.quantity ?? 0
+                                                // let serverFav = product.isfavourite ?? false
+                                                
+                                                // Always keep the higher quantity
+                                                // let finalQuantity = max(serverQuantity, currentQuantity)
+                                                viewModel.productResponse?[index].quantity = currentQuantity
+                                                
+                                                // Favourite is true if either store OR server says so
+                                                // let finalFavStatus = isFavFromStore || serverFav
+                                                viewModel.productResponse?[index].isfavourite = isFavFromStore
+                                            } else {
+                                                debugPrint("❌ Product not found")
+                                            }
+                                        }
                                         }
                                     }
                                 }

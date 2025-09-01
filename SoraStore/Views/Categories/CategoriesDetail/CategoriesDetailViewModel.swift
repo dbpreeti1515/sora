@@ -115,19 +115,20 @@ class CategoriesDetailViewModel: ObservableObject {
                     productResponse?.append(contentsOf: response.data ?? [])
                    
                 }
-                    // ✅ Pagination based on meta
-                        if let meta = response.meta {
-                            if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
-                                canLoadMorePages = false
-                            } else {
-                                page = (meta.currentPage ?? 1) + 1
-                                canLoadMorePages = true
-                            }
-                        } else {
-                            // Fallback when meta is missing
-                            canLoadMorePages = (response.data?.count ?? 0) >= limit
-                            page += 1
-                        }
+            // ✅ Pagination based on meta
+                if let meta = response.meta {
+                    if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
+                        canLoadMorePages = false
+                    } else {
+                        page = (meta.currentPage ?? 1) + 1
+                        canLoadMorePages = true
+                    }
+                } else {
+                    // Fallback when meta is missing
+                    canLoadMorePages = (response.data?.count ?? 0) >= limit
+                    page += 1
+                }
+                
                 isLoading = false
                 self.errorMessageProduct = response.message ?? ""
                 debugPrint("get subcategory fetch success: \(response.message ?? "")")

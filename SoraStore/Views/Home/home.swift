@@ -180,9 +180,8 @@ struct HomeView: View {
             newLoader = true     // Show loader initially
             loaderUI = false
             overlayOpacity = 1.0 // Ensure full opacity at the start
-
             await homeViewModel.fetchAllData()
-           
+            await homeViewModel.getAllImages()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
@@ -216,8 +215,10 @@ struct HomeView: View {
          }
          
          Task {
+          
              await viewModel.getCartCount()
              await homeViewModel.fetchAllData(forceRefresh: true)
+             await homeViewModel.getAllImages()
              store.removeProductAll()
             
              if SessionManager.shared.isLoggedIn {
@@ -337,7 +338,7 @@ struct ProductSection: View {
                                         }
                                     } else if SessionManager.shared.isGuest {
                                     guard let id = product.id?.description else {
-                                            print("Invalid product")
+                                        debugPrint("Invalid product")
                                             return
                                         }
 
@@ -362,7 +363,7 @@ struct ProductSection: View {
                                         bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
 
                                         if currentQuantity == 0 {
-                                            print("First time adding")
+                                            debugPrint("First time adding")
                                         }
                                     }
                                   
@@ -387,7 +388,7 @@ struct ProductSection: View {
                                         }
                                     } else if SessionManager.shared.isGuest {
                                         guard let id = product.id?.description else {
-                                                print("Invalid product")
+                                            debugPrint("Invalid product")
                                                 return
                                             }
 
@@ -420,7 +421,7 @@ struct ProductSection: View {
                                                     bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
 
                                                     if currentQuantity == 0 {
-                                                        print("First time adding")
+                                                        debugPrint("First time adding")
                                                     }
                                                 }
                                       }
@@ -457,13 +458,13 @@ struct ProductSection: View {
                                             
                                             // Always keep the higher quantity
                                            // let finalQuantity = max(serverQuantity, currentQuantity)
-                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                           // homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
                                             
                                             // Favourite is true if either store OR server says so
                                            // let finalFavStatus = isFavFromStore || serverFav
                                             homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
                                         } else {
-                                            print("❌ Product not found")
+                                            debugPrint("❌ Product not found")
                                         }
                                     }
                                 }

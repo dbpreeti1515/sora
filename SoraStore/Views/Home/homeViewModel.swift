@@ -137,11 +137,42 @@ class HomeViewModel: ObservableObject {
         }
     }
     
+     func getAllImages() async {
+      
+        do {
+            let response: ImageAllResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.getAllImages,
+                method: .get,
+                responseType: ImageAllResponseModel.self
+            )
+            if let images = response.data {
+                preloadAllImages(from: images,limit: 100)
+            }
+           
+        } catch {
+          //  errorMessages = error.localizedDescription
+            print("Category fetch error: \(error.localizedDescription)")
+        }
+    }
+    func preloadAllImages(from image: [String], limit: Int = 100) {
+        var urls = image.dropFirst(26).compactMap { URL(string: $0) }
+        urls.shuffle()
+        let limitedUrls = Array(urls.prefix(limit))  // ✅ Take only up to "limit" random URLs
+        
+        guard !limitedUrls.isEmpty else { return }
+        SDWebImagePrefetcher.shared.prefetchURLs(
+            limitedUrls,
+            progress: { finished, total in
+                print("📥 Progress: \(finished)/\(total)")
+            }
+        ) { finishedCount, skippedCount in
+            print("✅ Prefetched \(finishedCount) images, skipped \(skippedCount)")
+        }
+    }
     
        func preloadAllCategoryImages(from categorys: [CategoryModel]) {
            let urls = categorys
                .compactMap { URL(string: $0.icon ?? "")}
-           
            SDWebImagePrefetcher.shared.prefetchURLs(urls)
        }
 

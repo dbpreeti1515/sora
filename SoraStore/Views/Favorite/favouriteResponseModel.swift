@@ -11,7 +11,7 @@ struct FavoriteProductsResponseModel : Mappable {
     var status : Bool?
     var message : String?
     var data : [ProductModel]?
-    var pagination : Pagination?
+    var pagination : PaginationModel?
 
     init?(map: Map) {
 
@@ -28,22 +28,3 @@ struct FavoriteProductsResponseModel : Mappable {
 }
 
 
-struct Pagination : Mappable {
-    var page : Int?
-    var limit : Int?
-    var totalItems : Int?
-    var totalPages : Int?
-
-    init?(map: Map) {
-
-    }
-
-    mutating func mapping(map: Map) {
-
-        page <- map["page"]
-        limit <- map["limit"]
-        totalItems <- map["totalItems"]
-        totalPages <- map["totalPages"]
-    }
-
-}

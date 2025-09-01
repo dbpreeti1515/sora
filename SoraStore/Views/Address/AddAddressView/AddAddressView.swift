@@ -13,7 +13,7 @@ struct AddNewAddressView: View {
      var addressEdit:AddressModel?
      var fromWare:Int?
     @State private var phoneNumber: String = ""
-    @State private var countryCode: String = "+966"
+    @State private var countryCode: String = "+965"
     @EnvironmentObject var router: AppRouter
 
     @StateObject private var viewModel = AddAddressViewModel()
@@ -58,7 +58,7 @@ struct AddNewAddressView: View {
                          
                             InputField(icon: "", placeholder: "area", fieldType: .area, text: $viewModel.area, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                        
-                            InputField(icon: "", placeholder: "block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
+                          //  InputField(icon: "", placeholder: "block", fieldType: .blocks, text: $viewModel.blocks, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
                             InputField(icon: "", placeholder: "street", fieldType: .streets, text: $viewModel.streets, validationMessage: $viewModel.validationMessage, validationField:  $viewModel.validationField)
                             
@@ -91,7 +91,7 @@ struct AddNewAddressView: View {
                                         addressParams["phone_number"] = phoneNumber
                                         addressParams["city"] = viewModel.govervorateCity
                                         addressParams["area"] = viewModel.area
-                                        addressParams["block"] = viewModel.blocks
+                                        addressParams["block"] = " "
                                         addressParams["street"] = viewModel.streets
                                         addressParams["house_no"] = viewModel.housenumber
                                         addressParams["additional_details"] = viewModel.additionalDetails
@@ -114,7 +114,7 @@ struct AddNewAddressView: View {
                                             addressParams["phone_number"] = phoneNumber
                                             addressParams["city"] = viewModel.govervorateCity
                                             addressParams["area"] = viewModel.area
-                                            addressParams["block"] = viewModel.blocks
+                                            addressParams["block"] = " "
                                             addressParams["street"] = viewModel.streets
                                             addressParams["house_no"] = viewModel.housenumber
                                             addressParams["additional_details"] = viewModel.additionalDetails
@@ -136,7 +136,7 @@ struct AddNewAddressView: View {
                                                         addressParams["phone_number"] = phoneNumber
                                                         addressParams["city"] = viewModel.govervorateCity
                                                         addressParams["area"] = viewModel.area
-                                                        addressParams["block"] = viewModel.blocks
+                                                        addressParams["block"] = " "
                                                         addressParams["street"] = viewModel.streets
                                                         addressParams["house_no"] = viewModel.housenumber
                                                         addressParams["additional_details"] = viewModel.additionalDetails

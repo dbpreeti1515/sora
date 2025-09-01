@@ -83,6 +83,7 @@ struct OnboardingView: View {
            }
            .task {
                await homeViewModel.fetchAllData()
+             //  
            }
            .background(AppColors.screenBg)
            .navigationBarHidden(true) // Deprecated, use .toolbar(.hidden, for: .navigationBar)

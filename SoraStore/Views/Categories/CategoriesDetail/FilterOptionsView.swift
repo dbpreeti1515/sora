@@ -51,6 +51,7 @@ struct FilterOptionsView: View {
                         
                         
                     }
+                    .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
                     .padding(.top, 5)
                     
                     
@@ -74,6 +75,7 @@ struct FilterOptionsView: View {
                                 MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "الحد الأقصى: د.ك \(totalMax)" : "Max: KD \(totalMax)", fontSize: w *  0.032, color: AppColors.threeText)
                                 
                             }
+                            .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
                             .padding(.horizontal)
                         }
                         .padding(.horizontal)
@@ -128,6 +130,7 @@ struct FilterOptionsView: View {
                             .shadow(radius: 1)
                             
                         }
+                        .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
                         .padding(.horizontal)
                         
                         VStack {
@@ -184,6 +187,7 @@ struct FilterOptionsView: View {
                                 
                             }
                         }
+                        .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
                         .padding(.horizontal)
                         
                         .padding(.horizontal)
@@ -198,8 +202,9 @@ struct FilterOptionsView: View {
             // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
+    
         .environmentObject(localizationManager)
-     //   .environment(localizationManager.currentLanguage)
+      
         .onTapGesture {
             // Dismiss the keyboard on tap
             ValidationManager.shared.hideKeyboard()
@@ -226,78 +231,87 @@ struct RangeSliderView: View {
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
+            let isRTL = localizationManager.currentLanguage == "ar"
             
             ZStack {
+                // Background track
                 Capsule()
                     .fill(AppColors.primary.opacity(0.2))
                     .frame(height: 6)
                 
-                let leftPosition = position(for: minValue, in: width)
-                let rightPosition = position(for: maxValue, in: width)
+                // Active track
+                let leftPosition = position(for: minValue, in: width, isRTL: isRTL)
+                let rightPosition = position(for: maxValue, in: width, isRTL: isRTL)
                 
                 Capsule()
                     .fill(AppColors.primary)
-                    .frame(width: rightPosition - leftPosition, height: 6)
-                    .offset(x: leftPosition + (rightPosition - leftPosition)/2 - width / 2)
-                 
+                    .frame(width: abs(rightPosition - leftPosition), height: 6)
+                    .offset(x: (leftPosition + rightPosition) / 2 - width / 2)
                 
+                // Min handle
                 Circle()
                     .fill(Color.white)
-                    .stroke(
-                        AppColors.primary,
-                        lineWidth: 5
+                    .overlay(
+                        Circle().stroke(AppColors.primary, lineWidth: 5)
                     )
                     .frame(width: circleSize, height: circleSize)
-                  
                     .overlay(
                         ZStack {
                             SpeechBubble().fill(Color.gray.opacity(0.55))
-                                .frame(minWidth: 50)
-                                .frame(minHeight: 40)
+                                .frame(minWidth: 50, minHeight: 40)
                                 .offset(y: -38)
-                            MyMontserratText(text: "\(Int(minValue))", fontSize: w * 0.032, color: .black, fontWeight: .medium)
-                                .padding(.vertical, 4)
-                                .offset(y: -42)
+                            MyMontserratText(
+                                text: "\(Int(minValue))",
+                                fontSize: w * 0.032,
+                                color: .black,
+                                fontWeight: .medium
+                            )
+                            .padding(.vertical, 4)
+                            .offset(y: -42)
                         }
-                        
-                        
                     )
                     .position(x: leftPosition, y: 25)
                     .gesture(
                         DragGesture()
                             .onChanged { value in
-                                let newValue = self.value(from: value.location.x, width: width)
+                                let newValue = self.value(from: value.location.x,
+                                                          width: width,
+                                                          isRTL: isRTL)
                                 if newValue < maxValue && newValue >= totalRange.lowerBound {
                                     minValue = newValue
                                 }
                             }
                     )
                 
+                // Max handle
                 Circle()
                     .fill(Color.white)
-                    .stroke(
-                        AppColors.primary,
-                        lineWidth: 5
+                    .overlay(
+                        Circle().stroke(AppColors.primary, lineWidth: 5)
                     )
                     .frame(width: circleSize, height: circleSize)
                     .overlay(
-                        
                         ZStack {
-                            
                             SpeechBubble().fill(Color.gray.opacity(0.55))
-                                .frame(minWidth: 50)
-                                .frame(minHeight: 40)
+                                .frame(minWidth: 50, minHeight: 40)
                                 .offset(y: -38)
-                            MyMontserratText(text: "\(Int(maxValue))", fontSize: w * 0.032, color: .black, fontWeight: .medium)
-                                .padding(.vertical, 4)
-                                .offset(y: -42)
+                            MyMontserratText(
+                                text: "\(Int(maxValue))",
+                                fontSize: w * 0.032,
+                                color: .black,
+                                fontWeight: .medium
+                            )
+                            .padding(.vertical, 4)
+                            .offset(y: -42)
                         }
                     )
                     .position(x: rightPosition, y: 25)
                     .gesture(
                         DragGesture()
                             .onChanged { value in
-                                let newValue = self.value(from: value.location.x, width: width)
+                                let newValue = self.value(from: value.location.x,
+                                                          width: width,
+                                                          isRTL: isRTL)
                                 if newValue > minValue && newValue <= totalRange.upperBound {
                                     maxValue = newValue
                                 }
@@ -307,17 +321,28 @@ struct RangeSliderView: View {
             .frame(height: 50)
         }
         .frame(height: 50)
-        .padding(.horizontal , 20)
+        .padding(.horizontal, 20)
     }
     
-    private func position(for value: Double, in width: CGFloat) -> CGFloat {
+    // MARK: - Position helper
+    private func position(for value: Double, in width: CGFloat, isRTL: Bool) -> CGFloat {
         let ratio = (value - totalRange.lowerBound) / (totalRange.upperBound - totalRange.lowerBound)
-        return CGFloat(ratio) * width
+        if isRTL {
+            return width - CGFloat(ratio) * width
+        } else {
+            return CGFloat(ratio) * width
+        }
     }
     
-    private func value(from position: CGFloat, width: CGFloat) -> Double {
-        let ratio = max(0, min(1, position / width))
-        let value = Double(ratio) * (totalRange.upperBound - totalRange.lowerBound) + totalRange.lowerBound
+    // MARK: - Value helper
+    private func value(from position: CGFloat, width: CGFloat, isRTL: Bool) -> Double {
+        let ratio: Double
+        if isRTL {
+            ratio = max(0, min(1, (width - position) / width))
+        } else {
+            ratio = max(0, min(1, position / width))
+        }
+        let value = ratio * (totalRange.upperBound - totalRange.lowerBound) + totalRange.lowerBound
         return round(value)
     }
 }

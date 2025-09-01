@@ -59,7 +59,7 @@ struct SelectLanguageView: View {
     // MARK: Body
     var body: some View {
         ZStack(alignment: .bottom) {
-            AppColors.presentViewColor.opacity(0.8)
+            AppColors.presentViewColor.opacity(0.2)
                          .ignoresSafeArea() // Extends across safe areas
                          .onTapGesture {
                              // Optionally dismiss when tapping outside the modal
@@ -91,7 +91,7 @@ struct SelectLanguageView: View {
                             .frame(width: screenWidth * 0.06, height: screenWidth * 0.06, alignment: .center) // Proportional size
                     }
                 }
-                .padding(.top, 20)
+                .padding(.top, 16)
                 .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
                 
                 // Top padding for the header (adjust as needed)
@@ -108,8 +108,8 @@ struct SelectLanguageView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(height: screenWidth * 0.064)
-                                    .padding(.bottom , screenWidth * 0.0427)
-                                    .padding(.top , screenWidth * 0.0427)
+                                    .padding(.bottom , screenWidth * 0.0227)
+                                    .padding(.top , screenWidth * 0.0227)
                                     
 //                                MyMontserratText(
 //                                    text: selectedLanguage == "English" ? "🇺🇸" : "🇰🇼",
@@ -165,8 +165,8 @@ struct SelectLanguageView: View {
                 .padding(.bottom, 20)
               
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 20)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
             .frame(width: UIScreen.main.bounds.width) // Adjust width as needed
             .background(Color.white)
             .cornerRadius(40)

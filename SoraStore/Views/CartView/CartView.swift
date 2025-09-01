@@ -173,7 +173,7 @@ struct CartView: View {
                                 
                                 // Continue Button
                                 CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
-                                    // showPayment = true
+                                    
                                     if SessionManager.shared.isLoggedIn {
                                         if userAddress?.id == nil {
                                             SnackBarManager.shared.show(
@@ -193,28 +193,28 @@ struct CartView: View {
                                             return
                                         }
                                     }
-                                
+                                     showPayment = true
                                     
-                                    if SessionManager.shared.isGuest {
-                                        
-                                        Task {
-                                            await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
-                                                let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
-                                                if status {
-                                                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
-                                                    selectedTab = 0
-                                                    self.couponApplied = false
-                                                    self.couponCodes = ""
-                                                    userAddress = nil
-                                                    CoreDataManager.shared.clearCart()
-                                                }
-                                            }
-                                        }
-                                    } else if SessionManager.shared.isLoggedIn  {
-                                        Task {
-                                            paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
-                                        }
-                                    }
+//                                    if SessionManager.shared.isGuest {
+//                                        
+//                                        Task {
+//                                            await viewModel.guestCheckoutCard(paynebtStatus: "success", transactionId: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
+//                                                let payment = PaymentResponseModel(orderId: response?.data?.orderId ?? "" , transaction: "123456", amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: "success")
+//                                                if status {
+//                                                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+//                                                    selectedTab = 0
+//                                                    self.couponApplied = false
+//                                                    self.couponCodes = ""
+//                                                    userAddress = nil
+//                                                    CoreDataManager.shared.clearCart()
+//                                                }
+//                                            }
+//                                        }
+//                                    } else if SessionManager.shared.isLoggedIn  {
+//                                        Task {
+//                                            paymentSuccessAndFailed(paynebtStatus: "success", transactionId: "123456")
+//                                        }
+//                                    }
                                     
                                   
                                 }
@@ -288,7 +288,6 @@ struct CartView: View {
                        await apiCall()
                    }
             })
-            
   
         .task {
             await apiCall()
@@ -319,7 +318,7 @@ struct CartView: View {
                     } else {
                         print("No transaction ID available.")
                         Task {
-                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId:"")
+                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: "")
                         }
                     }
                     showPayment = false
@@ -467,8 +466,8 @@ struct CartView: View {
            //Price (%@  Items)
            // let price = "Price (\(cardInfo.totalItems ?? "") Items)"
             HStack {
-                Text("Price (\(cardInfo.totalItems ?? "") Items)")
-                
+                //(\(cardInfo.totalItems ?? "") Items)
+                  Text("Price")
                     .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0372): .custom("Montserrat", size: w*0.0372))
                     .fontWeight(.regular)
                     .foregroundColor(AppColors.threeText)
@@ -477,7 +476,8 @@ struct CartView: View {
             }
             
             HStack {
-                Text("Discount(\(cardInfo.couponDiscountPercent ?? "0.0%"))")
+              //  \(cardInfo.couponDiscountPercent ?? "0.0%")
+                Text("Discount")
                     .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0372): .custom("Montserrat", size: w*0.0372))
                     .fontWeight(.regular)
                     .foregroundColor(AppColors.threeText)
@@ -582,7 +582,7 @@ struct CartItemView: View {
                                 )
                             }
                         }
-                        .padding(.leading , -4)
+                        .padding(.leading ,0)
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
                             HStack(alignment: .top) {
                                 VStack(alignment: .leading) {

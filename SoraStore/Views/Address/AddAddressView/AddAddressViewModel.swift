@@ -50,7 +50,7 @@ class AddAddressViewModel:ObservableObject {
              return false
          }
          
-         let phoneRegex = "^[0-9]{10,15}$" // Basic phone number validation (can be modified)
+         let phoneRegex = "^[0-9]{7,15}$" // Basic phone number validation (can be modified)
          let phoneTest = NSPredicate(format: "SELF MATCHES %@", phoneRegex)
          if !phoneTest.evaluate(with: mobNumber.removeSpaces()) {
              self.validationMessage = "msgValidMobileNumber"
@@ -79,12 +79,12 @@ class AddAddressViewModel:ObservableObject {
              return false
          }
          
-         // Check if blocks is not empty
-         if blocks.trimmingCharacters(in: .whitespaces).isEmpty {
-             self.validationMessage = "msgblock"
-             validationField = .blocks
-             return false
-         }
+//         // Check if blocks is not empty
+//         if blocks.trimmingCharacters(in: .whitespaces).isEmpty {
+//             self.validationMessage = "msgblock"
+//             validationField = .blocks
+//             return false
+//         }
          
          // Check if streets is not empty
          if streets.trimmingCharacters(in: .whitespaces).isEmpty {

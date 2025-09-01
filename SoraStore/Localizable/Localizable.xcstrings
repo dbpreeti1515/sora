@@ -33,9 +33,6 @@
     "•" : {
 
     },
-    "9am - 11pm Customer Service" : {
-
-    },
     "About Us" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -403,7 +400,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتقدم"
+            "value" : "تطبيق"
           }
         },
         "en" : {
@@ -555,10 +552,8 @@
     "By clicking continue, you accept the " : {
 
     },
-    "Call us on phone 123456" : {
-
-    },
     "Call us on WhatsApp 123456" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -737,14 +732,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "إتمام الشراء عند الاستلام"
+            "state" : "translated",
+            "value" : "الدفع"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checkout with COD"
+            "value" : "Payment"
           }
         }
       }
@@ -982,9 +977,6 @@
           }
         }
       }
-    },
-    "Contact us on mail abc@.com" : {
-
     },
     "contactDetails" : {
       "extractionState" : "manual",
@@ -1279,19 +1271,19 @@
         }
       }
     },
-    "Discount(%@)" : {
+    "Discount" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الخصم (%@)"
+            "value" : "الخصم "
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discount(%@)"
+            "value" : "Discount"
           }
         }
       }
@@ -1618,7 +1610,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بدر تام"
+            "value" : "الأسم"
           }
         },
         "en" : {
@@ -3429,13 +3421,13 @@
         }
       }
     },
-    "Price (%@ Items)" : {
+    "Price" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السعر (%@  عناصر)"
+            "value" : "السعر "
           }
         }
       }

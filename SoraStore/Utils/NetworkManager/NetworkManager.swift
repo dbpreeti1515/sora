@@ -93,8 +93,10 @@ final class NetworkService {
        // let endpoint = addLanguageFromQuery(endPoint)
         // Step 1: Construct full URL
         // Construct the full endpoint
-        let basePath = AppEnvironment.baseURL + endPoint
-
+        let basePath = AppEnvironment.baseURL + APIConstants.medPoints + endPoint
+        
+        print("Environment: \(AppEnvironment.current)")
+        print("BaseURL: \(AppEnvironment.baseURL)")
         // Break into components
         guard var components = URLComponents(string: basePath) else {
             LoaderManager.shared.hide()
@@ -242,7 +244,7 @@ final class NetworkService {
                 return
             }
         // Construct the full endpoint
-        let basePath = AppEnvironment.baseURL + endPoint
+        let basePath = AppEnvironment.baseURL  + APIConstants.medPoints  + endPoint
 
         // Break into components
         guard var components = URLComponents(string: basePath) else {
@@ -389,13 +391,3 @@ final class NetworkService {
         }
 }
 
-
-extension APIConstants {
-    static func makeURL(_ endpoint: String, queryParams: [String: String]? = nil) -> URL? {
-        var components = URLComponents(string: APIConstants.baseURL + endpoint)
-        if let queryParams = queryParams {
-            components?.queryItems = queryParams.map { URLQueryItem(name: $0.key, value: $0.value) }
-        }
-        return components?.url
-    }
-}

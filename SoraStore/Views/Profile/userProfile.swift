@@ -265,13 +265,12 @@ struct userProfile: View {
             }
       
         .sheet(isPresented: $showLanguageSheet) {
-          
             SelectLanguageView(showModal: $showModal) { status in
                 print("Language updated!")
                  selectedTab = 0
             }
-            .presentationBackground(AppColors.presentViewColor.opacity(0.8))
-                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+            .transition(.opacity.animation(.easeOut(duration: 0.2)))
         }
           .environmentObject(localizationManager)
 
