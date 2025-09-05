@@ -108,8 +108,8 @@ class AppRouter: ObservableObject {
         case .addaddressView(addressEdit: let address, fromWare: let fromWare):
             AddNewAddressView(addressEdit: address,fromWare:fromWare)
                 .environmentObject(self)
-        case .productDetailView(productId: let productID, let attributesSeletedChoosen):
-            ProductDetailView(productId: productID ?? 0,attributesSeletedChoosen: attributesSeletedChoosen)
+        case .productDetailView(productId: let productID):
+            ProductDetailView(productId: productID ?? 0)
                 .environmentObject(self)
         case .categoryDetailview(let category):
             CategoryDetailView(category: category)

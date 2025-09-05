@@ -8,6 +8,7 @@ struct CartView: View {
     @StateObject private var viewModel = CartVViewModel()
     @StateObject private var globalViewModel = GlobalApisViewModel()
     @StateObject private var store = ProductStore.shared
+
     
     var fromWare: String
 
@@ -79,7 +80,7 @@ struct CartView: View {
                                     
                                 ForEach(cardList, id: \.id) { product in
                                     Button {
-                                        router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: product.attributes_choosen))
+                                        router.navigate(to: .productDetailView(productId: product.id))
                                     } label: {
                                         CartItemView(
                                             product: product,
@@ -88,12 +89,14 @@ struct CartView: View {
                                                     if SessionManager.shared.isGuest {
                                                         Task {
                                                             updateGuestCard(productId: productId.description, index: index, newQuantity: newQuantity)
+                                                            BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
                                                         }
                                                     } else if SessionManager.shared.isLoggedIn {
                                                         print("Product \(productId): New quantity \(newQuantity)")
                                                         Task {
                                                             await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
                                                             store.addOrUpdateProduct(productId: productId.description, count: newQuantity, favourite: false)
+                                                            await globalViewModel.getCartCount()
                                                         }
                                                     }
                                                 }
@@ -168,7 +171,6 @@ struct CartView: View {
                                 // Price Summary Section
                                 if let cardInfo = viewModel.cartResponseModel?.data?.calculations {
                                     priceSummaryView(cardInfo)
-                                     
                                 }
                                 
                                 // Continue Button
@@ -488,7 +490,6 @@ struct CartView: View {
          
             CartPriceView(text: "deliveryCharges", value: cardInfo.deliveryCharges ?? "0.00")
         
-            
             HStack {
                 MyMontserratText(text: "totalAmount", color: .black, fontWeight: .bold)
                 Spacer()
@@ -518,8 +519,8 @@ struct CartItemView: View {
             HStack(alignment: .top, spacing: 8) {
                 // MARK: - Product Image
                 ImageView(urlString: product.images ?? "")
-                    .scaledToFit()
-                    .padding(w * 0.0212)
+                    .scaledToFill()
+                   // .padding(w * 0.0212)
                     .frame(width: w * 0.1707, height: w * 0.1707)
                     .background(AppColors.cartBgColor)
                     .cornerRadius(w * 0.0212)
@@ -585,18 +586,20 @@ struct CartItemView: View {
                         .padding(.leading ,0)
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
                             HStack(alignment: .top) {
-                                VStack(alignment: .leading) {
-                                    ForEach(attributes_choosen, id: \.name) { attributes in
-                                        if let name = attributes.name, !name.isEmpty {
+                              //  VStack(alignment: .leading) {
+                                ForEach(Array(attributes_choosen.enumerated()), id: \.1.name) { index, attributes in
+                                    if let name = attributes.name, !name.isEmpty {
+                                        if let value = attributes.value, !value.isEmpty {
                                             MyMontserratText(
-                                                text: "\(name): \(attributes.value ?? "") ",
+                                                text: "\(value)\(index < attributes_choosen.count - 1 ? " |" : "")",
                                                 fontSize: w * 0.032,
                                                 color: AppColors.secondaryText,
                                                 fontWeight: .medium
                                             )
                                         }
                                     }
-                            }
+                                }
+                           // }
                                 
                                 HStack {
                                     Spacer()

@@ -80,11 +80,11 @@ class AddAddressViewModel:ObservableObject {
          }
          
 //         // Check if blocks is not empty
-//         if blocks.trimmingCharacters(in: .whitespaces).isEmpty {
-//             self.validationMessage = "msgblock"
-//             validationField = .blocks
-//             return false
-//         }
+         if blocks.trimmingCharacters(in: .whitespaces).isEmpty {
+             self.validationMessage = "msgblock"
+             validationField = .blocks
+             return false
+         }
          
          // Check if streets is not empty
          if streets.trimmingCharacters(in: .whitespaces).isEmpty {

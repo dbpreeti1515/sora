@@ -86,6 +86,11 @@ struct SortOptionsView: View {
            // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
+        .onTapGesture {
+            // Dismiss the keyboard on tap
+            dismiss()
+           // ValidationManager.shared.hideKeyboard()
+        }
         .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
         .environmentObject(localizationManager)
         .edgesIgnoringSafeArea(.bottom)

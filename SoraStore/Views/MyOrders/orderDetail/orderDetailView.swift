@@ -98,7 +98,7 @@ struct OrderDetailView: View {
                                       ForEach(orderDetails.items ?? [], id: \.id) { product in
                                           OrderDetailItemCard(itemsDetails: product) {
                                               print("\(product.name ?? "") added to cart")
-                                              router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+                                              router.navigate(to: .productDetailView(productId: product.id))
                                           }
                                       }
                                   }

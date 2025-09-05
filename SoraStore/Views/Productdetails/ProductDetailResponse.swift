@@ -49,7 +49,9 @@ struct ProductDetail : Mappable {
     var subcategory_id :[Int]?
     var attributes : [ProductAttribute]?
     var similarProducts : [ProductModel]?
-    var variantsList : [VariantsModel]?
+    var variants: Variants?
+    var cartVariant: [CartVariant]?
+    var outOfStock: Bool?
 
     init?(map: Map) {
 
@@ -57,14 +59,15 @@ struct ProductDetail : Mappable {
 
     mutating func mapping(map: Map) {
         available_stock <- map["available_stock"]
+        cartVariant <- map["cartVariant"]
+        outOfStock <- map["outOfStock"]
         subcategory_id <- map["subcategory_id"]
         category_id <- map["category_id"]
-        variantsList <- map["variants"]
-        
+        variants <- map["variants"]
         isfavourite <- map["isfavourite"]
         cartCount <- map["cartCount"]
+        //cartCount = 0
         added_to_cart <- map["added_to_cart"]
-        
         id <- map["id"]
         name <- map["name"]
         description <- map["description"]
@@ -85,53 +88,101 @@ struct ProductDetail : Mappable {
 
 }
 
-struct VariantsModel: Mappable, Identifiable {
-    let id = UUID() // Generate a unique ID for each instance
-    var type: ItemType?
-    var stock: String?
-    var name: String?
-    var color: String?
-    var size: String?
-    var colorImage: String?
 
-    // Implement the initializer to handle the mapping
-    init?(map: Map) {
-        // Add any initialization logic here if needed
+// MARK: - Variants
+class CartVariant: Mappable {
+    var name: String?
+    var value: String?
+
+    
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        name     <- map["name"]
+        value      <- map["value"]
     }
 
-    mutating func mapping(map: Map) {
-        type <- map["type"]
-        stock <- map["stock"]
-        name <- map["name"]
-        color <- map["color"]
-        size <- map["size"]
+}
+
+
+class Variants: Mappable {
+    var single: SingleVariant?
+    var color: [ColorVariant]?
+    var size: [SizeVariant]?
+    var sizeColor: [SizeColorVariant]?
+    
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        single     <- map["single"]
+        color      <- map["color"]
+        size       <- map["size"]
+        sizeColor  <- map["size_color"]
+    }
+
+}
+
+// MARK: - Single Variant
+class SingleVariant: Mappable {
+    var stock: String?
+    var isAvailable: Bool?
+    
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        stock       <- map["stock"]
+        isAvailable <- map["isAvailable"]
+    }
+}
+
+// MARK: - Color Variant
+class ColorVariant: Mappable, Identifiable {
+    let id = UUID()
+    var color: String?
+    var stock: String?
+    var colorImage: String?
+    
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        color      <- map["color"]
+        stock      <- map["stock"]
         colorImage <- map["color_image"]
     }
 }
 
-// ItemType enum
-enum ItemType: String, Identifiable, CaseIterable {
-    case single
-    case size_color
-    case color
-    case size
+// MARK: - Size Variant
+class SizeVariant: Mappable,Identifiable {
+    let id = UUID()
+    var size: String?
+    var stock: String?
+    var isAvailable: Bool?
     
-    var id: String { rawValue }
-
-    // Computed property for a user-friendly display name
-    var displayName: String {
-        switch self {
-        case .single:
-            return "Single"
-        case .size_color:
-            return "Size & Color"
-        case .color:
-            return "Color"
-        case .size:
-            return "Size"
-        }
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        size        <- map["size"]
+        stock       <- map["stock"]
+        isAvailable <- map["isAvailable"]
     }
 }
+
+// MARK: - Size + Color Variant
+class SizeColorVariant: Mappable,Identifiable {
+    let id = UUID()
+    var color: String?
+    var colorImage: String?
+    var sizes: [SizeVariant]?
+    
+    required init?(map: Map) {}
+    
+    func mapping(map: Map) {
+        color      <- map["color"]
+        colorImage <- map["color_image"]
+        sizes      <- map["sizes"]
+    }
+}
+
 
 struct ColorOption : Mappable, Identifiable {
     let id = UUID()

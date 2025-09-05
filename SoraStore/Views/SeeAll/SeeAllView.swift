@@ -144,7 +144,7 @@ struct SeeAllView: View {
                         .onTapGesture {
                             showSortModal.toggle()
                         }
-                        .sheet(isPresented: $showSortModal) {
+                        .fullScreenCover(isPresented: $showSortModal) {
                             SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                                 viewModel.selectedSortOption = value
                                 viewModel.resetProducts()
@@ -152,6 +152,9 @@ struct SeeAllView: View {
                                     await viewModel.fetchProductList(categoryId: categoriesId?.description ?? "")
                                 }
                             })
+                            .onTapGesture {
+                                showSortModal.toggle()
+                            }
                                 .presentationBackground(AppColors.presentViewColor.opacity(0.2))
                                 .transition(.opacity.animation(.easeOut(duration: 0.2)))
                                 
@@ -175,7 +178,7 @@ struct SeeAllView: View {
                         .onTapGesture {
                             showFilterbyModal.toggle()
                         }
-                        .sheet(isPresented: $showFilterbyModal) {
+                        .fullScreenCover(isPresented: $showFilterbyModal) {
                             FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
                                 viewModel.offersEnabled = offersEnabled
                                 viewModel.outOfStockHideEnabled = outofStock
@@ -188,6 +191,9 @@ struct SeeAllView: View {
                                 }
                                 
                             })
+                            .onTapGesture {
+                                showFilterbyModal.toggle()
+                            }
                                 .presentationBackground(AppColors.presentViewColor.opacity(0.2))
                                 .transition(.opacity.animation(.easeOut(duration: 0.2)))
                         }
@@ -219,7 +225,7 @@ struct SeeAllView: View {
                                 let product = viewModel.products[index]
                                 
                                 Button(action: {
-                                    router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+                                    router.navigate(to: .productDetailView(productId: product.id))
                                 }) {
                                     
                                  ProductGridCard(product: product) {

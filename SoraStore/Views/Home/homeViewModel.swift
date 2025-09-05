@@ -146,7 +146,7 @@ class HomeViewModel: ObservableObject {
                 responseType: ImageAllResponseModel.self
             )
             if let images = response.data {
-                preloadAllImages(from: images,limit: 100)
+                preloadAllImages(from: images,limit: 130)
             }
            
         } catch {

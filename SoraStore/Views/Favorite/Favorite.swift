@@ -175,7 +175,7 @@ struct Favorite: View {
             NavigationCallbackManager.shared.onMyOrderCompletion = {
                          selectedTab = 0
               }
-            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+            router.navigate(to: .productDetailView(productId: product.id))
         }) {
             ProductGridCard(product: product) {
                 Task {

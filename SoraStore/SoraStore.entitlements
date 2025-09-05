@@ -11,6 +11,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:api.sorastore.shop</string>
+		<string>applinks:king-prawn-app-3kxio.ondigitalocean.app</string>
 	</array>
 </dict>
 </plist>

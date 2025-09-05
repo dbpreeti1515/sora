@@ -24,9 +24,9 @@ struct AppSnackBarView: View {
                         .frame(width: showMessage ? width * 0.12 : width * 0.098, height: showMessage ? width * 0.12 : width * 0.098)
                         .padding(7)
                         .transition(.scale)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: snack.isShowing)
+                       // .animation(.spring(response: 0.5, dampingFraction: 0.8), value: snack.isShowing)
                         
-                    
+                     
                     if showMessage {
                         VStack(alignment: .leading, spacing: 2) {
                             if !snack.title.isEmpty {

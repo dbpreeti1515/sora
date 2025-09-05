@@ -574,7 +574,7 @@ struct AnimatedAddToCartView: View {
                             .scaleEffect(tapped ? 0.95 : 1.0)
                             .matchedGeometryEffect(id: "cartButton", in: animationNamespace)
                             .onTapGesture {
-                                router.navigate(to: .productDetailView(productId:product?.id, attributesSeletedChoosen: nil))
+                                router.navigate(to: .productDetailView(productId:product?.id))
 //                                let quantity = product?.quantity ?? 0
 //                                let stock_quantity = product?.stock_quantity ?? 0
 //                                

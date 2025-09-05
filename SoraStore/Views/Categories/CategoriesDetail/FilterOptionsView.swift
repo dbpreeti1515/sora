@@ -207,7 +207,8 @@ struct FilterOptionsView: View {
       
         .onTapGesture {
             // Dismiss the keyboard on tap
-            ValidationManager.shared.hideKeyboard()
+            dismiss()
+           // ValidationManager.shared.hideKeyboard()
         }
         .edgesIgnoringSafeArea(.bottom)
         .padding(.bottom, showKeyboard ? keyboardHeight : 0)

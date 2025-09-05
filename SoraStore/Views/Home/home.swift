@@ -262,7 +262,7 @@ struct HomeView: View {
         if path.starts(with: "/product/") {
             let productId = path.replacingOccurrences(of: "/product/", with: "")
             print("Navigate to product with ID: \(productId)")
-            router.navigate(to: .productDetailView(productId: Int(productId), attributesSeletedChoosen: nil))
+            router.navigate(to: .productDetailView(productId: Int(productId)))
         }
     }
 
@@ -309,7 +309,7 @@ struct ProductSection: View {
                         ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
                             
                             Button {
-                                router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+                                router.navigate(to: .productDetailView(productId: product.id))
                             } label: {
                                 ProductCard1(product: product) {
                                     Task {
@@ -462,7 +462,7 @@ struct ProductSection: View {
                                             
                                             // Favourite is true if either store OR server says so
                                            // let finalFavStatus = isFavFromStore || serverFav
-                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore ?? false
                                         } else {
                                             debugPrint("❌ Product not found")
                                         }

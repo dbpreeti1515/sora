@@ -195,20 +195,6 @@ struct LoginView: View {
                     
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom) // Make the scroll view extend under the keyboard
-//                if newLoader {
-//                    Color.white
-////                        .ignoresSafeArea()
-//                        .opacity(overlayOpacity) // Apply opacity to the entire overlay
-//                        .overlay(
-//                            VStack {
-//                                LottieView1("loading_animation")
-//                                    .frame(width: 180, height: 180) .transition(.opacity) // This transition applies when 'newLoader' changes
-//                                   
-//                            }
-//                        )
-//                        .transition(.opacity) // This transition applies when 'newLoader' changes
-//                        .zIndex(1)
-//                }
 
             }
         }

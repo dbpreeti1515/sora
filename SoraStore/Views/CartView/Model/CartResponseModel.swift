@@ -95,7 +95,6 @@ struct AttributesChoosenModel : Mappable, Hashable {
     }
 
     mutating func mapping(map: Map) {
-
         name <- map["name"]
         value <- map["value"]
     }

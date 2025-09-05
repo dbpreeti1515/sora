@@ -252,7 +252,7 @@ struct CategoryDetailView: View {
                     showSortModal.toggle()
                 }
               
-                .sheet(isPresented: $showSortModal) {
+                .fullScreenCover(isPresented: $showSortModal) {
                     
                     SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                         viewModel.selectedSortOption = value
@@ -274,6 +274,9 @@ struct CategoryDetailView: View {
                             }
                         }
                     })
+                    .onTapGesture {
+                        showSortModal.toggle()
+                    }
                         .presentationBackground(AppColors.presentViewColor.opacity(0.2))
                         .onTapGesture {
                             debugPrint("dismiss")
@@ -300,7 +303,7 @@ struct CategoryDetailView: View {
                 .onTapGesture {
                     showFilterbyModal.toggle()
                 }
-                .sheet(isPresented: $showFilterbyModal) {
+                .fullScreenCover(isPresented: $showFilterbyModal) {
                     FilterOptionsView(offersEnabled: $offersEnabled, outOfStockHideEnabled: $outOfStockHideEnabled,minPrice: $minPrice,maxPrice: $maxPrice,completionHandle: { offersEnabled, outofStock, minPrice, maxPrice in
                         viewModel.offersEnabled = offersEnabled
                         viewModel.outOfStockHideEnabled = outofStock
@@ -325,6 +328,9 @@ struct CategoryDetailView: View {
                         }
                         
                     })
+                    .onTapGesture {
+                        showFilterbyModal.toggle()
+                    }
                         .presentationBackground(AppColors.presentViewColor.opacity(0.2))
                         .transition(.opacity.animation(.easeOut(duration: 0.2)))
                 }
@@ -503,7 +509,7 @@ struct CategoryDetailView: View {
     @ViewBuilder
     func productCardView(product: ProductModel, geo: GeometryProxy) -> some View {
         Button(action: {
-            router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+            router.navigate(to: .productDetailView(productId: product.id))
         }) {
             ProductGridCard(product: product, color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")) {
                 Task {

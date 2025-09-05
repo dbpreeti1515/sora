@@ -55,7 +55,7 @@ struct SimilarProductsView: View {
                             ForEach(viewModel.products.indices, id: \.self) { index in
                                 let product = viewModel.products[index]
                                 Button(action: {
-                                    router.navigate(to: .productDetailView(productId: product.id, attributesSeletedChoosen: nil))
+                                    router.navigate(to: .productDetailView(productId: product.id))
                                 }) {
                                     ProductGridCard(product: product) {
                                         Task {

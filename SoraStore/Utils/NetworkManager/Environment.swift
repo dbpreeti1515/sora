@@ -8,7 +8,7 @@
 enum AppEnvironment {
     static var baseURL: String {
         #if DEVELOPMENT
-        return "https://api.sorastore.shop"
+        return "https://king-prawn-app-3kxio.ondigitalocean.app"
         #elseif PRODUCTION
         return "https://api.sorastore.shop"
         #else

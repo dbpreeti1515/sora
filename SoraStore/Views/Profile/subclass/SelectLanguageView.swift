@@ -61,12 +61,7 @@ struct SelectLanguageView: View {
         ZStack(alignment: .bottom) {
             AppColors.presentViewColor.opacity(0.2)
                          .ignoresSafeArea() // Extends across safe areas
-                         .onTapGesture {
-                             // Optionally dismiss when tapping outside the modal
-                             withAnimation {
-                                 showModal = false
-                             }
-                         }
+                      
             // Pushes the content (VStack below) to the bottom of the screen
           //  Spacer()
             VStack { // Spacing between header, language options, and button
@@ -182,6 +177,7 @@ struct SelectLanguageView: View {
      
 
     }
+    
 }
 
 

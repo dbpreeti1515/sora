@@ -22,7 +22,7 @@ enum AppRoute:Hashable, Identifiable {
     case FAQView
     case orderDetailView(orderId: String?)
     case addaddressView(addressEdit:AddressModel?,fromWare:Int?)
-    case productDetailView(productId:Int?, attributesSeletedChoosen: [AttributesChoosenModel]?)
+    case productDetailView(productId:Int?)
     case editProfile(profile:ProfileResponseModel?)
     case categoryDetailview(category: CategoryModel?)
     case cartView(fromWare: String, index: Int?)

@@ -518,7 +518,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الحي"
+            "value" : "قطعة"
           }
         },
         "en" : {
@@ -551,17 +551,6 @@
     },
     "By clicking continue, you accept the " : {
 
-    },
-    "Call us on WhatsApp 123456" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Call us on WhatsApp 123456"
-          }
-        }
-      }
     },
     "Camera" : {
       "localizations" : {
@@ -1226,7 +1215,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المبلغ الإجمالي"
+            "value" : "التوصيل"
           }
         },
         "en" : {
@@ -1385,7 +1374,7 @@
       }
     },
     "Error" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3499,6 +3488,23 @@
         }
       }
     },
+    "productDetails" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرجاء تحديد الحجم، اللون، أو أي تفاصيل أخرى للبدء."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please select a size, color, or any other detail to get started."
+          }
+        }
+      }
+    },
     "Products" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3799,16 +3805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See All"
-          }
-        }
-      }
-    },
-    "Select %@ for %@, %@, at index %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select %1$@ for %2$@, %3$@, at index %4$lld"
           }
         }
       }

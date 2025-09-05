@@ -121,7 +121,7 @@ struct userProfile: View {
                                         ProfileMenuItem(
                                             iconName: ImageUtils.ProfileScreen.language,
                                             title: "Languages",
-                                            trailingText: localizationManager.currentLanguage == "ar" ? "الإنجليزية" : "English") {
+                                            trailingText: localizationManager.currentLanguage == "ar" ? "العربية" : "English") {
                                                 NextArrowView()
                                             }
                                     }
@@ -263,15 +263,18 @@ struct userProfile: View {
                     .frame(height: 0)
                     .background(Color.white)
             }
-      
-        .sheet(isPresented: $showLanguageSheet) {
-            SelectLanguageView(showModal: $showModal) { status in
-                print("Language updated!")
-                 selectedTab = 0
-            }
-            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
-            .transition(.opacity.animation(.easeOut(duration: 0.2)))
-        }
+            .fullScreenCover(isPresented: $showLanguageSheet, content: {
+                SelectLanguageView(showModal: $showModal) { status in
+                    print("Language updated!")
+                     selectedTab = 0
+                }
+                .onTapGesture {
+                    showLanguageSheet = false
+                }
+                .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+            })
+
           .environmentObject(localizationManager)
 
     }
