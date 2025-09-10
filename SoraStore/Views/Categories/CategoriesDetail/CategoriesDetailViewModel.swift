@@ -27,7 +27,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
-    let limit = 10
+    let limit = 50
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     
@@ -68,13 +68,21 @@ class CategoriesDetailViewModel: ObservableObject {
         isLoading = false
     }
     
-    func getSubCategoryAccordingProductListNew(subCategory_id:String,completion: @escaping (Bool) -> Void) async {
+    func getSubCategoryAccordingProductListNew(subCategory_id:String,category_id:String,completion: @escaping (Bool) -> Void) async {
        // LoaderManager2.shared.show()
        // isLoadingProduct = true
         errorMessageProduct = ""
+        
+        var subCategory = ""
+        if subCategory_id == "0" {
+            subCategory = ""
+        } else {
+            subCategory = subCategory_id
+        }
         var endUrl = APIConstants.Endpoints.categoryAccordingProduct
         
-        endUrl += "&subcategoryId=\(subCategory_id)"
+        endUrl += "&subcategoryId=\(subCategory)"
+        endUrl += "&categoryId=\(category_id)"
         endUrl += "&limit=\(limit)"
         endUrl += "&page=\(page)"
         
@@ -97,6 +105,7 @@ class CategoriesDetailViewModel: ObservableObject {
         if maxPrice != nil {
             endUrl += "&maxPrice=\(maxPrice ?? 0)"
         }
+        
         
         do {
             let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
@@ -154,7 +163,7 @@ class CategoriesDetailViewModel: ObservableObject {
         SDWebImagePrefetcher.shared.prefetchURLs(urls)
     }
     
-    func getSubCategoryAccordingProductList(subCategory_id: String, completion: @escaping (Bool) -> Void) async {
+    func getSubCategoryAccordingProductList(subCategory_id: String, category_id: String, completion: @escaping (Bool) -> Void) async {
         // Prevent duplicate requests
         guard !isLoadingProduct else { return }
         
@@ -166,9 +175,16 @@ class CategoriesDetailViewModel: ObservableObject {
             LoaderManager2.shared.hide()
             isLoadingProduct = false
         }
+        var subCategory = ""
+        if subCategory_id == "0" {
+            subCategory = ""
+        } else {
+            subCategory = subCategory_id
+        }
         
         var endUrl = APIConstants.Endpoints.categoryAccordingProduct
-        endUrl += "&subcategoryId=\(subCategory_id)"
+        endUrl += "&subcategoryId=\(subCategory)"
+        endUrl += "&categoryId=\(category_id)"
         endUrl += "&limit=\(limit)"
         endUrl += "&page=\(page)"
         

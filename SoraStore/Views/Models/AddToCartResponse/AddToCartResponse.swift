@@ -12,6 +12,7 @@ struct AddToCartResponse : Mappable {
     var status : Bool?
     var message : String?
     var data:CheckoutModel?
+    var cartCount:Int?
     
 
     init?(map: Map) {
@@ -23,6 +24,7 @@ struct AddToCartResponse : Mappable {
         status <- map["status"]
         message <- map["message"]
         data <- map["data"]
+        cartCount <- map["cartCount"]
  
     }
 

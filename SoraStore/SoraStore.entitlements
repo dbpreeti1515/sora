@@ -13,5 +13,9 @@
 		<string>applinks:api.sorastore.shop</string>
 		<string>applinks:king-prawn-app-3kxio.ondigitalocean.app</string>
 	</array>
+	<key>com.apple.developer.in-app-payments</key>
+	<array>
+		<string>merchant.SoraStore.SoraStore</string>
+	</array>
 </dict>
 </plist>

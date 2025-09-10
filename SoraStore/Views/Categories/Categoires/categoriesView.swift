@@ -34,6 +34,7 @@ struct CategoryView: View {
                                         router.navigate(to: .categoryDetailview(category: category))
                                     } label: {
                                         CategoryCardView(category: category)
+                                            .id(category.id)
                                     }
                                     .onAppear {
                                         // 🧠 Trigger pagination only on last item

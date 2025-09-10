@@ -2,18 +2,21 @@ import SwiftUI
 import SDWebImageSwiftUI
 import CoreData
 
+
+
 struct ProductDetailView: View {
     @StateObject private var viewModel = ProductDetailViewModel()
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
     @StateObject private var store = ProductStore.shared
+    @StateObject private var globalViewModel = GlobalApisViewModel()
     @State private var isFeaturesExpanded = false
     @State private var currentPage = 0
     @State private var isProductDetailsExpanded = false
     @State private var selectedValues: [[String: String]] = [[:]]
     @State private var showValidationError: Bool = false
     let productId: Int
-   // let attributesSeletedChoosen: [AttributesChoosenModel]?
- //   let addStockInCart:Int?
+    // let attributesSeletedChoosen: [AttributesChoosenModel]?
+    //   let addStockInCart:Int?
     
     @Environment(\.presentationMode) var presentationMode
     @EnvironmentObject var router: AppRouter
@@ -23,11 +26,17 @@ struct ProductDetailView: View {
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
-    
-    
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var vm = DebounceVM()
     @Namespace private var animationZoom
     @State private var isZoomedIn = false
     @State private var offsetY: CGFloat = -4
+    
+    @State private var isConfirmCard = false
+    
+    @State private  var strSize = ""
+    @State private  var stockQuantity = 0
+    @State private  var isAddStockAlready = false
     
     private func addToCart(quantity:String) {
         
@@ -46,7 +55,6 @@ struct ProductDetailView: View {
                 let filtered = price.filter { "0123456789.".contains($0) }
                 CoreDataManager.shared.addOrUpdateCartItem(productId: productId.description, quantity: Int(quantity) ?? 0, price:  filtered, attribute: selectedValues.toJSON() ?? "")
             }
-            
         } else if SessionManager.shared.isLoggedIn {
             Task {
                 // selectedValues is already in the correct format for your API if it matches the JSON example
@@ -129,7 +137,7 @@ struct ProductDetailView: View {
                                                     } else if SessionManager.shared.isLoggedIn {
                                                         Task {
                                                             await viewModel.addToFavorite(product_id: productId.description)
-                                                            store.addOrUpdateProduct(productId: productId.description, count: details.cartCount ?? 0, favourite: details.isfavourite ?? false)
+                                                            store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: details.isfavourite ?? false)
                                                         }
                                                     }
                                                 }, actionZoomHandle: {
@@ -172,33 +180,34 @@ struct ProductDetailView: View {
                                     VStack(spacing: 12) {
                                         ProductInfoView(details: details, geometry: geometry)
                                         
-                                        ExpandableTextView(text: details.description ?? "", lineLimit: 3)
+                                        ExpandableTextView(text: details.description ?? "", lineLimit: 2)
                                         
-                                       // Group {
-                                            // Color
-                                            if let color = details.variants?.color, !color.isEmpty {
-                                                ColorsView(colors: color, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor) { imageUrl in
-                                                    //viewModel.productDetail?.images = [imageUrl]
-                                                }
-                                                // Size And Color
-                                            } else if let sizeAndColor = details.variants?.sizeColor, !sizeAndColor.isEmpty {
-                                               
-                                                ColorsAndSizeViewPreview(
-                                                    variants: sizeAndColor,
-                                                    geometry: geometry,
-                                                    selectedValues: $selectedValues,
-                                                    selected: $selectedColor
-                                                ) { imageUrl in
-                                                  //  viewModel.productDetail?.images = [imageUrl]
-                                                }
-                                            } else if let sizedOnlyList = details.variants?.size, !sizedOnlyList.isEmpty {
-                                                SizeVariantTypeView(sizedList: sizedOnlyList, geometry: geometry, selectedValues: $selectedValues)
+                                        // Group {
+                                        // Color
+                                        if let color = details.variants?.color, !color.isEmpty {
+                                            ColorsView(colors: color, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor) { imageUrl in
+                                                viewModel.productDetail?.images = [imageUrl]
+                                                viewModel.productDetail?.cartCounts = 0
+                                                
+                                           
+                                            
                                             }
-                                
+                                            // Size And Color
+                                        } else if let sizeAndColor = details.variants?.sizeColor, !sizeAndColor.isEmpty {
+                                            ColorsAndSizeViewPreview(variants: sizeAndColor,geometry: geometry, selectedValues: $selectedValues, selected:  $selectedColor) { imageUrl in
+                                                viewModel.productDetail?.images = [imageUrl]
+                                            } onSelectColorAndSize: {
+                                                viewModel.productDetail?.cartCounts = 0
+                                             
+                                            }
+
+                                        } else if let sizedOnlyList = details.variants?.size, !sizedOnlyList.isEmpty {
+                                            SizeVariantTypeView(sizedList: sizedOnlyList, geometry: geometry, selectedValues:  $selectedValues) {
+                                                viewModel.productDetail?.cartCounts = 0
+                                            }
+                                        }
                                         
-                                        
-                                        
-                                      //  AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+                                        //  AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
                                         addToCartViewButtom(details: details)
                                         
                                         
@@ -299,20 +308,26 @@ struct ProductDetailView: View {
         .enableSwipeBack()
     }
     
+  
+
     func  apiCall() async {
         newLoader = true     // Show loader initially
         
         overlayOpacity = 0.8 // Ensure full opacity at the start
         await viewModel.fetchProductDetail(id: productId)
+      
+        // already add To Cart items
+//        selectedValues = viewModel.productDetail?.cartVariant?.flatMap { items in
+//            items.attributes_choosen?.compactMap { items2 in
+//                // Create a dictionary for each selected attribute, replacing nil values with empty strings
+//                return ["name": items2.name?.lowercased() ?? "", "value": items2.value ?? ""]
+//            } ?? []  // Return an empty array if attributes_choosen is nil
+//        } ?? []
         
-        for items in viewModel.productDetail?.cartVariant ?? [] {
-            //viewModel.productDetail?.cartCount = addStockInCart
-            selectedValues.append(["name":items.name ?? "", "value":items.value ?? ""])
-        }
         preloadAllProductImages(viewModel.productDetail?.images ?? [""])
         if SessionManager.shared.isGuest {
-            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
-            viewModel.productDetail?.cartCount = currentQuantity
+          //  let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
+           // viewModel.productDetail?.cartCounts = currentQuantity
         }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
@@ -370,34 +385,42 @@ struct ProductDetailView: View {
             if details.outOfStock ?? false {
                 outOfStockButton()
             } else {
-                if details.cartCount == 0 {
-                    addToCartButton(details: details)
-                } else {
-                    cartQuantityControls(details: details)
-                }
+                addToCartButton(details: details)
             }
         }
         .padding(w * 0.02)
         .frame(height: h * 0.08)
         .frame(maxWidth: w)
-        .background(details.cartCount == 0 ? Color.white : AppColors.primary)
+        .background(AppColors.primary)
         .clipShape(RoundedRectangle(cornerRadius: w * 0.0427))
-        .overlay(
-            RoundedRectangle(cornerRadius: w * 0.0427)
-                .stroke(AppColors.primary, lineWidth: 2)
-                .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
-        )
-        //.animation(.easeInOut(duration: 0.3), value: details.cartCount)
+        .onTapGesture {
+            #if os(iOS)
+            let impactMed = UIImpactFeedbackGenerator(style: .medium)
+            impactMed.impactOccurred()
+            #endif
+            handleAddTap(details: details)
+        }
+        
+        
+        
+        .fullScreenCover(isPresented:  $isConfirmCard, content: {
+            let addToCartQuantity = details.cartCounts
+            AddToCartConfirmCard(imageURL: details.images?.first, title: details.name ?? "", variantSummary: strSize, quantity: addToCartQuantity, stockQuantity: stockQuantity, isAddStockAlready: isAddStockAlready) {
+                isConfirmCard = false
+            } onAddToCart: { stockAddToCart in
+                viewModel.productDetail?.cartCounts = stockAddToCart
+                addToCardApiCall(details: details)
+            }
+            .ignoresSafeArea()
+            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+            .transition(.opacity.animation(.easeOut(duration: 0.2)))
+        })
+      
     }
     
     private func addToCartButton(details: ProductDetail) -> some View {
-        MyMontserratText(text: "Add to Cart", color: AppColors.primary, fontWeight: .bold)
+        MyMontserratText(text: "Add to Cart", color: .white, fontWeight: .bold)
             .frame(height: h * 0.07)
-            .frame(maxWidth: w)
-          //  .background(Color.red)
-            .onTapGesture {
-                handleAddTap(details: details)
-            }
         
     }
     
@@ -439,9 +462,9 @@ struct ProductDetailView: View {
                 }
             
             // Count
-            MyMontserratText(text: "\(details.cartCount ?? 0)", color: .white, fontWeight: .bold)
-                .scaleEffect(details.cartCount == 0 ? 1.0 : 1.1)
-                .animation(.easeInOut(duration: 0.3), value: details.cartCount)
+            MyMontserratText(text: "\(details.cartCounts ?? 0)", color: .white, fontWeight: .bold)
+                .scaleEffect(details.cartCounts == 0 ? 1.0 : 1.1)
+                .animation(.easeInOut(duration: 0.3), value: details.cartCounts)
                 .padding(.horizontal)
             
             // Add
@@ -463,14 +486,16 @@ struct ProductDetailView: View {
         let selectedColor = selectedValues.first { $0["name"] == "color" }?["value"] ?? "Not Selected"
         return (selectedSize, selectedColor)
     }
-
+    
     
     private func handleAddTap(details: ProductDetail) {
-        let quantity = details.cartCount ?? 0
-//        if let missing = isSelectionValid {
-//            showMissingSelectionMessage(missing: missing)
-//            return
-//        }
+         if SessionManager.shared.isGuest {
+             router.navigate(to: .login)
+             return
+        }
+        vm.tapped = true
+        let quantity = details.cartCounts ?? 0
+   
         if  details.variants?.single?.isAvailable ?? false {
             if Int(details.variants?.single?.stock ?? "0") ?? 0 <= quantity {
                 SnackBarManager.shared.show(
@@ -480,15 +505,17 @@ struct ProductDetailView: View {
                 )
                 return
             }
+            strSize =  ""
+            stockQuantity = Int(details.variants?.single?.stock ?? "0") ?? 0
         } else if let sizeColor = details.variants?.sizeColor, !sizeColor.isEmpty  {
             let filteredSizeColor = sizeColor.first { $0.color == getSelectedValues().selectedColor }
             let getStock = filteredSizeColor?.sizes?.first {$0.size == getSelectedValues().selectedSize}
             
             if getStock == nil {
                 SnackBarManager.shared.show(
-                          title: "",
-                          message: "productDetails",
-                          type: .error
+                    title: "",
+                    message: "productDetails",
+                    type: .error
                 )
                 
                 return
@@ -496,24 +523,25 @@ struct ProductDetailView: View {
             
             if Int(getStock?.stock ?? "0") ?? 0 <= quantity {
                 SnackBarManager.shared.show(
-                          title: "QuantityReached",
-                          message: "outofStockMessage", // Changed message to indicate stock limit
-                          type: .error // Assuming a .error type exists for visual indication of a problem
+                    title: "QuantityReached",
+                    message: "outofStockMessage", // Changed message to indicate stock limit
+                    type: .error // Assuming a .error type exists for visual indication of a problem
                 )
-            return
+                return
             }
             
-         
-            
+            strSize = getStock?.size ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
+        
         } else if let color = details.variants?.color, !color.isEmpty {
             let selectedColor = selectedValues.first { $0["name"] == "color" }?["value"] ?? "Not Selected"
             let getStock = color.first {$0.color?.lowercased() == selectedColor.lowercased()}
             
             if getStock == nil {
                 SnackBarManager.shared.show(
-                          title: "",
-                          message: "productDetails",
-                          type: .error
+                    title: "",
+                    message: "productDetails",
+                    type: .error
                 )
                 
                 return
@@ -527,16 +555,17 @@ struct ProductDetailView: View {
                 )
                 return
             }
-           
+            strSize = getStock?.color ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
         } else if let sized = details.variants?.size, !sized.isEmpty {
             let selectedSize = selectedValues.first { $0["name"] == "size" }?["value"] ?? "Not Selected"
             let getStock = sized.first {$0.size == selectedSize}
-            
+        
             if getStock == nil {
                 SnackBarManager.shared.show(
-                          title: "",
-                          message: "productDetails",
-                          type: .error
+                    title: "",
+                    message: "productDetails",
+                    type: .error
                 )
                 return
             }
@@ -550,31 +579,49 @@ struct ProductDetailView: View {
                 
                 return
             }
+            strSize = getStock?.size ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
         }
         
-     
+        if let selectedVariant = viewModel.productDetail?.cartVariant {
+            // Filter for the first cartVariant where the first attribute's value matches the selectedColor and selectedSize
+            if let filteredSizeColor = selectedVariant.first(where: { variant in
+                // Ensure that both selectedColor and selectedSize are found in the attributes_choosen
+                let colorMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedColor.lowercased() }) != nil
+                let sizeMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedSize.lowercased() }) != nil
+                
+                return colorMatch && sizeMatch // Only return the variant if both attributes match
+            }) {
+                // You found a matching cartVariant, handle it here
+                print("Found matching variant: \(filteredSizeColor)")
+                viewModel.productDetail?.cartCounts = filteredSizeColor.quantity
+                isAddStockAlready = true
+            } else {
+                isAddStockAlready = false
+            }
+        }
+        
+        withAnimation {
+            isConfirmCard = true
+        }
+    }
+    
+    private func addToCardApiCall(details: ProductDetail) {
         
         offsetY = -80
-        
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
         if SessionManager.shared.isLoggedIn {
-            let cartCount = (details.cartCount ?? 0) + 1
+            let cartCount = viewModel.productDetail?.cartCounts ?? 0
             Task {
                 await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: cartCount.description) { response in
+                    bottomValueUpdate.cartItemCount = response?.cartCount ?? 0
                     if response?.status ?? false {
-                        viewModel.productDetail?.cartCount = cartCount
-                        bottomValueUpdate.cartItemCount += 1
-                        
-                        store.addOrUpdateProduct(productId: productId.description, count: cartCount, favourite: viewModel.productDetail?.isfavourite ?? false)
+                        viewModel.productDetail?.cartCounts = cartCount
+                        isConfirmCard = false
                     }
                 }
             }
-        } else if SessionManager.shared.isGuest {
-            let cartCount = (details.cartCount ?? 0) + 1
-            addToCart(quantity: "\(cartCount)")
-            viewModel.productDetail?.cartCount = cartCount
-            bottomValueUpdate.cartItemCount += 1
         }
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
             offsetY = -4
         }
     }
@@ -586,27 +633,28 @@ struct ProductDetailView: View {
         }
         
         offsetY = -80
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
         if SessionManager.shared.isLoggedIn {
-            let updatedQuantity = max((details.cartCount ?? 0) - 1, 0)
+            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
             Task {
                 await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: updatedQuantity.description) { response in
                     if response?.status ?? false {
-                        viewModel.productDetail?.cartCount = updatedQuantity
+                        viewModel.productDetail?.cartCounts = updatedQuantity
                         bottomValueUpdate.cartItemCount -= 1
                         store.addOrUpdateProduct(productId: productId.description, count: updatedQuantity, favourite: viewModel.productDetail?.isfavourite ?? false)
                     }
                 }
             }
         } else if SessionManager.shared.isGuest {
-            let updatedQuantity = max((details.cartCount ?? 0) - 1, 0)
+            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
             addToCart(quantity: "\(updatedQuantity)")
-            viewModel.productDetail?.cartCount = updatedQuantity
+            viewModel.productDetail?.cartCounts = updatedQuantity
             bottomValueUpdate.cartItemCount -= 1
         }
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
             offsetY = -4
-        }
+      }
     }
+    
     private func showMissingSelectionMessage(missing: String) {
         let message = LocalizationManager.shared.currentLanguage == "en"
         ? "Please select \(missing) before adding to cart."
@@ -806,7 +854,7 @@ struct CarouselView: View {
             VStack {
                 //  Spacer(minLength: w * 0.1)
                 TabView(selection: $currentPage) {
-                  
+                    
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
                         ImageViewDetails(urlString: image)
                             .scaledToFill() // keep correct aspect
@@ -817,41 +865,41 @@ struct CarouselView: View {
                                 }
                             }
                         
-//                        WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
-//                            image
-//                                .resizable()
-//                                .scaledToFit()
-//                                .opacity(imageOpacity)
-//                                .onAppear {
-//                                    withAnimation(.easeInOut(duration: 0.5)) {
-//                                        imageOpacity = 1.0
-//                                    }
-//                                    
-//                                }
-//                            
-//                        } placeholder: {
-//                            Image("placeholder_image")
-//                                .resizable()
-//                                .scaledToFit()
-//                                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
-//                                .padding(10)
-//                            
-//                        }
-//                        .onSuccess { uiImage, _, _ in
-//                            let size = uiImage.size
-//                            DispatchQueue.main.async {
-//                                withAnimation(.easeInOut(duration: 0.3)) {   // 👈 smooth animation
-//                                    imageWidth = size.width
-//                                    imageHeight = size.height
-//                                }
-//                            }
-//                        }
-//                        .scaledToFill() // keep correct aspect
-//                        .transition(.fade(duration: 0.25))
-//                        .tag(index)
-//                        .onTapGesture {
-//                            actionZoomHandle()
-//                        }
+                        //                        WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+                        //                            image
+                        //                                .resizable()
+                        //                                .scaledToFit()
+                        //                                .opacity(imageOpacity)
+                        //                                .onAppear {
+                        //                                    withAnimation(.easeInOut(duration: 0.5)) {
+                        //                                        imageOpacity = 1.0
+                        //                                    }
+                        //
+                        //                                }
+                        //
+                        //                        } placeholder: {
+                        //                            Image("placeholder_image")
+                        //                                .resizable()
+                        //                                .scaledToFit()
+                        //                                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+                        //                                .padding(10)
+                        //
+                        //                        }
+                        //                        .onSuccess { uiImage, _, _ in
+                        //                            let size = uiImage.size
+                        //                            DispatchQueue.main.async {
+                        //                                withAnimation(.easeInOut(duration: 0.3)) {   // 👈 smooth animation
+                        //                                    imageWidth = size.width
+                        //                                    imageHeight = size.height
+                        //                                }
+                        //                            }
+                        //                        }
+                        //                        .scaledToFill() // keep correct aspect
+                        //                        .transition(.fade(duration: 0.25))
+                        //                        .tag(index)
+                        //                        .onTapGesture {
+                        //                            actionZoomHandle()
+                        //                        }
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
@@ -861,7 +909,7 @@ struct CarouselView: View {
             }
             .background(AppColors.cartBgColor)
             
-        } else { 
+        } else {
             Image("placeholder_image")
                 .resizable()
                 .scaledToFit()
@@ -965,6 +1013,8 @@ struct ColorsView: View {
     @Binding var selectedValues: [[String: String]] // Correct type
     @Binding var selected: Bool // Still tracks if *any* color is selected
     let onSelectColorImage: (_ imageUrl:String) -> Void
+  //  let onSeletedColor:()->Void
+    
     var body: some View {
         VStack (alignment: .leading) {
             if let colors = colors, !colors.isEmpty {
@@ -999,7 +1049,7 @@ struct ColorsListView: View {
                             isSelected: isColorSelected,
                             onSelect: {
                                 guard let availableStock = Int(color.stock ?? "0") else { return }
-                                let currentCartCount = viewModel.productDetail?.cartCount ?? 0
+                                let currentCartCount = viewModel.productDetail?.cartCounts ?? 0
                                 
                                 if currentCartCount >= availableStock {
                                     return
@@ -1017,35 +1067,35 @@ struct ColorsListView: View {
                         )
                         .padding(.leading ,4)
                         .padding(.trailing ,4)
-                       
+                        
                         
                         if color.stock == "0" {
                             badge(text: "outofStock")
                         }
                         
-                       
+                        
                     }
                 }
             }
-          //  .matchedGeometryEffect(id: "image", in: animationZoom)
+            //  .matchedGeometryEffect(id: "image", in: animationZoom)
             Spacer(minLength: 5)
         }
-      
+        
     }
     
     private func badge(text: String) -> some View {
-            MyMontserratText(
-                text: text,
-                fontSize: geometry.size.width * 0.02,
-                color: .white,
-                fontWeight: .bold
-            )
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(AppColors.redColor)
-            .clipShape(Capsule())
-            .offset(x: 6, y: -6)
-        }
+        MyMontserratText(
+            text: text,
+            fontSize: geometry.size.width * 0.02,
+            color: .white,
+            fontWeight: .bold
+        )
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(AppColors.redColor)
+        .clipShape(Capsule())
+        .offset(x: 6, y: -6)
+    }
 }
 
 
@@ -1221,7 +1271,7 @@ struct ExpandableTextView: View {
                     .lineLimit(expanded ? nil : lineLimit)
                     .background(
                         Text(text)
-                            .font(.custom("Montserrat-Regular", size: 16))
+                            .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
                             .lineLimit(lineLimit)
                             .background(GeometryReader { proxy in
                                 Color.clear.onAppear {
@@ -1262,4 +1312,3 @@ struct ShareSheet: UIViewControllerRepresentable {
     
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
-

@@ -182,6 +182,7 @@ class ProductDetailViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self
               )
+              
               showSuccessToast = true
 
               if response.status ?? false {

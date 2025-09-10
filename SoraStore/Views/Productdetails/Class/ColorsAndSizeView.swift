@@ -19,6 +19,7 @@ struct ColorsAndSizeViewPreview: View {
     @Binding var selectedValues: [[String: String]]
     @Binding var selected: Bool
     let onSelectColorImage: (_ imageUrl:String) -> Void
+    let onSelectColorAndSize: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -29,7 +30,8 @@ struct ColorsAndSizeViewPreview: View {
                     geometry: geometry,
                     selectedValues: $selectedValues,
                     selected: $selected,
-                    onSelectColorImage: onSelectColorImage
+                    onSelectColorImage: onSelectColorImage,
+                    onSelectColorAndSize: onSelectColorAndSize
                 )
               //  selectionSummary
             }
@@ -61,6 +63,7 @@ struct ColorsAndSizeView: View {
     @Binding var selectedValues: [[String: String]]
     @Binding var selected: Bool   // you can delete this if you no longer need it elsewhere
     let onSelectColorImage: (_ imageUrl:String) -> Void
+    let onSelectColorAndSize: () -> Void
     private var selectedColorName: String? {
         selectedValues.first { $0["name"] == "color" }?["value"]
     }
@@ -100,7 +103,17 @@ struct ColorsAndSizeView: View {
                 SizeVariantView(
                     attribute: sizes,
                     geometry: geometry,
-                    selectedValues: $selectedValues
+                    selectedValues: $selectedValues,
+                    onSelectColorAndSize: onSelectColorAndSize
+                )
+                .transition(.opacity.combined(with: .move(edge: .top)))
+                .animation(.easeInOut(duration: 0.2), value: selectedColorName)
+            } else {
+                SizeVariantView(
+                    attribute: colors.first?.sizes,
+                    geometry: geometry,
+                    selectedValues: $selectedValues,
+                    onSelectColorAndSize: onSelectColorAndSize
                 )
                 .transition(.opacity.combined(with: .move(edge: .top)))
                 .animation(.easeInOut(duration: 0.2), value: selectedColorName)
@@ -113,10 +126,10 @@ struct ColorsAndSizeView: View {
         // If tapping the already-selected color, keep selection (or toggle if you prefer)
         let tapped = (color.color ?? "")
         if selectedColorName == tapped { return }
-
+        
         // Clear size when color changes
         selectedValues.removeAll { $0["name"] == "size" }
-      
+        onSelectColorAndSize()
         // Replace existing color selection
         selectedValues.removeAll { $0["name"] == "color" }
         selectedValues.append(["name": "color", "value": tapped])
@@ -156,7 +169,7 @@ struct SizeVariantView: View {
     let attribute: [SizeVariant]?
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]]
-
+    let onSelectColorAndSize: () -> Void
     // Adaptive grid: fits as many chips as possible per row, evenly spaced
     private var chipMinWidth: CGFloat { max(64, geometry.size.width * 0.18) }
     private var hSpacing: CGFloat { geometry.size.width * 0.02 }
@@ -173,7 +186,8 @@ struct SizeVariantView: View {
                         SizeView(
                             value: dict,
                             geometry: geometry,
-                            selectedValues: $selectedValues
+                            selectedValues: $selectedValues,
+                            onSelectColorAndSize: onSelectColorAndSize
                         )
                     }
                 }
@@ -187,9 +201,9 @@ struct SizeView: View {
     let value: SizeVariant?
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]]
-    @StateObject private var viewModel = ProductDetailViewModel()
     @State private var shake = false
-
+    let onSelectColorAndSize: () -> Void
+    @StateObject private var viewModel = ProductDetailViewModel()
     private var isSelected: Bool {
         selectedValues.contains { $0["name"] == "size" && $0["value"] == value?.size }
     }
@@ -251,15 +265,16 @@ struct SizeView: View {
 
     private func onTap() {
         guard !isOutOfStock else { return }
-
+        
         // Optional stock vs cart guard
         let available = Int(value?.stock ?? "0") ?? 0
-        let inCart = viewModel.productDetail?.cartCount ?? 0
+        let inCart = viewModel.productDetail?.cartCounts ?? 0
         guard inCart < available else { return }
 
         withAnimation(.spring()) {
             selectedValues.removeAll { $0["name"] == "size" }
             selectedValues.append(["name": "size", "value": value?.size ?? ""])
+            onSelectColorAndSize()
             shake.toggle()
         }
     }

@@ -15,26 +15,26 @@ struct ImageView: View {
     var placeholderImage: String? = "placeholder_image"
    
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
-        .imageScaleFactor: UIScreen.main.scale,
-        .storeCacheType: SDImageCacheType.memory.rawValue,
-        .imageThumbnailPixelSize : CGSize(width: 200, height: 200)
-    ]
-    @State private var aspectRatio: CGFloat? = nil
-    @State private var imageOpacity: Double = 0.0
+         .imageScaleFactor: UIScreen.main.scale,
+         .storeCacheType: SDImageCacheType.all.rawValue, // ✅ memory + disk cache
+         .queryCacheType: SDImageCacheType.all.rawValue
+     ]
+   // @State private var aspectRatio: CGFloat? = nil
+  //  @State private var imageOpacity: Double = 0.0
     
     var body: some View {
         WebImage(url: URL(string: urlString),
-                 options: [.retryFailed, .scaleDownLargeImages, .avoidAutoSetImage, .highPriority],
+                 options: [.retryFailed, .scaleDownLargeImages, .highPriority],
                  context: imageLoadingContext) { image in
             image
                 .resizable()
                 .scaledToFit()
-                .opacity(imageOpacity)
-                .onAppear {
-                    withAnimation(.easeInOut(duration: 0.5)) {
-                        imageOpacity = 1.0
-                    }
-                }
+                //.opacity(imageOpacity)
+//                .onAppear {
+//                    withAnimation(.easeInOut(duration: 0.5)) {
+//                        imageOpacity = 1.0
+//                    }
+//                }
             
         }
         

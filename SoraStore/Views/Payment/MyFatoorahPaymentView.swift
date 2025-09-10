@@ -30,14 +30,18 @@ struct MyFatoorahPaymentView: UIViewControllerRepresentable {
 
     private func startPayment(on rootViewController: UIViewController) {
         // Setup MyFatoorah SDK Configuration
-      
-        let theme = MFTheme(navigationTintColor: .white, navigationBarTintColor: .lightGray, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
+        let customColor = UIColor(hex: "#8A4C3D")
+        let theme = MFTheme(navigationTintColor: customColor, navigationBarTintColor: .lightGray, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
+        
         MFSettings.shared.setTheme(theme: theme)
 
         // Initiate Payment
         let invoiceValue = Decimal(amount)
 
+        
+
         let initiatePayment = MFInitiatePaymentRequest(invoiceAmount: invoiceValue, currencyIso: .kuwait_KWD)
+        
         MFPaymentRequest.shared.initiatePayment(request: initiatePayment, apiLanguage: .english) { (response) in
             switch response {
             case .success(let initiatePaymentResponse):
@@ -70,6 +74,25 @@ struct MyFatoorahPaymentView: UIViewControllerRepresentable {
     }
 }
 
+extension UIColor {
+    convenience init(hex: String) {
+        var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        
+        if hexSanitized.hasPrefix("#") {
+            hexSanitized.remove(at: hexSanitized.startIndex)
+        }
+        
+        var rgb: UInt64 = 0
+        Scanner(string: hexSanitized).scanHexInt64(&rgb)
+        
+        self.init(
+            red: CGFloat((rgb & 0xFF0000) >> 16) / 255.0,
+            green: CGFloat((rgb & 0x00FF00) >> 8) / 255.0,
+            blue: CGFloat(rgb & 0x0000FF) / 255.0,
+            alpha: 1.0
+        )
+    }
+}
 
 //struct MyFatoorahPaymentView: UIViewControllerRepresentable {
 //    var amount: Double

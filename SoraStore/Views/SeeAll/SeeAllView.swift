@@ -362,6 +362,7 @@ struct SeeAllView: View {
                                  }
                                  .padding(.bottom, geo.size.width * 0.012)
                                 }
+                                .id(product.id)
                                 .onAppear {
                                     if index == viewModel.products.count - 1,
                                        viewModel.canLoadMorePages {

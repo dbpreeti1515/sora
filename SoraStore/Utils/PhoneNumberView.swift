@@ -56,7 +56,7 @@ struct PhoneNumberView: View {
                         .frame(height: width * 0.16)
                         .overlay(
                             RoundedRectangle(cornerRadius: width * 0.053)
-                                .stroke(validationField == fieldType ? Color.red : (countryCode.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (countryCode.isEmpty ? 0 : 1))
+                                .stroke(validationField == fieldType ? Color.red : (countryCode.isEmpty ? Color.clear : AppColors.primary), lineWidth: validationField == fieldType ? 1 : (countryCode.isEmpty ? 0 : 1))
                         )
                         .animation(.easeInOut(duration: 0.2), value: countryCode)
                         
@@ -77,7 +77,7 @@ struct PhoneNumberView: View {
                         .cornerRadius(width * 0.053)
                         .overlay(
                             RoundedRectangle(cornerRadius: width * 0.053)
-                                .stroke(validationField == fieldType ? Color.red : (mobPhoneNumber.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (mobPhoneNumber.isEmpty ? 0 : 1))
+                                .stroke(validationField == fieldType ? Color.red : (mobPhoneNumber.isEmpty ? Color.clear : AppColors.primary), lineWidth: validationField == fieldType ? 1 : (mobPhoneNumber.isEmpty ? 0 : 1))
                         )
                        
                         .animation(.easeInOut(duration: 0.2), value: mobPhoneNumber)

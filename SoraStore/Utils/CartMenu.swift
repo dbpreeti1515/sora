@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct CartMenu: View {
     var iconColor:Color = AppColors.primary
@@ -80,5 +81,21 @@ struct CartCategoryMenu: View {
                       .animation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5), value: bottomValueUpdate.cartItemCount) // Apply drop animation
               }
         }
+    }
+}
+
+
+class DebounceVM: ObservableObject {
+    @Published var tapped = false
+    private var cancellables = Set<AnyCancellable>()
+    
+    init() {
+        $tapped
+            .filter { $0 }
+            .debounce(for: .seconds(3), scheduler: RunLoop.main)
+            .sink { _ in
+                print("Debounced tap!")
+            }
+            .store(in: &cancellables)
     }
 }

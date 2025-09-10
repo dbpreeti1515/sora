@@ -83,7 +83,7 @@ struct InputField: View {
             .cornerRadius(width * 0.053)
             .overlay(
                 RoundedRectangle(cornerRadius: width * 0.053)
-                    .stroke(validationField == fieldType ? Color.red : (text.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (text.isEmpty ? 0 : 1))
+                    .stroke(validationField == fieldType ? Color.red : (text.isEmpty ? Color.clear : AppColors.primary), lineWidth: validationField == fieldType ? 1 : (text.isEmpty ? 0 : 1))
             )
             .padding(.horizontal, 2)
             .padding(.vertical, 2)

@@ -8,7 +8,7 @@ struct CartView: View {
     @StateObject private var viewModel = CartVViewModel()
     @StateObject private var globalViewModel = GlobalApisViewModel()
     @StateObject private var store = ProductStore.shared
-
+    @StateObject private var vm = DebounceVM()
     
     var fromWare: String
 
@@ -41,7 +41,6 @@ struct CartView: View {
                 Group {
                     if fromWare == "showBackButton" {
                         HeaderView(title: "Cart")
-                        
                     } else {
                         HeaderTitleView(title: "Cart")
                     }
@@ -59,15 +58,7 @@ struct CartView: View {
                           
                         } else if !viewModel.errorMessage.isEmpty || viewModel.cartResponseModel?.data?.cartId == nil {
                             // Combined empty cart conditions
-                            EmptyCartView {
-                                if fromWare == "showBackButton" {
-                                    router.navigateToRootOfCurrentFlow()
-                                    NavigationCallbackManager.shared.onMyOrderCompletion?()
-                                } else {
-                                    selectedTab = 0
-                                }
-                               
-                            }
+                            EmptyCartView(seletedToAdd: $selectedTab,fromWare: fromWare)
                         } else if let cardResponse = viewModel.cartResponseModel?.data, let cardList = cardResponse.products, !cardList.isEmpty {
                             // Cart Items List
                             VStack(spacing: 24) {
@@ -78,10 +69,8 @@ struct CartView: View {
                                         Spacer()
                                     }
                                     
-                                ForEach(cardList, id: \.id) { product in
-                                    Button {
-                                        router.navigate(to: .productDetailView(productId: product.id))
-                                    } label: {
+                                ForEach(cardList, id: \.uuid) { product in
+                               
                                         CartItemView(
                                             product: product,
                                             onQuantityChange: { productId, newQuantity in
@@ -135,7 +124,11 @@ struct CartView: View {
                                                 }
                                             }
                                         )
-                                    }
+                                        .onTapGesture {
+                                            router.navigate(to: .productDetailView(productId: product.id))
+                                        }
+                                       // .id(UUID())
+                                    
                                 }
                             }
                                 // Address Section
@@ -175,7 +168,7 @@ struct CartView: View {
                                 
                                 // Continue Button
                                 CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
-                                    
+                                    vm.tapped = true
                                     if SessionManager.shared.isLoggedIn {
                                         if userAddress?.id == nil {
                                             SnackBarManager.shared.show(
@@ -441,9 +434,7 @@ struct CartView: View {
     }
     
     fileprivate func CardEmptyView() -> EmptyCartView {
-        return EmptyCartView {
-            selectedTab = 0
-        }
+        return EmptyCartView(seletedToAdd: $selectedTab,fromWare: fromWare)
     }
     
     func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
@@ -518,13 +509,28 @@ struct CartItemView: View {
         if let product = product {
             HStack(alignment: .top, spacing: 8) {
                 // MARK: - Product Image
-                ImageView(urlString: product.images ?? "")
-                    .scaledToFill()
-                   // .padding(w * 0.0212)
-                    .frame(width: w * 0.1707, height: w * 0.1707)
-                    .background(AppColors.cartBgColor)
-                    .cornerRadius(w * 0.0212)
-              
+                ZStack(alignment: .top) {
+                    ImageView(urlString: product.images ?? "")
+                        .scaledToFill()
+                    // .padding(w * 0.0212)
+                        .frame(width: w * 0.1707, height: w * 0.1707)
+                        .background(AppColors.cartBgColor)
+                        .cornerRadius(w * 0.0212)
+                    if Int(product.available_stock ?? "0") ?? 0 < Int(product.quantity ?? "0") ?? 0 {
+                        MyMontserratText(
+                            text: "outofStock",
+                            fontSize: w * 0.02,
+                            color: .white,
+                            fontWeight: .bold
+                        )
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 4)
+                        .background(AppColors.redColor)
+                        .clipShape(Capsule())
+                        .offset(x: 0, y: -8)
+                        .transition(.opacity.combined(with: .scale))
+                    }
+                }
 
                 // MARK: - Product Info
                 VStack(alignment: .leading, spacing: 4) {
@@ -587,7 +593,7 @@ struct CartItemView: View {
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
                             HStack(alignment: .top) {
                               //  VStack(alignment: .leading) {
-                                ForEach(Array(attributes_choosen.enumerated()), id: \.1.name) { index, attributes in
+                                ForEach(Array(attributes_choosen.enumerated()), id: \.1.id) { index, attributes in
                                     if let name = attributes.name, !name.isEmpty {
                                         if let value = attributes.value, !value.isEmpty {
                                             MyMontserratText(
@@ -724,7 +730,7 @@ struct CartItemView: View {
                    
             }
         } else {
-            ShimmerPlaceholderView()
+            GridShimmerPlaceholderView()
         }
     }
 }
@@ -733,57 +739,46 @@ struct CartItemView: View {
 
 
 // MARK: - ShimmerPlaceholderView (New Helper View)
-struct ShimmerPlaceholderView: View {
+struct GridShimmerPlaceholderView: View {
     var body: some View {
-        HStack(alignment: .center, spacing: 15) {
-            // Image Placeholder
-            RoundedRectangle(cornerRadius: 8)
+        VStack(alignment: .leading, spacing: 10) {
+            // Product Image Placeholder
+            RoundedRectangle(cornerRadius: 12)
                 .fill(Color.gray.opacity(0.3))
-                .frame(width: 80, height: 70)
+                .frame(height: 150)
                 .shimmer()
 
-            // Details Section Placeholder
-            VStack(alignment: .leading, spacing: 5) {
-                RoundedRectangle(cornerRadius: 4)
+            // Product Name Placeholder
+            RoundedRectangle(cornerRadius: 6)
+                .fill(Color.gray.opacity(0.2))
+                .frame(height: 16)
+                .shimmer()
+
+            // Price placeholders
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 6)
                     .fill(Color.gray.opacity(0.2))
-                    .frame(width: 150, height: 16) // Placeholder for name
+                    .frame(width: 60, height: 14)
                     .shimmer()
 
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(width: 60, height: 14) // Placeholder for discounted price
-                        .shimmer()
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(AppColors.primary.opacity(0.2))
-                        .frame(width: 50, height: 14) // Placeholder for price
-                        .shimmer()
-                }
-
-                RoundedRectangle(cornerRadius: 25) // Placeholder for quantity controls
+                RoundedRectangle(cornerRadius: 6)
                     .fill(AppColors.primary.opacity(0.2))
-                    .frame(width: 100, height: 30)
+                    .frame(width: 40, height: 14)
                     .shimmer()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
-            // Delete Button Placeholder
-            Circle()
-                .fill(Color.red.opacity(0.2))
-                .frame(width: 30, height: 30)
+            // Add to Cart Button Placeholder
+            RoundedRectangle(cornerRadius: 20)
+                .fill(AppColors.primary.opacity(0.2))
+                .frame(height: 32)
                 .shimmer()
         }
         .padding()
         .background(Color.white)
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-        )
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
 }
-
 struct CartView_Previews: PreviewProvider {
     static var previews: some View {
         CartView(fromWare: "ddf", selectedTab: .constant(0))

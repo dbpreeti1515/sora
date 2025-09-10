@@ -72,8 +72,8 @@ class UserProfileVideModel : ObservableObject {
 
                       // Display a success message to the user
                       SnackBarManager.shared.show(
-                          title: "LoggedOut",
-                          message: response.message ?? "You have been successfully logged out.",
+                          title: "",
+                          message: response.message ?? "Logged out successfully",
                           type: .success // Explicitly a success message
                       )
                       

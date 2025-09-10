@@ -329,7 +329,7 @@ struct ProductGridCard: View {
                         maxLines: 2
                     )
                     .padding(.top, 4)
-                    .fixedSize(horizontal: false, vertical: true)
+                   // .fixedSize(horizontal: false, vertical: true)
                  
                 
                 

@@ -91,9 +91,7 @@ struct BottomNavBar: View {
                             if selectedTab == i {
                                 //                                    MyMontserratText(text:tabs[i].title, fontSize:w*0.032, color:.white, fontWeight:.bold)
                                 Text(Bundle.localizedString(forKey: tabs[i].title))
-                                
                                     .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.032): .custom("Montserrat", size: w*0.032))
-                                
                                     .fontWeight(.bold)
                                     .foregroundColor(Color.white)
                             }

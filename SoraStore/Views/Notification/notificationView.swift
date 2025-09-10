@@ -16,13 +16,13 @@ struct notificationView: View {
                               NotificationEmptyStateView()
                           } else if let notificationList = viewModel.notificationResponse?.data, !notificationList.isEmpty  {
                               ForEach(notificationList, id: \.id) { item in
-                                  Button {
-                                      if item.order_id != nil {
-                                          router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
-                                      }
-                                  } label: {
-                                      NotificationCard(item: item)
-                                  }
+                                  NotificationCard(item: item)
+                                      .id(item.id)
+                                      .onTapGesture {
+                                          if item.order_id != nil {
+                                              router.navigate(to: .orderDetailView(orderId: item.order_id?.description))
+                                          }
+                                    }
                               }
                           } else if !viewModel.errorMessage.isEmpty {
                               ErrorMessageView(message: viewModel.errorMessage)

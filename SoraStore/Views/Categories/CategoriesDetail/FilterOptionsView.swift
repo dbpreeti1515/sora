@@ -19,8 +19,10 @@ struct FilterOptionsView: View {
     
     var body: some View {
         
-        VStack {
-            Spacer(minLength: h / 3)
+        ZStack(alignment: .bottom) {
+         
+            AppColors.presentViewColor.opacity(0.2)
+                         .ignoresSafeArea() // Extends across safe areas
             
             //Spacer()
             // Container for the options list
@@ -60,7 +62,6 @@ struct FilterOptionsView: View {
                 
                 
                 // ScrollView for sorting options
-                ScrollView {
                     VStack(spacing: 20) {
                         
                         // Slider
@@ -193,18 +194,17 @@ struct FilterOptionsView: View {
                         .padding(.horizontal)
                         
                     }
-                }
-                
+                    .padding(.bottom, w * 0.1)
+               
             }
             .background(Color.white)
+          
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5) // Shadow effect
             // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
-    
         .environmentObject(localizationManager)
-      
         .onTapGesture {
             // Dismiss the keyboard on tap
             dismiss()

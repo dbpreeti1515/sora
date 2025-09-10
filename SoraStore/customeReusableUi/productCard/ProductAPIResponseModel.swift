@@ -53,6 +53,7 @@ struct PaginationModel : Mappable {
 
 // MARK: - Product Data Model
 struct ProductModel: Mappable ,  Identifiable {
+    let uuid = UUID()
     var id : Int?
     var name : String?
     var price : String?

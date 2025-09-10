@@ -36,12 +36,11 @@ struct MyOrderView: View {
                                if let myOrder = viewModel.myOrderModel?.data, !myOrder.isEmpty {
                                     LazyVStack(spacing: h*0.015) {
                                         ForEach(myOrder, id: \.orderNumber) { product in
-                                            Button(action: {
-                                                router.navigate(to: .orderDetailView(orderId: "\(product.orderId ?? 0)"))
-                                                
-                                            }){
-                                                MyOrderCard(detail: product)
-                                            }
+                                            MyOrderCard(detail: product)
+                                                .onTapGesture {
+                                                    router.navigate(to: .orderDetailView(orderId: "\(product.orderId ?? 0)"))
+                                                }
+                                                .id(product.orderId)
                                             
                                         }
                                     }

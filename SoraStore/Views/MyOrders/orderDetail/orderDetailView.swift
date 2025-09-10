@@ -95,7 +95,7 @@ struct OrderDetailView: View {
                                   Spacer(minLength: w * 0.0427)
                                   
                                   LazyVStack(spacing: 10) {
-                                      ForEach(orderDetails.items ?? [], id: \.id) { product in
+                                      ForEach(orderDetails.items ?? [], id: \.uuid) { product in
                                           OrderDetailItemCard(itemsDetails: product) {
                                               print("\(product.name ?? "") added to cart")
                                               router.navigate(to: .productDetailView(productId: product.id))

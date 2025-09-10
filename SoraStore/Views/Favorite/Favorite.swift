@@ -73,6 +73,7 @@ struct Favorite: View {
                                                         }
                                                     }
                                                 )
+                                                .id(product.id)
                                         }
                                     }
                                     .padding(.horizontal, w * 0.04)

@@ -36,8 +36,13 @@ class SeeAllViewModel: ObservableObject {
         isLoadingMore = true
         isLoading = page == 1
         errorMessage = ""
+        var strCate = ""
+        
+        if categoryId != "0" {
+            strCate = categoryId
+        }
 
-        var endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(categoryId)&limit=\(limit)&page=\(page)"
+        var endUrl = "\(APIConstants.Endpoints.categoriesHomeList)\(strCate)&limit=\(limit)&page=\(page)"
         
         if selectedSortOption != nil {
             endUrl += "&sort=\(selectedSortOption ?? "")"
@@ -106,7 +111,7 @@ class SeeAllViewModel: ObservableObject {
         
         do {
             let response: CategoryHomeResponseModel = try await NetworkService.shared.performRequest(
-                endPoint: APIConstants.Endpoints.homeCategoriesProducts,
+                endPoint: APIConstants.Endpoints.homeSeeAllCategorys,
                 method: .get,
                 responseType: CategoryHomeResponseModel.self
             )

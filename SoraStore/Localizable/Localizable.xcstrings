@@ -145,6 +145,16 @@
         }
       }
     },
+    "Added to Cart. %@. Quantity %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added to Cart. %1$@. Quantity %2$lld."
+          }
+        }
+      }
+    },
     "addedtoCart" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -282,6 +292,23 @@
         }
       }
     },
+    "addtoCartMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد بالتأكيد إضافة هذا المنتج إلى سلة التسوّق؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to add this item to your cart?"
+          }
+        }
+      }
+    },
     "AddYourAddress" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -339,6 +366,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This item is already in your cart. Please proceed to checkout first."
+          }
+        }
+      }
+    },
+    "alreadyinCartmsg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إضافة هذا المنتج بالفعل إلى السلة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This product is already in the cart."
           }
         }
       }

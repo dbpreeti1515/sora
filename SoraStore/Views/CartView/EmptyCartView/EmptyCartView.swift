@@ -127,6 +127,9 @@ struct EmptyCartView: View {
     @State private var idleBagBounce: CGFloat = 0.0 // For vertical bob
     @State private var idleBagRotationY: Double = 0.0 // For subtle Y-axis rotation
     @State private var idleBagScaleEffect: CGFloat = 1.0 // For subtle breathing scale
+    @Binding var seletedToAdd:Int
+    var fromWare:String?
+    @EnvironmentObject var router:AppRouter
     
     var complationHandle:(()->Void)?
     
@@ -234,12 +237,18 @@ struct EmptyCartView: View {
             Button(action: {
                 print("Go to shopping tapped!")
                 // Add your navigation logic here (e.g., dismiss or navigate)
-                complationHandle?()
+               // complationHandle?()
                 // Trigger Haptic Feedback on button tap (iOS only)
                 #if os(iOS)
                 let impactMed = UIImpactFeedbackGenerator(style: .medium)
                 impactMed.impactOccurred()
                 #endif
+                if fromWare == "showBackButton" {
+                    router.navigateToRootOfCurrentFlow()
+                    NavigationCallbackManager.shared.onMyOrderCompletion?()
+                } else {
+                    seletedToAdd = 0
+                }
             }) {
                 Text("Start Shopping")
                     .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0428): .custom("Montserrat", size: w*0.0428))
@@ -276,7 +285,7 @@ struct EmptyCartView: View {
 struct EmptyCartView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationView { // Wrap in NavigationView to see the navigation title
-            EmptyCartView()
+            EmptyCartView(seletedToAdd: .constant(0),fromWare: "back")
         }
     }
 }

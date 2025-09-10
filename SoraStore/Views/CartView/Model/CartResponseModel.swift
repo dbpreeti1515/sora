@@ -55,6 +55,7 @@ struct CartDataModel : Mappable {
 // MARK: - Individual Product in Cart
 
 struct CartProductModel : Mappable, Identifiable {
+    let uuid = UUID()
     var id: Int?
     var name : String?
     var price : String?
@@ -86,7 +87,8 @@ struct CartProductModel : Mappable, Identifiable {
 
 }
 
-struct AttributesChoosenModel : Mappable, Hashable {
+struct AttributesChoosenModel : Mappable, Hashable, Identifiable {
+    let id = UUID()
     var name : String?
     var value : String?
 

@@ -42,7 +42,7 @@ struct ProductDetail : Mappable {
     var shape : String?
     var usage : String?
     var available_stock : Int?
-    var cartCount : Int?
+    var cartCounts : Int?
     var isfavourite : Bool?
     var added_to_cart : String?
     var category_id :[Int]?
@@ -65,8 +65,8 @@ struct ProductDetail : Mappable {
         category_id <- map["category_id"]
         variants <- map["variants"]
         isfavourite <- map["isfavourite"]
-        cartCount <- map["cartCount"]
-        //cartCount = 0
+        cartCounts <- map["cartCount"]
+      //  cartCount = 0
         added_to_cart <- map["added_to_cart"]
         id <- map["id"]
         name <- map["name"]
@@ -90,19 +90,20 @@ struct ProductDetail : Mappable {
 
 
 // MARK: - Variants
-class CartVariant: Mappable {
-    var name: String?
-    var value: String?
-
+class CartVariant: Mappable,Identifiable {
+    let uuid = UUID()
+    var attributes_choosen: [AttributesChoosenModel]?
+    var quantity: Int?
     
     required init?(map: Map) {}
     
     func mapping(map: Map) {
-        name     <- map["name"]
-        value      <- map["value"]
+        attributes_choosen  <- map["attributes_choosen"]
+        quantity      <- map["quantity"]
     }
 
 }
+
 
 
 class Variants: Mappable {

@@ -22,8 +22,13 @@ struct SortOptionsView: View {
       ]
     
     var body: some View {
-        VStack {
-            Spacer(minLength: h / 2.5)
+        ZStack(alignment: .bottom) {
+         
+            AppColors.presentViewColor.opacity(0.2)
+                .onTapGesture {
+                    dismiss()
+                    }
+                         .ignoresSafeArea() // Extends across safe areas
              
             
             // Container for the options list
@@ -59,7 +64,6 @@ struct SortOptionsView: View {
                
                 
                 // ScrollView for sorting options
-                ScrollView {
                     ForEach(options, id: \.value) { option in
                         HStack {
                             // Radio button
@@ -77,20 +81,15 @@ struct SortOptionsView: View {
                             dismiss()
                         }
                     }
-                }
             }
-           
+            .padding(.bottom, w * 0.1)
             .background(Color.white)
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5) // Shadow effect
            // .padding(.horizontal) // Optional padding to keep content inside the screen
             
         }
-        .onTapGesture {
-            // Dismiss the keyboard on tap
-            dismiss()
-           // ValidationManager.shared.hideKeyboard()
-        }
+     
         .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
         .environmentObject(localizationManager)
         .edgesIgnoringSafeArea(.bottom)

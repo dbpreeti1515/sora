@@ -36,9 +36,9 @@ struct HomeView: View {
               //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
                 if (loaderUI) {
                     
-                    ScrollView(showsIndicators: true) {
+                    ScrollView(showsIndicators: false) {
                        
-                        LazyVStack(spacing: w * 0.043) {
+                       VStack(spacing: w * 0.043) {
                             // Header Banner
                             if let headerBanners = homeViewModel.headerBanners, !headerBanners.isEmpty  {
                                 BannerView(
@@ -47,6 +47,7 @@ struct HomeView: View {
                                     screenHeight: h,
                                     screenWidth: w
                                 )
+                               // .id(UUID())
                             }
                          
 
@@ -56,6 +57,7 @@ struct HomeView: View {
                                     selectedTab: $selectedTab,
                                     homeViewModel: homeViewModel
                                 )
+                               // .id(UUID())
                             }
  
                              if !homeViewModel.homeCategoryProducts.isEmpty {
@@ -65,6 +67,7 @@ struct HomeView: View {
                                   
                                         if index == 2 {
                                             middleBanner()
+                                                //.id(UUID())
                                         }
                                         if let products = homeCategory.products, !products.isEmpty {
                                             ProductSection(
@@ -75,10 +78,9 @@ struct HomeView: View {
                                                 homeViewModel: homeViewModel,
                                                 globalView: viewModel
                                             )
-                                            
+                                           // .id(homeCategory.id)
                                             .onAppear {
                                           
-                                                
                                                 let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
                                                  var canLoadMorePages: Bool {
                                                      homeViewModel.currentPage < homeViewModel.totalPages
@@ -112,6 +114,7 @@ struct HomeView: View {
                             EmptyStateHomeView()
                         }
                     }
+                    .enableFastScroll(rate: 0.95)
                 }
                 
                 // --- Loader Overlay ---
@@ -429,6 +432,7 @@ struct ProductSection: View {
                                 }
 
                             }
+                            .id(product.id)
                             .onAppear {
                             
                                 if SessionManager.shared.isGuest {
@@ -449,7 +453,7 @@ struct ProductSection: View {
                                     if let id = product.id?.description {
                                         if store.hasProduct(productId: id) {
                                             // Get current store values
-                                            let currentQuantity = store.getProductCount(productId: id)
+                                          //  let currentQuantity = store.getProductCount(productId: id)
                                             let isFavFromStore = store.isFavourite(productId: id)
                                             
                                             // Make sure product.quantity is never nil
@@ -462,7 +466,7 @@ struct ProductSection: View {
                                             
                                             // Favourite is true if either store OR server says so
                                            // let finalFavStatus = isFavFromStore || serverFav
-                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore ?? false
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
                                         } else {
                                             debugPrint("❌ Product not found")
                                         }
@@ -538,25 +542,7 @@ struct BannerView: View {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 let banner = bannersToShow[index]
                                 ZStack(alignment: .leading) {
-                                  
-                                    WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
-                                        image
-                                            .resizable()
-                                            .scaledToFill()
-                                            .opacity(imageOpacity)
-                                              .onAppear {
-                                                  withAnimation(.easeInOut(duration: 0.5)) {
-                                                      imageOpacity = 1.0
-                                                  }
-                                              }
-                                    } placeholder: {
-                                        Image("placeholder_image2")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(maxWidth: screenWidth, maxHeight: .infinity)
-                                            .padding(10)
-                                    }
-                                    .indicator(.activity)
+                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
                                     .scaledToFill()
                                     .frame(maxWidth: screenWidth, maxHeight: .infinity)
                                
@@ -607,23 +593,7 @@ struct BannerView: View {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 let banner = bannersToShow[index]
                                 ZStack(alignment: .leading) {
-                                    WebImage(url: URL(string: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? "")),options: [.highPriority, .retryFailed]) { image in
-                                        image
-                                            .resizable()
-                                            .scaledToFill()
-                                            .onAppear {
-                                                withAnimation(.easeInOut(duration: 0.5)) {
-                                                    imageOpacity = 1.0
-                                                }
-                                            }
-                                    } placeholder: {
-                                        Image("placeholder_image2")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(maxWidth: screenWidth, maxHeight: .infinity)
-                                            .padding(10)
-                                    }
-                                    .indicator(.activity)
+                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
                                     .scaledToFill()
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     .cornerRadius(10)

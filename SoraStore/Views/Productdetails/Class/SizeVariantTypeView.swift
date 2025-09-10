@@ -17,6 +17,7 @@ struct SizeVariantTypeView: View {
     let sizedList: [SizeVariant]?
     let geometry: GeometryProxy
     @Binding var selectedValues: [[String: String]]
+    let onSelectSize: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -27,7 +28,8 @@ struct SizeVariantTypeView: View {
                             SizeVariantValueView(
                                 value: dict,
                                 geometry: geometry,
-                                selectedValues: $selectedValues
+                                selectedValues: $selectedValues,
+                                onSelectSize: onSelectSize
                             )
                         }
                     }
@@ -45,6 +47,7 @@ struct SizeVariantValueView: View {
     @Binding var selectedValues: [[String: String]]
     @StateObject private var viewModel = ProductDetailViewModel()
     @State private var shake = false
+    let onSelectSize: () -> Void
     
     private var isSelected: Bool {
         selectedValues.contains { dict in
@@ -75,7 +78,7 @@ struct SizeVariantValueView: View {
                 .onTapGesture {
                     guard let availableStock = Int(value?.stock ?? "0"), availableStock > 0 else { return }
 
-                    let currentCartCount = viewModel.productDetail?.cartCount ?? 0
+                    let currentCartCount = viewModel.productDetail?.cartCounts ?? 0
                     if currentCartCount >= availableStock { return }
 
                     withAnimation(.spring()) {
@@ -84,6 +87,7 @@ struct SizeVariantValueView: View {
                         
                         // Add new size selection
                         selectedValues.append(["name": "size", "value": value?.size ?? ""])
+                        onSelectSize()
                         shake.toggle()
                     }
                 }

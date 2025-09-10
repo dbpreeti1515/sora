@@ -67,6 +67,7 @@ struct CategoryDetailView: View {
                         }.frame(height: geo.size.height * 0.380)
                         
                         productListView(geo: geo)
+                           // .padding(.bottom, w * 0.22)
                     }
                    
                    
@@ -89,9 +90,21 @@ struct CategoryDetailView: View {
                    // .background(Color.red)
                    // .scrollDisabled(viewModel.productResponse?.count ?? 0 <= 4)
                     .coordinateSpace(name: "scroll")
-                    
+                    .enableFastScroll(rate: 0.99)
                 }
+               
             
+                // ✅ Bottom Bar
+//                        VStack {
+//                            Spacer()
+//                            HStack {
+//                                CustomButton(title: "View All Product",font: w * 0.032,titleColor: .white,backgroundColor: backgroundColor,fontWeight: .bold) {
+//                                    router.navigate(to: .searchScreen)
+//                                }
+//                            }
+//                            .padding()
+//                            .background(.ultraThinMaterial) // translucent background
+//                        }
                 
                 if newLoader {
                     Color.white
@@ -109,6 +122,7 @@ struct CategoryDetailView: View {
                 }
 
             }
+       
 
             //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
             .edgesIgnoringSafeArea(.top)
@@ -260,7 +274,7 @@ struct CategoryDetailView: View {
                         viewModel.productResponse?.removeAll()
                         showEmptyView = false
                         Task {
-                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
+                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description, category_id: (selectedTab?.category_id ?? 0).description) { status in
                                     if status {
                                         debugPrint("Product list fetch Success")
                                     } else {
@@ -274,16 +288,10 @@ struct CategoryDetailView: View {
                             }
                         }
                     })
-                    .onTapGesture {
-                        showSortModal.toggle()
-                    }
-                        .presentationBackground(AppColors.presentViewColor.opacity(0.2))
-                        .onTapGesture {
-                            debugPrint("dismiss")
-                        }
-                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
-                        
-                    
+                   
+                    .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                    .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                     
                 }
 
                 HStack(spacing: 4) {
@@ -313,7 +321,7 @@ struct CategoryDetailView: View {
                         viewModel.productResponse?.removeAll()
                         showEmptyView = false
                         Task {
-                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description) { status in
+                            await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description, category_id: (selectedTab?.category_id ?? 0).description) { status in
                                     if status {
                                         debugPrint("Product list fetch Success")
                                     } else {
@@ -328,11 +336,8 @@ struct CategoryDetailView: View {
                         }
                         
                     })
-                    .onTapGesture {
-                        showFilterbyModal.toggle()
-                    }
-                        .presentationBackground(AppColors.presentViewColor.opacity(0.2))
-                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
+                    .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+                    .transition(.opacity.animation(.easeOut(duration: 0.2)))
                 }
             }
             .padding(.horizontal, w * 0.055)
@@ -370,16 +375,18 @@ struct CategoryDetailView: View {
                         HStack(spacing: geo.size.width * 0.03) {
                             ForEach(data, id: \.name) { category in
                                 Button(action:  {
+                                    
                                     if selectedTab?.id == category.id {
                                         
                                     } else {
                                         selectedTab = category
+                                       
                                         Task {
                                             viewModel.page = 1
                                             viewModel.canLoadMorePages = true
                                             showEmptyView = false
                                             viewModel.isLoadingProduct = false
-                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
+                                            await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0,category_id: selectedTab?.category_id ?? 0)
                                             if (viewModel.productResponse?.count ?? 0) == 0 {
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                                                     showEmptyView = true
@@ -430,80 +437,65 @@ struct CategoryDetailView: View {
                 }
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
-              //  ScrollView(showsIndicators: false) {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                         ForEach(productList, id: \.id) { product in
                             productCardView(product: product, geo: geo)
-                                .background(
-                                    GeometryReader { geoProxy in
-                                        Color.clear.onAppear {
-                                            let minY = geoProxy.frame(in: .global).minY
-                                            let screenHeight = UIScreen.main.bounds.height
-
-                                            // Trigger only when it's truly near the bottom
-                                            if product.id == productList.last?.id,
-                                               minY < screenHeight,
-                                               viewModel.canLoadMorePages,
-                                               !viewModel.isLoadingProduct {
-                                                
-                                                Task {
-                                                    await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: (selectedTab?.id ?? 0).description) { status in
-                                                        
-                                                    }
-                                                   // await getSubCategoryAccodingProductList(subCategoryId: selectedTab?.id ?? 0)
-                                                }
-                                            }
-                                        }
-                                    }
-                                )
-                                .onAppear {
-                                    if SessionManager.shared.isGuest {
-                                        if let id = product.id?.description {
-                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
-                                            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                                                viewModel.productResponse?[index].quantity = currentQuantity
-                                             }
-                                        }
-                                    } else if SessionManager.shared.isLoggedIn {
-                                        if let id = product.id?.description {
-                                            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                                            if store.hasProduct(productId: id) {
-                                                // Get current store values
-                                                let currentQuantity = store.getProductCount(productId: id)
-                                                let isFavFromStore = store.isFavourite(productId: id)
-                                                
-                                                // Make sure product.quantity is never nil
-                                                // let serverQuantity = product.quantity ?? 0
-                                                // let serverFav = product.isfavourite ?? false
-                                                
-                                                // Always keep the higher quantity
-                                                // let finalQuantity = max(serverQuantity, currentQuantity)
-                                                viewModel.productResponse?[index].quantity = currentQuantity
-                                                
-                                                // Favourite is true if either store OR server says so
-                                                // let finalFavStatus = isFavFromStore || serverFav
-                                                viewModel.productResponse?[index].isfavourite = isFavFromStore
-                                            } else {
-                                                debugPrint("❌ Product not found")
-                                            }
-                                        }
-                                        }
-                                    }
-                                }
+                                                 .onAppear {
+                                                     handleOnAppear(product)
+                                                 }
                         }
                     }
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
+                   
                     
                     if viewModel.canLoadMorePages, !viewModel.isLoadingProduct {
                         ProgressView()
                                    .padding()
                     }
-//                }
-//                .scrollDisabled(productList.count <= 4)
+
             }
         }
         .frame(alignment: .center)
+    }
+    
+    
+    private func handleOnAppear(_ product: ProductModel) {
+        // ✅ Infinite scroll: load more when last item appears
+        if product.id == viewModel.productResponse?.last?.id,
+           viewModel.canLoadMorePages,
+           !viewModel.isLoadingProduct {
+            
+            Task {
+                await viewModel.getSubCategoryAccordingProductListNew(
+                    subCategory_id: (selectedTab?.id ?? 0).description,
+                    category_id: (selectedTab?.category_id ?? 0).description
+                ) { _ in }
+            }
+        }
+
+        // ✅ Lightweight cart/favourite sync
+        updateCartAndFav(product)
+    }
+
+    private func updateCartAndFav(_ product: ProductModel) {
+        guard let id = product.id?.description else { return }
+
+        if SessionManager.shared.isGuest {
+            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                viewModel.productResponse?[index].quantity = currentQuantity
+            }
+        } else if SessionManager.shared.isLoggedIn {
+            if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
+                if store.hasProduct(productId: id) {
+                    let currentQuantity = store.getProductCount(productId: id)
+                    let isFav = store.isFavourite(productId: id)
+                    viewModel.productResponse?[index].quantity = currentQuantity
+                    viewModel.productResponse?[index].isfavourite = isFav
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -666,7 +658,7 @@ struct CategoryDetailView: View {
                 debugPrint("Category details fetch Failed")
             }
         }
-        await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: selectedTab?.id?.description ?? "0") { status in
+        await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: selectedTab?.id?.description ?? "0",category_id: selectedTab?.category_id?.description ?? "0") { status in
             if status {
                 debugPrint("Product list fetch Success")
             } else {
@@ -675,8 +667,9 @@ struct CategoryDetailView: View {
         }
     }
 
-    func getSubCategoryAccodingProductList(subCategoryId: Int) async {
-        await viewModel.getSubCategoryAccordingProductList(subCategory_id: subCategoryId.description) { status in
+    func getSubCategoryAccodingProductList(subCategoryId: Int,category_id:Int) async {
+        
+        await viewModel.getSubCategoryAccordingProductList(subCategory_id: subCategoryId.description, category_id: category_id.description) { status in
             if status {
                 debugPrint("Product list fetch Success")
             } else {
