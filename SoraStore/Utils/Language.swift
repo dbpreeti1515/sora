@@ -10,14 +10,16 @@ import Foundation
 // A utility struct to hold static text content
 struct TextUtils {
     // Onboarding text for each page
+    static let kNotice = "Notice"
+    
     struct OnboardingText {
-        static let title1 = "A Smart Store for the Family"
+        static let title1 = "title1"
         static let Subtitle1 = "SORA STORE"
-        static let description1 = "A personalized shopping experience with a curated selection of toys, clothing, and baby essentials"
+        static let description1 = "description1"
         
-        static let title2 = "Fun Finds. Smart Savings"
+        static let title2 = "title2"
         static let Subtitle2 = "Little Ones"
-        static let description2 = "Discover fun and affordable finds for moms and kids, with smart savings on every purchase"
+        static let description2 = "description2"
         
         static let title3 = "Fast & Secure"
         static let Subtitle3 = "Shopping"
@@ -41,17 +43,17 @@ struct TextUtils {
         static let categories = "Categories"
         static let seeAll = "See All"
         static let newarrival = "New Arrivals"
-        static let clothings = "Clothings"
+        static let clothings = "Clothing"
         static let towels = "Towels"
         static let soraDeals = "Sora Deals"
         static let brands = "Brands"
-        static let cupmug = "Cups & Mugs"
+        static let cupmug = "Mugs"
         static let discountProduct = "Discount Products"
     
     }
     struct ProductViewText{
-        static let availableColors = "Available Colors"
-        static let availableSize = "Available Size"
+        static let availableColors = "Colors"
+        static let availableSize = "Sizes"
         static let feature = "Features"
         static let productDetails = "Product Details"
     }
@@ -60,12 +62,40 @@ struct TextUtils {
         static let cart = "Cart"
     }
     struct paymentSuccesstViewText{
-        static let success = "Payment Successful"
-        static let thankyou = "Thank you! Your payment was successful."
+        static let success = "paymentSuccessful"
+        static let thankyou = "msgThankyou"
         static let prepare = "Your order has been confirmed, and we’re preparing it for shipment."
     }
     struct welcome {
         static let create = "Create an Account for a Better Experience!"
         static let signup = "Sign up now to easily track your orders, save your favorites, and get exclusive deals. Don't miss out- join us today."
+    }
+    struct AuthKey {
+        static let kemail = "Email"
+        static let kPassword = "Password"
+        static let kNewPassword = "yourNewPassword"
+        static let kLogin = "Login"
+        static let kDonthave = "Don't have account?"
+        static let kRegisterNow = "Register Now"
+        static let kSignin = "Sign in"
+        static let ktoyour = "to your"
+        static let kAccount = "Account"
+        static let kLoginWith = "Login with the following methods"
+        static let kConfirmPassword = "confirmNewPassword"
+        static let kFullName = "Full Name"
+        static let kCreateAccount = "Create account"
+    }
+    
+    struct validation {
+        struct messages {
+            static let kEmailRequired = Bundle.localizedString(forKey: "msgEmailrequired")
+            static let kPasswordRequired = Bundle.localizedString(forKey: "msgPasswordRed")
+            static let kEmailValid = Bundle.localizedString(forKey: "msgEmailValid")
+            static let kFullName = Bundle.localizedString(forKey: "msgFullName")
+            static let kPhoneNumber = Bundle.localizedString(forKey: "msgPhoneNumber")
+            static let kPasswordValid = Bundle.localizedString(forKey: "msgPasswordValid")
+            static let kPasswordNotMatch = Bundle.localizedString(forKey: "msgPsswordNotMatch")
+            static let kAcceptCondition = Bundle.localizedString(forKey: "msgAcceptCondition")
+        }
     }
 }

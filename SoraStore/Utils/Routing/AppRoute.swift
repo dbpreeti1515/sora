@@ -7,9 +7,9 @@
 
 
 import Foundation
-import SwiftUI
 
-enum AppRoute: Hashable, Identifiable {
+enum AppRoute:Hashable, Identifiable {
+ 
     case splash
     case onboarding
     case changeAccount
@@ -17,17 +17,24 @@ enum AppRoute: Hashable, Identifiable {
     case signup
     case mainApp
     case myOrderView
-    case myAddressView
-    case termsAndcondationView
-    case privacyPolicyView
+    case myAddressView(fromWare:Int?)
+    case termsAndcondationView(endPoints:String?)
     case FAQView
-    case aboutUsView
-    case orderDetailView
-    case addaddressView
-    case productDetailView
-    case categoryDetailview(categoryName: String)
-    case cartView(fromWare: String)
-
+    case orderDetailView(orderId: String?)
+    case addaddressView(addressEdit:AddressModel?,fromWare:Int?)
+    case productDetailView(productId:Int?)
+    case editProfile(profile:ProfileResponseModel?)
+    case categoryDetailview(category: CategoryModel?)
+    case cartView(fromWare: String, index: Int?)
+    case homeView(index: Int?)
+    case forgetPassword
+    case otpVerification(email:String?)
+    case resetPasswordView(email:String?)
+    case paymentSuccess(payment:PaymentResponseModel?, fromWare:String?)
+    case notificationView
+    case searchScreen
+    case seeAllView(id:Int?, name:String?)
+    case similarProductsView(id:Int?, name:String?)
 
     var id: String {
         switch self {
@@ -40,15 +47,39 @@ enum AppRoute: Hashable, Identifiable {
         case .myOrderView: return "myOrderView"
         case .myAddressView: return "myAddressView"
         case .termsAndcondationView: return "termsAndcondationView"
-        case .privacyPolicyView: return "privacyPolicyView"
         case .FAQView: return "FAQView"
-        case .aboutUsView: return "aboutUsView"
         case .orderDetailView: return "orderDetailView"
         case .addaddressView: return "addaddressView"
         case .productDetailView: return "productDetailView"
         case .categoryDetailview: return "categoryDetailview"
         case .cartView: return "cartView"
+        case .editProfile: return "editProfile"
         
+        case .forgetPassword:
+            return "forgetPassword"
+        case .otpVerification:
+            return "oTPVerification"
+        case .resetPasswordView:
+            return "resetPasswordView"
+        case .paymentSuccess:
+            return "paymentSuccess"
+        case .notificationView:
+            return "notificationView"
+        case .searchScreen:
+            return "SearchScreen"
+        case .seeAllView:
+            return "SeeAllView"
+        case .similarProductsView:
+            return "SimilarProductsView"
+        case .homeView:
+            return "HomeView"
         }
     }
+}
+
+class NavigationCallbackManager {
+    static let shared = NavigationCallbackManager()
+    private init() {}
+
+    var onMyOrderCompletion: (() -> Void)?
 }

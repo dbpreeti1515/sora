@@ -1,15 +1,17 @@
 {
   "images" : [
     {
+      "filename" : "Group 1707479560.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "Group 1707479560@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "Group 1707479985.png",
+      "filename" : "Group 1707479560@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

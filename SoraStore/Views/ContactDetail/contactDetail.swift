@@ -3,6 +3,7 @@ struct Country: Identifiable, Hashable {
     var id: Int
     var name: String
     var code: String
+    let expectedDigits: Int
 }
 struct ContactDetailsView: View {
     @State private var name: String = ""
@@ -61,7 +62,7 @@ struct ContactDetailsView: View {
                         VStack(spacing: 15) {
                             
                             CustomProfileTextField(placeholder: "Leslie Alexander", text: $name)
-                            PhoneNumberView()
+                           // PhoneNumberView()
                             //                            .frame(height: 10/*0*/)
                             //                            .background(Color.black)
                             
@@ -126,10 +127,10 @@ struct ContactDetailsView: View {
                         }
                         .padding(.top, 20)
                         .background(
-                            NavigationLink(destination: PaymentSuccessView(), isActive: $navigateToSuccessfull) {
-                                EmptyView()
-                            }
-                                .hidden()
+//                            NavigationLink(destination: PaymentSuccessView(, selectedTab: <#Binding<Int>#>), isActive: $navigateToSuccessfull) {
+//                                EmptyView()
+//                            }
+//                                .hidden()
                         )
                         //                .cornerRadius(20)
                     }

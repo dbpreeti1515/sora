@@ -25,11 +25,13 @@ struct ImageUtils {
         static let logo = "AppLogo"
         static let banner = "banner-2"
         static let child = "child"
-        static let tea = "tea"
+        
+        static let tea = "cupsmug"
         static let tedy = "teddy"
-        static let shampoo = "shampoo"
+        static let shampoo = "babyEssential"
         static let cloth = "cloth"
         static let asesories = "assesories"
+        
         static let newarrival1 = "Vector"
         static let newarrival2 = "Vector-1"
         static let newarrival3 = "Vector-2"
@@ -98,7 +100,7 @@ struct ImageUtils {
     }
     struct paymentSuccessImages{
         
-        static let paymentBackground = "payment-bg"
+        static let paymentBackground = "imgPaymentsuccessfulBg"
         static let layer = "Layer"
     }
     struct wellcomeImages{
@@ -166,7 +168,4 @@ struct ImageUtils {
         static let profileSelected = "Select Profile"
         static let profileUnselected = "UnSelect Profile"
     }
-
-    
-
 }

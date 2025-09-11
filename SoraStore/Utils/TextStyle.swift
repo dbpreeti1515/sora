@@ -13,7 +13,7 @@ struct TextStyle {
         static let color = AppColors.primary
         static let weight: Font.Weight = .regular
     }
-    struct black25 {				            		
+    struct black25 {
         static let font = Font.custom("Montserrat-Regular", size: 20)
         static let color = AppColors.primary
         static let weight: Font.Weight = .regular
@@ -158,6 +158,15 @@ struct TextStyle {
         static let font = Font.custom("Montserrat", size: 14) // Montserrat font with 22px size
         static let color = AppColors.successColour // Primary color for the text
         static let weight: Font.Weight = .medium // Font weight 500
+        static let lineHeight: CGFloat = 22 // Line height in pixels (44px)
+        static let letterSpacing: CGFloat = 0 // No letter spacing
+        static let textAlign: TextAlignment = .center // Center text alignment
+    }
+    
+    struct small12 {
+        static let font = Font.custom("Montserrat", size: 12) // Montserrat font with 22px size
+        static let color = AppColors.successColour // Primary color for the text
+        static let weight: Font.Weight = .regular // Font weight 500
         static let lineHeight: CGFloat = 22 // Line height in pixels (44px)
         static let letterSpacing: CGFloat = 0 // No letter spacing
         static let textAlign: TextAlignment = .center // Center text alignment

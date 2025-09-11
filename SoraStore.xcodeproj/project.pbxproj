@@ -7,9 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255772E24E978006D87FD /* FirebaseAuth */; };
+		43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255792E24E978006D87FD /* FirebaseCore */; };
+		43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 43C2557B2E24E978006D87FD /* FirebaseCrashlytics */; };
+		43C2557E2E24E978006D87FD /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 43C2557D2E24E978006D87FD /* FirebaseMessaging */; };
+		43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255842E24F3D9006D87FD /* GoogleSignIn */; };
+		43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 43C255862E24F3DA006D87FD /* GoogleSignInSwift */; };
+		43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */; };
+		43D074F92E5C332C00B4DE2A /* MyFatoorah in Frameworks */ = {isa = PBXBuildFile; productRef = 43D074F82E5C332C00B4DE2A /* MyFatoorah */; };
+		43DF69682E3C9D74004A8CB4 /* SDWebImageSVGCoder in Frameworks */ = {isa = PBXBuildFile; productRef = 43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */; };
+		43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */ = {isa = PBXBuildFile; productRef = 43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */; };
+		43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 43EE437B2E1D1B8800BD373F /* Lottie */; };
+		56AC6F250A4846F000ABAD49 /* Pods_SoraStore_SoraStoreUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A73690361461D0949A032281 /* Pods_SoraStore_SoraStoreUITests.framework */; };
+		73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 73C78A102E01A1CE005C3712 /* Alamofire */; };
 		82A4DAE02DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
 		82A4DAE12DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
 		82A4DAE22DD1FC2600350C20 /* Bubble Bobble.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */; };
+		B374FD6C2D29DEE795D1E51A /* Pods_SoraStoreTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 431A76355AD4D8A56E1DF983 /* Pods_SoraStoreTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,10 +44,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		431A76355AD4D8A56E1DF983 /* Pods_SoraStoreTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SoraStoreTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		8204128B2DB6707900BB99B8 /* SoraStore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoraStore.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8204129D2DB6707C00BB99B8 /* SoraStoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoraStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		820412A72DB6707C00BB99B8 /* SoraStoreUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SoraStoreUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Bubble Bobble.ttf"; sourceTree = "<group>"; };
+		A73690361461D0949A032281 /* Pods_SoraStore_SoraStoreUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SoraStore_SoraStoreUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C97383C00E52AB3FF081ED93 /* Pods_SoraStore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SoraStore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -90,6 +107,18 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				43D074F92E5C332C00B4DE2A /* MyFatoorah in Frameworks */,
+				43C2557E2E24E978006D87FD /* FirebaseMessaging in Frameworks */,
+				43EE437C2E1D1B8800BD373F /* Lottie in Frameworks */,
+				43C255782E24E978006D87FD /* FirebaseAuth in Frameworks */,
+				43DF69682E3C9D74004A8CB4 /* SDWebImageSVGCoder in Frameworks */,
+				43C7307A2E0D58D7007E1B13 /* SDWebImageSwiftUI in Frameworks */,
+				43E3F57B2E0BDE6A00A50BA0 /* ObjectMapper in Frameworks */,
+				43C255852E24F3D9006D87FD /* GoogleSignIn in Frameworks */,
+				43C2557A2E24E978006D87FD /* FirebaseCore in Frameworks */,
+				43C2557C2E24E978006D87FD /* FirebaseCrashlytics in Frameworks */,
+				73C78A112E01A1CE005C3712 /* Alamofire in Frameworks */,
+				43C255872E24F3DA006D87FD /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -97,6 +126,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B374FD6C2D29DEE795D1E51A /* Pods_SoraStoreTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -104,12 +134,23 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				56AC6F250A4846F000ABAD49 /* Pods_SoraStore_SoraStoreUITests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		43BDC7F02DFABB3A007A5C2F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C97383C00E52AB3FF081ED93 /* Pods_SoraStore.framework */,
+				A73690361461D0949A032281 /* Pods_SoraStore_SoraStoreUITests.framework */,
+				431A76355AD4D8A56E1DF983 /* Pods_SoraStoreTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		820412822DB6707900BB99B8 = {
 			isa = PBXGroup;
 			children = (
@@ -118,6 +159,7 @@
 				820412AA2DB6707C00BB99B8 /* SoraStoreUITests */,
 				8204128C2DB6707900BB99B8 /* Products */,
 				82A4DADF2DD1FC2500350C20 /* Bubble Bobble.ttf */,
+				43BDC7F02DFABB3A007A5C2F /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -151,6 +193,18 @@
 			);
 			name = SoraStore;
 			packageProductDependencies = (
+				73C78A102E01A1CE005C3712 /* Alamofire */,
+				43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */,
+				43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */,
+				43EE437B2E1D1B8800BD373F /* Lottie */,
+				43C255772E24E978006D87FD /* FirebaseAuth */,
+				43C255792E24E978006D87FD /* FirebaseCore */,
+				43C2557B2E24E978006D87FD /* FirebaseCrashlytics */,
+				43C2557D2E24E978006D87FD /* FirebaseMessaging */,
+				43C255842E24F3D9006D87FD /* GoogleSignIn */,
+				43C255862E24F3DA006D87FD /* GoogleSignInSwift */,
+				43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */,
+				43D074F82E5C332C00B4DE2A /* MyFatoorah */,
 			);
 			productName = SoraStore;
 			productReference = 8204128B2DB6707900BB99B8 /* SoraStore.app */;
@@ -160,6 +214,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 820412B42DB6707C00BB99B8 /* Build configuration list for PBXNativeTarget "SoraStoreTests" */;
 			buildPhases = (
+				7616F72F088DE255DD4ED6C2 /* [CP] Check Pods Manifest.lock */,
 				820412992DB6707C00BB99B8 /* Sources */,
 				8204129A2DB6707C00BB99B8 /* Frameworks */,
 				8204129B2DB6707C00BB99B8 /* Resources */,
@@ -173,8 +228,6 @@
 				820412A02DB6707C00BB99B8 /* SoraStoreTests */,
 			);
 			name = SoraStoreTests;
-			packageProductDependencies = (
-			);
 			productName = SoraStoreTests;
 			productReference = 8204129D2DB6707C00BB99B8 /* SoraStoreTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -183,9 +236,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 820412B72DB6707C00BB99B8 /* Build configuration list for PBXNativeTarget "SoraStoreUITests" */;
 			buildPhases = (
+				EC5A6C7EF22BBCBC7803D4EC /* [CP] Check Pods Manifest.lock */,
 				820412A32DB6707C00BB99B8 /* Sources */,
 				820412A42DB6707C00BB99B8 /* Frameworks */,
 				820412A52DB6707C00BB99B8 /* Resources */,
+				92049DC30DCB3D046684832D /* [CP] Embed Pods Frameworks */,
+				F352630FC55B5C2ADC8B9076 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -196,8 +252,6 @@
 				820412AA2DB6707C00BB99B8 /* SoraStoreUITests */,
 			);
 			name = SoraStoreUITests;
-			packageProductDependencies = (
-			);
 			productName = SoraStoreUITests;
 			productReference = 820412A72DB6707C00BB99B8 /* SoraStoreUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -231,9 +285,20 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
 			);
 			mainGroup = 820412822DB6707900BB99B8;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */,
+				43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
+				43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				43DF69662E3C9D66004A8CB4 /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */,
+				43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8204128C2DB6707900BB99B8 /* Products */;
 			projectDirPath = "";
@@ -272,6 +337,87 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7616F72F088DE255DD4ED6C2 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-SoraStoreTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		92049DC30DCB3D046684832D /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		EC5A6C7EF22BBCBC7803D4EC /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-SoraStore-SoraStoreUITests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F352630FC55B5C2ADC8B9076 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-SoraStore-SoraStoreUITests/Pods-SoraStore-SoraStoreUITests-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		820412872DB6707900BB99B8 /* Sources */ = {
@@ -435,28 +581,43 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
-				DEVELOPMENT_TEAM = 2M5DAR43M8;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app uses your Apple ID information (name and email) to create and personalize your account.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to let you take photos and upload them to your profile.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library so you can choose and upload photos from your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
+				OTHER_SWIFT_FLAGS = "-DDEVELOPMENT";
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = SoraStoreDevelopment07July;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -465,28 +626,43 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
-				DEVELOPMENT_TEAM = 2M5DAR43M8;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 2M5DAR43M8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SoraStore/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SoraStore;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "This app uses your Apple ID information (name and email) to create and personalize your account.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to let you take photos and upload them to your profile.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library so you can choose and upload photos from your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
+				OTHER_SWIFT_FLAGS = "-DPRODUCTION";
 				PRODUCT_BUNDLE_IDENTIFIER = SoraStore.SoraStore;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = SoraStoreAppStore08July2025;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -598,6 +774,136 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.15.0;
+			};
+		};
+		43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+		43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.3;
+			};
+		};
+		43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1112.0.92;
+			};
+		};
+		43DF69662E3C9D66004A8CB4 /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSVGCoder.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.8.0;
+			};
+		};
+		43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tristanhimmelman/ObjectMapper.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.4.3;
+			};
+		};
+		43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.2;
+			};
+		};
+		73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		43C255772E24E978006D87FD /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		43C255792E24E978006D87FD /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		43C2557B2E24E978006D87FD /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		43C2557D2E24E978006D87FD /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255762E24E8FF006D87FD /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		43C255842E24F3D9006D87FD /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		43C255862E24F3DA006D87FD /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C255832E24F3C5006D87FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+		43C730792E0D58D7007E1B13 /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43C730782E0D58CF007E1B13 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+		43D074F82E5C332C00B4DE2A /* MyFatoorah */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43D074F72E5C331400B4DE2A /* XCRemoteSwiftPackageReference "MF-SDK-iOS-Demo" */;
+			productName = MyFatoorah;
+		};
+		43DF69672E3C9D74004A8CB4 /* SDWebImageSVGCoder */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43DF69662E3C9D66004A8CB4 /* XCRemoteSwiftPackageReference "SDWebImageSVGCoder" */;
+			productName = SDWebImageSVGCoder;
+		};
+		43E3F57A2E0BDE6A00A50BA0 /* ObjectMapper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43E3F5792E0BDE6300A50BA0 /* XCRemoteSwiftPackageReference "ObjectMapper" */;
+			productName = ObjectMapper;
+		};
+		43EE437B2E1D1B8800BD373F /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 43EE437A2E1D1B7E00BD373F /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
+		};
+		73C78A102E01A1CE005C3712 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 73C78A0F2E01A1B4005C3712 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 820412832DB6707900BB99B8 /* Project object */;
 }

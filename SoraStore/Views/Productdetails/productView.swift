@@ -1,549 +1,1314 @@
 import SwiftUI
+import SDWebImageSwiftUI
+import CoreData
+
+
 
 struct ProductDetailView: View {
-    @State private var isFeaturesExpanded = false  // Separate state for Features
-       @State private var isProductDetailsExpanded = false  // Separate state for Product Details
-          @State private var isSheetPresented = false
-    @State private var sheetOffset: CGFloat = UIScreen.main.bounds.height // Initial position off-screen
-
-    let features: [String] = [
-        "Ultra-soft plush fabric with premium cotton filling",
-        "Adorable unicorn design with embroidered details",
-        "Lightweight and easy to carry"
-    ]
-    let productDetails: [String: String] = [
-        "Brand": "DreamCuddle",
-        "Product Name": "Soft Plush Unicorn Pillow",
-        "Material": "Ultra-soft plush fabric with premium cotton filling",
-        "Shape": "Unicorn design with embroidered details",
-        "Usage": "Sleeping, lounging, décor, travel"
-    ]
-    let images = [ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy, ImageUtils.HomeViewImages.toy]
-    let categoryBackgroundImage = ImageUtils.HomeViewImages.newarrival1 // The yellow abstract shape
+    @StateObject private var viewModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
+    @StateObject private var globalViewModel = GlobalApisViewModel()
+    @State private var isFeaturesExpanded = false
+    @State private var currentPage = 0
+    @State private var isProductDetailsExpanded = false
+    @State private var selectedValues: [[String: String]] = [[:]]
+    @State private var showValidationError: Bool = false
+    let productId: Int
+    // let attributesSeletedChoosen: [AttributesChoosenModel]?
+    //   let addStockInCart:Int?
     
-//    var notificationAction: () -> Void
-//    var searchAction: () -> Void
-    let productName = "Soft Plush Bear Toy"
-        let productDescription = "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space..."
-        let productPrice = "KD 5.500"
-        let productImage = "product_image.jpg" // Your image path
-    @Environment(\.presentationMode) var presentationMode // To control the navigation stack and back action
-
-    func shareProduct() {
-            let productInfo = "\(productName)\n\(productDescription)\nPrice: \(productPrice)"
-            let activityViewController = UIActivityViewController(activityItems: [productInfo], applicationActivities: nil)
-
-            // Make sure you present this on the main UI thread
-            if let rootController = UIApplication.shared.windows.first?.rootViewController {
-                rootController.present(activityViewController, animated: true, completion: nil)
-            }
-        }
+    @Environment(\.presentationMode) var presentationMode
+    @EnvironmentObject var router: AppRouter
+    @State private var selectedColor = false
+    @State private var showShareSheet = false
+    @State private var downloadedImage: UIImage?
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
+    @State private var hasLoaded = false
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var vm = DebounceVM()
+    @Namespace private var animationZoom
+    @State private var isZoomedIn = false
+    @State private var offsetY: CGFloat = -4
     
+    @State private var isConfirmCard = false
     
+    @State private  var strSize = ""
+    @State private  var stockQuantity = 0
+    @State private  var isAddStockAlready = false
     
-    @State private var currentPage = 0 // To track the current page
-
-    var body: some View {
+    private func addToCart(quantity:String) {
         
-        GeometryReader { geometry in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 15) {
-                    
-                    
-                    HStack(spacing:15) {
-                        
-                        BackButton()
-
-                        
-                        Spacer()
-                        Button(action: {}) {
-                            Image(ImageUtils.ProductViewImage.heart)
-                                .resizable() // Make image scalable
-                                .scaledToFit() // Maintain aspect ratio
-                                .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04) // Smaller image size
-                                .padding(10) // Padding around the image
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
-                        Button(action: {} ){
-                            Image(ImageUtils.ProductViewImage.cart)
-                                .resizable() // Make image scalable
-                                .scaledToFit() // Maintain aspect ratio
-                                .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04) // Smaller image size
-                                .padding(10) // Padding around the image
-                                .background(AppColors.primaryLight)
-                                .clipShape(Circle())
-                        }
-                       
-                        
-                    } .navigationBarHidden(true)
-                    
-                    
-                    
-                    // Carousel
-                    
-                    VStack{
-                        TabView(selection: $currentPage){
-                            ForEach(images.indices, id: \.self) { index in
-                                ZStack {
-                                    
-                                    // Background image only for the first item
-                                    if(index == 0){
-                                        Image(categoryBackgroundImage)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: geometry.size.width * 0.8)
-                                    }
-                                    
-                                    // Product image
-                                    Image(images[index])
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
-                                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                                }
-                                .frame(width: geometry.size.width * 0.8, height: geometry.size.height * 0.5)
-                            }
-                        }
-                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                        .frame(height: geometry.size.height * 0.4)
-                        
-                        
-                        HStack(spacing: 5) {
-                            ForEach(0..<images.count, id: \.self) { index in
-                                Capsule() // Use Capsule for a more elongated shape
-                                    .fill(index == currentPage ? Color.black : Color.gray)
-                                    .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-                            }
-                            
-                        }
-                        .padding(.bottom, 10)
-                    }
-            
-                    HStack{
-                        VStack(spacing: 10) {
-                            // Product Name
-                            MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.05, fontWeight: .medium)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            
-                            // Rating and Stars
-                            HStack(spacing: 4) {
-                                // Star Rating
-                                
-                                
-                                MyMontserratText(text: "4 Star",fontSize: w*0.04,color: AppColors.brightYellow,fontWeight: .bold)
-                         
-                                ForEach(0..<5, id: \.self) { index in
-                                    Image(systemName: index < 4 ? "star.fill" : "star")
-                                        .foregroundColor(AppColors.brightYellow) // Yellow for filled stars, gray for empty
-                                        .font(.system(size: w*0.035))
-                                }
-                                // Rating Text
-                               
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                            // Price Section
-                            HStack(spacing: 6) {
-                                MyMontserratText(text: "Price",fontWeight: .bold)
-                                MyMontserratText(text: "KD6.500",fontSize: w*0.033,color: AppColors.text, fontWeight: .bold) .strikethrough()
-                 
-                                
-                           
-                                
-                                MyMontserratText(text: "KD 5.500",fontWeight: .bold)
-
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        Spacer()
-//                        Button(action: {
-//                            // Action for sharing
-//                            print("Share Product")
-//                            shareProduct()
-//                        }) {
-//                            Image(systemName: "arrowshape.turn.up.right.circle") // Share icon
-//                                .resizable()
-//                                .scaledToFit()
-//                                .frame(width: geometry.size.width * 0.09, height: geometry.size.height * 0.04)
-//                                .padding(10)
-//                                .foregroundColor(Color.black)
-//                                .background(AppColors.primaryLight)
-//                                .clipShape(Circle())
-//                        }
-                    }
-                    //                    .padding(.horizontal)
-                    
-                    
-                    // Description with toggle
-                    ExpandableTextView(
-                        text: "Soft, cozy, and designed for unicorn lovers, this plush pillow adds comfort and charm to any space...",
-                        lineLimit: 2
-                        
-                    )
-                    Divider()
-                        .padding(.horizontal, 40)
-                        .frame( height: 1.5)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
-                        .padding(10)
-                    
-                    
-                    
-                    MyMontserratText(text: TextUtils.ProductViewText.availableColors,fontWeight: .bold)
-//                    Text(TextUtils.ProductViewText.availableColors)
-//                        .font(TextStyle.Bold16.font)
-//                        .foregroundColor(TextStyle.Bold16.color)
-//                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 12) {
-                        ForEach(["teddy1", "teddy2", "teddy3"], id: \.self) { image in
-                            Image(image)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 80, height: 80) // Size of each container
-                                .background(Color.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 16)) // Rounded corners
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                        }
-                        Spacer()
-                    }
-                    Divider()
-                        .padding(.horizontal, 40)
-                        .frame( height: 1.1)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
-                        .padding(10)
-                    
-                    
-                    Button(action: {
-                        print("Add to Cart tapped")
-                    }) {
-                        Text("Add to Cart")
-                            .font(.custom("Montserrat-SemiBold", size: 16))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity,maxHeight: geometry.size.height * 8)
-                            .padding()
-                            .background(AppColors.primary)
-                            .cornerRadius(20)
-                    }
-                    .padding(.horizontal)
-                    Divider()
-                        .padding(.horizontal, 40)
-                        .frame( height: 1.1)// Set height for visibility
-                        .background(Color.gray.opacity(0.3)) // Use background instead of foregroundColor
-                        .padding(10)
-                    
-                    Text(TextUtils.ProductViewText.availableSize)
-                        .font(TextStyle.Bold16.font)
-                        .foregroundColor(TextStyle.Bold16.color)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    //                        .padding(.horizontal)
-                    					
-                    HStack(spacing: 12) {
-                        ForEach(["12 inches", "18 inches", "24 inches"], id: \.self) { size in
-                            Text(size)
-                                .font(TextStyle.Small10.font)
-                                .foregroundColor(TextStyle.Bold16.color)
-                                .frame(width: geometry.size.width * 0.2, height: geometry.size.height * 0.04) // Dynamic width and height
-                                .background(AppColors.primaryLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                                )
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Features Section
-                    VStack{
-                        HStack {
-                            Text("Features")
-                                .font(TextStyle.Bold16.font)
-                                .foregroundColor(TextStyle.Bold16.color)
-                            
-                            Spacer()
-                            
-                            Image(systemName: isFeaturesExpanded ? "chevron.up" : "chevron.down")
-                                .foregroundColor(.gray)
-                                .rotationEffect(.degrees(isFeaturesExpanded ? 180 : 270))
-                                .onTapGesture {
-                                    withAnimation {
-                                        isFeaturesExpanded.toggle()
-                                    }
-                                }
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical,10)
-                        
-                        
-                        if isFeaturesExpanded {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Divider() // Divider below the heading
-                                    .padding(.horizontal)
-                                ForEach(features, id: \.self) { feature in
-                                    HStack {
-                                        Image(ImageUtils.ProductViewImage.check)
-                                            .resizable()
-                                            .scaledToFit()
-                                            .frame(width: 20, height: 20)
-                                        Text("• \(feature)") // Feature text
-                                    }
-                                    .padding(.horizontal)
-                                    .padding(.bottom,10)
-                                }
-                            }
-                        }
-                    }
-                    .foregroundColor(.black)
-                    .padding(.vertical, 10)
-                    .background(Color.white)
-                    .cornerRadius(12)
-                    .border(Color.black.opacity(0.1))
-                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
-                    // Product Details Section
-                    VStack {
-                        HStack {
-                            Text("Product Details")
-                                .font(TextStyle.Bold16.font)
-                                .foregroundColor(TextStyle.Bold16.color)
-                            
-                            Spacer()
-                            
-                            Image(systemName: isProductDetailsExpanded ? "chevron.up" : "chevron.down")
-                                .foregroundColor(.gray)
-                                .rotationEffect(.degrees(isProductDetailsExpanded ? 180 : 270))
-                                .onTapGesture {
-                                    withAnimation {
-                                        isProductDetailsExpanded.toggle()
-                                    }
-                                }
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical, 10)
-                        
-                        
-                        
-                        if isProductDetailsExpanded {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Divider() // Divider below the heading
-                                    .padding(.horizontal)
-                                ForEach(productDetails.keys.sorted(), id: \.self) { key in
-                                    VStack {
-                                        HStack {
-                                            Text("\(key):") // Title
-                                                .font(.headline)
-                                                .foregroundColor(.gray)
-                                                .frame(width: geometry.size.width * 0.4, alignment: .leading) // Left-aligned title
-                                            
-                                            Text(productDetails[key] ?? "") // Description
-                                                .font(.body)
-                                                .foregroundColor(.black)
-                                                .frame(maxWidth: .infinity, alignment: .leading) // Right-aligned description
-                                        }
-                                        .padding(.horizontal)
-                                        .padding(.bottom, 10)
-                                        if key != productDetails.keys.sorted().last {
-                                                           Divider() // Divider below each key-description pair
-                                                               .background(Color.gray.opacity(0.3))
-                                                               .padding(.horizontal) // Divider color
-                                                       }
-                                    }
-                                   
-                                }
-                            }
-                            
-                        }
-                    }
-                    .foregroundColor(.black)
-                    .padding(.vertical, 10)
-                    .background(Color.white)
-                    .cornerRadius(12)
-                    .border(Color.black.opacity(0.1))
-                    .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
-                    
-                    
-                    HStack {
-                        Text(TextUtils.HomeViewText.discountProduct)
-                            .font(TextStyle.Small18.font)
-                            .foregroundColor(TextStyle.Small18.color)
-                        
-                        Spacer()
-                        
-                        Text(TextUtils.HomeViewText.seeAll)
-                            .font(TextStyle.Small10.font)
-                            .foregroundColor(TextStyle.Small10.color)
-                            .lineSpacing(TextStyle.Small10.lineHeight - 10) // line height adjustment
-                            .kerning(TextStyle.Small10.letterSpacing)      // letter spacing
-                    }
-//                    .padding(.horizontal, 15)
-//                    Spacer(minLength: 20)
-                    
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 15) {
-                            ForEach(cloth) { clothItem in // Corrected this part
-                                ClothItem(cloth: clothItem) { // Corrected this part
-                                    // Handle "Add to Cart" action here
-                                    print("\(clothItem.name) added to cart")
-                                }
-                            }
-                        }
-//                        .padding(.horizontal, 15)
-                    }
-                    HStack {
-                                           Text("Need Help?")
-                            .font(TextStyle.Medium20.font)
-
-                                           Text("Contact Us!")
-                            .font(TextStyle.Small15.font)
-
-                                           Spacer()
-
-                                           Image(systemName: "chevron.right")
-                                               .foregroundColor(.gray)
-                                       }
-                                       .padding(15)
-                                       .background(Color.white)
-                                       .cornerRadius(12)
-                                       .border(Color.black.opacity(0.1))
-                                       .shadow(color: Color.gray.opacity(0.2), radius: 5, x: 0, y: 2)
-                                       .onTapGesture {
-                                           isSheetPresented.toggle()
-                                          
-                                       }
-                                     
-
-                                       // Bottom Sheet with half-height
-                                       .sheet(isPresented: $isSheetPresented) {
-                                                       BottomSheetView()
-                                               .presentationDetents([.medium, .large])
-                                           // Show the custom BottomSheetView when the button is tapped
-                                                   }
-                   
-                                      Divider()
-                                          .padding(.horizontal, 40)
-                                          .frame(height: 1.1)
-                                          .background(Color.gray.opacity(0.3))
-                                          .padding(10)
-                                  }
-                                  .padding(.top)
-                              
+        
+        if SessionManager.shared.isGuest {
+            if quantity == "0" {
+                let status = CoreDataManager.shared.deleteCardProduct(productId:  productId.description)
+                if status {
+                    bottomValueUpdate.cartItemCount =  bottomValueUpdate.cartItemCount
+                }
+            } else {
+                print("First time adding")
+                self.viewModel.productDetail?.added_to_cart = "true"
+                let price = viewModel.productDetail?.discounted_price ?? ""
                 
+                let filtered = price.filter { "0123456789.".contains($0) }
+                CoreDataManager.shared.addOrUpdateCartItem(productId: productId.description, quantity: Int(quantity) ?? 0, price:  filtered, attribute: selectedValues.toJSON() ?? "")
+            }
+        } else if SessionManager.shared.isLoggedIn {
+            Task {
+                // selectedValues is already in the correct format for your API if it matches the JSON example
+                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: quantity, completionHandle: { response in
+                    
+                })
             }
         }
-            .padding(.horizontal)
-            
-           
     }
     
+    func downloadImage(from urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+        
+        URLSession.shared.dataTask(with: url) { data, _, error in
+            if let data = data, let image = UIImage(data: data) {
+                DispatchQueue.main.async {
+                    self.downloadedImage = image
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: {
+                        self.showShareSheet = true
+                    })
+                }
+            } else {
+                print("❌ Failed to download image: \(error?.localizedDescription ?? "unknown error")")
+            }
+        }.resume()
+    }
+    
+    
+    var body: some View {
+        
+        VStack {
+            HStack {
+                BackButton()
+                Spacer()
+                Image("imgIcons")
+                    .resizable()
+                    .scaledToFill()
+                    .clipped()
+                    .frame(width: w * 0.204, height: w * 0.0986)
+                
+                Spacer()
+                Button(action: {
+                    router.navigate(to: .cartView(fromWare: "showBackButton", index: 0))
+                }) {
+                    CartMenu(bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
+                }
+            }
+            .padding(.horizontal, h * 0.015)
+            
+            
+            GeometryReader { geometry in
+                VStack {
+                    if let details = viewModel.productDetail {
+                        ZStack{
+                            ScrollView {
+                                LazyVStack(alignment: .leading, spacing: 12) {
+                                    ZStack(alignment: .top) {
+                                        CarouselView(images: details.images, geometry: geometry, animation: animationZoom, currentPage: $currentPage) {
+                                            withAnimation(.easeInOut(duration: 0.3)) {
+                                                isZoomedIn = true
+                                            }
+                                        }
+                                        
+                                        VStack {
+                                            HeaderButtonsView(
+                                                geometry: geometry,
+                                                details: viewModel.productDetail,
+                                                
+                                                shareProduct: {
+                                                    showShareSheet = true
+                                                },
+                                                addToFavorite: {
+                                                    if SessionManager.shared.isGuest {
+                                                        SnackBarManager.shared.show(
+                                                            title: "Log in",
+                                                            message: "msgLoginfeature",
+                                                            type: .warning
+                                                        )
+                                                        
+                                                    } else if SessionManager.shared.isLoggedIn {
+                                                        Task {
+                                                            await viewModel.addToFavorite(product_id: productId.description)
+                                                            store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: details.isfavourite ?? false)
+                                                        }
+                                                    }
+                                                }, actionZoomHandle: {
+                                                    withAnimation(.easeInOut(duration: 0.3)) {
+                                                        isZoomedIn = true
+                                                    }
+                                                }
+                                            )
+                                            .sheet(isPresented: $showShareSheet) {
+                                                //  if let image = downloadedImage {
+                                                
+                                                let title =  details.name ?? ""
+                                                let description =  details.description ?? ""
+                                                let shareURL = URL(string: AppEnvironment.baseURL + "/product/\(productId)")!
+                                                let imageURL = URL(string: details.images?.first ?? "")!
+                                                ShareSheet(activityItems: [title, description, shareURL, imageURL])
+                                            }
+                                            
+                                            Spacer()
+                                            
+                                            if let images = details.images, images.count > 1 {
+                                                HStack(spacing: 5) {
+                                                    ForEach(Array(images.enumerated()), id: \.offset) { index, _ in
+                                                        Capsule()
+                                                            .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                                            .frame(width: index == currentPage ? 30 : 10, height: 5)
+                                                            .accessibilityLabel("Page \(index + 1) of \(images.count)")
+                                                            .onTapGesture {
+                                                                currentPage = index
+                                                                print("Selected page at index \(index)")
+                                                            }
+                                                    }
+                                                }
+                                                .padding(.bottom, 10)
+                                            }
+                                        }
+                                        // Spacer()
+                                    }
+                                    
+                                    VStack(spacing: 12) {
+                                        ProductInfoView(details: details, geometry: geometry)
+                                        
+                                        ExpandableTextView(text: details.description ?? "", lineLimit: 2)
+                                        
+                                        // Group {
+                                        // Color
+                                        if let color = details.variants?.color, !color.isEmpty {
+                                            ColorsView(colors: color, geometry: geometry, selectedValues: $selectedValues, selected: $selectedColor) { imageUrl in
+                                                viewModel.productDetail?.images = [imageUrl]
+                                                viewModel.productDetail?.cartCounts = 0
+                                                
+                                           
+                                            
+                                            }
+                                            // Size And Color
+                                        } else if let sizeAndColor = details.variants?.sizeColor, !sizeAndColor.isEmpty {
+                                            ColorsAndSizeViewPreview(variants: sizeAndColor,geometry: geometry, selectedValues: $selectedValues, selected:  $selectedColor) { imageUrl in
+                                                viewModel.productDetail?.images = [imageUrl]
+                                            } onSelectColorAndSize: {
+                                                viewModel.productDetail?.cartCounts = 0
+                                             
+                                            }
+
+                                        } else if let sizedOnlyList = details.variants?.size, !sizedOnlyList.isEmpty {
+                                            SizeVariantTypeView(sizedList: sizedOnlyList, geometry: geometry, selectedValues:  $selectedValues) {
+                                                viewModel.productDetail?.cartCounts = 0
+                                            }
+                                        }
+                                        
+                                        //  AttributesView(attributes: details.attributes, geometry: geometry, selectedValues: $selectedValues)
+                                        addToCartViewButtom(details: details)
+                                        
+                                        
+                                        FeaturesSectionView(
+                                            features: details.features,
+                                            isExpanded: $isFeaturesExpanded
+                                        ).padding(.top , 12)
+                                        
+                                        
+                                        ProductDetailsSectionView(
+                                            details: details,
+                                            geometry: geometry,
+                                            isExpanded: $isProductDetailsExpanded
+                                        ).padding(.top , 12)
+                                        
+                                        
+                                    }.padding(.horizontal)
+                                    
+                                }
+                                if let similarProducts = details.similarProducts, !similarProducts.isEmpty {
+                                    SimilarProducts(
+                                        title: "similarProducts" , // Provide default value for optional
+                                        id: details.id,
+                                        products: details.similarProducts,
+                                        productDetail: viewModel,
+                                        bottomValueUpdate: bottomValueUpdate,
+                                        offsetY: $offsetY
+                                    )
+                                    .padding(.top , 12)
+                                }
+                                
+                            }
+                            .refreshable {
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    isZoomedIn = true
+                                }
+                            }
+                            
+                            
+                            if isZoomedIn {
+                                
+                                
+                                ZoomableImageView(animation: animationZoom, isZoomedIn: $isZoomedIn, images: details.images, currentPage: $currentPage)
+                                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                                    .zIndex(10)
+                            }
+                            
+                            if newLoader {
+                                Color.white
+                                    .ignoresSafeArea()
+                                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                                    .overlay(
+                                        VStack {
+                                            LottieView1("loading_animation")
+                                                .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                            
+                                        }
+                                    )
+                                    .transition(.opacity) // This transition applies when 'newLoader' changes
+                                    .zIndex(1)
+                            }
+                        }
+                    } else if !viewModel.errorMessage.isEmpty {
+                        VStack {
+                            Spacer()
+                            ErrorMessageView(message: viewModel.errorMessage)
+                                .foregroundColor(.red)
+                                .padding()
+                            Spacer()
+                        }
+                        
+                    }
+                }
+                .navigationBarBackButtonHidden()
+                .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+                    Color.clear
+                        .frame(height: 0)
+                        .background(AppColors.cartBgColor)
+                }
+                //.toast(message: "Please select a value for all attributes.", isShowing: $showValidationError)
+                // .toast(message: viewModel.addTocarterrorMessage , isShowing: $viewModel.showSuccessToast)
+                
+                .scrollIndicators(.hidden)
+                //
+            }
+            
+        }
+        .task {
+            await apiCall()
+        }
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+            if NetworkMonitor.shared.isConnected {
+                // maybe refresh your API or UI here
+                await apiCall()
+            }
+        })
+        .enableSwipeBack()
+    }
+    
+  
+
+    func  apiCall() async {
+        newLoader = true     // Show loader initially
+        
+        overlayOpacity = 0.8 // Ensure full opacity at the start
+        await viewModel.fetchProductDetail(id: productId)
+      
+        // already add To Cart items
+//        selectedValues = viewModel.productDetail?.cartVariant?.flatMap { items in
+//            items.attributes_choosen?.compactMap { items2 in
+//                // Create a dictionary for each selected attribute, replacing nil values with empty strings
+//                return ["name": items2.name?.lowercased() ?? "", "value": items2.value ?? ""]
+//            } ?? []  // Return an empty array if attributes_choosen is nil
+//        } ?? []
+        
+        preloadAllProductImages(viewModel.productDetail?.images ?? [""])
+        if SessionManager.shared.isGuest {
+          //  let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
+           // viewModel.productDetail?.cartCounts = currentQuantity
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+            }
+            
+            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
+            // This duration should match or be slightly longer than the 'withAnimation' duration.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
+                newLoader = false // Remove the loader entirely
+            }
+        }
+    }
+    
+    func preloadAllProductImages(_ urls: [String]) {
+        let validURLs = urls.compactMap { URL(string: $0) }
+        SDWebImagePrefetcher.shared.prefetchURLs(validURLs, progress: { _, _ in }, completed: { finishedCount, skippedCount in
+            print("Prefetch completed. Finished: \(finishedCount), Skipped: \(skippedCount)")
+        })
+    }
+    
+    var isSelectionValid: String? {
+        guard let productDetail = viewModel.productDetail else { return nil }
+        
+        // Get all required attributes (colors + other attributes)
+        var requiredAttributeNames: Set<String> = []
+        
+        if let colors = productDetail.available_colors, !colors.isEmpty {
+            requiredAttributeNames.insert(LocalizationManager.shared.currentLanguage == "en" ? "color" : "لون") // Assuming "color" is the attribute name for colors
+        }
+        if let attributes = productDetail.attributes {
+            for attribute in attributes {
+                if let name = attribute.name {
+                    requiredAttributeNames.insert(name)
+                }
+            }
+        }
+        
+        // Check if all required attributes have a selected value in selectedValues
+        for requiredName in requiredAttributeNames {
+            let hasSelection = selectedValues.contains { dict in
+                dict["name"] == requiredName && dict["value"] != nil
+            }
+            if !hasSelection {
+                return requiredName
+            }
+        }
+        return nil
+    }
+    
+    @ViewBuilder
+    func addToCartViewButtom(details: ProductDetail) -> some View {
+        HStack {
+            if details.outOfStock ?? false {
+                outOfStockButton()
+            } else {
+                addToCartButton(details: details)
+            }
+        }
+        .padding(w * 0.02)
+        .frame(height: h * 0.08)
+        .frame(maxWidth: w)
+        .background(AppColors.primary)
+        .clipShape(RoundedRectangle(cornerRadius: w * 0.0427))
+        .onTapGesture {
+            #if os(iOS)
+            let impactMed = UIImpactFeedbackGenerator(style: .medium)
+            impactMed.impactOccurred()
+            #endif
+            handleAddTap(details: details)
+        }
+        
+        
+        
+        .fullScreenCover(isPresented:  $isConfirmCard, content: {
+            let addToCartQuantity = details.cartCounts
+            AddToCartConfirmCard(imageURL: details.images?.first, title: details.name ?? "", variantSummary: strSize, quantity: addToCartQuantity, stockQuantity: stockQuantity, isAddStockAlready: isAddStockAlready) {
+                isConfirmCard = false
+            } onAddToCart: { stockAddToCart in
+                viewModel.productDetail?.cartCounts = stockAddToCart
+                addToCardApiCall(details: details)
+            }
+            .ignoresSafeArea()
+            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+            .transition(.opacity.animation(.easeOut(duration: 0.2)))
+        })
+      
+    }
+    
+    private func addToCartButton(details: ProductDetail) -> some View {
+        MyMontserratText(text: "Add to Cart", color: .white, fontWeight: .bold)
+            .frame(height: h * 0.07)
+        
+    }
+    
+    private func outOfStockButton() -> some View {
+        MyMontserratText(text: "outofStock", color: AppColors.primary, fontWeight: .bold)
+            .frame(height: h * 0.07)
+            .frame(maxWidth: w)
+    }
+    //    func checkStockStatus(attributes: [ProductAttribute]) -> Bool {
+    //        // Iterate through all product attributes to check stock for each selected value
+    //        var status : Bool = true
+    //
+    //            for attribute in attributes {
+    //                // Check each selected value in the attribute
+    //                for selectedValue in attribute.selectedValues ?? [] {
+    //                    // If stock is 0 for any selected value, it's out of stock
+    //                    if let stock = selectedValue.stock, let stockQuantity = Int(stock), stockQuantity == 0 {
+    //                        status = false // Out of stock if any selected value has 0 stock
+    //                    } else {
+    //                        status = true
+    //                    }
+    //                }
+    //            }
+    //        return status // If no selected values are out of stock, return false
+    //    }
+    
+    private func cartQuantityControls(details: ProductDetail) -> some View {
+        HStack {
+            Spacer()
+            
+            // Remove
+            Image("imgRemoveProduct")
+                .resizable()
+                .scaledToFit()
+                .frame(width: w * 0.048, height: w * 0.048)
+                .foregroundStyle(Color.white)
+                .onTapGesture {
+                    handleRemoveTap(details: details)
+                }
+            
+            // Count
+            MyMontserratText(text: "\(details.cartCounts ?? 0)", color: .white, fontWeight: .bold)
+                .scaleEffect(details.cartCounts == 0 ? 1.0 : 1.1)
+                .animation(.easeInOut(duration: 0.3), value: details.cartCounts)
+                .padding(.horizontal)
+            
+            // Add
+            Image("addProduct")
+                .resizable()
+                .scaledToFit()
+                .frame(width: w * 0.048, height: w * 0.048)
+                .foregroundStyle(Color.white)
+                .onTapGesture {
+                    handleAddTap(details: details)
+                }
+            
+            Spacer()
+        }
+    }
+    
+    func getSelectedValues() -> (selectedSize: String, selectedColor: String) {
+        let selectedSize = selectedValues.first { $0["name"] == "size" }?["value"] ?? "Not Selected"
+        let selectedColor = selectedValues.first { $0["name"] == "color" }?["value"] ?? "Not Selected"
+        return (selectedSize, selectedColor)
+    }
+    
+    
+    private func handleAddTap(details: ProductDetail) {
+         if SessionManager.shared.isGuest {
+             router.navigate(to: .login)
+             return
+        }
+        vm.tapped = true
+        let quantity = details.cartCounts ?? 0
+   
+        if  details.variants?.single?.isAvailable ?? false {
+            if Int(details.variants?.single?.stock ?? "0") ?? 0 <= quantity {
+                SnackBarManager.shared.show(
+                    title: "QuantityReached",
+                    message: "outofStockMessage", // Changed message to indicate stock limit
+                    type: .error // Assuming a .error type exists for visual indication of a problem
+                )
+                return
+            }
+            strSize =  ""
+            stockQuantity = Int(details.variants?.single?.stock ?? "0") ?? 0
+        } else if let sizeColor = details.variants?.sizeColor, !sizeColor.isEmpty  {
+            let filteredSizeColor = sizeColor.first { $0.color == getSelectedValues().selectedColor }
+            let getStock = filteredSizeColor?.sizes?.first {$0.size == getSelectedValues().selectedSize}
+            
+            if getStock == nil {
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: "productDetails",
+                    type: .error
+                )
+                
+                return
+            }
+            
+            if Int(getStock?.stock ?? "0") ?? 0 <= quantity {
+                SnackBarManager.shared.show(
+                    title: "QuantityReached",
+                    message: "outofStockMessage", // Changed message to indicate stock limit
+                    type: .error // Assuming a .error type exists for visual indication of a problem
+                )
+                return
+            }
+            
+            strSize = getStock?.size ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
+        
+        } else if let color = details.variants?.color, !color.isEmpty {
+            let selectedColor = selectedValues.first { $0["name"] == "color" }?["value"] ?? "Not Selected"
+            let getStock = color.first {$0.color?.lowercased() == selectedColor.lowercased()}
+            
+            if getStock == nil {
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: "productDetails",
+                    type: .error
+                )
+                
+                return
+            }
+            
+            if Int(getStock?.stock ?? "0") ?? 0 <= quantity {
+                SnackBarManager.shared.show(
+                    title: "QuantityReached",
+                    message: "outofStockMessage", // Changed message to indicate stock limit
+                    type: .error // Assuming a .error type exists for visual indication of a problem
+                )
+                return
+            }
+            strSize = getStock?.color ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
+        } else if let sized = details.variants?.size, !sized.isEmpty {
+            let selectedSize = selectedValues.first { $0["name"] == "size" }?["value"] ?? "Not Selected"
+            let getStock = sized.first {$0.size == selectedSize}
+        
+            if getStock == nil {
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: "productDetails",
+                    type: .error
+                )
+                return
+            }
+            
+            if Int(getStock?.stock ?? "0") ?? 0 <= quantity {
+                SnackBarManager.shared.show(
+                    title: "QuantityReached",
+                    message: "outofStockMessage", // Changed message to indicate stock limit
+                    type: .error // Assuming a .error type exists for visual indication of a problem
+                )
+                
+                return
+            }
+            strSize = getStock?.size ?? ""
+            stockQuantity = Int(getStock?.stock ?? "0") ?? 0
+        }
+        
+        if let selectedVariant = viewModel.productDetail?.cartVariant {
+            // Filter for the first cartVariant where the first attribute's value matches the selectedColor and selectedSize
+            if let filteredSizeColor = selectedVariant.first(where: { variant in
+                // Ensure that both selectedColor and selectedSize are found in the attributes_choosen
+                let colorMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedColor.lowercased() }) != nil
+                let sizeMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedSize.lowercased() }) != nil
+                
+                return colorMatch && sizeMatch // Only return the variant if both attributes match
+            }) {
+                // You found a matching cartVariant, handle it here
+                print("Found matching variant: \(filteredSizeColor)")
+                viewModel.productDetail?.cartCounts = filteredSizeColor.quantity
+                isAddStockAlready = true
+            } else {
+                isAddStockAlready = false
+            }
+        }
+        
+        withAnimation {
+            isConfirmCard = true
+        }
+    }
+    
+    private func addToCardApiCall(details: ProductDetail) {
+        
+        offsetY = -80
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
+        if SessionManager.shared.isLoggedIn {
+            let cartCount = viewModel.productDetail?.cartCounts ?? 0
+            Task {
+                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: cartCount.description) { response in
+                    bottomValueUpdate.cartItemCount = response?.cartCount ?? 0
+                    if response?.status ?? false {
+                        viewModel.productDetail?.cartCounts = cartCount
+                        isConfirmCard = false
+                    }
+                }
+            }
+        }
+            offsetY = -4
+        }
+    }
+    
+    private func handleRemoveTap(details: ProductDetail) {
+        if let missing = isSelectionValid {
+            showMissingSelectionMessage(missing: missing)
+            return
+        }
+        
+        offsetY = -80
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
+        if SessionManager.shared.isLoggedIn {
+            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
+            Task {
+                await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: updatedQuantity.description) { response in
+                    if response?.status ?? false {
+                        viewModel.productDetail?.cartCounts = updatedQuantity
+                        bottomValueUpdate.cartItemCount -= 1
+                        store.addOrUpdateProduct(productId: productId.description, count: updatedQuantity, favourite: viewModel.productDetail?.isfavourite ?? false)
+                    }
+                }
+            }
+        } else if SessionManager.shared.isGuest {
+            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
+            addToCart(quantity: "\(updatedQuantity)")
+            viewModel.productDetail?.cartCounts = updatedQuantity
+            bottomValueUpdate.cartItemCount -= 1
+        }
+            offsetY = -4
+      }
+    }
+    
+    private func showMissingSelectionMessage(missing: String) {
+        let message = LocalizationManager.shared.currentLanguage == "en"
+        ? "Please select \(missing) before adding to cart."
+        : "يرجى اختيار \(missing) قبل الإضافة إلى السلة."
+        let title = LocalizationManager.shared.currentLanguage == "en"
+        ? "Missing \(missing.capitalized)"
+        : "\(missing.capitalized) مفقود"
+        
+        SnackBarManager.shared.show(
+            title: title,
+            message: message,
+            type: .warning
+        )
+    }
 }
 
+
+struct SimilarProducts: View {
+    var title: String?
+    var id: Int?
+    var products: [ProductModel]?
+    @EnvironmentObject var router: AppRouter
+    @ObservedObject var productDetail: ProductDetailViewModel
+    @ObservedObject var bottomValueUpdate: BottomViewModel
+    @Binding var offsetY: CGFloat
+    let screenHeight = UIScreen.main.bounds.height
+    let screenWidth = UIScreen.main.bounds.width
+    
+    
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    
+    var body: some View {
+        LazyVStack {
+            HStack {
+                
+                MyMontserratText(text: title ?? "", fontSize: w * 0.0427,color: .black,
+                                 fontWeight: .bold)
+                
+                Spacer()
+                
+                Button(action: {
+                    router.navigate(to: .similarProductsView(id: id, name: title))
+                }) {
+                    MyMontserratText(
+                        text: TextUtils.HomeViewText.seeAll,
+                        fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                        color: AppColors.primary,
+                        fontWeight: .semibold
+                    )
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom,4)
+            
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: screenWidth * 0.025) {
+                    ForEach(products ?? []) { product in
+                        Button {
+                            router.navigate(to: .productDetailView(productId: product.id))
+                        } label: {
+                            productCardView(product: product)
+                        }
+                    }
+                }
+                .padding(.horizontal, screenWidth * 0.04)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    func productCardView(product: ProductModel) -> some View {
+        Button(action: {
+            router.navigate(to: .productDetailView(productId: product.id))
+        }) {
+            ProductCard1(product: product) {
+                Task {
+                    await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index =  productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].isfavourite?.toggle()
+                    }
+                }
+            } onAddProductQuantity: {
+                let currentQuantity = product.quantity ?? 0
+                let updatedQuantity = currentQuantity + 1
+                offsetY = -80
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].quantity = updatedQuantity
+                        bottomValueUpdate.cartItemCount += 1
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                            offsetY = -4
+                        }
+                    }
+                }
+            } onRemovePrudctQuantity: {
+                let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+                offsetY = -80
+                Task {
+                    await favoriteModel.addToCartNew(
+                        product_id: product.id?.description ?? "0",
+                        quantity: "\(updatedQuantity)"
+                    )
+                    
+                    if favoriteModel.addCardResponse?.status ?? false,
+                       let index = productDetail.productDetail?.similarProducts?.firstIndex(where: { $0.id == product.id }) {
+                        productDetail.productDetail?.similarProducts?[index].quantity = updatedQuantity
+                        
+                        if updatedQuantity != 0 {
+                            bottomValueUpdate.cartItemCount -= 1
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
+                                offsetY = -4
+                            }
+                        }
+                    }
+                }
+            }
+            
+        }
+    }
+}
+
+// MARK: - Subviews
+struct HeaderButtonsView: View {
+    let geometry: GeometryProxy
+    let details: ProductDetail?
+    let shareProduct: () -> Void
+    @EnvironmentObject var router: AppRouter
+    let addToFavorite: () -> Void
+    let actionZoomHandle: () -> Void
+    
+    var body: some View {
+        HStack(alignment: .top) {
+            Button(action: {
+                actionZoomHandle()
+            }) {
+                Image("imgZoom")
+                    .padding(geometry.size.width * 0.03)
+                // .background(AppColors.textFieldBgColor)
+                    .frame(width: geometry.size.width * 0.1067, height: geometry.size.width * 0.1067)
+                    .clipShape(Circle())
+            }
+            Spacer()
+            VStack {
+                Button(action: addToFavorite) {
+                    Image(details?.isfavourite == true ? "imglike" : "heartt") // Conditional image
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width * 0.06, height: geometry.size.height * 0.04)
+                        .padding(10)
+                        .background(AppColors.textFieldBgColor)
+                        .clipShape(Circle())
+                        .foregroundColor(AppColors.primary) // Change color based on state
+                        .accessibilityLabel(details?.isfavourite == true ? "Remove from favorites" : "Add to favorites")
+                }
+                
+                Button(action: shareProduct) {
+                    Image("sharee")
+                        .resizable() // Make image scalable
+                        .scaledToFit() // Maintain aspect ratio
+                        .frame(width: geometry.size.width * 0.07, height: geometry.size.height * 0.05) // Smaller image size
+                        .padding(10) // Padding around the image
+                        .background(AppColors.textFieldBgColor)
+                        .clipShape(Circle())
+                    
+                }
+            }
+            
+        }
+        
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        
+    }
+}
+
+struct CarouselView: View {
+    let images: [String]?
+    let geometry: GeometryProxy
+    var animation: Namespace.ID
+    @Binding var currentPage: Int
+    @State private var imageOpacity: Double = 0.0
+    @State private var aspectRatio: CGFloat = 1.0
+    let actionZoomHandle: () -> Void
+    @State private var imageWidth: CGFloat = 0
+    @State private var imageHeight: CGFloat = 0
+    
+    var body: some View {
+        if let images = images, !images.isEmpty {
+            VStack {
+                //  Spacer(minLength: w * 0.1)
+                TabView(selection: $currentPage) {
+                    
+                    ForEach(Array(images.enumerated()), id: \.element) { index, image in
+                        ImageViewDetails(urlString: image)
+                            .scaledToFill() // keep correct aspect
+                            .tag(index)
+                            .onTapGesture {
+                                withAnimation(.spring()) {
+                                    actionZoomHandle()
+                                }
+                            }
+                        
+                        //                        WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+                        //                            image
+                        //                                .resizable()
+                        //                                .scaledToFit()
+                        //                                .opacity(imageOpacity)
+                        //                                .onAppear {
+                        //                                    withAnimation(.easeInOut(duration: 0.5)) {
+                        //                                        imageOpacity = 1.0
+                        //                                    }
+                        //
+                        //                                }
+                        //
+                        //                        } placeholder: {
+                        //                            Image("placeholder_image")
+                        //                                .resizable()
+                        //                                .scaledToFit()
+                        //                                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+                        //                                .padding(10)
+                        //
+                        //                        }
+                        //                        .onSuccess { uiImage, _, _ in
+                        //                            let size = uiImage.size
+                        //                            DispatchQueue.main.async {
+                        //                                withAnimation(.easeInOut(duration: 0.3)) {   // 👈 smooth animation
+                        //                                    imageWidth = size.width
+                        //                                    imageHeight = size.height
+                        //                                }
+                        //                            }
+                        //                        }
+                        //                        .scaledToFill() // keep correct aspect
+                        //                        .transition(.fade(duration: 0.25))
+                        //                        .tag(index)
+                        //                        .onTapGesture {
+                        //                            actionZoomHandle()
+                        //                        }
+                    }
+                }
+                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                .matchedGeometryEffect(id: "image", in: animation)
+                .frame(width: geometry.size.width,
+                       height: imageWidth > 0 ? geometry.size.width * (imageHeight / imageWidth) : geometry.size.height * 0.52)
+            }
+            .background(AppColors.cartBgColor)
+            
+        } else {
+            Image("placeholder_image")
+                .resizable()
+                .scaledToFit()
+                .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+        }
+    }
+}
+
+struct ProductInfoView: View {
+    let details: ProductDetail
+    let geometry: GeometryProxy
+    
+    var body: some View {
+        VStack(spacing: 6) {
+            MyMontserratText(text: details.name?.capitalized ?? "", fontSize: w * 0.0534, fontWeight: .bold)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top,14)
+            
+            HStack(spacing: 6) {
+                
+                if let discounted_price = details.discounted_price, !discounted_price.isEmpty {
+                    MyMontserratText(
+                        text: discounted_price,
+                        fontSize:  w * 0.0375,
+                        color: AppColors.primary,
+                        fontWeight: .bold
+                    )
+                    MyMontserratText(
+                        text: details.price ?? "",
+                        fontSize: w * 0.032,
+                        color: AppColors.discountColor.opacity(0.7),
+                        fontWeight: .medium,
+                        decoration: .strikethrough
+                    )
+                } else {
+                    MyMontserratText(
+                        text:  details.price ?? "",
+                        fontSize:  w * 0.0375,
+                        color: AppColors.primary,
+                        fontWeight: .bold
+                    )
+                }
+                
+                if let discount = details.discount_percentage, !discount.isEmpty {
+                    MyMontserratText(
+                        text: discount,
+                        fontSize: w * 0.03,
+                        color: AppColors.redColor,
+                        fontWeight: .bold
+                    )
+                }
+                
+                Spacer()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        //                HStack(spacing: 5) {
+        //                    MyMontserratText(text: "availableStock",fontSize: geometry.size.width * 0.03, color: AppColors.threeText, fontWeight: .bold)
+        //                    if (details.available_stock ?? 0) == 0 {
+        //                        MyMontserratText(
+        //                            text: "outofStock",
+        //                            fontSize: geometry.size.width * 0.04,
+        //                            color: .red,
+        //                            fontWeight: .bold
+        //                        )
+        //                    } else {
+        //                        MyMontserratText(
+        //                            text: "\(details.available_stock ?? 0)",
+        //                            fontSize: geometry.size.width * 0.04,
+        //                            color: AppColors.primary,
+        //                            fontWeight: .medium
+        //                        )
+        //                    }
+        //                }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+
+struct DividerView: View {
+    let thickness: CGFloat
+    
+    init(thickness: CGFloat = 1.5) {
+        self.thickness = thickness
+    }
+    
+    var body: some View {
+        Divider()
+            .padding(.horizontal, 40)
+            .frame(height: thickness)
+            .background(Color.gray.opacity(0.3))
+            .padding(10)
+    }
+}
+
+
+// MARK: - ColorsView and ColorsListView Updates
+struct ColorsView: View {
+    let colors: [ColorVariant]?
+    let geometry: GeometryProxy
+    @Binding var selectedValues: [[String: String]] // Correct type
+    @Binding var selected: Bool // Still tracks if *any* color is selected
+    let onSelectColorImage: (_ imageUrl:String) -> Void
+  //  let onSeletedColor:()->Void
+    
+    var body: some View {
+        VStack (alignment: .leading) {
+            if let colors = colors, !colors.isEmpty {
+                MyMontserratText(text: TextUtils.ProductViewText.availableColors, fontWeight: .bold)
+                ColorsListView(colors: colors, geometry: geometry, selectedValues: $selectedValues, selected: $selected,onSelectColorImage: onSelectColorImage)
+            }
+            
+        }
+    }
+}
+
+struct ColorsListView: View {
+    let colors: [ColorVariant]
+    let geometry: GeometryProxy
+    @Binding var selectedValues: [[String: String]] // Correct type
+    @Binding var selected: Bool
+    @StateObject private var viewModel = ProductDetailViewModel()
+    let onSelectColorImage: (_ imageUrl:String) -> Void
+    
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            Spacer(minLength: 5)
+            HStack(spacing: w * 0.032) {
+                ForEach(Array(colors.enumerated()), id: \.1.id) { index, color in
+                    let isColorSelected = selectedValues.contains { dict in
+                        dict["name"] == "color" && dict["value"] == color.color
+                    }
+                    ZStack(alignment: .topTrailing) {
+                        ColorItemView(
+                            color: color,
+                            geometry: geometry,
+                            isSelected: isColorSelected,
+                            onSelect: {
+                                guard let availableStock = Int(color.stock ?? "0") else { return }
+                                let currentCartCount = viewModel.productDetail?.cartCounts ?? 0
+                                
+                                if currentCartCount >= availableStock {
+                                    return
+                                }
+                                onSelectColorImage(color.colorImage ?? "")
+                                // Remove existing color selection if any
+                                selectedValues.removeAll { $0["name"] == "color" }
+                                //selectedValues.removeAll { $0["name"] == "Color" }
+                                // Add the new color selection
+                                selectedValues.append(["name": "color", "value": color.color ?? ""])
+                                selected = true // Mark that a color has been selected
+                                print("Selected color: \(color.color ?? "N/A")")
+                            }
+                            //
+                        )
+                        .padding(.leading ,4)
+                        .padding(.trailing ,4)
+                        
+                        
+                        if color.stock == "0" {
+                            badge(text: "outofStock")
+                        }
+                        
+                        
+                    }
+                }
+            }
+            //  .matchedGeometryEffect(id: "image", in: animationZoom)
+            Spacer(minLength: 5)
+        }
+        
+    }
+    
+    private func badge(text: String) -> some View {
+        MyMontserratText(
+            text: text,
+            fontSize: geometry.size.width * 0.02,
+            color: .white,
+            fontWeight: .bold
+        )
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(AppColors.redColor)
+        .clipShape(Capsule())
+        .offset(x: 6, y: -6)
+    }
+}
+
+
+
+struct ColorItemView: View {
+    let color: ColorVariant
+    let geometry: GeometryProxy
+    let isSelected: Bool
+    let onSelect: () -> Void
+    
+    var body: some View {
+        
+        ImageView(urlString: color.colorImage ?? "")
+            .scaledToFill()
+            .frame(width: w * 0.2134, height: w * 0.2134)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: w *  0.0427))
+            .overlay(
+                RoundedRectangle(cornerRadius: w *  0.0427)
+                    .stroke(isSelected ? AppColors.primary : Color.gray.opacity(0.3), lineWidth: isSelected ? 2 : 2)
+                    .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
+            )
+            .onTapGesture(perform: onSelect)
+    }
+}
+
+
+
+
+struct FeaturesSectionView: View {
+    let features: [String]?
+    @Binding var isExpanded: Bool
+    
+    var body: some View {
+        VStack {
+            HStack {
+                MyMontserratText(
+                    text: "Features",
+                    fontSize: w * 0.0374,
+                    color: .black,
+                    fontWeight: .bold
+                )
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .foregroundColor(AppColors.primary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    .onTapGesture {
+                        withAnimation {
+                            isExpanded.toggle()
+                        }
+                    }
+                    .accessibilityLabel(isExpanded ? "Collapse Features" : "Expand Features")
+            }
+            .onTapGesture {
+                withAnimation {
+                    isExpanded.toggle()
+                }
+            }
+            //.padding(.vertical, 10)
+            
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 5) {
+                    
+                    if let features = features, !features.isEmpty {
+                        ForEach(Array(features.enumerated()), id: \.element) { index, feature in
+                            HStack(alignment: .top,spacing:10) {
+                                Image(ImageUtils.ProductViewImage.check)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 18, height: 18)
+                                    .padding(0)
+                                MyMontserratText(text: "\(feature)", fontSize: w * 0.0374, color: AppColors.threeText , fontWeight: .medium).accessibilityLabel("Feature \(index + 1): \(feature)")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            //.padding(.horizontal)
+                        }
+                    } else {
+                        ErrorMessageView(message: "msgFeaturesNotAva")
+                    }
+                }
+            }
+        }
+        
+        .background(Color.white)
+    }
+}
+
+struct ProductDetailsSectionView: View {
+    let details: ProductDetail
+    let geometry: GeometryProxy
+    @Binding var isExpanded: Bool
+    
+    var body: some View {
+        VStack {
+            HStack {
+                MyMontserratText(
+                    text: "Product Details",
+                    fontSize: w * 0.0374,
+                    color: .black,
+                    fontWeight: .bold
+                )
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .foregroundColor(AppColors.primary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    .onTapGesture {
+                        withAnimation {
+                            isExpanded.toggle()
+                        }
+                    }
+                    .accessibilityLabel(isExpanded ? "Collapse Product Details" : "Expand Product Details")
+            }.onTapGesture {
+                withAnimation {
+                    isExpanded.toggle()
+                }
+            }
+            
+            .padding(.vertical, 10)
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 10) {
+                    // showProductDetails("Brand",  details.brandname ?? "", geometry)
+                    if let name = details.name {
+                        showProductDetails("Product Name", name.capitalized, geometry)
+                    }
+                    if let material = details.material, !material.isEmpty {
+                        showProductDetails("Material", material.capitalized, geometry)
+                    }
+                    if let shape = details.shape, !shape.isEmpty {
+                        showProductDetails("Shape", shape.capitalized, geometry)
+                    }
+                    if let usage = details.usage, !usage.isEmpty {
+                        showProductDetails("Usage", usage.capitalized, geometry)
+                    }
+                }
+            }
+        }
+        .foregroundColor(.black)
+        .background(Color.white)
+    }
+    
+    func showProductDetails(_ key: String,_ value: String?,_ geometry: GeometryProxy) -> some View {
+        VStack {
+            HStack {
+                MyMontserratText(text: "\(key)", fontSize: geometry.size.width * 0.032, color: AppColors.threeText , fontWeight: .medium)
+                
+                Spacer()
+                MyMontserratText(text: value ?? "", fontSize: geometry.size.width * 0.032, color: .black, fontWeight: .medium)
+            }
+            // .padding(.horizontal)
+            .padding(.bottom, 10)
+        }
+    }
+}
 
 #Preview {
-    ProductDetailView(
-//        notificationAction: { print("Notification icon clicked") },
-//        searchAction: { print("Search icon clicked") }
-    )
+    ProductDetailView(productId: 981)
 }
+
+
 struct ExpandableTextView: View {
     let text: String
     let lineLimit: Int
     
     @State private var expanded = false
+    @State private var isTruncated = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(text)
-                .font(.custom("Montserrat-Regular", size: 14))
-                .foregroundColor(.black)
-                .lineLimit(expanded ? nil : lineLimit)
-                .animation(.easeInOut, value: expanded)
+            ZStack(alignment: .topLeading) {
+                Text(text)
+                    .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
+                    .foregroundColor(AppColors.threeText)
+                    .lineLimit(expanded ? nil : lineLimit)
+                    .background(
+                        Text(text)
+                            .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
+                            .lineLimit(lineLimit)
+                            .background(GeometryReader { proxy in
+                                Color.clear.onAppear {
+                                    let totalHeight = proxy.size.height
+                                    let lineHeight = UIFont(name: localizationManager.currentLanguage == "ar" ? "Rubik" : "Montserrat", size: 16)?.lineHeight ?? 20
+                                    
+                                    // If text takes more than lineLimit * lineHeight, it's truncated
+                                    if totalHeight > lineHeight * CGFloat(lineLimit) {
+                                        isTruncated = true
+                                    }
+                                }
+                            })
+                            .hidden()
+                    )
+                    .animation(.easeInOut, value: expanded)
+            }
             
-            Button(action: {
-                expanded.toggle()
-            }) {
-                Text(expanded ? "Show Less" : "Read More")
-                    .font(.custom("Montserrat-SemiBold", size: 14))
-                    .foregroundColor(AppColors.primary)
+            if isTruncated {
+                Button(action: {
+                    expanded.toggle()
+                }) {
+                    Text(expanded ? "Show Less" : "Read More")
+                        .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 14): .custom("Montserrat", size: 14))
+                        .fontWeight(.bold)
+                        .foregroundColor(AppColors.primary)
+                }
             }
-        }
-        //            .padding(.horizontal)
-    }
-}
-struct BottomSheetView: View {
-    @Environment(\.presentationMode) var presentationMode
-    
-    var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: 15) { // Added spacing for consistent gap between buttons
-                
-                // Title for Customer Service
-                Text("9am - 11pm Customer Service")
-                    .font(TextStyle.Medium20.font)
-                    .fontWeight(.bold)
-                    .padding(.top, 20)
-                
-                // WhatsApp Button
-                Button(action: {
-                    print("Call us on WhatsApp")
-                }) {
-                    HStack {
-                        Image(systemName: "phone.fill")
-                            .foregroundColor(.green)
-                        Text("Call us on WhatsApp 123456")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Make the button fill the available width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                // Phone Button
-                Button(action: {
-                    print("Call us on phone")
-                }) {
-                    HStack {
-                        Image(systemName: "phone.fill")
-                            .foregroundColor(.blue)
-                        Text("Call us on phone 123456")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Ensure uniform width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                // Email Button
-                Button(action: {
-                    print("Contact us via email")
-                }) {
-                    HStack {
-                        Image(systemName: "envelope.fill")
-                            .foregroundColor(.purple)
-                        Text("Contact us on mail abc@.com")
-                            .font(.body)
-                            .foregroundColor(.black)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity) // Ensure uniform width
-                    .background(Color.white)
-                    .cornerRadius(10)
-                    .shadow(radius: 5)
-                }
-                
-                Spacer()
-            }
-            .padding()
-//            .frame(height: geometry.size.height * 0.4) // Set the sheet height to 40% of the screen height
-            .background(Color.white)
-           
         }
     }
 }
 
+struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+    
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+    
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}

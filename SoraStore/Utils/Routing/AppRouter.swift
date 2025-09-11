@@ -37,6 +37,11 @@ class AppRouter: ObservableObject {
     func navigateBack() {
         path.removeLast()
     }
+ 
+    func navigationNumberOfBack(index:Int?) {
+        let steps = min(index ?? 1, path.count)
+        path.removeLast(steps)
+    }
 
     func navigateToRootOfCurrentFlow() {
         path = NavigationPath()
@@ -82,42 +87,65 @@ class AppRouter: ObservableObject {
             CreateAccountView()
                 .environmentObject(self)
         case .mainApp:
+            
             BottomNavBar() // This will be your TabBar/BottomBar
                 .environmentObject(self) // Pass router down to main app content
         case .myOrderView:
             MyOrderView()
                 .environmentObject(self)
-        case .myAddressView:
-            MyAddressesView()
+        case .myAddressView(fromWare: let fromWare):
+            MyAddressesView(fromWare: fromWare)
                 .environmentObject(self)
-        case .termsAndcondationView:
-            TermsConditionsView()
-                .environmentObject(self)
-        case .privacyPolicyView:
-            PrivacyPoliciesView()
+        case .termsAndcondationView(endPoints: let endPoints):
+            TermsConditionsView(endpoints: endPoints)
                 .environmentObject(self)
         case .FAQView:
             FAQView()
                 .environmentObject(self)
-        case .aboutUsView:
-            AboutUsView()
+        case .orderDetailView(orderId: let orderId):
+            OrderDetailView(orderId: orderId)
                 .environmentObject(self)
-        case .orderDetailView:
-            OrderDetailView()
+        case .addaddressView(addressEdit: let address, fromWare: let fromWare):
+            AddNewAddressView(addressEdit: address,fromWare:fromWare)
                 .environmentObject(self)
-        case .addaddressView:
-            AddNewAddressView()
+        case .productDetailView(productId: let productID):
+            ProductDetailView(productId: productID ?? 0)
                 .environmentObject(self)
-        case .productDetailView:
-            ProductDetailView()
+        case .categoryDetailview(let category):
+            CategoryDetailView(category: category)
                 .environmentObject(self)
-        case .categoryDetailview(let categoryName):
-            CategoryDetailView(categoryName: categoryName)
-                .environmentObject(self)
-        case .cartView(let fromWare):
-            CartView(fromWare: fromWare)
+           
+        case .cartView(let fromWare, let index):
+            CartView(fromWare: fromWare,  selectedTab: .constant(index ?? 0))
                 .environmentObject(self)
         
+        case .editProfile(let profiles):
+            EditProfileView(profile: profiles)
+                .environmentObject(self)
+        case .forgetPassword:
+            ForgotPasswordView() .environmentObject(self)
+        case .otpVerification(let email):
+            OTPVerificationView(email: email)
+                .environmentObject(self)
+        case .resetPasswordView(email: let email):
+            ResetPasswordView(email: email)
+                .environmentObject(self)
+        case .paymentSuccess(payment: let payment,fromWare:let fromWare):
+            PaymentSuccessView(payment: payment,fromWare: .constant(fromWare ?? "0"))
+                .environmentObject(self)
+        case .notificationView:
+            notificationView().environmentObject(self)
+        case .searchScreen:
+            SearchScreen().environmentObject(self)
+        case .seeAllView(id: let id, name: let name):
+            SeeAllView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .similarProductsView(id: let id, name: let name):
+            SimilarProductsView(categoriesId: id,categoriesName: name)
+                .environmentObject(self)
+        case .homeView(index: let index):
+            HomeView(selectedTab: .constant(index ?? 0))
+                .environmentObject(self)
         }
     }
 }

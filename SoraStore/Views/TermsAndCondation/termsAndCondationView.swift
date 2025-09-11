@@ -11,88 +11,97 @@ struct TermsConditionsView: View {
     @Environment(\.presentationMode) var presentationMode
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @StateObject var viewModel = PageViewModel()
+    @State private var isWebLoading = true
+    
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
+    @State private var hasLoaded = false
+    var endpoints:String?
+    
     
     var body: some View {
         
-        
-        
         ZStack(alignment: .top){
             
-            Image(ImageUtils.ProfileScreen.backgroundForInformationPage)
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)           // full screen width
-                .clipped()
-                .ignoresSafeArea(edges: .top)
-            VStack (alignment: .leading){
-                BackButton()
-                
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: h * 0.015) {
-                        SectionHeader1(title: "TERMS & CONDITIONS", fontSize: w * 0.05)
-                            .padding(.vertical, h * 0.01)
-                        
-                        // Introduction
-                        MyMontserratText(
-                            text: "Introduction",
-                            fontSize: w * 0.04,
-                            fontWeight: .bold,
-                            textAlign: .leading
-                        )
-                        
-                        MyMontserratText(
-                            text: """
-                        Welcome to Sora Store, your trusted e-commerce platform in Kuwait. By accessing or using our mobile application, you agree to comply with and be bound by these Terms and Conditions. These terms govern your use of the app and establish your legal rights and obligations. Please read them thoroughly before using the application.
-                        """,
-                            fontSize: w * 0.04,
-                            fontWeight: .regular,
-                            textAlign: .leading
-                            
-                        )
-                        
-                        // Acceptance of Terms
-                        MyMontserratText(
-                            text: "Acceptance of Terms",
-                            fontSize: w * 0.04,
-                            fontWeight: .bold,
-                            textAlign: .leading
-                        )
-                        
-                        MyMontserratText(
-                            text: """
-                        By using Sora Store, you confirm that you have read, understood, and agreed to these Terms and Conditions, along with our Privacy Policy. If you disagree with any part of these terms, please refrain from using our application.
-                        """,
-                            fontSize: w * 0.04,
-                            fontWeight: .regular,
-                            textAlign: .leading
-                        )
-                        
-                        // Eligibility
-                        MyMontserratText(
-                            text: "Eligibility",
-                            fontSize: w * 0.04,
-                            fontWeight: .bold,
-                            textAlign: .leading
-                        )
-                        
-                        VStack(alignment: .leading, spacing: h * 0.008) {
-                            bulletPoint("You must be at least 18 years of age to use this application. Users under 18 may only use the app with parental consent.")
-                            bulletPoint("The application is designed for residents of Kuwait and is subject to the laws and regulations of Kuwait.")
-                            bulletPoint("Users are responsible for ensuring that their use of the application complies with local laws and regulations.")
-                        }
-                        .padding(.leading, w * 0.04)
-                    }
-                   
+                .ignoresSafeArea()
+            
+            VStack {
+                if endpoints == APIConstants.Endpoints.aboutUs {
+                    HeaderView(title: "About Us")
+                } else if endpoints == APIConstants.Endpoints.termsAndConditions {
+                    HeaderView(title: "Terms & Conditions")
+                } else if endpoints == APIConstants.Endpoints.privacyPolicy {
+                    HeaderView(title: "privacyPolicies")
+                } else {
+                    HeaderView(title: "About Us")
                 }
-               
-            }      .padding(.horizontal, w * 0.05)       // Important: ignore safe area for VStack content
+                
+                
+                ZStack{
+                    VStack(alignment: .center) {
+                        if let content = viewModel.pageContent {
+                            HTMLTextView(htmlContent: content.content ?? "", isLoading: $isWebLoading)
+                        } else if !viewModel.errorMessage.isEmpty {
+                            ErrorMessageView(message: viewModel.errorMessage)
+                        }
+                    }
+                    .padding(.horizontal, w * 0.05)
+                    if newLoader {
+                        Color.white
+    //                        .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
+                }
+            }
+            }
+            .enableSwipeBack()
+            .noInternetOverlay(onRetry: {
+                try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+                   if NetworkMonitor.shared.isConnected {
+                       // maybe refresh your API or UI here
+                       await apiCall()
+                }
+            })
+            .refreshable {
+                await apiCall()
+            }
+            .task {
+                await apiCall()
 
-        }        .navigationBarBackButtonHidden(true)
+            }
+              // Important: ignore safe area for VStack content
+
+       
+           .navigationBarBackButtonHidden(true)
             .navigationBarHidden(true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                   .background(Color.clear)// This removes top safe area inset
 
+    }
+    
+    func apiCall() async {
+        newLoader = true
+
+        overlayOpacity = 1.0
+        await viewModel.fetchPage(endpoint: endpoints ?? APIConstants.Endpoints.aboutUs)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+                newLoader = false
+            }
+        }
     }
     
     private func bulletPoint(_ text: String) -> some View {

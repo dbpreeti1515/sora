@@ -10,69 +10,83 @@ struct FAQView: View {
     @Environment(\.presentationMode) var presentationMode
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
-    
+    @StateObject private var viewModel = FAQViewModel()
+    @State private var hasLoaded = false
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     var body: some View {
-        ZStack(alignment: .top) {
-            Image("backgroundForInformationPage")
+        ZStack {
+            Image("imgbgdown") // Use your actual background image name
                 .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: w)
-                .clipped()
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea()
             
             VStack(alignment: .leading) {
-                BackButton()
-
+                HeaderView(title: "FAQ’s")
                 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: h * 0.015) {
-                        MyMontserratText(
-                            text: "FAQ’S",
-                            fontSize: w * 0.06,
-                            color: AppColors.primary, fontWeight: .regular,
-                            textAlign: .leading
-                        )
-                        .padding(.vertical, h * 0.01)
+                ZStack{
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: h * 0.015) {
+                            
+                            if !viewModel.errorMessage.isEmpty {
+                                ErrorMessageView(message: viewModel.errorMessage)
+                            } else {
+                                ForEach(viewModel.faqs) { faq in
+                                    questionAnswer(
+                                        question: faq.question ?? "",
+                                        answer: faq.answer ?? ""
+                                    )
+                                }
+                            }
+                            
+                        }
+                        .padding(.horizontal, w * 0.05)
                         
-                        questionAnswer(
-                            question: "What is Sora?",
-                            answer: "Sora is a trusted e-commerce platform that sells toys, kids' products, and accessories."
-                        )
-                        
-                        questionAnswer(
-                            question: "Where does Sora operate?",
-                            answer: "Currently, Sora is designed for residents of Kuwait and follows the local laws and regulations."
-                        )
-                        
-                        questionAnswer(
-                            question: "Who can use the Sora app?",
-                            answerBulletPoints: [
-                                "You must be at least 18 years old to use the app independently.",
-                                "Users under 18 can use the app with parental consent.",
-                                "The app is intended for individuals aged 12 and above (as per the privacy policy)."
-                            ]
-                        )
-                        
-                        questionAnswer(
-                            question: "How do I create an account?",
-                            answer: "Simply download the Sora app, sign up with your details, and start shopping!"
-                        )
-                        
-                        questionAnswer(
-                            question: "How do I place an order?",
-                            answer: "Browse products, add items to your cart, and proceed to checkout with a secure payment option."
-                        )
-                        
-                        questionAnswer(
-                            question: "What payment methods does Sora accept?",
-                            answer: "Sora supports various payment methods, including credit/debit cards and other secure options."
-                        )
                     }
-                  
+                    
+                    if newLoader {
+                        Color.white
+    //                        .ignoresSafeArea()
+                            .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                            .overlay(
+                                VStack {
+                                    LottieView1("loading_animation")
+                                        .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                       
+                                }
+                            )
+                            .transition(.opacity) // This transition applies when 'newLoader' changes
+                            .zIndex(1)
+                    }
                 }
-                .navigationBarBackButtonHidden(true)
-                .navigationBarHidden(true)
-            }  .padding(.horizontal, w * 0.05)
+              
+            }
+        }
+        .navigationBarBackButtonHidden(true)
+        .navigationBarHidden(true)
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                   await apiCall()
+            }
+        })
+     
+        .task {
+            await apiCall()
+        }
+    }
+    
+    func apiCall() async {
+        overlayOpacity = 1.0
+        newLoader = true
+             await viewModel.fetchFAQs()
+        
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Increased initial delay
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+                newLoader = false
+            }
         }
     }
     

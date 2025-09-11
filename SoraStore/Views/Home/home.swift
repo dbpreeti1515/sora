@@ -1,61 +1,736 @@
 import SwiftUI
+import SDWebImageSwiftUI
+import SwiftUI // Assuming you have your necessary imports here
+import Lottie // Assuming LottieView1 is a wrapper for Lottie animations
+import UserNotifications // For setAppBadge
+
 struct HomeView: View {
-    @ObservedObject var caroselViewModel = CaroselViewModel()
+    @StateObject private var homeViewModel = HomeViewModel()
+    @StateObject private var viewModel = GlobalApisViewModel()
+    @Binding var selectedTab: Int
+    @EnvironmentObject var router: AppRouter
+    @StateObject var localizationManager = LocalizationManager.shared
+    @EnvironmentObject var pushManager: PushNotificationManager
+    @StateObject private var store = ProductStore.shared
 
-    @Binding var selectedTab: Int // Make selectedTab a Binding
-    @State private var isPushed = false
-    
+  
 
-
-    let screenHeight = UIScreen.main.bounds.height
-    let screenWidth = UIScreen.main.bounds.width
-
+    @State private var hasLoaded = false
+    @State private var loaderUI = false
+    @State private var newLoader = true // Controls whether the entire overlay is present
+    @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire overlay
+    @State private var refreshID = UUID()
     var body: some View {
-        NavigationView{
-            ScrollView {
-                VStack {
-                    CustomAppBar(
-                        logoImage: "AppLogo",
-                        notificationAction: { print("Notification clicked") },
-                        searchAction: { print("Search clicked") }
-                    )
-                    .padding(.horizontal, screenWidth * 0.045)
-                    .padding(.vertical, screenHeight * 0.008)
+
+        VStack {
+            CustomAppBar(
+                logoImage: "AppLogo",
+                notificationAction: { print("Notification clicked") },
+                searchAction: { router.navigate(to: .searchScreen) }
+            )
+            .padding(.horizontal, w * 0.045)
+            //.padding(.bottom, screenHeight * 0.0214)
+
+            Spacer()
+            ZStack(alignment: .center) {
+              //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
+                if (loaderUI) {
                     
-                    BannerView()
-                    
-                    CategoriesSection(selectedTab: $selectedTab)
-                    
-                    ProductSection(title: TextUtils.HomeViewText.newarrival, products: products)
-                    ProductSection(title: TextUtils.HomeViewText.clothings, products: cloth)
-                    BannerView()
-                    
-                    ProductSection(title: TextUtils.HomeViewText.towels, products: towel)
-                    ProductSection(title: TextUtils.HomeViewText.soraDeals, products: cloth)
-                    
-                    BrandSection(headingText: TextUtils.HomeViewText.brands, brands: brands)
-                    ProductSection(title: TextUtils.HomeViewText.cupmug, products: cup)
-                    ProductSection(title: TextUtils.HomeViewText.discountProduct, products: cloth)
-                    
+                    ScrollView(showsIndicators: false) {
+                       
+                       VStack(spacing: w * 0.043) {
+                            // Header Banner
+                            if let headerBanners = homeViewModel.headerBanners, !headerBanners.isEmpty  {
+                                BannerView(
+                                    viewModel: homeViewModel,
+                                    bannerType: "Header",
+                                    screenHeight: h,
+                                    screenWidth: w
+                                )
+                               // .id(UUID())
+                            }
+                         
+
+                            // Categories
+                            if let category = homeViewModel.categories, !category.isEmpty  {
+                                CategoriesSection(
+                                    selectedTab: $selectedTab,
+                                    homeViewModel: homeViewModel
+                                )
+                               // .id(UUID())
+                            }
+ 
+                             if !homeViewModel.homeCategoryProducts.isEmpty {
+                                
+                                // Show actual sections
+                                ForEach(Array(homeViewModel.homeCategoryProducts.enumerated()), id: \.element.id) { index, homeCategory in
+                                  
+                                        if index == 2 {
+                                            middleBanner()
+                                                //.id(UUID())
+                                        }
+                                        if let products = homeCategory.products, !products.isEmpty {
+                                            ProductSection(
+                                                title: homeCategory.type ?? "",
+                                                id: homeCategory.id,
+                                                products: products,
+                                                index: index,
+                                                homeViewModel: homeViewModel,
+                                                globalView: viewModel
+                                            )
+                                           // .id(homeCategory.id)
+                                            .onAppear {
+                                          
+                                                let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+                                                 var canLoadMorePages: Bool {
+                                                     homeViewModel.currentPage < homeViewModel.totalPages
+                                                 }
+
+                                                 if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
+                                                     homeViewModel.isLoadingMore = true
+                                                     Task {
+                                                         await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+                                                         homeViewModel.isLoadingMore = false
+                                                     }
+                                                 }
+                                            }
+                                        }
+                                    
+                                }
+                              //   middleBanner()
+                                // ⏳ Show loading indicator for fetching more if it's loading additional data
+                                if homeViewModel.isLoadingMore {
+                                    ProgressView("Loading more...")
+                                        .padding(.top, 10)
+                                }
+                            }
+                        }
+                        .padding(.bottom , w * 0.05)
+                        
+                        if (homeViewModel.headerBanners?.isEmpty ?? true) &&
+                           (homeViewModel.categories?.isEmpty ?? true) &&
+                            (homeViewModel.homeCategoryProducts.isEmpty) &&
+                            (homeViewModel.middleBanners?.isEmpty ?? true) && !homeViewModel.errorMessages.isEmpty  {
+                            EmptyStateHomeView()
+                        }
+                    }
+                    .enableFastScroll(rate: 0.95)
                 }
                 
+                // --- Loader Overlay ---
+                if newLoader {
+                    Color.white
+                         .ignoresSafeArea()
+                         .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                        .overlay(
+                            VStack {
+                                LottieView1("loading_animation")
+                                   //  .offset(x:25)
+                                    .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                   // .background(Color.red)
+                            }
+                        )
+                       
+                        .transition(.opacity) // This transition applies when 'newLoader' changes
+                        .zIndex(1)
+                    
+                }
+            }
+        }
+        .id(refreshID)
+        .noInternetOverlay(onRetry: {
+            try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
+               if NetworkMonitor.shared.isConnected {
+                   // maybe refresh your API or UI here
+                     apiCall()
+               }
+        })
+        .onChange(of: localizationManager.currentLanguage) { oldValue, newLang in
+            // 1. Ensure full opacity and loader is present at the start of refresh
+            apiCall()
+        }
+        // push Notification Handle
+        .onChange(of: pushManager.payload) {oldValue, newValue in
+            guard let payload = newValue else { return }
+
+            if payload.screen == "productDetail" {
+                router.navigate(to: .orderDetailView(orderId: payload.orderId))
+            } else if payload.screen == "notificationList" {
+                router.navigate(to: .notificationView)
+            }
+            setAppBadge(count: 0)
+            // Reset to prevent repeated navigation
+            pushManager.payload = nil
+        }
+        // share Product
+        .onOpenURL(perform: { urls in
+            handleDeepLink(url: urls)
+        }).refreshable {
+            // 1. Ensure full opacity and loader is present at the start of refresh
+          
+            apiCall()
+        }
+
+        .task {
+            if SessionManager.shared.isLoggedIn {
+                await viewModel.getCartCount()
+            } else if SessionManager.shared.isGuest {
+                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+            }
+            guard !hasLoaded else { return }
+            homeViewModel.homeCategoryProducts = []
+            hasLoaded = true
+            newLoader = true     // Show loader initially
+            loaderUI = false
+            overlayOpacity = 1.0 // Ensure full opacity at the start
+            await homeViewModel.fetchAllData()
+            await homeViewModel.getAllImages()
+            // After data is fetched, initiate the fade-out
+            // This gives the user time to register the completed refresh.
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
+                loaderUI = true
+                withAnimation(.easeInOut(duration: 0.1)) {
+                    overlayOpacity = 1.0
+                    newLoader = false // Remove the loader entirely
+                }
+            }
+        }
+        .navigationBarBackButtonHidden()
+        .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
+            Color.clear
+                .frame(height: 0)
                 .background(Color.white)
-            }
-            .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true).safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-                Color.clear
-                    .frame(height: 0)
-                    .background(Color.white)
-            }
+        }
+    }
+    
+
+    func apiCall() {
+        BottomViewModel.shared.cartItemCount = 0
+        overlayOpacity = 1.0
+         newLoader = true
+         loaderUI = false
+         // Clear data
+         resetData()
+         
+         // Force UI reload (optional if you want a hard reset)
+         withAnimation(.easeInOut) {
+             refreshID = UUID()
+         }
+         
+         Task {
+          
+             await viewModel.getCartCount()
+             await homeViewModel.fetchAllData(forceRefresh: true)
+             await homeViewModel.getAllImages()
+             store.removeProductAll()
             
+             if SessionManager.shared.isLoggedIn {
+                 await viewModel.getCartCount()
+             } else if SessionManager.shared.isGuest {
+                 BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
+             }
+            
+             // Delay for loader animation
+             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) {
+                 loaderUI = true
+                 withAnimation(.easeInOut(duration: 0.1)) {
+                     overlayOpacity = 0
+                     newLoader = false
+                 }
+             }
+         }
+    }
+    
+    func resetData() {
+        homeViewModel.homeCategoryProducts.removeAll()
+        homeViewModel.categories?.removeAll()
+        homeViewModel.headerBanners?.removeAll()
+    }
+    func setAppBadge(count: Int) {
+        if #available(iOS 17.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(count) { error in
+                if let error = error {
+                    print("⚠️ Failed to set badge count: \(error.localizedDescription)")
+                } else {
+                    print("✅ Badge count set to \(count)")
+                }
+            }
+        } else {
+            UIApplication.shared.applicationIconBadgeNumber = count
+        }
+    }
+
+    func handleDeepLink(url: URL) {
+        let path = url.path
+        if path.starts(with: "/product/") {
+            let productId = path.replacingOccurrences(of: "/product/", with: "")
+            print("Navigate to product with ID: \(productId)")
+            router.navigate(to: .productDetailView(productId: Int(productId)))
+        }
+    }
+
+    @ViewBuilder
+    func middleBanner() -> some View {
+        if !(homeViewModel.middleBanners?.isEmpty ?? false) {
+            BannerView(
+                viewModel: homeViewModel,
+                bannerType: "Middle",
+                screenHeight: h,
+                screenWidth: w
+            )
+            .padding(.top, h * 0.02)
         }
     }
 }
 
 
+struct ProductSection: View {
+    var title: String?
+    var id: Int?
+    var products: [ProductModel]?
+    var index: Int
+    @EnvironmentObject var router: AppRouter
+    @ObservedObject var homeViewModel: HomeViewModel
+    @ObservedObject var globalView: GlobalApisViewModel
+    @StateObject private var favoriteModel = ProductDetailViewModel()
+    @StateObject private var bottomValueUpdate = BottomViewModel.shared
+    @StateObject private var store = ProductStore.shared
+
+    
+    var body: some View {
+        LazyVStack {
+            HeadingWithSeeAll(
+                headingText: title?.capitalized ?? "",
+                seeAllAction: {
+                    router.navigate(to: .seeAllView(id: id, name: title))
+                }
+            )
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: w * 0.025) {
+                    if let products = products {
+                        ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
+                            
+                            Button {
+                                router.navigate(to: .productDetailView(productId: product.id))
+                            } label: {
+                                ProductCard1(product: product) {
+                                    Task {
+                                        await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
+                                        if favoriteModel.addCardResponse?.status ?? false {
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite?.toggle()
+                                        }
+                                    }
+                                    
+                                } onAddProductQuantity: {
+                                   
+                                    if SessionManager.shared.isLoggedIn {
+                                        let currentQuantity = homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity
+                                        let updatedQuantity = (currentQuantity ?? 0) + 1
+                                        
+                                        Task {
+                                            await favoriteModel.addToCartNew(
+                                                product_id: product.id?.description ?? "0",
+                                                quantity: "\(updatedQuantity)"
+                                            )
+
+                                            if favoriteModel.addCardResponse?.status ?? false {
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
+                                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
+                                            }
+                                        }
+                                    } else if SessionManager.shared.isGuest {
+                                    guard let id = product.id?.description else {
+                                        debugPrint("Invalid product")
+                                            return
+                                        }
+
+                                        let productId = id
+                                        let price = product.price ?? "0"
+                                        let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                        let newQuantity = currentQuantity + 1
+
+                                        // Update local quantity
+                                        homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
+
+                                        // Add/update Core Data
+                                        CoreDataManager.shared.addOrUpdateCartItem(
+                                            productId: productId,
+                                            quantity: newQuantity,
+                                            price: filteredPrice,
+                                            attribute: nil
+                                        )
+
+                                        // Update cart count
+                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
+
+                                        if currentQuantity == 0 {
+                                            debugPrint("First time adding")
+                                        }
+                                    }
+                                  
+                                } onRemovePrudctQuantity: {
+                                    if SessionManager.shared.isLoggedIn {
+                                        if let product = homeViewModel.homeCategoryProducts[index].products?[safe: newIndex] {
+                                            let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
+
+                                            Task {
+                                                await favoriteModel.addToCartNew(
+                                                    product_id: product.id?.description ?? "0",
+                                                    quantity: "\(updatedQuantity)"
+                                                )
+
+                                                if favoriteModel.addCardResponse?.status ?? false {
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
+                                                   // if updatedQuantity != 0 {
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                   // }
+                                                }
+                                            }
+                                        }
+                                    } else if SessionManager.shared.isGuest {
+                                        guard let id = product.id?.description else {
+                                            debugPrint("Invalid product")
+                                                return
+                                            }
+
+                                            let productId = id
+                                            let price = product.price ?? "0"
+                                            let filteredPrice = price.filter { "0123456789.".contains($0) }
+                                            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
+                                            let updatedLocal = max((currentQuantity) - 1, 0)
+                                                if updatedLocal == 0 {
+                                                  let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = 0
+                                                    if status {
+                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+                                                    }
+                                                } else {
+                                                    let newQuantity = currentQuantity - 1
+
+                                                    // Update local quantity
+                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
+
+                                                    // Add/update Core Data
+                                                    CoreDataManager.shared.addOrUpdateCartItem(
+                                                        productId: productId,
+                                                        quantity: newQuantity,
+                                                        price: filteredPrice,
+                                                        attribute: nil
+                                                    )
+
+                                                    // Update cart count
+                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
+
+                                                    if currentQuantity == 0 {
+                                                        debugPrint("First time adding")
+                                                    }
+                                                }
+                                      }
+                                  
+                                }
+
+                            }
+                            .id(product.id)
+                            .onAppear {
+                            
+                                if SessionManager.shared.isGuest {
+                                    if let id = product.id?.description {
+                                        if CoreDataManager.shared.isProductAvailableLocally(productId: id) {
+                                               let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = false
+                                               bottomValueUpdate.cartItemCount =  CoreDataManager.shared.getTotalCartQuantity()
+                                        }
+                                    }
+                                } else if SessionManager.shared.isLoggedIn {
+                                    Task {
+                                        await globalView.getCartCount()
+                                    }
+                                    
+                                   // await viewModel.getCartCount()
+                                    if let id = product.id?.description {
+                                        if store.hasProduct(productId: id) {
+                                            // Get current store values
+                                          //  let currentQuantity = store.getProductCount(productId: id)
+                                            let isFavFromStore = store.isFavourite(productId: id)
+                                            
+                                            // Make sure product.quantity is never nil
+                                           // let serverQuantity = product.quantity ?? 0
+                                           // let serverFav = product.isfavourite ?? false
+                                            
+                                            // Always keep the higher quantity
+                                           // let finalQuantity = max(serverQuantity, currentQuantity)
+                                           // homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
+                                            
+                                            // Favourite is true if either store OR server says so
+                                           // let finalFavStatus = isFavFromStore || serverFav
+                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
+                                        } else {
+                                            debugPrint("❌ Product not found")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                 
+                }
+                .padding(.horizontal, UIScreen.main.bounds.width * 0.0534)
+            }
+        }
+        
+    }
+}
+
+struct BannerView: View {
+    @ObservedObject var viewModel: HomeViewModel
+    let bannerType: String
+    let screenHeight: CGFloat
+    let screenWidth: CGFloat
+    @State private var currentPage = 0
+    @EnvironmentObject var router: AppRouter
+    @StateObject var localizationManager = LocalizationManager.shared
+    @State private var timer: Timer?
+    @State private var imageOpacity: Double = 0.0
+    
+    private var bannersToShow: [Banner1] {
+        if bannerType == "Header" {
+            return viewModel.headerBanners ?? []
+        } else if bannerType == "Middle" {
+            return viewModel.middleBanners ?? []
+        }
+        return []
+    }
+
+    fileprivate func bannersLoaderView() -> some View {
+        return TabView(selection: $currentPage) {
+            ForEach(0..<1) { _ in
+                BannerShimmerView(height: screenHeight, width: screenWidth)
+            }
+        }
+        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+        .frame(height: screenHeight * 0.25)
+        .clipped()
+        .padding(.bottom, screenHeight * 0.0254)
+    }
+
+    // Start the timer to scroll automatically
+    func startAutoScroll() {
+        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+            // Increase currentPage and reset to 0 if it's the last page
+            withAnimation {
+                currentPage = (currentPage + 1) % bannersToShow.count
+            }
+        }
+    }
+
+    var body: some View {
+        LazyVStack {
+            if viewModel.isLoading {
+                bannersLoaderView()
+            } else if !viewModel.errorMessages.isEmpty {
+//                ErrorMessageView(message: viewModel.errorMessages)
+//                Text(viewModel.errorMessages)
+//                    .padding()
+//                    .frame(height: screenHeight * 0.25)
+            } else if !bannersToShow.isEmpty {
+                Group {
+                    if bannerType == "Header" {
+                        TabView(selection: $currentPage) {
+                            ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                let banner = bannersToShow[index]
+                                ZStack(alignment: .leading) {
+                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    .scaledToFill()
+                                    .frame(maxWidth: screenWidth, maxHeight: .infinity)
+                               
+
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                                            MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
+                                            MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
+                                            Button(action: {
+                                                router.navigate(to: .categoryDetailview(category: banner.category))
+                                            }) {
+                                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                                    .padding(.horizontal, 15)
+                                                    .padding(.vertical, 8)
+                                                    .background(AppColors.primary)
+                                                    .cornerRadius(35)
+                                            }
+                                        }
+                                        .padding(.horizontal, screenWidth * 0.0534)
+                                         Spacer(minLength: screenWidth / 3)
+                                    }
+                                }
+                                .tag(index)
+                            }
+                        }
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: screenHeight * 0.25)
+                        .edgesIgnoringSafeArea(.top)
+                        .onAppear {
+                            startAutoScroll()  // Start the auto scroll timer when the view appears
+                        }
+                        .onDisappear {
+                            timer?.invalidate()  // Stop the timer when the view disappears
+                        }
+
+                        if bannersToShow.count > 1 {
+                            HStack(spacing: 5) {
+                                ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                    Capsule()
+                                        .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5)
+                                        .animation(.easeInOut, value: currentPage)
+                                }
+                            }
+                        }
+                    } else {
+                        TabView(selection: $currentPage) {
+                            ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                let banner = bannersToShow[index]
+                                ZStack(alignment: .leading) {
+                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    .scaledToFill()
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .cornerRadius(10)
+                                    .clipShape(Rectangle())
+
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
+                                            MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
+                                            MyMontserratText(text: banner.subtitle ?? "", fontSize: screenWidth * 0.035, fontWeight: .medium)
+                                            Button(action: {
+                                                router.navigate(to: .categoryDetailview(category: banner.category))
+                                            }) {
+                                                MyMontserratText(text: "Shop Now", fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
+                                                    .padding(.horizontal, 15)
+                                                    .padding(.vertical, 8)
+                                                    .background(AppColors.primary)
+                                                    .cornerRadius(35)
+                                            }
+                                        }
+                                        .padding(.horizontal, screenWidth * 0.0534)
+                                        Spacer(minLength: screenWidth / 3)
+                                    }
+                                }
+                                .tag(index)
+                            }
+                        }
+                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                        .frame(height: screenHeight * 0.25)
+                        .cornerRadius(screenWidth * 0.0534)
+                        .padding(.bottom, screenWidth * 0.0374)
+                        .padding(.horizontal, screenWidth * 0.0534)
+                        .onAppear {
+                            startAutoScroll()  // Start the auto scroll timer when the view appears
+                        }
+                        .onDisappear {
+                            timer?.invalidate()  // Stop the timer when the view disappears
+                        }
+
+                        if bannersToShow.count > 1 {
+                            HStack(spacing: 5) {
+                                ForEach(0..<bannersToShow.count, id: \.self) { index in
+                                    Capsule()
+                                        .fill(index == currentPage ? AppColors.primary : Color.gray)
+                                        .frame(width: index == currentPage ? 20 : 5, height: 5)
+                                        .animation(.easeInOut, value: currentPage)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                //bannersLoaderView()
+            }
+        }
+      
+    }
+}
 
 
 struct HeadingWithSeeAll: View {
+    let headingText: String
+    let seeAllAction: () -> Void
+    
+    var body: some View {
+        HStack(spacing: UIScreen.main.bounds.width * 0.0428) {
+            // Heading Text ("New Arrival")
+            MyMontserratText(
+                text: headingText,
+                fontSize: UIScreen.main.bounds.width * 0.048, // Directly using the value
+                fontWeight: .black
+            )
+            
+            Spacer()
+            
+            Button {
+                seeAllAction()
+            }label:  {
+                MyMontserratText(
+                    text: TextUtils.HomeViewText.seeAll,
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
+                )
+            }
+        }
+        .padding(.horizontal, UIScreen.main.bounds.width * 0.0534) // Horizontal padding based on screen width}
+    }
+}
+
+struct CategoriesSection: View {
+    @Binding var selectedTab: Int
+    @ObservedObject var homeViewModel: HomeViewModel
+    @EnvironmentObject var router: AppRouter
+    
+    var body: some View {
+        HStack(alignment: .top) {
+            VStack(spacing: 10) {
+                if homeViewModel.isLoadingCategoryData {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: UIScreen.main.bounds.width * 0.025) {
+                                ForEach(0..<5) { _ in
+                                    HomeCategoryCardShimmerView()
+                                }
+                            }
+                            .padding(.horizontal, 15)
+                        }
+                } else if !homeViewModel.errorMessages.isEmpty {
+                    // Handle error state for categories
+                }  else {
+                    
+                    HeadingWithCateSeeAll(
+                        headingText: TextUtils.HomeViewText.categories,
+                        seeAllAction: {
+                            selectedTab = 1
+                        }
+                    )
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: w * 0.0427) {
+                            ForEach(homeViewModel.categories ?? []) { category in
+                                HomeCategoryCardView(category: category) {
+                                    router.navigate(to: .categoryDetailview(category: category))
+                                }
+                            }
+                        }
+                        .padding(.horizontal, w * 0.0534)
+                    }
+                    
+                }
+            }
+        }
+        
+        
+    }
+}
+
+struct HeadingWithCateSeeAll: View {
     let headingText: String
     let seeAllAction: () -> Void
     
@@ -71,1063 +746,25 @@ struct HeadingWithSeeAll: View {
             Spacer()
             
             // See All Button with Action
-            Button(action: seeAllAction) {
+            Button {
+                seeAllAction()
+            }label:  {
                 MyMontserratText(
                     text: TextUtils.HomeViewText.seeAll,
-                    fontSize: UIScreen.main.bounds.width * 0.027, // Directly using the value
-                    color: .gray,
-                    fontWeight: .bold
+                    fontSize: UIScreen.main.bounds.width * 0.037, // Directly using the value
+                    color: AppColors.primary,
+                    fontWeight: .semibold
                 )
             }
         }
-        .padding(.horizontal, UIScreen.main.bounds.width * 0.045) // Horizontal padding based on screen width
+        .padding(.horizontal, 20) // Horizontal padding based on screen width
     }
 }
-
-struct CategoriesSection: View {
-    @Binding var selectedTab: Int // Bind the selectedTab from BottomNavBar
-
-    @EnvironmentObject var router: AppRouter
-    var body: some View {
-        HeadingWithSeeAll(
-            headingText: TextUtils.HomeViewText.categories,
-            seeAllAction: {
-                
-                selectedTab = 1
-                
- }
-        )
-
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 20) {
-                ForEach(categories) { category in
-                    
-                    
-                    CategoryItem(category: category) {
-                        
-                        
-                        router.navigate(to: .categoryDetailview(categoryName: category.name))
-//                        print("\(category.name) tapped!")
-                    }
-                }
-            }
-            .padding(.horizontal, 15)
-        }
-    }
-}
-
-struct ProductSection: View {
-    var title: String
-    var products: [Product]
-    @EnvironmentObject var router: AppRouter
-    var body: some View {
-        VStack {
-            HeadingWithSeeAll(
-                headingText: title,
-                seeAllAction: {
-                    router.navigate(to: .categoryDetailview(categoryName: title))
-                    
-                }
-            )
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 15) {
-                    ForEach(products) { product in
-                        
-                        
-                        
-                        Button{
-                            
-                            router.navigate(to: .productDetailView)
-                        }label:{
-                            ProductCard(
-                                product: product,
-                                onHeartTap: { print("Added to favorites") },
-                                onCartTap: { print("Added to cart") }
-                            )
-                        }
-                       
-                    }
-                }
-                .padding(.horizontal, UIScreen.main.bounds.width * 0.05)
-            }
-        }
-    }
-}
-
-
-
-
-struct BrandSection: View {
-    let headingText: String
-    let brands: [Brand]
-    
-    var body: some View {
-        VStack {
-            HeadingWithSeeAll(
-                headingText: headingText,
-                seeAllAction: {
-                    // Action when 'See All' is tapped
-                    print("See All tapped!")
-                }
-            )
-            
-            // Horizontal ScrollView for brands
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
-                    ForEach(brands) { brand in
-                        BrandItem(brand: brand) {
-                            // Handle brand item tap
-                            print("\(brand.brand) tapped!")
-                        }
-                    }
-                }
-                .padding(.horizontal, 15)
-            }
-        }
-    }
-}
-
-
-struct BrandItem: View {
-    let brand: Brand
-    let action: () -> Void // Action closure
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Button(action: {
-                action() // Execute the action when tapped
-            }) {
-       
-                    // Single background image for all brands
-                    Image(brand.iconName) // Replace with actual icon image names
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: w*0.18, height: h*0.08) // Fixed size for the circle background
-//                        .clipShape(Circle())  // Ensure it's circular
-                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 2)) // Border with opacity
-                        .shadow(radius: 7) // Add shadow for better visual
-                
-            }
-            
-            
-            
-            MyMontserratText(text: brand.brand, fontSize: w*0.03,fontWeight: .bold)
-
-
-        }
-        .frame(width: w * 0.26    , height: h * 0.14) // ✅ Fixed width and height
-        
-        
-        
-              .background(Color.white) // Ensure a white background behind the card
-              .cornerRadius(15) // Apply corner radius to the outermost container
-              .shadow(color: Color.black.opacity(0.05), radius: 9, x: 1, y: 5)
-
-//              .shadow(color: Color.gray.opacity(0.2), radius: 7) // Optional: Add shadow for card effect
-              .overlay(
-                
-                  RoundedRectangle(cornerRadius: 17) // Apply rounded corners to the border
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 1.8)
-                  // Apply border to the container
-              )
-    }
-}
-struct BannerView: View {
-    @ObservedObject var viewModel = BannerViewModel()
-
-    let screenHeight = UIScreen.main.bounds.height
-    let screenWidth = UIScreen.main.bounds.width
-    @State private var currentPage = 0 // To track the current page
-
-    var body: some View {
-        VStack {
-            TabView(selection: $currentPage) {
-                // Loop through the banners
-                ForEach(viewModel.banners.indices, id: \.self) { index in
-                    ZStack (alignment: .leading){
-                        Image(viewModel.banners[index].imageName)
-                            .resizable()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .cornerRadius(10)
-                            .clipShape(Rectangle())
-
-                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-                            MyMontserratText(text: viewModel.banners[index].title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-                            MyMontserratText(text: viewModel.banners[index].subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-
-                            Button(action: {
-                                if let url = URL(string: viewModel.banners[index].buttonActionURL) {
-                                    UIApplication.shared.open(url)
-                                }
-                            }) {
-                                MyMontserratText(text: viewModel.banners[index].buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-                                    .padding(.horizontal, 15)
-                                    .padding(.vertical, 8)
-                                    .background(AppColors.primary)
-                                    .cornerRadius(35)
-                            }
-                        }
-                        .frame(width: screenWidth * 0.5)
-                        .padding(.horizontal, screenWidth * 0.05)
-                    }
-                    .tag(index) // Assign the tag based on the index to bind to currentPage
-                }
-            }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            .frame(height: screenHeight * 0.25)
-            .edgesIgnoringSafeArea(.top)
-
-            // Bottom Indicator
-            HStack(spacing: 5) {
-                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-                    Capsule() // Use Capsule for a more elongated shape
-                        .fill(index == currentPage ? Color.black : Color.gray)
-                        .frame(width: index == currentPage ? 30 : 10, height: 5) // Adjust width for the selected circle
-                }
-            }
-            .padding(.bottom, 10)
-        }
-    }
-}
-
-
-
-
-
-class BannerViewModel: ObservableObject {
-    @Published var banners: [Banner] = [
-        Banner(title: "Effortless Style, Timeless Elegance",
-               subtitle: "Limited Time Sale! Get up to 30% off on selected items.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.temBannerImage1,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Your product image name here
-               buttonActionURL: "https://www.example.com"),
-        
-        Banner(title: "Effortless Style, Timeless Elegance",
-               subtitle: "Limited Time Sale! Get up to 30% off on selected items.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.temBannerImage1,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-               buttonActionURL: "https://www.example.com"),
-        
-        Banner(title: "Amazing Deals on Shoes",
-               subtitle: "Get up to 40% off on your favorite footwear.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-               buttonActionURL: "https://www.example.com"),
-        Banner(title: "Amazing Deals on Shoes",
-               subtitle: "Get up to 40% off on your favorite footwear.",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.tempBannerImage2,
-               //               ProductimageName: ImageUtils.HomeViewImages.child, // Another image name here
-               buttonActionURL: "https://www.example.com")
-        
-        
-    ]
-    
-}
-
-class CaroselViewModel: ObservableObject {
-    @Published var banners: [Banner] = [
-        Banner(title: "Adorable Plus Toys",
-               subtitle: "Up to 30% Off",
-               buttonText: "Explore Now",
-               imageName: ImageUtils.HomeViewImages.card3,
-               //               ProductimageName: ImageUtils.HomeViewImages.bannerToy, // Your product image name here
-               buttonActionURL: "https://www.example.com"),
-        
-     
-        
-    ]
-    
-}
-
-struct Banner {
-    let title: String
-    let subtitle: String
-    let buttonText: String
-    let imageName: String
-    let buttonActionURL: String
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//    var body: some View {
-//
-//
-//        GeometryReader { geometry in
-//            TabView {
-//                // Loop through the banners
-//                ForEach(viewModel.banners, id: \.imageName) { banner in
-//                    GeometryReader { geometry in
-//
-//                        ZStack {
-//                            // Background image (main banner image)
-//                            Image(banner.imageName) // Your image name here
-//                                .resizable()
-//                                .scaledToFill()
-//                                .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
-//                                .cornerRadius(10)
-//                            //  .background(Color.black)
-//                                .clipShape(Rectangle())
-//
-//
-//                            HStack(spacing: 0) {
-//                                // Left part: Text and Button (60% width)
-//                                VStack(alignment: .leading, spacing: 10) {
-//                                    Text(banner.title)
-//                                        .font(TextStyle.Small12.font)
-//                                        .fontWeight(TextStyle.Small15.weight)
-//                                        .foregroundColor(Color.black)
-//                                        .padding(.trailing, geometry.size.height * 1 )
-//                                        .padding(.top, geometry.size.height * 0.15)
-//                                        .multilineTextAlignment(.leading)
-//                                        .padding(.leading , geometry.size.width * 0.05)
-//                                    Text(banner.subtitle)
-//                                        .font(.system(size: 10))
-//                                        .foregroundColor(.black)
-//                                        .padding(.top, geometry.size.height * 0.0)
-//                                        .padding(.trailing, geometry.size.height * 1)
-//                                        .padding(.leading , geometry.size.width * 0.05)
-//
-//                                    Button(action: {
-//                                        // Open the URL when the button is clicked
-//                                        if let url = URL(string: banner.buttonActionURL) {
-//                                            UIApplication.shared.open(url)
-//                                        }
-//                                    }) {
-//                                        Text(banner.buttonText)
-//                                            .font(.system(size: 9, weight: .bold))
-//                                            .foregroundColor(.white)
-//                                            .padding(.horizontal, 15)
-//                                            .padding(.vertical, 8)
-//                                            .background(Color.black) // Button color
-//                                            .cornerRadius(35)
-//
-//                                    }
-//                                    .padding(.top, 5)
-//                                    .padding(.leading , geometry.size.width * 0.05)
-//                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
-//                                    Spacer()
-//                                }
-//
-//
-//
-//                            }
-//                        }
-//                    }
-//                    .frame(height: geometry.size.height) // Set dynamic height for the entire banner
-//                    //                                .background(Color.red) // Set background color
-//                }
-//            }
-//        }
-//        .padding(5)
-//        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//        .frame(height: screenHeight * 0.26) // Adjust overall frame size of the TabView
-//        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//
-//    }
 
 
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {
-        // Create a state for selectedTab in the preview
-        HomeView(selectedTab: .constant(0))  // Default value of 0 for selectedTab
+        HomeView(selectedTab: .constant(0))
+           
     }
 }
-
-//struct HomeView: View {
-//    // Observed object to observe BannerViewModel
-//    @ObservedObject var viewModel = BannerViewModel()
-//    @ObservedObject var caroselViewModel = CaroselViewModel() // Corrected initialization here
-//    let h = UIScreen.main.bounds.height
-//    let w = UIScreen.main.bounds.width
-//    @State private var selectedTab = 1
-//    @State private var isPushed = false
-//  
-//    var body: some View {
-//        GeometryReader { geometry in
-//
-//            NavigationView{
-//                ScrollView {
-//                    VStack() {
-//                        CustomAppBar(
-//                            logoImage: "AppLogo", // Replace with your logo image name
-//                            notificationAction: {
-//                                // Action when the bell icon is clicked
-//                                print("Notification clicked")
-//                            },
-//                            searchAction: {
-//                                // Action when the search icon is clicked
-//                                print("Search clicked")
-//                            }
-//                            
-//
-//                        ).padding(.horizontal,w*0.045).padding(.vertical,h*0.008)
-//                        GeometryReader { geometry in
-//                            TabView {
-//                                // Loop through the banners
-//                                ForEach(viewModel.banners, id: \.imageName) { banner in
-//                                    GeometryReader { geometry in
-//                                     
-//                                        ZStack {
-//                                            // Background image (main banner image)
-//                                            Image(banner.imageName) // Your image name here
-//                                                .resizable()
-//                                                .scaledToFill()
-//                                                .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
-//                                                .cornerRadius(10)
-//                                            //  .background(Color.black)
-//                                                .clipShape(Rectangle())
-//                                            
-//                                            
-//                                            HStack(spacing: 0) {
-//                                                // Left part: Text and Button (60% width)
-//                                                VStack(alignment: .leading, spacing: 10) {
-//                                                    Text(banner.title)
-//                                                        .font(TextStyle.Small12.font)
-//                                                        .fontWeight(TextStyle.Small15.weight)
-//                                                        .foregroundColor(Color.black)
-//                                                        .padding(.trailing, geometry.size.height * 1 )
-//                                                        .padding(.top, geometry.size.height * 0.15)
-//                                                        .multilineTextAlignment(.leading)
-//                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    Text(banner.subtitle)
-//                                                        .font(.system(size: 10))
-//                                                        .foregroundColor(.black)
-//                                                        .padding(.top, geometry.size.height * 0.0)
-//                                                        .padding(.trailing, geometry.size.height * 1)
-//                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    
-//                                                    Button(action: {
-//                                                        // Open the URL when the button is clicked
-//                                                        if let url = URL(string: banner.buttonActionURL) {
-//                                                            UIApplication.shared.open(url)
-//                                                        }
-//                                                    }) {
-//                                                        Text(banner.buttonText)
-//                                                            .font(.system(size: 9, weight: .bold))
-//                                                            .foregroundColor(.white)
-//                                                            .padding(.horizontal, 15)
-//                                                            .padding(.vertical, 8)
-//                                                            .background(Color.black) // Button color
-//                                                            .cornerRadius(35)
-//
-//                                                    }
-//                                                    .padding(.top, 5)
-//                                                    .padding(.leading , geometry.size.width * 0.05)
-//                                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
-//                                                    Spacer()
-//                                                }
-//                                                
-//                                                
-//                                                
-//                                            }
-//                                        }
-//                                    }
-//                                    .frame(height: geometry.size.height) // Set dynamic height for the entire banner
-//                                    //                                .background(Color.red) // Set background color
-//                                }
-//                            }
-//                        }
-//                        .padding(5)
-//                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//                        .frame(height: geometry.size.height * 0.26) // Adjust overall frame size of the TabView
-//                        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//                        
-//                        
-//                        VStack(alignment: .leading) {
-//                            //Spacer(minLength: 16)
-//                            
-//                            HeadingWithSeeAll(
-//                                headingText: TextUtils.HomeViewText.categories,
-//                                seeAllAction: {
-//                                    // Action when 'See All' is tapped
-//                                    print("See All tapped!")
-//                                }
-//                            )
-//
-//
-//                         
-//                            ScrollView(.horizontal, showsIndicators: false) {
-//                                HStack(spacing: 20) {
-//                                    ForEach(categories) { category in
-//                                        // Pass the action closure to the CategoryItem
-//                                        CategoryItem(category: category) {
-//                                            // Perform a specific action when a category is tapped
-//                                            print("\(category.name) tapped!")
-//                                            // You can add more custom actions here
-//                                        }
-//                                    }
-//                                }
-//                                .padding(.horizontal, 15)
-//                            }
-//                            
-//                            Spacer(minLength: 30)
-//                            
-//                            
-//                            
-//                            HeadingWithSeeAll(
-//                                headingText: TextUtils.HomeViewText.newarrival,
-//                                seeAllAction: {
-//                                    // Action when 'See All' is tapped
-//                                    print("See All tapped!")
-//                                }
-//                            )
-//
-//                            Spacer(minLength: 20)
-//                            
-//                        }
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(products) { product in
-//                                    ProductCard(
-//                                        product: product,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-//
-//                                }
-//                            }
-//                            .padding(.horizontal, w*0.05)
-//                            
-//                        }
-//                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.clothings,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//                        
-//
-//                        Spacer(minLength: 20)
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(cloth) { clothItem in // Corrected this part
-//                                    ProductCard(
-//                                        product: clothItem,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-////
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        Spacer(minLength: 30)
-//
-//                        GeometryReader { geometry in
-//                            TabView {
-//                                // Loop through the banners
-//                                ForEach(viewModel.banners, id: \.imageName) { banner in
-//                                    GeometryReader { geometry in
-//                                     
-//                                        ZStack {
-//                                            // Background image (main banner image)
-//                                            Image(banner.imageName) // Your image name here
-//                                                .resizable()
-//                                                .scaledToFill()
-//                                                .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
-//                                                .cornerRadius(10)
-//                                            //  .background(Color.black)
-//                                                .clipShape(Rectangle())
-//                                            
-//                                            
-//                                            HStack(spacing: 0) {
-//                                                // Left part: Text and Button (60% width)
-//                                                VStack(alignment: .leading, spacing: 10) {
-//                                                    Text(banner.title)
-//                                                        .font(TextStyle.Small12.font)
-//                                                        .fontWeight(TextStyle.Small15.weight)
-//                                                        .foregroundColor(Color.black)
-//                                                        .padding(.trailing, geometry.size.height * 1 )
-//                                                        .padding(.top, geometry.size.height * 0.15)
-//                                                        .multilineTextAlignment(.leading)
-//                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    Text(banner.subtitle)
-//                                                        .font(.system(size: 10))
-//                                                        .foregroundColor(.black)
-//                                                        .padding(.top, geometry.size.height * 0.0)
-//                                                        .padding(.trailing, geometry.size.height * 1)
-//                                                        .padding(.leading , geometry.size.width * 0.05)
-//                                                    
-//                                                    Button(action: {
-//                                                        // Open the URL when the button is clicked
-//                                                        if let url = URL(string: banner.buttonActionURL) {
-//                                                            UIApplication.shared.open(url)
-//                                                        }
-//                                                    }) {
-//                                                        Text(banner.buttonText)
-//                                                            .font(.system(size: 9, weight: .bold))
-//                                                            .foregroundColor(.white)
-//                                                            .padding(.horizontal, 15)
-//                                                            .padding(.vertical, 8)
-//                                                            .background(Color.black) // Button color
-//                                                            .cornerRadius(35)
-//
-//                                                    }
-//                                                    .padding(.top, 5)
-//                                                    .padding(.leading , geometry.size.width * 0.05)
-//                                                    //                                                .padding(.trailing, geometry.size.height * 0.1)
-//                                                    Spacer()
-//                                                }
-//                                                
-//                                                
-//                                                
-//                                            }
-//                                        }
-//                                    }
-//                                    .frame(height: geometry.size.height) // Set dynamic height for the entire banner
-//                                    //                                .background(Color.red) // Set background color
-//                                }
-//                            }
-//                        }
-//                        .padding(5)
-//                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//                        .frame(height: geometry.size.height * 0.26) // Adjust overall frame size of the TabView
-//                        .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//                        
-//                        
-//                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
-//                        
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.towels,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//             
-//                        Spacer(minLength: 20)
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(towel) { towelItem in // Corrected this part
-//                                    ProductCard(
-//                                        product: towelItem,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-////
-////                                    }
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        Spacer(minLength: 30)
-//                        
-//                        
-//                        
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.soraDeals,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//             
-//          
-//                        Spacer(minLength: 20)
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(cloth) { clothItem in // Corrected this part
-//                                    ProductCard(
-//                                        product: clothItem,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-////
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        Spacer(minLength: 30)
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.brands,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//         
-//                        Spacer(minLength: 20)
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 16) {
-//                                ForEach(brands) { brand in
-//                                    BrandItem(brand: brand) {
-//                                        // Handle brand item tap
-//                                        print("\(brand.brand) tapped!")
-//                                    }
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        Spacer(minLength: 30)
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.cupmug,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//                 
-//                        Spacer(minLength: 20)
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(cup) { cupItem in // Corrected this part
-//                                    ProductCard(
-//                                        product: cupItem,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-//
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        Spacer(minLength: 30)
-//                        
-//                        
-//                        HeadingWithSeeAll(
-//                            headingText: TextUtils.HomeViewText.discountProduct,
-//                            seeAllAction: {
-//                                // Action when 'See All' is tapped
-//                                print("See All tapped!")
-//                            }
-//                        )
-//           
-//                        Spacer(minLength: 20)
-//                        
-//                        ScrollView(.horizontal, showsIndicators: false) {
-//                            HStack(spacing: 15) {
-//                                ForEach(cloth) { clothItem in // Corrected this part
-//                                    ProductCard(
-//                                        product: clothItem,
-//                                                            onHeartTap: {
-//                                                                print(" added csdfsdfto cart")
-//
-//                                                            },
-//                                                            onCartTap: {
-//                                                                print(" added to cart")
-//                                                            }
-//                                                        )
-////
-//                                }
-//                            }
-//                            .padding(.horizontal, 15)
-//                        }
-//                        
-//                    }
-//                  
-//                }
-//                .navigationBarBackButtonHidden(true) // Hide the back button
-//                .navigationBarHidden(true)
-//                .safeAreaInset(edge: .top, alignment: .center, spacing: 0) {
-//                            Color.clear
-//                                .frame(height: 0)
-//                                .background(Color.white)
-//                        }
-//                
-//                .background(Color.white)
-//                
-//                
-//            }
-//        }
-//    }
-//    
-    
-    // Preview for HomeView
-//    struct HomeView_Previews: PreviewProvider {
-//        static var previews: some View {
-//            HomeView()
-//        }
-////            .navigationBarHidden(true)
-//    }
-////        .navigationBarHidden(true)
-
-
-
-//                        TabView {
-//                            // Loop through the banners from the viewModel
-//                            ForEach(caroselViewModel.banners, id: \.imageName) { banner in
-//                                GeometryReader { geometry in
-//                                    Image(banner.imageName) // Your image name here
-//                                        .resizable()
-//                                        .scaledToFill()
-//                                        .frame(height: 190) // Adjust the height as needed
-//                                        .cornerRadius(10)
-//                                        .clipShape(Rectangle())
-//                                    HStack(spacing: 0) {
-//                                        // Left part: Text and Button (70% width)
-//                                        VStack(alignment: .leading,spacing: 0) {
-//                                            Spacer(minLength: 2)
-//
-//                                            Text(banner.title)
-//                                                .font(TextStyle.black30.font)
-//                                                .fontWeight(.bold)
-//                                                .foregroundColor(Color.black)
-//                                                .padding(.horizontal, 10)
-//                                                .padding(.vertical, 10)
-//                                                .multilineTextAlignment(.leading)
-//                                                .lineLimit(nil) // Allow unlimited lines
-//                                                .fixedSize(horizontal: false, vertical: true) // Allow vertical expansion
-//
-//                                            Text(banner.subtitle)
-//                                                .font(TextStyle.Small12.font)
-//                                                .foregroundColor(.black)
-//                                            //                                                   .padding(.top, 5)
-//                                                .padding(.horizontal, 10)
-//                                                .multilineTextAlignment(.leading)
-//                                                .lineLimit(nil) // Allow unlimited lines
-//                                                .fixedSize(horizontal: false, vertical: true) // Allow vertical expansion
-//                                            Button(action: {
-//                                                // Open the URL when the button is clicked
-//                                                if let url = URL(string: banner.buttonActionURL) {
-//                                                    UIApplication.shared.open(url)
-//                                                }
-//                                            }) {
-//                                                Text(banner.buttonText)
-//                                                    .font(.custom("Montserrat", size: 9)) // Set the font size and family
-//                                                    .fontWeight(.bold) // Set the font weight to bold
-//                                                    .foregroundColor(.white) // Set the text color to white
-//                                                    .padding(.horizontal, 15) // Add horizontal padding inside the button
-//                                                    .padding(.vertical, 8) // Add vertical padding to make the button compact
-//                                                    .background(Color(red: 0.698, green: 0.318, blue: 0.231)) // Set background color (brown)
-//                                                    .cornerRadius(35) // Make the corners rounded
-//                                                    .frame(width: 120, height: 40) // Set a fixed width and height to make the button small
-//                                            }
-//                                            .padding(.top, 5)
-//
-//                                            //                                           .padding(.top, 5)
-//
-//                                            Spacer()
-//                                        }
-//                                        .frame(width: geometry.size.width * 0.6) // 70% width
-//                                        //                                       .padding(10)
-//
-//                                        // Right part: Product image (30% width)
-//                                        //                                        Image(banner.ProductimageName)
-//                                        //                                            .resizable()
-//                                        //                                            .scaledToFit()
-//                                        //                                            .frame(width: geometry.size.width * 0.35, height: geometry.size.height * 0.90)
-//                                        //                                            .clipShape(Rectangle())
-//                                    }
-//                                }
-//
-//                                .frame(height: 210) // Set height for the entire banner
-//                            }
-//
-//                        }
-//                        .padding(.horizontal , 10)
-//                        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
-//                        //                       .padding(.horizontal, 5)
-//                        .frame(height: 210)
-//                        .edgesIgnoringSafeArea(.top)
-//
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//                    GeometryReader { geometry in
-//                        TabView {
-//                            // Loop through the banners
-//                            ForEach(viewModel.banners, id: \.imageName) { banner in
-//                                GeometryReader { geometry in
-//
-//                                    ZStack {
-//                                        // Background image (main banner image)
-//                                        Image(banner.imageName) // Your image name here
-//                                            .resizable()
-//                                            .scaledToFill()
-//                                            .frame(width: geometry.size.width, height: geometry.size.height) // Adjust to take full height
-//                                            .cornerRadius(10)
-//                                        //  .background(Color.black)
-//                                            .clipShape(Rectangle())
-//
-//
-//                                        HStack(spacing: 0) {
-//                                            // Left part: Text and Button (60% width)
-//                                            VStack(alignment: .leading, spacing: 10) {
-//                                                Text(banner.title)
-//                                                    .font(TextStyle.Small12.font)
-//                                                    .fontWeight(TextStyle.Small15.weight)
-//                                                    .foregroundColor(Color.black)
-//                                                    .padding(.trailing, geometry.size.height * 1 )
-//                                                    .padding(.top, geometry.size.height * 0.15)
-//                                                    .multilineTextAlignment(.leading)
-//                                                    .padding(.leading , geometry.size.width * 0.05)
-//                                                Text(banner.subtitle)
-//                                                    .font(.system(size: 10))
-//                                                    .foregroundColor(.black)
-//                                                    .padding(.top, geometry.size.height * 0.0)
-//                                                    .padding(.trailing, geometry.size.height * 1)
-//                                                    .padding(.leading , geometry.size.width * 0.05)
-//
-//                                                Button(action: {
-//                                                    // Open the URL when the button is clicked
-//                                                    if let url = URL(string: banner.buttonActionURL) {
-//                                                        UIApplication.shared.open(url)
-//                                                    }
-//                                                }) {
-//                                                    Text(banner.buttonText)
-//                                                        .font(.system(size: 9, weight: .bold))
-//                                                        .foregroundColor(.white)
-//                                                        .padding(.horizontal, 15)
-//                                                        .padding(.vertical, 8)
-//                                                        .background(Color.black) // Button color
-//                                                        .cornerRadius(35)
-//
-//                                                }
-//                                                .padding(.top, 5)
-//                                                .padding(.leading , geometry.size.width * 0.05)
-//                                                //                                                .padding(.trailing, geometry.size.height * 0.1)
-//                                                Spacer()
-//                                            }
-//
-//
-//
-//                                        }
-//                                    }
-//                                }
-//                                .frame(height: geometry.size.height) // Set dynamic height for the entire banner
-//                                //                                .background(Color.red) // Set background color
-//                            }
-//                        }
-//                    }
-//                    .padding(5)
-//                    .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//                    .frame(height: screenHeight * 0.26) // Adjust overall frame size of the TabView
-//                    .edgesIgnoringSafeArea(.top) // Ensure it ignores top safe area to use full screen
-//struct BannerView: View {
-//    @ObservedObject var viewModel = BannerViewModel()
-//
-//    let screenHeight = UIScreen.main.bounds.height
-//    let screenWidth = UIScreen.main.bounds.width
-//    @State private var currentPage = 0 // To track the current page
-//
-//    var body: some View {
-//        VStack {
-//            TabView(selection: $currentPage) {
-//                // Loop through the banners
-//                ForEach(viewModel.banners, id: \.imageName) { banner in
-//                    ZStack (alignment: .leading){
-//                        Image(banner.imageName)
-//                            .resizable()
-////                            .scaledToFill()
-//                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-//                            .cornerRadius(10)
-//                            .clipShape(Rectangle())
-//
-//                        VStack(alignment: .leading, spacing: screenHeight * 0.01) {
-//                            MyMontserratText(text: banner.title, fontSize: screenWidth * 0.05, fontWeight: .bold)
-//                            MyMontserratText(text: banner.subtitle, fontSize: screenWidth * 0.035, fontWeight: .medium)
-//
-//                            Button(action: {
-//                                if let url = URL(string: banner.buttonActionURL) {
-//                                    UIApplication.shared.open(url)
-//                                }
-//                            }) {
-//                                MyMontserratText(text: banner.buttonText, fontSize: screenWidth * 0.03, color: .white, fontWeight: .bold)
-//                                    .padding(.horizontal, 15)
-//                                    .padding(.vertical, 8)
-//                                    .background(AppColors.primary)
-//                                    .cornerRadius(35)
-//                            }
-//                        }
-//                        .frame(width: screenWidth * 0.5)
-//                        .padding(.horizontal, screenWidth * 0.05)
-//                    }
-////                    .frame(height: screenHeight * 0.24)
-//                    .tag(viewModel.banners.firstIndex(where: { $0.imageName == banner.imageName }) ?? 0)
-//
-//                }
-//            }
-//            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//            .frame(height: screenHeight * 0.25)
-//            .edgesIgnoringSafeArea(.top)
-//
-//            // Bottom Indicator
-//            // Bottom Indicator
-//            HStack(spacing: 5) {
-//                ForEach(0..<viewModel.banners.count, id: \.self) { index in
-//                    Capsule() // Use Capsule for a more elongated shape
-//                        .fill(index == currentPage ? Color.black : Color.gray)
-//                        .frame(width: index == currentPage ? 20 : 8, height: 8) // Adjust width for the selected circle
-//                }
-//            }
-//            .padding(.bottom, 10)
-//
-//        }
-//    }
-//}
