@@ -169,6 +169,32 @@ struct CartView: View {
                                 // Continue Button
                                 CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
                                     vm.tapped = true
+                                    let outOfStockProduct = viewModel.cartResponseModel?.data?.products?.first { product in
+                                        return Int(product.available_stock ?? "0") ?? 0 < Int(product.quantity ?? "0") ?? 0
+                                    }
+
+                                    if let outOfStock = outOfStockProduct {
+                                        print("Out of stock product found: \(outOfStock)")
+                                        if localizationManager.currentLanguage == "ar" {
+                                            SnackBarManager.shared.show(
+                                                title:"", // Clear, concise title
+                                                message: "عذراً، المنتج \(outOfStock.name ?? "هذا المنتج") غير متوفر حالياً في المخزون. يرجى المحاولة لاحقاً.", // Action-oriented and polite message
+                                                type: .warning
+                                            )
+                                            return
+                                            
+                                           } else {
+                                               SnackBarManager.shared.show(
+                                                   title:"", // Clear, concise title
+                                                   message: "Sorry, the product \(outOfStock.name ?? "this product") is currently out of stock. Please try again later.", // Action-oriented and polite message
+                                                   type: .warning
+                                               )
+                                               return
+                                           }
+                                    }
+                                    
+                                  
+                                    
                                     if SessionManager.shared.isLoggedIn {
                                         if userAddress?.id == nil {
                                             SnackBarManager.shared.show(
@@ -344,6 +370,8 @@ struct CartView: View {
                 // Remove the loader entirely
             }
     }
+    
+
     
     // ... (rest of your functions: updateGuestCard, updateQuantity, applyCouponCode, deleteProduct, CardEmptyView, paymentSuccessAndFailed, priceSummaryView, couponCodeApply) ...
     

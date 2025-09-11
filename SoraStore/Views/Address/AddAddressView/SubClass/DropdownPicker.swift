@@ -33,7 +33,7 @@ struct DropdownTextField: View {
                 .fontWeight(.medium)
                 .overlay(
                     RoundedRectangle(cornerRadius: width * 0.053)
-                        .stroke(validationField == fieldType ? Color.red : (selectedItem.isEmpty ? Color.clear : AppColors.secondary), lineWidth: validationField == fieldType ? 1 : (selectedItem.isEmpty ? 0 : 1))
+                        .stroke(validationField == fieldType ? Color.red : (selectedItem.isEmpty ? Color.clear : AppColors.primary), lineWidth: validationField == fieldType ? 1 : (selectedItem.isEmpty ? 0 : 1))
                     .animation(.easeInOut(duration: 0.25), value: selectedItem)
                 )
                 .overlay(
