@@ -613,6 +613,7 @@ struct ProductDetailView: View {
       //  if SessionManager.shared.isLoggedIn {
             let cartCount = viewModel.productDetail?.cartCounts ?? 0
             Task {
+               
                 await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: cartCount.description) { response in
                     bottomValueUpdate.cartItemCount = response?.cartCount ?? 0
                     if response?.status ?? false {
@@ -620,6 +621,7 @@ struct ProductDetailView: View {
                         isConfirmCard = false
                     }
                 }
+                await apiCall()
             }
        // }
             offsetY = -4

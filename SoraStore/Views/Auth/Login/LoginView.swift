@@ -203,7 +203,13 @@ struct LoginView: View {
         .onAppear(perform: {
            // email = "pty1@gmail.com"
            // password = "Pramod@123"
-     
+            if SessionManager.shared.isGuest {
+            } else {
+                Task {
+                    await viewModel.guestLogin()
+                }
+            }
+           
             Messaging.messaging().token { token, error in
                 if let token = token {
                     SessionManager.shared.deviceToken = token

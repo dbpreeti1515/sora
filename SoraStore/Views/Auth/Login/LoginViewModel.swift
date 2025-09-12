@@ -188,7 +188,7 @@ class LoginViewModel: ObservableObject {
         } else {
             params[APIConstants.bodyParams.kDeviceToken] = "123456"
         }
-          LoaderManager.shared.show(message: "signingIn")
+         // LoaderManager.shared.show(message: "signingIn")
         
         do {
                let response: LoginResponseModel = try await NetworkService.shared.performRequest(
@@ -199,7 +199,7 @@ class LoginViewModel: ObservableObject {
                )
                print("socialLogin Success: \(response)")
          
-            LoaderManager.shared.hide()
+          //  LoaderManager.shared.hide()
              isShowing = true
             if response.status ?? false {
                 SessionManager.shared.createGuestSession()

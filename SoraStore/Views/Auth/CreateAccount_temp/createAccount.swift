@@ -17,7 +17,7 @@ struct CreateAccountView: View {
     @State private var showAlert = false
     @State private var countryCode: String = "+1" // Example country code (US)
     @State private var mobPhoneNumber: String = "" // Phone number bound to PhoneNumberView
-  
+    @StateObject private var viewModelLogin = LoginViewModel()
     @EnvironmentObject var router : AppRouter
     @State private var hasLoaded = false
     @State private var newLoader = false // Controls whether the entire overlay is present
@@ -179,6 +179,12 @@ struct CreateAccountView: View {
         .preferredColorScheme(.light)
         .onAppear(perform: {
             // Set up the delegate's completion handler to update this view's state
+            if SessionManager.shared.isGuest {
+            } else {
+                Task {
+                    await viewModelLogin.guestLogin()
+                }
+            }
             authViewModel.appleSignInDelegate.didCompleteSignIn = { success, userDetails, error in
                 DispatchQueue.main.async {
                     if success, let details = userDetails {
