@@ -11,6 +11,7 @@ struct ChangeAccount: View {
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
     @EnvironmentObject var router: AppRouter
+    @StateObject private var viewModel = LoginViewModel()
     @EnvironmentObject var localizationManager: LocalizationManager
     var body: some View {
         ZStack {
@@ -69,9 +70,7 @@ struct ChangeAccount: View {
                     // Sign Up Button
                     
                     CustomButton(title: "signup",titleColor: AppColors.primary,  backgroundColor: AppColors.buttonBgLightColor, fontWeight: .bold) {
-                        
                         router.navigate(to: .signup)
-                        
                     }
                    // .padding(.horizontal)
                     .padding(.top, 10)
@@ -79,19 +78,21 @@ struct ChangeAccount: View {
                  //   Spacer()
                     // Skip
                     Button {
-//                        SnackBarManager.shared.show(
-//                          title: "Under Development", // A more friendly title
-//                          message: "This product is currently under development. Stay tuned for updates!", // More user-friendly message
-//                          type: .info
-//                        )
-                        
-                        SessionManager.shared.createGuestSession()
-                        if (CoreDataManager.shared.getAllCartItemsAsJSON() != nil) {
-                            CoreDataManager.shared.clearCart()
+
+                        if SessionManager.shared.isGuest {
+                            router.setRoot(.mainApp)
+                        } else {
+                            Task {
+                                await viewModel.guestLogin()
+                                if SessionManager.shared.isGuest {
+                                    router.setRoot(.mainApp)
+                                }
+                            }
                         }
                         
+                        
                       
-                        router.setRoot(.mainApp)
+                    
                     } label: {
                         MyMontserratText(
                             text:  "continue_guest",

@@ -127,19 +127,19 @@ struct ProductDetailView: View {
                                                     showShareSheet = true
                                                 },
                                                 addToFavorite: {
-                                                    if SessionManager.shared.isGuest {
-                                                        SnackBarManager.shared.show(
-                                                            title: "Log in",
-                                                            message: "msgLoginfeature",
-                                                            type: .warning
-                                                        )
-                                                        
-                                                    } else if SessionManager.shared.isLoggedIn {
+//                                                    if SessionManager.shared.isGuest {
+//                                                        SnackBarManager.shared.show(
+//                                                            title: "Log in",
+//                                                            message: "msgLoginfeature",
+//                                                            type: .warning
+//                                                        )
+//                                                        
+//                                                    } else if SessionManager.shared.isLoggedIn {
                                                         Task {
                                                             await viewModel.addToFavorite(product_id: productId.description)
                                                             store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: details.isfavourite ?? false)
                                                         }
-                                                    }
+                                                  //  }
                                                 }, actionZoomHandle: {
                                                     withAnimation(.easeInOut(duration: 0.3)) {
                                                         isZoomedIn = true
@@ -489,10 +489,10 @@ struct ProductDetailView: View {
     
     
     private func handleAddTap(details: ProductDetail) {
-         if SessionManager.shared.isGuest {
-             router.navigate(to: .login)
-             return
-        }
+//         if SessionManager.shared.isGuest {
+//             router.navigate(to: .login)
+//             return
+//        }
         vm.tapped = true
         let quantity = details.cartCounts ?? 0
    
@@ -610,7 +610,7 @@ struct ProductDetailView: View {
         
         offsetY = -80
         withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
-        if SessionManager.shared.isLoggedIn {
+      //  if SessionManager.shared.isLoggedIn {
             let cartCount = viewModel.productDetail?.cartCounts ?? 0
             Task {
                 await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: cartCount.description) { response in
@@ -621,7 +621,7 @@ struct ProductDetailView: View {
                     }
                 }
             }
-        }
+       // }
             offsetY = -4
         }
     }
@@ -634,7 +634,7 @@ struct ProductDetailView: View {
         
         offsetY = -80
         withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
-        if SessionManager.shared.isLoggedIn {
+        //if SessionManager.shared.isLoggedIn {
             let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
             Task {
                 await viewModel.addToCart(product_id: productId.description, attributesChoosen: selectedValues, quantity: updatedQuantity.description) { response in
@@ -645,12 +645,12 @@ struct ProductDetailView: View {
                     }
                 }
             }
-        } else if SessionManager.shared.isGuest {
-            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
-            addToCart(quantity: "\(updatedQuantity)")
-            viewModel.productDetail?.cartCounts = updatedQuantity
-            bottomValueUpdate.cartItemCount -= 1
-        }
+//        } else if SessionManager.shared.isGuest {
+//            let updatedQuantity = max((details.cartCounts ?? 0) - 1, 0)
+//            addToCart(quantity: "\(updatedQuantity)")
+//            viewModel.productDetail?.cartCounts = updatedQuantity
+//            bottomValueUpdate.cartItemCount -= 1
+//        }
             offsetY = -4
       }
     }

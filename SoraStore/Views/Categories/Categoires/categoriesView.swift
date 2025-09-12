@@ -140,7 +140,6 @@ struct CategoryView: View {
        // viewModel.meta?.currentPage = 1
         Task {
             await viewModel.resetAndReload { status in
-                
             }
             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
                 withAnimation(.easeInOut(duration: 0.1)) {

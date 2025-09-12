@@ -28,7 +28,7 @@
 //    func initiatePayment() {
 //        // Step 1: Request a payment session from MyFatoorah
 //      
-//        MFPaymentRequest.shared.initiateSession(apiLanguage: .english) { response in
+//        MFPaymentRequest.shared.initiateSession() { response in
 //            switch response {
 //            case .success(let session):
 //                // Step 2: Prepare Apple Pay payment request

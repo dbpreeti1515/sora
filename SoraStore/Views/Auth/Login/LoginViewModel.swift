@@ -144,11 +144,6 @@ class LoginViewModel: ObservableObject {
             params[APIConstants.bodyParams.kDeviceToken] = "123456"
         }
         
-        let cartItems = CoreDataManager.shared.getAllCartItemsAsJSON()
-        if !cartItems!.isEmpty {
-            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
-         }
-        
           LoaderManager.shared.show(message: "signingIn")
         
         do {
@@ -163,8 +158,7 @@ class LoginViewModel: ObservableObject {
             LoaderManager.shared.hide()
              isShowing = true
             if response.status ?? false {
-              
-                    SessionManager.shared.isGuest = false
+                    SessionManager.shared.logout()
                     SessionManager.shared.isLoggedIn = true
                     SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                     SessionManager.shared.saveToken(response.data?.token ?? "N/A")
@@ -186,7 +180,48 @@ class LoginViewModel: ObservableObject {
         
         
     }
-    
+    func guestLogin() async {
+        var params = [String:Any]()
+  
+        if SessionManager.shared.deviceToken != nil {
+            params[APIConstants.bodyParams.kDeviceToken] = SessionManager.shared.deviceToken
+        } else {
+            params[APIConstants.bodyParams.kDeviceToken] = "123456"
+        }
+          LoaderManager.shared.show(message: "signingIn")
+        
+        do {
+               let response: LoginResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: APIConstants.Endpoints.guestLogin,
+                   method: .post,
+                    params,
+                   responseType: LoginResponseModel.self
+               )
+               print("socialLogin Success: \(response)")
+         
+            LoaderManager.shared.hide()
+             isShowing = true
+            if response.status ?? false {
+                SessionManager.shared.createGuestSession()
+                SessionManager.shared.saveToken(response.data?.token ?? "N/A")
+                debugPrint("socialLogin success: \(response.message ?? "")")
+                  //  completion(true)
+            } else {
+                self.errorMessage = response.message ?? ""
+                
+              //  completion(false)
+            }
+           } catch {
+               LoaderManager.shared.hide()
+               debugPrint("socialLogin failed: \(error.localizedDescription)")
+               self.errorMessage = "\(error.localizedDescription)"
+               self.isLoading = false // Show the alert for any error.
+               debugPrint("socialLogin Error: \(error.localizedDescription)") // Print detailed error to console.
+              // completion(false)
+           }
+        
+        
+    }
   
     
 }

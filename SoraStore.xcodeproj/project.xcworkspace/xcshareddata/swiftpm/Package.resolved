@@ -1,5 +1,5 @@
 {
-  "originHash" : "07fa72e10accb414a13d241df17ab61126931503a257bbcff18c19076b0baa1b",
+  "originHash" : "1f80e1da9133c352bf84caa921217506f37268be05a7854fc887fa341e038e7e",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -177,8 +177,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK",
       "state" : {
-        "revision" : "0dfd93ddbb78af03a4e502646b10c5e820fea7ce",
-        "version" : "1112.0.92"
+        "revision" : "fe888b797ac3be97b5055bec8a843ff2ddabe0ea",
+        "version" : "2.1.0"
       }
     },
     {

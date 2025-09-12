@@ -16,7 +16,7 @@ struct userProfile: View {
     @State private var overlayOpacity: Double = 0.8 // Controls the opacity of the entire
     @Binding var selectedTab: Int
     // Added state for scaling animation
- 
+    @StateObject private var viewModelcount = GlobalApisViewModel()
     
     var body: some View {
             VStack {
@@ -254,6 +254,11 @@ struct userProfile: View {
                             .zIndex(1)
                     }
 
+                }
+            }
+            .onAppear {
+                Task {
+                    await viewModelcount.getCartCount()
                 }
             }
             .navigationBarBackButtonHidden(true) // Hide the back button

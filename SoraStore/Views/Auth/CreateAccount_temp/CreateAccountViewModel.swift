@@ -84,12 +84,13 @@ class CreateAccountViewModel: ObservableObject {
        
         params[APIConstants.bodyParams.kPrivacyPolicyAccepted] = agreed ? "true" : "false"
         
-        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
-        if !cartItems!.isEmpty {
-            params[APIConstants.bodyParams.kCartItems] = parseDoubleEncodedJSONString(cartItems ?? "")
-        }
-        LoaderManager.shared.show(message: "signingIn")
+       // let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
         
+//         if SessionManager.shared.isGuest {
+//             params[APIConstants.bodyParams.kToken] = SessionManager.shared.deviceToken
+//          }
+        
+        LoaderManager.shared.show(message: "signingIn")
         do {
             let response: CreateAccountModel = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.signup,
@@ -102,12 +103,12 @@ class CreateAccountViewModel: ObservableObject {
               if response.status ?? false {
                   // Scenario 1: API reports successful account creation
                   self.isLoggedIn = true
-                  SessionManager.shared.isGuest = false
+                  SessionManager.shared.logout()
                   SessionManager.shared.isLoggedIn = true
                   SessionManager.shared.userId = "\(response.data?.userId ?? 0)"
                   SessionManager.shared.saveToken(response.data?.token ?? "N/A")
                   debugPrint("Account creation success: \(response.message ?? "")")
-                  CoreDataManager.shared.clearCart()
+                //  CoreDataManager.shared.clearCart()
 
                   // Display a success message to the user
                   SnackBarManager.shared.show(

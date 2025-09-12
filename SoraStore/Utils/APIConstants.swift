@@ -29,6 +29,7 @@ struct APIConstants {
         //Auth
         static let login = "auth/login"
         static let socialLogin = "auth/social-login"
+        static let guestLogin = "auth/guest-login"
         static let signup = "auth/signup"
         static let logout = "auth/logout"
         static let forgetPassword = "auth/forgot-password"
@@ -121,6 +122,7 @@ struct APIConstants {
         static let kFirstName = "first_name"
         static let kLastName = "last_name"
         static let kPassword = "password"
+        static let kToken = "token"
         static let kName = "name"
         static let kNumber = "number"
         static let kPhoneNumber = "phoneNumber"

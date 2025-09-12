@@ -172,11 +172,7 @@ struct HomeView: View {
         }
 
         .task {
-            if SessionManager.shared.isLoggedIn {
-                await viewModel.getCartCount()
-            } else if SessionManager.shared.isGuest {
-                BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-            }
+            await viewModel.getCartCount()
             guard !hasLoaded else { return }
             homeViewModel.homeCategoryProducts = []
             hasLoaded = true
@@ -224,11 +220,6 @@ struct HomeView: View {
              await homeViewModel.getAllImages()
              store.removeProductAll()
             
-             if SessionManager.shared.isLoggedIn {
-                 await viewModel.getCartCount()
-             } else if SessionManager.shared.isGuest {
-                 BottomViewModel.shared.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-             }
             
              // Delay for loader animation
              DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) {

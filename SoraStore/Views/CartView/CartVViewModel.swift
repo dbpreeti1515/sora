@@ -427,10 +427,10 @@ class CartVViewModel: ObservableObject {
             params[APIConstants.bodyParams.kAdditionalDetails] = address?.additional_details ?? ""
         }
        
-        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
-        if !cartItems!.isEmpty {
-            params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
-        }
+//        let cartItems =  CoreDataManager.shared.getAllCartItemsAsJSON()
+//        if !cartItems!.isEmpty {
+//            params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
+//        }
     
         LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart

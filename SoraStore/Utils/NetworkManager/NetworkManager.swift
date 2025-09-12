@@ -148,7 +148,6 @@ final class NetworkService {
             let httpBody = try JSONSerialization.data(withJSONObject: params, options: [])
             request.httpBody = httpBody
         }
-       
 
 
         // Step 4: Perform request with URLSession
