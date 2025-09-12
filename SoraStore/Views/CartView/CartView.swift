@@ -418,8 +418,9 @@ struct CartView: View {
         return Task {
             
             if SessionManager.shared.isLoggedIn {
-                await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status in
-                    let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
+                await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status,response  in
+                    
+                    let payment = PaymentResponseModel(orderId: response?.data?.orderId , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
                     
                     if status {
                         router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
@@ -431,7 +432,7 @@ struct CartView: View {
                 }
             } else if SessionManager.shared.isGuest {
                 await self.viewModel.guestCheckoutCard(paynebtStatus: paynebtStatus, transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
-                    let payment = PaymentResponseModel(orderId: viewModel.cartResponseModel?.data?.cartId ?? "" , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
+                    let payment = PaymentResponseModel(orderId: response?.data?.orderId , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
                     
                     if status {
                         router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))

@@ -357,7 +357,7 @@ class CartVViewModel: ObservableObject {
         }
     }
     
-    func checkoutCard(paynebtStatus:String,transactionId:String, amount:Double, address_id:String,  complationHandle:@escaping (_ status:Bool) -> Void) async {
+    func checkoutCard(paynebtStatus:String,transactionId:String, amount:Double, address_id:String,  complationHandle:@escaping (_ status:Bool, _ response:AddToCartResponse?) -> Void) async {
         var params = [String:Any]()
         params[APIConstants.bodyParams.kPaymentStatus] = paynebtStatus
         params[APIConstants.bodyParams.kTransactionId] = transactionId
@@ -383,7 +383,7 @@ class CartVViewModel: ObservableObject {
                    if response.status ?? false {
                        // Scenario 1: Checkout successful according to API
                        print("Checkout API call success: \(response.message ?? "")")
-                       complationHandle(true) // Signal success
+                       complationHandle(true, response) // Signal success
                      
                        SnackBarManager.shared.show(
                            title: "orderPlaced",
@@ -394,7 +394,7 @@ class CartVViewModel: ObservableObject {
                        // Scenario 2: API reported a logical failure (e.g., payment failed, item out of stock)
                        let apiErrorMessage = response.message ?? "Couldn't complete your order. Please try again."
                        print("Checkout API call failed: \(apiErrorMessage)")
-                       complationHandle(false) // Signal failure
+                       complationHandle(false, nil) // Signal failure
 
                        SnackBarManager.shared.show(
                            title: "checkoutFailed",
@@ -406,7 +406,7 @@ class CartVViewModel: ObservableObject {
         } catch {
             // Catch and handle any network or decoding errors
             debugPrint("update quantity error: \(error.localizedDescription)")
-            complationHandle(false)
+            complationHandle(false, nil)
         }
     }
     
