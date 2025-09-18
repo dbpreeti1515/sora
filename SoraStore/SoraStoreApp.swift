@@ -22,16 +22,16 @@ struct SoraStoreApp: App {
     @StateObject var pushManager = PushNotificationManager.shared
  
 
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([Item.self])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+//    var sharedModelContainer: ModelContainer = {
+//        let schema = Schema([Item.self])
+//        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+//
+//        do {
+//            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+//        } catch {
+//            fatalError("Could not create ModelContainer: \(error)")
+//        }
+//    }()
     
     init() {
           let SVGCoder = SDImageSVGCoder.shared
@@ -76,8 +76,7 @@ struct SoraStoreApp: App {
             
            
         }
-        
-        .modelContainer(sharedModelContainer)
+       // .modelContainer(sharedModelContainer)
     }
 }
 
@@ -108,13 +107,13 @@ class PushNotificationManager: NSObject, ObservableObject, UNUserNotificationCen
         print("🔔 Foreground Notification: \(notification.request.content.userInfo)")
         let userInfo = notification.request.content.userInfo
         print("📲 Notification tapped: \(userInfo)")
-        
-        if let screen = userInfo["screen"] as? String,
-           let orderId = userInfo["orderId"] as? String {
-//            DispatchQueue.main.async {
-//                self.payload = NotificationPayload(screen: screen, orderId: orderId)
-//            }
-        }
+//        
+//        if let screen = userInfo["screen"] as? String,
+//           let orderId = userInfo["orderId"] as? String {
+////            DispatchQueue.main.async {
+////                self.payload = NotificationPayload(screen: screen, orderId: orderId)
+////            }
+//        }
         completionHandler([.banner, .sound, .badge])
     }
 
@@ -150,7 +149,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
       
       // Set Messaging delegate to receive FCM token
         Messaging.messaging().delegate = self
-      MFSettings.shared.configure(token: APIConstants.mfTokenLive , baseURL: APIConstants.mfURLLive)
+      MFSettings.shared.configure(token: APIConstants.mfTokenLive, country: .kuwait, environment: .live)
+       // MFSettings.shared.configure(token: APIConstants.mfTokenLive, baseURL: APIConstants.mfURLLive)
+     
+          let customColor = UIColor(hex: "#8A4C3D")
+          let them = MFTheme(navigationTintColor: customColor, navigationBarTintColor: .white, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
+          MFSettings.shared.setTheme(theme: them)
+  
       
       // Request authorization for notifications
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
@@ -166,7 +171,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
             // Set the delegate for handling incoming notifications while the app is in the foreground
         UNUserNotificationCenter.current().delegate = self
-      
        return true
     }
     
@@ -179,7 +183,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
        // Called when the app successfully registers with APNs and receives a device token
        func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-          
            Messaging.messaging().apnsToken = deviceToken
            let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
            print("Device Token: \(token)")
@@ -192,11 +195,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
        }
 
        // MARK: - UNUserNotificationCenterDelegate (Handling Incoming Notifications)
-
-      
-  
-
-    
     // Called when FCM generates a new registration token for the app
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         print("FCM registration token: \(fcmToken ?? "")")
@@ -205,7 +203,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         if SessionManager.shared.deviceToken == nil {
             SessionManager.shared.deviceToken = fcmToken ?? ""
         }
-      
     }
     
 

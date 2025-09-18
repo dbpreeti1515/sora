@@ -155,13 +155,13 @@ class HomeViewModel: ObservableObject {
         }
     }
     func preloadAllImages(from image: [String], limit: Int = 100) {
-        var urls = image.dropFirst(26).compactMap { URL(string: $0) }
+        var urls = image.compactMap { URL(string: $0) }
         urls.shuffle()
-        let limitedUrls = Array(urls.prefix(limit))  // ✅ Take only up to "limit" random URLs
+      //  let limitedUrls = Array(urls.prefix(limit))  // ✅ Take only up to "limit" random URLs
         
-        guard !limitedUrls.isEmpty else { return }
+        guard !urls.isEmpty else { return }
         SDWebImagePrefetcher.shared.prefetchURLs(
-            limitedUrls,
+            urls,
             progress: { finished, total in
                 print("📥 Progress: \(finished)/\(total)")
             }

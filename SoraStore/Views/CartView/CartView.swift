@@ -9,7 +9,7 @@ struct CartView: View {
     @StateObject private var globalViewModel = GlobalApisViewModel()
     @StateObject private var store = ProductStore.shared
     @StateObject private var vm = DebounceVM()
-    
+    @StateObject var viewModelApplePay = GatewayIntegrationViewModel()
     var fromWare: String
 
     @Environment(\.presentationFlow) var presentationFlow // Corrected from presentationMode
@@ -145,6 +145,8 @@ struct CartView: View {
                                     priceSummaryView(cardInfo)
                                 }
                                 
+                                PaymentMethods(paymentMethods: $viewModelApplePay.paymentMethods, selectedPaymentMethod: $viewModelApplePay.paymentMethod)
+                                
                                 // Continue Button
                                 CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
                                     vm.tapped = true
@@ -191,9 +193,18 @@ struct CartView: View {
                                             return
                                         }
                                     }
-                                     showPayment = true
-                                  
+                                    // showPayment = true
+                                    viewModelApplePay.amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0
+                                    Task {
+                                        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+                                        await viewModelApplePay.executePayment()
+                                        print("*********************************")
+                                    }
+                                    
                                 }
+                                .disabled(viewModelApplePay.paymentMethod == nil)
+                               // .disabled(viewModelApplePay.selectedToken == nil)
+                               // mfapplePayButton
                             }
                              
                         } else {
@@ -266,36 +277,37 @@ struct CartView: View {
         }
 
         .sheet(isPresented: $showPayment) {
-            MyFatoorahPaymentView(
-                amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
-                onSuccess: { invoiceID, transactionID in
-                    print("🎉 Payment Completed Successfully")
-                    showPayment = false
-                    Task {
-                        paymentSuccessAndFailed(paynebtStatus: "success", transactionId: transactionID ?? "")
-                    }
-                },
-                onFailure: { errorMessage, invoiceID, transactionID in
-                    print("Payment failed with error: \(errorMessage)")
-                    if let invID = invoiceID {
-                        print("Invoice ID: \(invID)")
-                        Task {
-                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: invID)
-                        }
-                    } else if let transID = transactionID {
-                        print("Transaction ID from failure: \(transID)")
-                        Task {
-                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: transID)
-                        }
-                    } else {
-                        print("No transaction ID available.")
-                        Task {
-                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: "")
-                        }
-                    }
-                    showPayment = false
-                }
-            )
+          
+//            MyFatoorahPaymentView(
+//                amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
+//                onSuccess: { invoiceID, transactionID in
+//                    print("🎉 Payment Completed Successfully")
+//                    showPayment = false
+//                    Task {
+//                        paymentSuccessAndFailed(paynebtStatus: "success", transactionId: transactionID ?? "")
+//                    }
+//                },
+//                onFailure: { errorMessage, invoiceID, transactionID in
+//                    print("Payment failed with error: \(errorMessage)")
+//                    if let invID = invoiceID {
+//                        print("Invoice ID: \(invID)")
+//                        Task {
+//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: invID)
+//                        }
+//                    } else if let transID = transactionID {
+//                        print("Transaction ID from failure: \(transID)")
+//                        Task {
+//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: transID)
+//                        }
+//                    } else {
+//                        print("No transaction ID available.")
+//                        Task {
+//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: "")
+//                        }
+//                    }
+//                    showPayment = false
+//                }
+//            )
         }
     }
     
@@ -305,6 +317,12 @@ struct CartView: View {
        // Task {
             // if SessionManager.shared.isLoggedIn {
                 await viewModel.getCartList()
+                if !(viewModel.cartResponseModel?.data?.products?.isEmpty ?? false) {
+                    //viewModelApplePay.$amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal
+                    await viewModelApplePay.getSession()
+                    await viewModelApplePay.getPaymentMethods()
+                }
+            
            // }
        // DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
            
@@ -320,7 +338,23 @@ struct CartView: View {
             }
     }
     
-
+    
+    
+//    private var mfapplePayButton: some View {
+//        applepay
+//    }
+//    
+//    private var applepay: some View {
+//        MFApplePayButtonSwiftUI(
+//            request: viewModelApplePay.request,
+//            session: viewModelApplePay.session,
+//            sessionDetails: $viewModelApplePay.sessionnDetails,
+//            newAmount: $viewModelApplePay.updatedAmount
+//        ) { result, id  in
+//            viewModelApplePay.updateView(result, id)
+//        }
+//        .frame(width: w - 40, height: w * 0.16, alignment: .center)
+//    }
     
     // ... (rest of your functions: updateGuestCard, updateQuantity, applyCouponCode, deleteProduct, CardEmptyView, paymentSuccessAndFailed, priceSummaryView, couponCodeApply) ...
     
@@ -546,7 +580,6 @@ struct CartItemView: View {
                         }
                     }
                 
-                    
                   
                     VStack(alignment: .leading,spacing: 4) {
                         HStack(spacing: 6) {

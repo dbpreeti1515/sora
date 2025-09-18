@@ -42,7 +42,6 @@ struct OTPInputView: View {
                     .foregroundStyle(AppColors.primary)
                     // Apply a rounded rectangle border that changes color based on focus/content
                     .background(
-                    
                         RoundedRectangle(cornerRadius: 20)
                             .fill(AppColors.textFieldBgColor)
                             .stroke(

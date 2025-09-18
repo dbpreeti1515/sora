@@ -9,6 +9,7 @@
 import SwiftUI
 import Combine
 
+@available(iOS 16.0, *)
 class AppRouter: ObservableObject {
     // This path is for NavigationStack pushes within a *single* flow.
     // For our distinct phases (splash, onboarding, mainApp), we'll update the 'root'

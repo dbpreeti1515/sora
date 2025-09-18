@@ -333,11 +333,11 @@ class CartVViewModel: ObservableObject {
                        // For example: self.cartResponseModel = response
                        complationHandle(response, nil) // Signal success with the updated model
 
-                       SnackBarManager.shared.show(
-                           title: "CartUpdated",
-                           message: response.message ?? "Item removed from cart.",
-                           type: .success
-                       )
+//                       SnackBarManager.shared.show(
+//                           title: "CartUpdated",
+//                           message: response.message ?? "Item removed from cart.",
+//                           type: .success
+//                       )
                    } else {
                        // Scenario 2: API reported a logical failure (e.g., product not found in cart)
                        let apiErrorMessage = response.message ?? "Couldn't remove item. Please try again."
@@ -420,6 +420,7 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kCity] = address?.city
         params[APIConstants.bodyParams.kArea] = address?.area
         params[APIConstants.bodyParams.kBlock] = address?.block
+        params[APIConstants.bodyParams.kStreet] = address?.street
         params[APIConstants.bodyParams.kHouseNo] = address?.house_no
         if address?.additional_details == nil {
             params[APIConstants.bodyParams.kAdditionalDetails] = ""

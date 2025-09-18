@@ -108,6 +108,8 @@ struct ChangeAccount: View {
                // .background(Color.pink)
                 .padding(.horizontal, 20)
                 .safeAreaPadding(.bottom)
+                //.safeAreaPadding(.bottom)
+                //.safeAreaPadding(.bottom)
            
         }
         .environmentObject(localizationManager)

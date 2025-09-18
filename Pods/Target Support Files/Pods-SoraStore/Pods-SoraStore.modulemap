@@ -1,0 +1,6 @@
+framework module Pods_SoraStore {
+  umbrella header "Pods-SoraStore-umbrella.h"
+
+  export *
+  module * { export * }
+}

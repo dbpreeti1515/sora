@@ -405,7 +405,8 @@ struct ProductDetailView: View {
         
         .fullScreenCover(isPresented:  $isConfirmCard, content: {
             let addToCartQuantity = details.cartCounts
-            AddToCartConfirmCard(imageURL: details.images?.first, title: details.name ?? "", variantSummary: strSize, quantity: addToCartQuantity, stockQuantity: stockQuantity, isAddStockAlready: isAddStockAlready) {
+          
+            AddToCartConfirmCard(imageURL: details.images?.first, title: details.name ?? "", variantSummary: strSize, quantity: addToCartQuantity == 0 ? 1: addToCartQuantity, stockQuantity: stockQuantity, isAddStockAlready: isAddStockAlready) {
                 isConfirmCard = false
             } onAddToCart: { stockAddToCart in
                 viewModel.productDetail?.cartCounts = stockAddToCart

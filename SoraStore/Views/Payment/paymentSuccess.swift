@@ -64,8 +64,6 @@ struct PaymentSuccessView: View {
                             } else {
                                 router.navigateBack()
                             }
-                           
-                       
                             // Your continue action logic here
                             print("Continue Button Pressed")
                         }
