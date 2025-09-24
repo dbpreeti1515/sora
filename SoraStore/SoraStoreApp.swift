@@ -37,7 +37,10 @@ struct SoraStoreApp: App {
           let SVGCoder = SDImageSVGCoder.shared
           SDImageCodersManager.shared.addCoder(SVGCoder)
         SDImageCache.shared.config.shouldCacheImagesInMemory = true
-        SDImageCache.shared.config.maxDiskSize = 500 * 1024 * 1024 // 500 MB
+        SDImageCache.shared.config.maxDiskSize = 2 * 1024 * 1024 * 1024 // 500 MB
+        SDImageCache.shared.config.maxMemoryCost = 200 * 1024 * 1024
+        SDImageCache.shared.config.diskCacheExpireType = .accessDate
+        
       }
 
     var body: some Scene {
@@ -70,6 +73,8 @@ struct SoraStoreApp: App {
                 //GlobalNoInternetView()
             }
             .onAppear {
+                
+               
                 pushManager.requestPermission()
             }
            

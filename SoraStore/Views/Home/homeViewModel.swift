@@ -29,7 +29,7 @@ class HomeViewModel: ObservableObject {
     @Published var totalPages: Int = 1
     @Published var canLoadMorePages = true
     @Published var isLoadingMore = false
-
+    
  
 
 
@@ -63,6 +63,9 @@ class HomeViewModel: ObservableObject {
                 group.addTask { await self.getCategory() }
                 group.addTask { await self.getHomeCategoryProducts() }
                 group.addTask { await self.getBrands() }
+                group.addTask {
+                    await self.getBannerImageList()
+                }
             }
        
     }
@@ -154,6 +157,24 @@ class HomeViewModel: ObservableObject {
             print("Category fetch error: \(error.localizedDescription)")
         }
     }
+    
+    func getBannerImageList() async {
+     
+       do {
+           let response: ImageAllResponseModel = try await NetworkService.shared.performRequest(
+             endPoint: APIConstants.Endpoints.bannerImageList,
+               method: .get,
+               responseType: ImageAllResponseModel.self
+           )
+           if let images = response.data {
+               preloadAllImages(from: images,limit: 130)
+           }
+          
+       } catch {
+         //  errorMessages = error.localizedDescription
+           print("Category fetch error: \(error.localizedDescription)")
+       }
+   }
     func preloadAllImages(from image: [String], limit: Int = 100) {
         var urls = image.compactMap { URL(string: $0) }
         urls.shuffle()
@@ -169,7 +190,7 @@ class HomeViewModel: ObservableObject {
             print("✅ Prefetched \(finishedCount) images, skipped \(skippedCount)")
         }
     }
-    
+        
        func preloadAllCategoryImages(from categorys: [CategoryModel]) {
            let urls = categorys
                .compactMap { URL(string: $0.icon ?? "")}

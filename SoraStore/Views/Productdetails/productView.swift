@@ -180,7 +180,7 @@ struct ProductDetailView: View {
                                     VStack(spacing: 12) {
                                         ProductInfoView(details: details, geometry: geometry)
                                         
-                                        ExpandableTextView(text: details.description ?? "", lineLimit: 2)
+                                        ExpandableTextView(text: details.description ?? "", lineLimit: 1)
                                         
                                         // Group {
                                         // Color
@@ -198,7 +198,6 @@ struct ProductDetailView: View {
                                                 viewModel.productDetail?.images = [imageUrl]
                                             } onSelectColorAndSize: {
                                                 viewModel.productDetail?.cartCounts = 0
-                                             
                                             }
 
                                         } else if let sizedOnlyList = details.variants?.size, !sizedOnlyList.isEmpty {
@@ -261,7 +260,7 @@ struct ProductDetailView: View {
                                     .opacity(overlayOpacity) // Apply opacity to the entire overlay
                                     .overlay(
                                         VStack {
-                                            LottieView1("loading_animation")
+                                            LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation")
                                                 .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                             
                                         }

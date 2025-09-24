@@ -13,42 +13,87 @@ import SDWebImage
 struct ImageView: View {
     let urlString: String
     var placeholderImage: String? = "placeholder_image"
-   
-    let imageLoadingContext: [SDWebImageContextOption: Any] = [
-         .imageScaleFactor: UIScreen.main.scale,
-         .storeCacheType: SDImageCacheType.all.rawValue, // ✅ memory + disk cache
-         .queryCacheType: SDImageCacheType.all.rawValue
-     ]
-   // @State private var aspectRatio: CGFloat? = nil
-  //  @State private var imageOpacity: Double = 0.0
-    
+
+    private let baseContext: [SDWebImageContextOption: Any] = [
+        .imageScaleFactor: UIScreen.main.scale,
+        .storeCacheType: SDImageCacheType.all.rawValue,
+        .queryCacheType: SDImageCacheType.all.rawValue
+    ]
+
+    private let options: SDWebImageOptions = [
+        .retryFailed, .scaleDownLargeImages, .highPriority, .progressiveLoad
+    ]
+
+    @State private var isLoaded = false
+
     var body: some View {
-        WebImage(url: URL(string: urlString),
-                 options: [.retryFailed, .scaleDownLargeImages, .highPriority],
-                 context: imageLoadingContext) { image in
-            image
-                .resizable()
-                .scaledToFit()
-                //.opacity(imageOpacity)
-//                .onAppear {
-//                    withAnimation(.easeInOut(duration: 0.5)) {
-//                        imageOpacity = 1.0
-//                    }
-//                }
-            
+        GeometryReader { geo in
+            WebImage(
+                url: URL(string: urlString),
+                options: options,
+                context: makeContext(for: geo.size)
+            ) { image in
+                image
+                    .resizable()
+                    .scaledToFit()
+            } placeholder: {
+                Image(placeholderImage ?? "placeholder_image")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(10)
+                    .opacity(0.7)
+            }
+            .onSuccess { _, _, _ in
+                // When the image finishes, animate blur away
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    DispatchQueue.main.async {
+                        isLoaded = true
+                    }
+                }
+            }
+            .blur(radius: isLoaded ? 0 : 9)   // 👈 only blur animation
+            .transition(.opacity)
+            .scaledToFill()
         }
-        
-        placeholder: {
-            Image("placeholder_image")
-                .resizable()
-                .scaledToFit()
-                .padding(10)
-        }
-        .transition(.fade(duration: 0.25))
-        .transition(.opacity)
-        .scaledToFill()
     }
 
+    private func makeContext(for size: CGSize) -> [SDWebImageContextOption: Any] {
+        var ctx = baseContext
+        let scale = UIScreen.main.scale
+        let px = CGSize(width: size.width * scale, height: size.height * scale)
+        ctx[.imageThumbnailPixelSize] = px
+        ctx[.imagePreserveAspectRatio] = true
+        return ctx
+    }
+}
+
+struct ProductCard1Previews: PreviewProvider {
+    
+    static let json = [
+                   "id": 876,
+                   "name": "Baby tiger costume jumpsuit",
+                   "price": "KD 4.500",
+                   "discounted_price": "",
+                   "discount_percentage": "",
+                   "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/876_1755640652764-1755640652764.png",
+                   "background_image": "",
+                   "isfavourite": false,
+                   "cartCount": 0,
+                   "stock_quantity": 0
+               
+    ] as [String: Any]
+    
+    static var previews: some View {
+        
+        ProductCard1(product: ProductModel.init(JSON: json), onHeartTap: {
+            
+        }, onAddProductQuantity: {
+            
+        }, onRemovePrudctQuantity: {
+            
+        })
+        
+    }
 }
 
 

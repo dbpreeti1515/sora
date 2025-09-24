@@ -14,8 +14,8 @@ struct ProfileHeaderView: View {
         VStack {
             if let profileData = viewModel.profile?.data {
                 HStack(spacing: w * 0.02134) {
-                  
-                    ImageView(urlString: profileData.profilePicture ?? "",placeholderImage: ImageUtils.wellcomeImages.dummy).scaledToFill()
+                    ImageViewDetails(urlString:  profileData.profilePicture ?? "", placeholderImage: ImageUtils.wellcomeImages.dummy)
+                        .scaledToFill()
                         .frame(width: w * 0.11, height: w * 0.11)
                         .background(AppColors.buttonBgLightColor)
                         .clipShape(Circle())

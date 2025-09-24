@@ -61,7 +61,7 @@ struct EditProfileView: View {
                                     .clipShape(Circle())
                                     .shadow(radius: 2)
                             } else if let imageUrl = viewModel.profile?.data?.profilePicture, !imageUrl.isEmpty {
-                                ImageView(urlString: imageUrl)
+                                ImageViewDetails(urlString: imageUrl, placeholderImage: "placeholder_image")
                                     .scaledToFill()
                                     .frame(width: w * 0.235, height: w * 0.235)
                                     .background(AppColors.buttonBgLightColor)
@@ -220,7 +220,7 @@ struct EditProfileView: View {
                     .opacity(overlayOpacity) // Apply opacity to the entire overlay
                     .overlay(
                         VStack {
-                            LottieView1("loading_animation")
+                            LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation")
                                 .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                
                         }

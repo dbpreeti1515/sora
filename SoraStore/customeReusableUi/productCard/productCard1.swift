@@ -438,16 +438,18 @@ struct ProductCardGridPreview: PreviewProvider {
 struct ProductCard1Preview: PreviewProvider {
     
     static let json = [
-        "id": 821,
-                         "name": "toys pro",
-                         "price": "KD 25.000",
-                         "discounted_price": "",
-                         "discount_percentage": "",
-                         "image": "https://sorastore-media.s3.me-south-1.amazonaws.com/product/product_images/821_1754913143711-1754913143711.jpeg",
-                         "background_image": "",
-                         "isfavourite": false,
-                         "cartCount": 0,
-                         "stock_quantity": 2
+    
+                   "id": 876,
+                   "name": "Baby tiger costume jumpsuit",
+                   "price": "KD 4.500",
+                   "discounted_price": "",
+                   "discount_percentage": "",
+                   "image": "https://ik.imagekit.io/soraStore/876_1755640652764-1755640652764.png?updatedAt=1758539278748",
+                   "background_image": "",
+                   "isfavourite": false,
+                   "cartCount": 0,
+                   "stock_quantity": 0
+               
     ] as [String: Any]
     
     static var previews: some View {

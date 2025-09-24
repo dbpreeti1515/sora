@@ -166,7 +166,6 @@ struct ZoomableImageViewSingle: View {
             
         }
         .onChange(of: currentPage) { oldValue, newValue in
-        .onChange(of: currentPage) { oldValue in
             withAnimation(.spring()) {
                 scale = 1.0
                 lastScale = 1.0

@@ -112,7 +112,7 @@ struct CategoryDetailView: View {
                         .opacity(overlayOpacity) // Apply opacity to the entire overlay
                         .overlay(
                             VStack {
-                                LottieView1("loading_animation")
+                                LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" :  "loading_animation")
                                     .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    
                             }
@@ -699,12 +699,13 @@ struct ScrollOffsetKey: PreferenceKey {
 
 struct CategoryDetailView_Previews: PreviewProvider {
     static let json = [
-          "id": 233,
-              "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/222-1753705160258.png",
-              "name": "Energy and Fitness",
-              "background_image": "",
-              "color_code": "#fff3B0",
-              "color_code_dark": "#CA26FF"
+            "id": 232,
+            "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/232-1754032848179.png",
+            "name": "Clothing",
+            "background_image": "",
+            "color_code": "#F9F8FF",
+            "color_code_dark": "#B7B1F2",
+            "image_background_color": "#928BDD"
     ] as [String: Any]
 
     static var previews: some View {

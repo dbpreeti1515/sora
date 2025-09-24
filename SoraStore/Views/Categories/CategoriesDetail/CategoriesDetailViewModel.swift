@@ -27,7 +27,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
-    let limit = 50
+    let limit = 70
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     

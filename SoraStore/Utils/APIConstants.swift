@@ -70,6 +70,7 @@ struct APIConstants {
         static let brands = "home/brands"
         static let search = "home/search?q="
         static let categoriesHomeList = "home/home-categories/products?categoryId="
+        static let bannerImageList = "home/banner-images"
         
         //favourate
         static let favoriteProducts = "wishlists"

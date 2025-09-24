@@ -36,7 +36,9 @@ class AppRouter: ObservableObject {
     }
 
     func navigateBack() {
-        path.removeLast()
+        if !path.isEmpty {
+               path.removeLast()
+        }
     }
  
     func navigationNumberOfBack(index:Int?) {

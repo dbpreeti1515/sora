@@ -124,7 +124,7 @@ struct HomeView: View {
                          .opacity(overlayOpacity) // Apply opacity to the entire overlay
                         .overlay(
                             VStack {
-                                LottieView1("loading_animation")
+                                LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation")
                                    //  .offset(x:25)
                                     .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    // .background(Color.red)
@@ -180,7 +180,7 @@ struct HomeView: View {
             loaderUI = false
             overlayOpacity = 1.0 // Ensure full opacity at the start
             await homeViewModel.fetchAllData()
-            await homeViewModel.getAllImages()
+          //  await homeViewModel.getAllImages()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
@@ -217,7 +217,7 @@ struct HomeView: View {
           
              await viewModel.getCartCount()
              await homeViewModel.fetchAllData(forceRefresh: true)
-             await homeViewModel.getAllImages()
+           //  await homeViewModel.getAllImages()
              store.removeProductAll()
             
             
@@ -533,11 +533,10 @@ struct BannerView: View {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 let banner = bannersToShow[index]
                                 ZStack(alignment: .leading) {
-                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    ImageViewDetails(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
                                     .scaledToFill()
                                     .frame(maxWidth: screenWidth, maxHeight: .infinity)
                                
-
                                     HStack {
                                         VStack(alignment: .leading, spacing: screenHeight * 0.01) {
                                             MyMontserratText(text: banner.title ?? "", fontSize: screenWidth * 0.05, fontWeight: .bold)
@@ -584,7 +583,7 @@ struct BannerView: View {
                             ForEach(0..<bannersToShow.count, id: \.self) { index in
                                 let banner = bannersToShow[index]
                                 ZStack(alignment: .leading) {
-                                    ImageView(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
+                                    ImageViewDetails(urlString: localizationManager.currentLanguage == "en" ?  (banner.image?.enImage ?? "") : (banner.image?.arImage ?? ""))
                                     .scaledToFill()
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     .cornerRadius(10)

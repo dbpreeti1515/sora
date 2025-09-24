@@ -8,6 +8,7 @@ struct SplashView: View {
     @State private var isLoggedIn = SessionManager.shared.isLoggedIn
     @State private var isSplashFinished = false
     @StateObject private var viewModel = GlobalApisViewModel()
+    @StateObject private var homeViewModel = HomeViewModel()
  
     
     var body: some View {
@@ -31,7 +32,7 @@ struct SplashView: View {
                 GeometryReader {  geometry in
                     VStack {
                         Spacer()
-                        LottieView("splaceJ") // Replace with your Lottie animation file name
+                        LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation") // Replace with your Lottie animation file name
                             .frame(width: geometry.size.width, height: geometry.size.height)
                         Spacer()
                     }
@@ -47,17 +48,22 @@ struct SplashView: View {
                             withAnimation {
                                 self.isSplashFinished = true
                             }
-                        if localizationManager.currentLanguage != "" {
-                            if localizationManager.currentLanguage == "ar" {
-                                localizationManager.changeLanguage(to: "ar")
-                            } else {
-                                localizationManager.changeLanguage(to: "en")
-                            }
+                        
+                        if !SessionManager.shared.isfirstTimeInstall {
+                            localizationManager.changeLanguage(to: "ar")
                         } else {
-                            if Locale.current.language.languageCode?.identifier == "ar" {
-                                localizationManager.changeLanguage(to: "ar")
+                            if localizationManager.currentLanguage != "" {
+                                if localizationManager.currentLanguage == "ar" {
+                                    localizationManager.changeLanguage(to: "ar")
+                                } else {
+                                    localizationManager.changeLanguage(to: "en")
+                                }
                             } else {
-                                localizationManager.changeLanguage(to: "en")
+                                if Locale.current.language.languageCode?.identifier == "ar" {
+                                    localizationManager.changeLanguage(to: "ar")
+                                } else {
+                                    localizationManager.changeLanguage(to: "en")
+                                }
                             }
                         }
                         
@@ -66,6 +72,7 @@ struct SplashView: View {
                     }
                             Task {
                                 await viewModel.getCartCount()
+                                await homeViewModel.fetchAllData()
                             }
                       
                 }

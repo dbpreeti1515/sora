@@ -19,7 +19,7 @@ struct SelectLanguageView: View {
     private let screenWidth = UIScreen.main.bounds.width
     private let screenHeight = UIScreen.main.bounds.height
     @StateObject private var viewModel = UserProfileVideModel()
-
+    @StateObject private var homeViewModel = HomeViewModel()
     @StateObject var localizationManager = LocalizationManager.shared // Assuming this is correctly set up
     @State private var selectedLanguage: Language // Initialize in init based on current language
 
@@ -147,9 +147,10 @@ struct SelectLanguageView: View {
                 // MARK: Continue Button
                 CustomButton(title: "Save", fontWeight: .bold) {
                     print("Selected language: \(selectedLanguage.rawValue)")
-                     localizationManager.changeLanguage(to: selectedLanguage.languageCode)
                     
+                     localizationManager.changeLanguage(to: selectedLanguage.languageCode)
                     Task {
+                        await homeViewModel.fetchAllData()
                         await viewModel.updateLanguage(to:selectedLanguage.languageCode) { status, mesage in
                             handle?(true)
                         }

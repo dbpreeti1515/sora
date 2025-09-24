@@ -12,7 +12,7 @@ import SDWebImage
 /// A custom image view that loads images from a URL, caches them, and displays a shimmer effect while loading.
 struct ImageViewDetails: View {
     let urlString: String
-    var placeholderImage: String? = "placeholder_image"
+    var placeholderImage: String?
    
     let imageLoadingContext: [SDWebImageContextOption: Any] = [
         .imageScaleFactor: UIScreen.main.scale,
@@ -39,7 +39,7 @@ struct ImageViewDetails: View {
         }
         
         placeholder: {
-            Image("placeholder_image")
+            Image(placeholderImage ?? "")
                 .resizable()
                 .scaledToFit()
                 .padding(10)
