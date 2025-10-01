@@ -32,7 +32,7 @@ struct SplashView: View {
                 GeometryReader {  geometry in
                     VStack {
                         Spacer()
-                        LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation") // Replace with your Lottie animation file name
+                        LottieView("splaceJ") // Replace with your Lottie animation file name
                             .frame(width: geometry.size.width, height: geometry.size.height)
                         Spacer()
                     }

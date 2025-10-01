@@ -30,8 +30,11 @@ struct MyOrderCard: View {
                   //
                     ImageView(urlString: detail?.images ?? "")
                             .scaledToFit()
+                            .cornerRadius(12)
+                            .clipped()
                     .frame(width: w * 0.15, height: w * 0.15)
                 }
+                .clipped()
                 
                 
                

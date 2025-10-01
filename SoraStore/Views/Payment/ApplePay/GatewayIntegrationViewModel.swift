@@ -30,6 +30,7 @@ class GatewayIntegrationViewModel: ObservableObject {
     @Published var cardBin: String?
     @Published var cardBrand: String?
     @Published var paymentStatus: String?
+    @Published var transID: String?
     @Published var paymentMethod: Int?
     @Published var selectedToken: String?
     @Published var cvv: String = ""
@@ -64,6 +65,7 @@ class GatewayIntegrationViewModel: ObservableObject {
         switch response {
         case .success(let executePaymentResponse):
             paymentStatus = executePaymentResponse.invoiceStatus ?? ""
+            transID = executePaymentResponse.invoiceTransactions?.first?.transactionID ?? ""
         case .failure(let error):
             errorDescription = error.errorDescription
         }

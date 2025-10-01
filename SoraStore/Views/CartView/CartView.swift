@@ -73,27 +73,27 @@ struct CartView: View {
                                
                                         CartItemView(
                                             product: product,
-                                            onQuantityChange: { productId, newQuantity in
-                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                                        print("Product \(productId): New quantity \(newQuantity)")
+                                            onQuantityChange: { uuid, newQuantity in
+                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.uuid.uuidString == uuid }) {
+                                                       
                                                         Task {
+                                                            let productId = viewModel.cartResponseModel?.data?.products?[index].id ?? 0
+                                                            print("Product \(productId): New quantity \(newQuantity)")
+                                                            
                                                             await updateQuantity(quantity: newQuantity.description, productId: productId.description,index: index)
-                                                            store.addOrUpdateProduct(productId: productId.description, count: newQuantity, favourite: false)
+                                                          //  store.addOrUpdateProduct(productId: productId.description, count: newQuantity, favourite: false)
                                                             await globalViewModel.getCartCount()
                                                         }
                                                    
                                                 }
                                             },
-                                            onDelete: { productId in
-                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.id == productId }) {
-                                                
+                                            onDelete: { uuid in
+                                                if let index = viewModel.cartResponseModel?.data?.products?.firstIndex(where: { $0.uuid.uuidString == uuid }) {
                                                         Task {
-                                                            store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: false)
-                                                            
+                                                            let productId = viewModel.cartResponseModel?.data?.products?[index].id ?? 0
+                                                           // store.addOrUpdateProduct(productId: productId.description, count: 0, favourite: false)
                                                             await deleteProduct(id: productId, index: index)
                                                             await globalViewModel.getCartCount()
-                                                           
-                                                          
                                                         }
                                                     
                                                     
@@ -198,11 +198,20 @@ struct CartView: View {
                                     Task {
                                         print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
                                         await viewModelApplePay.executePayment()
-                                        print("*********************************")
+                                        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! \(viewModelApplePay.paymentStatus ?? "")")
+                                        if viewModelApplePay.paymentStatus == nil {
+                                            SnackBarManager.shared.show(
+                                                title: "", // Clear, concise title
+                                                message: "paymentFaild", // Action-oriented and polite message
+                                                type: .warning
+                                            )
+                                           // return
+                                        }
                                     }
                                     
                                 }
                                 .disabled(viewModelApplePay.paymentMethod == nil)
+                          
                                // .disabled(viewModelApplePay.selectedToken == nil)
                                // mfapplePayButton
                             }
@@ -224,7 +233,7 @@ struct CartView: View {
                             .opacity(overlayOpacity) // Apply opacity to the entire overlay
                             .overlay(
                                 VStack {
-                                    LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" :  "loading_animation")
+                                    LottieView1(  "loading_animation")
                                         .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }
@@ -275,40 +284,22 @@ struct CartView: View {
         .task {
             await apiCall()
         }
-
-        .sheet(isPresented: $showPayment) {
-          
-//            MyFatoorahPaymentView(
-//                amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
-//                onSuccess: { invoiceID, transactionID in
-//                    print("🎉 Payment Completed Successfully")
-//                    showPayment = false
-//                    Task {
-//                        paymentSuccessAndFailed(paynebtStatus: "success", transactionId: transactionID ?? "")
-//                    }
-//                },
-//                onFailure: { errorMessage, invoiceID, transactionID in
-//                    print("Payment failed with error: \(errorMessage)")
-//                    if let invID = invoiceID {
-//                        print("Invoice ID: \(invID)")
-//                        Task {
-//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: invID)
-//                        }
-//                    } else if let transID = transactionID {
-//                        print("Transaction ID from failure: \(transID)")
-//                        Task {
-//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: transID)
-//                        }
-//                    } else {
-//                        print("No transaction ID available.")
-//                        Task {
-//                            paymentSuccessAndFailed(paynebtStatus: "failed", transactionId: "")
-//                        }
-//                    }
-//                    showPayment = false
-//                }
-//            )
+        .onReceive(viewModelApplePay.$paymentStatus.compactMap { $0 }) { status in
+            handlePaymentStatus(status)
         }
+    }
+    
+    private func handlePaymentStatus(_ status: String) {
+        if status == "Paid" {
+            Task {
+                await paymentSuccessAndFailed(
+                    paynebtStatus: "success",
+                    transactionId: viewModelApplePay.transID ?? ""
+                )
+            }
+        } else {
+            print("Payment failed with status: \(status)")
+        }	
     }
     
     func apiCall() async {
@@ -338,25 +329,7 @@ struct CartView: View {
             }
     }
     
-    
-    
-//    private var mfapplePayButton: some View {
-//        applepay
-//    }
-//    
-//    private var applepay: some View {
-//        MFApplePayButtonSwiftUI(
-//            request: viewModelApplePay.request,
-//            session: viewModelApplePay.session,
-//            sessionDetails: $viewModelApplePay.sessionnDetails,
-//            newAmount: $viewModelApplePay.updatedAmount
-//        ) { result, id  in
-//            viewModelApplePay.updateView(result, id)
-//        }
-//        .frame(width: w - 40, height: w * 0.16, alignment: .center)
-//    }
-    
-    // ... (rest of your functions: updateGuestCard, updateQuantity, applyCouponCode, deleteProduct, CardEmptyView, paymentSuccessAndFailed, priceSummaryView, couponCodeApply) ...
+
     
     func updateGuestCard(productId:String, index:Int, newQuantity:Int) {
         // ... (existing logic) ...
@@ -375,8 +348,15 @@ struct CartView: View {
     func updateQuantity(quantity: String, productId: String, index:Int) async {
         isAddProductStatus = false
         errorMessage = ""
-        
-        await self.viewModel.updateQuantity(quantity: quantity, productId: productId) { response, error in
+        let selectedValues: [[String: Any]] =
+            viewModel.cartResponseModel?.data?.products?[index].attributes_choosen?.compactMap { attr in
+                [
+                    "name": attr.name ?? "",
+                    "value": attr.value ?? ""
+                ]
+            } ?? []
+         
+        await self.viewModel.updateQuantity(quantity: quantity, productId: productId, attributed: selectedValues) { response, error in
             
             if response?.status ?? false {
                 errorMessage = response?.message ?? ""
@@ -448,37 +428,56 @@ struct CartView: View {
         return EmptyCartView(seletedToAdd: $selectedTab,fromWare: fromWare)
     }
     
-    func paymentSuccessAndFailed(paynebtStatus:String,transactionId:String) -> Task<(), Never> {
-        return Task {
-            
-            if SessionManager.shared.isLoggedIn {
-                await self.viewModel.checkoutCard(paynebtStatus: paynebtStatus,transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0 , address_id: "\(userAddress?.id ?? 0)") { status,response  in
-                    
-                    let payment = PaymentResponseModel(orderId: response?.data?.orderId , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
-                    
-                    if status {
-                        router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
-                        selectedTab = 0
-                        self.couponApplied = false
-                        self.couponCodes = ""
-                        userAddress = nil
-                    }
+    func paymentSuccessAndFailed(paynebtStatus: String, transactionId: String) async {
+        if SessionManager.shared.isLoggedIn {
+            await viewModel.checkoutCard(
+                paynebtStatus: paynebtStatus,
+                transactionId: transactionId,
+                amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
+                address_id: "\(userAddress?.id ?? 0)"
+            ) { status, response in
+                let payment = PaymentResponseModel(
+                    orderId: response?.data?.orderId,
+                    transaction: String(transactionId),
+                    amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "",
+                    totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "",
+                    paymentStatus: paynebtStatus
+                )
+                		
+                if status {
+                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                    selectedTab = 0
+                    couponApplied = false
+                    couponCodes = ""
+                    userAddress = nil
                 }
-            } else if SessionManager.shared.isGuest {
-                await self.viewModel.guestCheckoutCard(paynebtStatus: paynebtStatus, transactionId: transactionId, amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0, address: userAddress) { status, response in
-                    let payment = PaymentResponseModel(orderId: response?.data?.orderId , transaction: String(transactionId), amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "", totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "", paymentStatus: paynebtStatus)
-                    
-                    if status {
-                        router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
-                        selectedTab = 0
-                        self.couponApplied = false
-                        self.couponCodes = ""
-                        userAddress = nil
-                    }
+            }
+        } else if SessionManager.shared.isGuest {
+            await viewModel.guestCheckoutCard(
+                paynebtStatus: paynebtStatus,
+                transactionId: transactionId,
+                amount: viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0,
+                address: userAddress
+            ) { status, response in
+                let payment = PaymentResponseModel(
+                    orderId: response?.data?.orderId,
+                    transaction: String(transactionId),
+                    amount: viewModel.cartResponseModel?.data?.calculations?.totalAmount ?? "",
+                    totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "",
+                    paymentStatus: paynebtStatus
+                )
+                
+                if status {
+                    router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
+                    selectedTab = 0
+                    couponApplied = false
+                    couponCodes = ""
+                    userAddress = nil
                 }
             }
         }
     }
+
     
     //UI Cart
     fileprivate func priceSummaryView(_ cardInfo: CartCalculationsModel) -> some View {
@@ -526,8 +525,8 @@ struct CartView: View {
 
 struct CartItemView: View {
     var product: CartProductModel?
-    let onQuantityChange: ((_ productId: Int, _ newQuantity: Int) -> Void)?
-    let onDelete: ((_ productId: Int) -> Void)?
+    let onQuantityChange: ((_ productId: String, _ newQuantity: Int) -> Void)?
+    let onDelete: ((_ productId: String) -> Void)?
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
@@ -571,7 +570,7 @@ struct CartItemView: View {
                         ) .padding(.top,4)
                         Spacer()
                         Button(action: {
-                            onDelete?(product.id ?? 0)
+                            onDelete?(product.uuid.uuidString)
                         }) {
                             Image("imgDelete")
                                 .resizable()
@@ -639,7 +638,7 @@ struct CartItemView: View {
                                         HStack(spacing: 4) {
                                             Button(action: {
                                                 if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
-                                                    onQuantityChange?(product.id ?? 0, currentQty - 1)
+                                                    onQuantityChange?(product.uuid.uuidString ?? "0", currentQty - 1)
                                                     bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
                                                 }
                                             }) {
@@ -668,7 +667,7 @@ struct CartItemView: View {
                                                             type: .error // Assuming a .error type exists for visual indication of a problem
                                                         )
                                                     } else {
-                                                        onQuantityChange?(product.id ?? 0, currentQty + 1)
+                                                        onQuantityChange?(product.uuid.uuidString ?? "0", currentQty + 1)
                                                         bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
                                                     }
                                                 }
@@ -694,7 +693,7 @@ struct CartItemView: View {
                                     HStack(spacing: 4) {
                                         Button(action: {
                                             if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
-                                                onQuantityChange?(product.id ?? 0, currentQty - 1)
+                                                onQuantityChange?(product.uuid.uuidString ?? "0", currentQty - 1)
                                                 bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
                                             }
                                         }) {
@@ -723,7 +722,7 @@ struct CartItemView: View {
                                                         type: .error // Assuming a .error type exists for visual indication of a problem
                                                     )
                                                 } else {
-                                                    onQuantityChange?(product.id ?? 0, currentQty + 1)
+                                                    onQuantityChange?(product.uuid.uuidString ?? "0", currentQty + 1)
                                                     bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
                                                 }
                                             }

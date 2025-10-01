@@ -46,7 +46,7 @@ struct GlobalLoaderView: View {
                         .opacity(loader.overlayOpacity)
 
                     VStack {
-                        LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation")
+                        LottieView1( "loading_animation")
                           //  .offset(x:30)
                             .frame(width: 220, height: 220)
                             .scaleEffect(loader.scaleEffect)

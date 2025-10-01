@@ -55,7 +55,7 @@ struct TermsConditionsView: View {
                             .opacity(overlayOpacity) // Apply opacity to the entire overlay
                             .overlay(
                                 VStack {
-                                    LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" : "loading_animation")
+                                    LottieView1( "loading_animation")
                                         .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                        
                                 }

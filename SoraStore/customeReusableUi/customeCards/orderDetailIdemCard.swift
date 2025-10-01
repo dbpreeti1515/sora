@@ -36,6 +36,8 @@ struct OrderDetailItemCard: View {
                         //
                         ImageView(urlString: itemsDetails?.image ?? "")
                             .scaledToFit()
+                            .clipped()
+                            .cornerRadius(12)
                             .frame(width: w * 0.15, height: w * 0.15)
                     }
                    

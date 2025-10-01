@@ -3383,6 +3383,23 @@
         }
       }
     },
+    "paymentFaild" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الدفع. يرجى المحاولة مرة أخرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment failed. Please try again."
+          }
+        }
+      }
+    },
     "paymentSuccessful" : {
       "extractionState" : "manual",
       "localizations" : {

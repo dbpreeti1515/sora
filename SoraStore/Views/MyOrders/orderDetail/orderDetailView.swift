@@ -85,6 +85,7 @@ struct OrderDetailView: View {
                                       
                                       Text(orderDetails.contactDetails?.addressDetails ?? "")
                                           .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0374): .custom("Montserrat", size: w*0.0374))
+                                          .lineLimit(10)
                                           .fontWeight(.regular)
                                           .foregroundColor(AppColors.threeText)
                                  
@@ -191,9 +192,9 @@ struct OrderDetailRow: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                MyMontserratText(text: label, fontSize: fontSize, color: .black, fontWeight: .regular)
+                MyMontserratText(text: label, fontSize: fontSize, color: .black, fontWeight: .regular, maxLines: 2)
                 Spacer()
-                MyMontserratText(text: value, fontSize: fontSize, color: .black, fontWeight: .medium)
+                MyMontserratText(text: value, fontSize: fontSize, color: .black, fontWeight: .medium, maxLines: 2)
             }
             Spacer()
         }

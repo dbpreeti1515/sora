@@ -112,7 +112,7 @@ struct CategoryDetailView: View {
                         .opacity(overlayOpacity) // Apply opacity to the entire overlay
                         .overlay(
                             VStack {
-                                LottieView1(localizationManager.currentLanguage == "ar" ? "loaderArabic" :  "loading_animation")
+                                LottieView1(  "loading_animation")
                                     .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
                                    
                             }
@@ -440,7 +440,8 @@ struct CategoryDetailView: View {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                         ForEach(productList, id: \.id) { product in
                             productCardView(product: product, geo: geo)
-                                                 .onAppear {
+                                    .id(product.id)
+                                    .onAppear {
                                                      handleOnAppear(product)
                                                  }
                         }

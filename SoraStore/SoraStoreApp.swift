@@ -159,7 +159,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
      
           let customColor = UIColor(hex: "#8A4C3D")
           let them = MFTheme(navigationTintColor: customColor, navigationBarTintColor: .white, navigationTitle: "Payment", cancelButtonTitle: "Cancel")
-          MFSettings.shared.setTheme(theme: them)
+          MFSettings.shared.setTheme(theme: them)	
   
       
       // Request authorization for notifications

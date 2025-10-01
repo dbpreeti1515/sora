@@ -208,11 +208,12 @@ class CartVViewModel: ObservableObject {
         }
     }
     
-    func updateQuantity(quantity:String, productId:String, complationHandle:@escaping (_ response:CartResponseModel?, _ error:String?) -> Void) async {
+    func updateQuantity(quantity:String, productId:String, attributed:[[String: Any]], complationHandle:@escaping (_ response:CartResponseModel?, _ error:String?) -> Void) async {
       
         var params = [String:Any]()
         params[APIConstants.bodyParams.kProductId] = Int(productId)
         params[APIConstants.bodyParams.kquantity] = Int(quantity)
+        params[APIConstants.bodyParams.kAttributesChoosen] = attributed
         
         
         // Define the API endpoint for fetching the cart
