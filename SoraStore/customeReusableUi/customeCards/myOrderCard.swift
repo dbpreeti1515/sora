@@ -86,7 +86,7 @@ enum OrderStatus: String, CaseIterable {
     case shipped = "Shipped"
     case delivered = "Delivered"
     case returned = "Returned"
-    case canceled = "Canceled"
+    case canceled = "Cancelled"
     case confirmed = "Confirmed"
     
     var localizedName: String {

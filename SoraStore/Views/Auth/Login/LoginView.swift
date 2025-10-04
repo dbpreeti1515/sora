@@ -224,6 +224,7 @@ struct LoginView: View {
                 DispatchQueue.main.async {
                     if success, let details = userDetails {
                         Task {
+                            
                             await viewModel.socialLogin(first_name: details.fullName ?? "", last_name: "", social_type: "apple", social_id: details.userIdentifier, user_email: details.email ?? "")
                             
                             if SessionManager.shared.isLoggedIn {

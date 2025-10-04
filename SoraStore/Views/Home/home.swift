@@ -67,7 +67,7 @@ struct HomeView: View {
                                   
                                         if index == 2 {
                                             middleBanner()
-                                                //.id(UUID())
+                                                .id(index)
                                         }
                                         if let products = homeCategory.products, !products.isEmpty {
                                             ProductSection(
@@ -78,7 +78,7 @@ struct HomeView: View {
                                                 homeViewModel: homeViewModel,
                                                 globalView: viewModel
                                             )
-                                           // .id(homeCategory.id)
+                                            .id(index)
                                             .onAppear {
                                           
                                                 let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
@@ -425,38 +425,10 @@ struct ProductSection: View {
                             }
                             .id(product.id)
                             .onAppear {
-                            
-                                if SessionManager.shared.isGuest {
-                                    if let id = product.id?.description {
-                                        if CoreDataManager.shared.isProductAvailableLocally(productId: id) {
-                                               let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
-                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
-                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = false
-                                               bottomValueUpdate.cartItemCount =  CoreDataManager.shared.getTotalCartQuantity()
-                                        }
-                                    }
-                                } else if SessionManager.shared.isLoggedIn {
-                                    Task {
-                                        await globalView.getCartCount()
-                                    }
-                                    
-                                   // await viewModel.getCartCount()
+                                if SessionManager.shared.isLoggedIn {
                                     if let id = product.id?.description {
                                         if store.hasProduct(productId: id) {
-                                            // Get current store values
-                                          //  let currentQuantity = store.getProductCount(productId: id)
                                             let isFavFromStore = store.isFavourite(productId: id)
-                                            
-                                            // Make sure product.quantity is never nil
-                                           // let serverQuantity = product.quantity ?? 0
-                                           // let serverFav = product.isfavourite ?? false
-                                            
-                                            // Always keep the higher quantity
-                                           // let finalQuantity = max(serverQuantity, currentQuantity)
-                                           // homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = currentQuantity
-                                            
-                                            // Favourite is true if either store OR server says so
-                                           // let finalFavStatus = isFavFromStore || serverFav
                                             homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
                                         } else {
                                             debugPrint("❌ Product not found")

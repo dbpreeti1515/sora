@@ -116,8 +116,6 @@ struct OrderDetailView: View {
                                   
       //                            if let statusString = orderDetails.orderDetails?.order_status?.lowercased(),
       //                               let orderStatus = OrderStatus(caseInsensitive: statusString) {
-      //
-      //
       //                            }
                                   
       //                            MyMontserratText(text: "Cancel Order?",

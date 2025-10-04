@@ -370,13 +370,6 @@ struct SeeAllView: View {
                                             await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
                                         }
                                     }
-                                    if SessionManager.shared.isGuest {
-                                        if let id = product.id?.description {
-                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
-                                            viewModel.products[index].quantity = currentQuantity
-                                            bottomValueUpdate.cartItemCount = CoreDataManager.shared.getTotalCartQuantity()
-                                        }
-                                    }
                                 }
                             }
                         }

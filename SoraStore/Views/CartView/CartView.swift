@@ -70,7 +70,8 @@ struct CartView: View {
                                     }
                                     
                                 ForEach(cardList, id: \.uuid) { product in
-                               
+                                    let uuid = productToDelete?.uuid
+                                    
                                         CartItemView(
                                             product: product,
                                             onQuantityChange: { uuid, newQuantity in
@@ -95,19 +96,14 @@ struct CartView: View {
                                                             await deleteProduct(id: productId, index: index)
                                                             await globalViewModel.getCartCount()
                                                         }
-                                                    
-                                                    
-                                                    //                                                self.productToDelete =  self.viewModel.cartResponseModel?.data?.products?[index]
-                                                    //                                                selectedIndex = index
-                                                    //                                                showCustomDeleteConfirmation = true
+                                        
                                                 }
                                             }
                                         )
                                         .onTapGesture {
                                             router.navigate(to: .productDetailView(productId: product.id))
                                         }
-                                       // .id(UUID())
-                                    
+                                        .id(uuid)
                                 }
                             }
                                 // Address Section
@@ -496,7 +492,7 @@ struct CartView: View {
             
             HStack {
               //  \(cardInfo.couponDiscountPercent ?? "0.0%")
-                Text("Discount")
+                    Text("Discount")
                     .font(localizationManager.currentLanguage == "ar" ? .custom( "Rubik", size: w*0.0372): .custom("Montserrat", size: w*0.0372))
                     .fontWeight(.regular)
                     .foregroundColor(AppColors.threeText)

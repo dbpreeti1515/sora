@@ -27,7 +27,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
-    let limit = 70
+    let limit = 50
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     
@@ -68,44 +68,41 @@ class CategoriesDetailViewModel: ObservableObject {
         isLoading = false
     }
     
-    func getSubCategoryAccordingProductListNew(subCategory_id:String,category_id:String,completion: @escaping (Bool) -> Void) async {
-       // LoaderManager2.shared.show()
-       // isLoadingProduct = true
-        errorMessageProduct = ""
+    func getSubCategoryAccordingProductListNew(
+        subCategory_id: String,
+        category_id: String,
+        completion: @escaping (Bool) -> Void
+    ) async {
         
-        var subCategory = ""
-        if subCategory_id == "0" {
-            subCategory = ""
-        } else {
-            subCategory = subCategory_id
+        // ✅ Start loading
+        await MainActor.run {
+            isLoadingProduct = true
+            errorMessageProduct = ""
         }
-        var endUrl = APIConstants.Endpoints.categoryAccordingProduct
         
+        let subCategory = subCategory_id == "0" ? "" : subCategory_id
+        
+        var endUrl = APIConstants.Endpoints.categoryAccordingProduct
         endUrl += "&subcategoryId=\(subCategory)"
         endUrl += "&categoryId=\(category_id)"
         endUrl += "&limit=\(limit)"
         endUrl += "&page=\(page)"
         
-        if selectedSortOption != nil {
-            endUrl += "&sort=\(selectedSortOption ?? "")"
+        if let sort = selectedSortOption {
+            endUrl += "&sort=\(sort)"
         }
-        
-        if offersEnabled != nil {
-            endUrl += "&offer=\(offersEnabled ?? false)"
+        if let offers = offersEnabled {
+            endUrl += "&offer=\(offers)"
         }
-        
-        if outOfStockHideEnabled != nil {
-            endUrl += "&outOfStock=\(outOfStockHideEnabled ?? false)"
+        if let outOfStock = outOfStockHideEnabled {
+            endUrl += "&outOfStock=\(outOfStock)"
         }
-        
-        if minPrice != nil {
-            endUrl += "&minPrice=\(minPrice ?? 0)"
+        if let min = minPrice {
+            endUrl += "&minPrice=\(min)"
         }
-        
-        if maxPrice != nil {
-            endUrl += "&maxPrice=\(maxPrice ?? 0)"
+        if let max = maxPrice {
+            endUrl += "&maxPrice=\(max)"
         }
-        
         
         do {
             let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
@@ -113,18 +110,19 @@ class CategoriesDetailViewModel: ObservableObject {
                 method: .get,
                 responseType: ProductAPIResponseModel.self
             )
+            
             meta = response.meta
-           // LoaderManager2.shared.hide()
+            
             if response.status ?? false {
                 preloadAllProductImages(from: response.data ?? [])
+                
                 if page == 1 {
                     productResponse = response.data
-                    
                 } else {
                     productResponse?.append(contentsOf: response.data ?? [])
-                   
                 }
-            // ✅ Pagination based on meta
+                
+                // ✅ Pagination logic
                 if let meta = response.meta {
                     if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
                         canLoadMorePages = false
@@ -138,23 +136,30 @@ class CategoriesDetailViewModel: ObservableObject {
                     page += 1
                 }
                 
-                isLoading = false
-                self.errorMessageProduct = response.message ?? ""
-                debugPrint("get subcategory fetch success: \(response.message ?? "")")
+                await MainActor.run {
+                    isLoadingProduct = false
+                    errorMessageProduct = response.message ?? ""
+                }
+                
+                debugPrint("✅ get subcategory fetch success: \(response.message ?? "")")
                 completion(true)
+                
             } else {
-                self.errorMessageProduct = response.message ?? ""
+                await MainActor.run {
+                    errorMessageProduct = response.message ?? "Unknown error"
+                    isLoadingProduct = false
+                }
                 completion(false)
             }
             
         } catch {
-           // LoaderManager2.shared.hide()
-            self.errorMessageProduct = error.localizedDescription
-            debugPrint(" get subcategory details fetch error: \(error.localizedDescription)")
+            await MainActor.run {
+                errorMessageProduct = error.localizedDescription
+                isLoadingProduct = false
+            }
+            debugPrint("❌ get subcategory details fetch error: \(error.localizedDescription)")
             completion(false)
         }
-       // LoaderManager2.shared.hide()
-       // isLoadingProduct = false
     }
     
     func preloadAllProductImages(from product: [ProductModel]) {

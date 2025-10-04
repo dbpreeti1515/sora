@@ -177,8 +177,13 @@
       "kind" : "remoteSourceControl",
       "location" : "https://dev.azure.com/myfatoorahsc/_git/MF-SDK-iOS-Demo?path=/SDK",
       "state" : {
+<<<<<<< Updated upstream
         "revision" : "a12c98c69fe2050275c6768b80370a6c51ea596d",
         "version" : "2.0.161"
+=======
+        "revision" : "fe888b797ac3be97b5055bec8a843ff2ddabe0ea",
+        "version" : "2.1.0"
+>>>>>>> Stashed changes
       }
     },
     {

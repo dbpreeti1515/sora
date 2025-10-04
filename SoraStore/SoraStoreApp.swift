@@ -154,7 +154,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
       
       // Set Messaging delegate to receive FCM token
         Messaging.messaging().delegate = self
-      MFSettings.shared.configure(token: APIConstants.mfTokenLive, country: .kuwait, environment: .live)
+      MFSettings.shared.configure(token: APIConstants.mfTokenTest, country: .kuwait, environment: .test)
        // MFSettings.shared.configure(token: APIConstants.mfTokenLive, baseURL: APIConstants.mfURLLive)
      
           let customColor = UIColor(hex: "#8A4C3D")

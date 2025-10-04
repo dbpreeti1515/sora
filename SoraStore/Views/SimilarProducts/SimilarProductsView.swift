@@ -137,7 +137,8 @@ struct SimilarProductsView: View {
                                                     }
                                                 }
                                             }
-                                        } else if SessionManager.shared.isGuest {
+                                        }
+                                            else if SessionManager.shared.isGuest {
                                             guard let id = product.id?.description else {
                                                     print("Invalid product")
                                                     return
@@ -182,14 +183,7 @@ struct SimilarProductsView: View {
                                     }
                                     .padding(.bottom, geo.size.width * 0.012)
                                 }
-                                .onAppear {
-                                    if SessionManager.shared.isGuest {
-                                        if let id = product.id?.description {
-                                             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
-                                            viewModel.products[index].quantity = currentQuantity
-                                        }
-                                    }
-                                }
+                                
                               
                             }
                         }

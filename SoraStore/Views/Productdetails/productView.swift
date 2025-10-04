@@ -412,7 +412,7 @@ struct ProductDetailView: View {
                 addToCardApiCall(details: details)
             }
             .ignoresSafeArea()
-            .presentationBackground(AppColors.presentViewColor.opacity(0.2))
+            .presentationBackground(AppColors.presentViewColor.opacity(0.1))
             .transition(.opacity.animation(.easeOut(duration: 0.2)))
         })
       
@@ -529,6 +529,23 @@ struct ProductDetailView: View {
                 )
                 return
             }
+            if let selectedVariant = viewModel.productDetail?.cartVariant {
+                // Filter for the first cartVariant where the first attribute's value matches the selectedColor and selectedSize
+                if let filteredSizeColor = selectedVariant.first(where: { variant in
+                    // Ensure that both selectedColor and selectedSize are found in the attributes_choosen
+                    let colorMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedColor.lowercased() }) != nil
+                    let sizeMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedSize.lowercased() }) != nil
+                    
+                    return colorMatch && sizeMatch // Only return the variant if both attributes match
+                }) {
+                    // You found a matching cartVariant, handle it here
+                    print("Found matching variant: \(filteredSizeColor)")
+                    viewModel.productDetail?.cartCounts = filteredSizeColor.quantity
+                    isAddStockAlready = true
+                } else {
+                    isAddStockAlready = false
+                }
+            }
             
             strSize = getStock?.size ?? ""
             stockQuantity = Int(getStock?.stock ?? "0") ?? 0
@@ -555,6 +572,23 @@ struct ProductDetailView: View {
                 )
                 return
             }
+            if let selectedVariant = viewModel.productDetail?.cartVariant {
+                // Filter for the first cartVariant where the first attribute's value matches the selectedColor and selectedSize
+                if let filteredSizeColor = selectedVariant.first(where: { variant in
+                    // Ensure that both selectedColor and selectedSize are found in the attributes_choosen
+                    let colorMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedColor.lowercased() }) != nil
+                   
+                    
+                    return colorMatch // Only return the variant if both attributes match
+                }) {
+                    // You found a matching cartVariant, handle it here
+                    print("Found matching variant: \(filteredSizeColor)")
+                    viewModel.productDetail?.cartCounts = filteredSizeColor.quantity
+                    isAddStockAlready = true
+                } else {
+                    isAddStockAlready = false
+                }
+            }
             strSize = getStock?.color ?? ""
             stockQuantity = Int(getStock?.stock ?? "0") ?? 0
         } else if let sized = details.variants?.size, !sized.isEmpty {
@@ -579,27 +613,24 @@ struct ProductDetailView: View {
                 
                 return
             }
+            if let selectedVariant = viewModel.productDetail?.cartVariant {
+                if let filteredSize = selectedVariant.first(where: { variant in
+                    let sizeMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedSize.lowercased() }) != nil
+                    
+                    return sizeMatch // Only return the variant if both attributes match
+                }) {
+                    viewModel.productDetail?.cartCounts = filteredSize.quantity
+                    isAddStockAlready = true
+                } else {
+                    isAddStockAlready = false
+                }
+            }
             strSize = getStock?.size ?? ""
+           
             stockQuantity = Int(getStock?.stock ?? "0") ?? 0
         }
         
-        if let selectedVariant = viewModel.productDetail?.cartVariant {
-            // Filter for the first cartVariant where the first attribute's value matches the selectedColor and selectedSize
-            if let filteredSizeColor = selectedVariant.first(where: { variant in
-                // Ensure that both selectedColor and selectedSize are found in the attributes_choosen
-                let colorMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedColor.lowercased() }) != nil
-                let sizeMatch = variant.attributes_choosen?.first(where: { $0.value?.lowercased() == getSelectedValues().selectedSize.lowercased() }) != nil
-                
-                return colorMatch && sizeMatch // Only return the variant if both attributes match
-            }) {
-                // You found a matching cartVariant, handle it here
-                print("Found matching variant: \(filteredSizeColor)")
-                viewModel.productDetail?.cartCounts = filteredSizeColor.quantity
-                isAddStockAlready = true
-            } else {
-                isAddStockAlready = false
-            }
-        }
+     
         
         withAnimation {
             isConfirmCard = true

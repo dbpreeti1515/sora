@@ -38,6 +38,7 @@ struct CategoryDetailView: View {
     @State private var showEmptyView = false
     @State private var delayTask: Task<Void, Never>? = nil
     @State private var lastScrollOffset: CGFloat = 0
+    @Namespace private var animation
     
     var body: some View {
         GeometryReader { geo in
@@ -440,21 +441,26 @@ struct CategoryDetailView: View {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                         ForEach(productList, id: \.id) { product in
                             productCardView(product: product, geo: geo)
-                                    .id(product.id)
+                                   .id(product.id)
                                     .onAppear {
-                                                     handleOnAppear(product)
-                                                 }
+                                        handleOnAppear(product)
+                                    }
+                            
+                                    
+                                   
                         }
                     }
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
                    
                     
-                    if viewModel.canLoadMorePages, !viewModel.isLoadingProduct {
+                // ✅ Loader with smooth fade-in
+                    if viewModel.isLoadingProduct {
                         ProgressView()
-                                   .padding()
-                    }
-
+                                           .padding()
+                                           .transition(.opacity.combined(with: .scale))
+                                           .animation(.easeInOut, value: viewModel.isLoadingProduct)
+                        }
             }
         }
         .frame(alignment: .center)
@@ -462,8 +468,11 @@ struct CategoryDetailView: View {
     
     
     private func handleOnAppear(_ product: ProductModel) {
-        // ✅ Infinite scroll: load more when last item appears
-        if product.id == viewModel.productResponse?.last?.id,
+        guard let products = viewModel.productResponse else { return }
+
+        // ✅ Trigger when user reaches the (count - 10)th item
+        if let index = products.firstIndex(where: { $0.id == product.id }),
+           index >= products.count - 5,   // 10 before last	
            viewModel.canLoadMorePages,
            !viewModel.isLoadingProduct {
             
@@ -476,7 +485,7 @@ struct CategoryDetailView: View {
         }
 
         // ✅ Lightweight cart/favourite sync
-        updateCartAndFav(product)
+        // updateCartAndFav(product)
     }
 
     private func updateCartAndFav(_ product: ProductModel) {
@@ -511,7 +520,6 @@ struct CategoryDetailView: View {
                        let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                         viewModel.productResponse?[index].isfavourite?.toggle()
                         store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
-                        
                     }
                 }
             } onAddProductQuantity: {
@@ -521,7 +529,6 @@ struct CategoryDetailView: View {
                 if SessionManager.shared.isLoggedIn {
                     let currentQuantity = product.quantity ?? 0
                     let updatedQuantity = currentQuantity + 1
-                  
                     Task {
                         await favoriteModel.addToCartNew(
                             product_id: product.id?.description ?? "0",
@@ -573,7 +580,6 @@ struct CategoryDetailView: View {
                 }
                 
             } onRemovePrudctQuantity: {
-              
                 offsetY = -80
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
                 if SessionManager.shared.isLoggedIn {
@@ -610,7 +616,6 @@ struct CategoryDetailView: View {
                               let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
                                 if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
                                     viewModel.productResponse?[index].quantity = 0
-                                    
                                  }
                                 if status {
                                     bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1

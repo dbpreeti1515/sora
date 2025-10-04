@@ -7,17 +7,61 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "6F2264B8-4516-4272-8405-DF58C761B435"
-            shouldBeEnabled = "No"
+            uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "SoraStore/Views/Categories/CategoriesDetail/categoriesDetail.swift"
+            filePath = "SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "492"
-            endingLineNumber = "492"
-            landmarkName = "updateCartAndFav(_:)"
-            landmarkType = "7">
+            startingLineNumber = "192"
+            endingLineNumber = "192"
+            landmarkName = "body"
+            landmarkType = "24">
+            <Locations>
+               <Location
+                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 6a8206642fd44bda"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "192"
+                  endingLineNumber = "192">
+               </Location>
+               <Location
+                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 383c868f406ff825"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(2) await resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "192"
+                  endingLineNumber = "192">
+               </Location>
+               <Location
+                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 23034d3340f0fdc"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(3) suspend resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
+                  moduleName = "SoraStore.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "192"
+                  endingLineNumber = "192">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>
