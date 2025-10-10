@@ -107,8 +107,9 @@ struct ProductDetailView: View {
             
             GeometryReader { geometry in
                 VStack {
+                    ZStack{
                     if let details = viewModel.productDetail {
-                        ZStack{
+                       
                             ScrollView {
                                 LazyVStack(alignment: .leading, spacing: 12) {
                                     ZStack(alignment: .top) {
@@ -254,21 +255,7 @@ struct ProductDetailView: View {
                                     .zIndex(10)
                             }
                             
-                            if newLoader {
-                                Color.white
-                                    .ignoresSafeArea()
-                                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
-                                    .overlay(
-                                        VStack {
-                                            LottieView1( "loading_animation")
-                                                .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                            
-                                        }
-                                    )
-                                    .transition(.opacity) // This transition applies when 'newLoader' changes
-                                    .zIndex(1)
-                            }
-                        }
+                        
                     } else if !viewModel.errorMessage.isEmpty {
                         VStack {
                             Spacer()
@@ -278,6 +265,21 @@ struct ProductDetailView: View {
                             Spacer()
                         }
                         
+                    }
+                        if newLoader {
+                            Color.white
+                                .ignoresSafeArea()
+                                .opacity(overlayOpacity) // Apply opacity to the entire overlay
+                                .overlay(
+                                    VStack {
+                                        LottieView1( "loading_animation")
+                                            .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+                                        
+                                    }
+                                )
+                                .transition(.opacity) // This transition applies when 'newLoader' changes
+                                .zIndex(1)
+                        }
                     }
                 }
                 .navigationBarBackButtonHidden()
@@ -311,31 +313,15 @@ struct ProductDetailView: View {
 
     func  apiCall() async {
         newLoader = true     // Show loader initially
-        
-        overlayOpacity = 0.8 // Ensure full opacity at the start
+        overlayOpacity = 0.7 // Ensure full opacity at the start
         await viewModel.fetchProductDetail(id: productId)
-      
-        // already add To Cart items
-//        selectedValues = viewModel.productDetail?.cartVariant?.flatMap { items in
-//            items.attributes_choosen?.compactMap { items2 in
-//                // Create a dictionary for each selected attribute, replacing nil values with empty strings
-//                return ["name": items2.name?.lowercased() ?? "", "value": items2.value ?? ""]
-//            } ?? []  // Return an empty array if attributes_choosen is nil
-//        } ?? []
-        
         preloadAllProductImages(viewModel.productDetail?.images ?? [""])
-        if SessionManager.shared.isGuest {
-          //  let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId.description) ?? 0
-           // viewModel.productDetail?.cartCounts = currentQuantity
-        }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
             withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                 overlayOpacity = 0.0 // Start the fade-out animation
             }
-            
-            // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-            // This duration should match or be slightly longer than the 'withAnimation' duration.
+       
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
                 newLoader = false // Remove the loader entirely
             }

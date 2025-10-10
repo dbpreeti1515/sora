@@ -38,7 +38,8 @@ struct CategoryDetailView: View {
     @State private var showEmptyView = false
     @State private var delayTask: Task<Void, Never>? = nil
     @State private var lastScrollOffset: CGFloat = 0
-    @Namespace private var animation
+    let columns = Array(repeating: GridItem(.flexible()), count: 2)
+    
     
     var body: some View {
         GeometryReader { geo in
@@ -46,33 +47,33 @@ struct CategoryDetailView: View {
             let maxHeight = geo.size.height * 0.25
             let minHeight = geo.size.height * 0.1
             let scrollRange = maxHeight - minHeight
-            
-            //let baseHeight = max(minHeight, (maxHeight - scrollOffset) - 80)
-            //let currentHeight = max(0, baseHeight - scrollOffset)
+
             ZStack{
-                VStack(spacing: 0) {
-                    ScrollView(showsIndicators: false) {
-                        GeometryReader { proxy in
-                          Color.clear
+               // ScrollViewReader { scrollProxy in
+                ScrollView(showsIndicators: false) {
+                  
+                    GeometryReader { proxy in
+                        Color.clear
                             .preference(key: ScrollOffsetKey.self, value: -proxy.frame(in: .named("scroll")).origin.y)
                             .onPreferenceChange(ScrollOffsetKey.self) { value in
-                            //  withAnimation(.easeInOut(duration: 0.2)) {
+                                //  debounce(delay: 0.3) {
+                                //   withAnimation(.easeInOut(duration: 0.2)) {
+                                //  max(minHeight, (maxHeight - scrollOffset) - 80)
                                 scrollOffset = value
-                            //  }
+                                //   }
+                                //   }
+                                
                             }
-                        }
-                        .frame(height: 0)
-                        
-                        VStack {
-                            
-                        }.frame(height: geo.size.height * 0.380)
-                        
-                        productListView(geo: geo)
-                           // .padding(.bottom, w * 0.22)
                     }
-                   
-                   
-                    .overlay(alignment: .top, content: {
+                    .frame(height: 0)
+                    
+                    Spacer().frame(height: geo.size.height * 0.385)
+                    
+                    productListView(geo: geo)
+                
+                }
+                .coordinateSpace(name: "scroll")
+                .overlay(alignment: .top, content: {
                         headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
                            // .background(currentHeight == 0.0 ? accentColor : .clear)
                             .background(
@@ -88,25 +89,10 @@ struct CategoryDetailView: View {
                                  )
                              )
                     })
-                   // .background(Color.red)
-                   // .scrollDisabled(viewModel.productResponse?.count ?? 0 <= 4)
-                    .coordinateSpace(name: "scroll")
                     .enableFastScroll(rate: 0.99)
-                }
-               
-            
-                // ✅ Bottom Bar
-//                        VStack {
-//                            Spacer()
-//                            HStack {
-//                                CustomButton(title: "View All Product",font: w * 0.032,titleColor: .white,backgroundColor: backgroundColor,fontWeight: .bold) {
-//                                    router.navigate(to: .searchScreen)
-//                                }
-//                            }
-//                            .padding()
-//                            .background(.ultraThinMaterial) // translucent background
-//                        }
-                
+                    
+               // }
+       
                 if newLoader {
                     Color.white
                         .ignoresSafeArea()
@@ -143,6 +129,15 @@ struct CategoryDetailView: View {
             apiCall()
         }
    
+   
+    }
+    
+    func debounce(delay: TimeInterval, action: @escaping () -> Void) {
+        delayTask?.cancel()
+        delayTask = Task {
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            action()
+        }
     }
     
     func apiCall() {
@@ -162,6 +157,7 @@ struct CategoryDetailView: View {
         showEmptyView = false
             
         Task {
+           // await viewModel.getAllImageData(category_id: selectedTab?.category_id?.description ?? "0")
             await getSubCategoryApi()
             // LoaderManager.shared.hide()
             if (viewModel.productResponse?.count ?? 0) == 0 {
@@ -169,11 +165,11 @@ struct CategoryDetailView: View {
                     showEmptyView = true
                 }
             }
+         
         }
         
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Increased initial delay
-         
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
             withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                 overlayOpacity = 1.0 // Start the fade-out animation
                 newLoader = false
@@ -192,7 +188,7 @@ struct CategoryDetailView: View {
         let progress = min(max(scrollOffset / scrollRange, 0), 1)
         let scale = 1.0 - (progress * 0.60) // scale from 1.0 to 0.6
         let yOffset = -progress * 35
-        @State var overlayOpacity: CGFloat = scale
+       // @State var overlayOpacityx: CGFloat = scale
        
         VStack {
             
@@ -229,15 +225,13 @@ struct CategoryDetailView: View {
             .padding(.top, safeTop)
             
             VStack {
-              //  if progress <= 0.9999 {
-                
-                    ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+                   ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
                         .scaledToFit()
                         .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
                         .scaleEffect(scale)
                         .offset(x: progress * -105, y: yOffset )
                         .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-               // }
+            
             }
             .frame(height: currentHeight)
             .animation(.easeInOut(duration: 0.2), value: scrollOffset)
@@ -268,7 +262,6 @@ struct CategoryDetailView: View {
                 }
               
                 .fullScreenCover(isPresented: $showSortModal) {
-                    
                     SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                         viewModel.selectedSortOption = value
                         viewModel.page = 1
@@ -345,14 +338,14 @@ struct CategoryDetailView: View {
           
         }
         .onChange(of: scale, { oldValue, newValue in
-            withAnimation {
+          //  withAnimation {
                // currentHeight = -scrollOffset
                  //if progress <= 0.99 {
-                overlayOpacity  = scale * 4
+            //overlayOpacityx  = scale * 4
               //  }
                 print("scrollRange \(newValue)")
-            }
-           
+          //  }
+             
         })
         .frame(width: geo.size.width, alignment: .center)
         //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
@@ -381,7 +374,6 @@ struct CategoryDetailView: View {
                                         
                                     } else {
                                         selectedTab = category
-                                       
                                         Task {
                                             viewModel.page = 1
                                             viewModel.canLoadMorePages = true
@@ -393,7 +385,6 @@ struct CategoryDetailView: View {
                                                     showEmptyView = true
                                                 }
                                             }
-                                          
                                         }
                                     }
                                   
@@ -438,54 +429,55 @@ struct CategoryDetailView: View {
                 }
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-                        ForEach(productList, id: \.id) { product in
-                            productCardView(product: product, geo: geo)
-                                   .id(product.id)
-                                    .onAppear {
-                                        handleOnAppear(product)
-                                    }
-                            
-                                    
-                                   
+               
+                LazyVGrid(columns: columns,spacing: geo.size.width * 0.032) {
+                        ForEach(Array(productList.enumerated()), id: \.element.uuid) { index, product in
+                            productCardView(product: product)
+                                .onAppear {
+                                    handleOnAppear(product, index: index, totalCount: productList.count)
+                                }
+                              
+                                .scrollTransition { content, phase in
+                                        content
+                                        // Opacity: Full (1.0) when visible, reduced (0.3) when moving away
+                                    .opacity(phase.isIdentity ? 1.0 : 0.3)
+                                     // Scale: Full (1.0) when visible, reduced (0.8) when moving away
+                                    .scaleEffect(phase.isIdentity ? 1.0 : 0.8)
+                                }
+                               // .shadow(radius: 1)
                         }
                     }
                     .padding(.horizontal, w * 0.045)
                     .padding(.top, w * 0.03)
-                   
+                    .id("GridListView")
                     
                 // ✅ Loader with smooth fade-in
                     if viewModel.isLoadingProduct {
                         ProgressView()
                                            .padding()
-                                           .transition(.opacity.combined(with: .scale))
-                                           .animation(.easeInOut, value: viewModel.isLoadingProduct)
+                                          .transition(.opacity.combined(with: .scale))
+                                          .animation(.easeInOut, value: viewModel.isLoadingProduct)
                         }
+               
+             
             }
         }
         .frame(alignment: .center)
     }
     
     
-    private func handleOnAppear(_ product: ProductModel) {
-        guard let products = viewModel.productResponse else { return }
-
-        // ✅ Trigger when user reaches the (count - 10)th item
-        if let index = products.firstIndex(where: { $0.id == product.id }),
-           index >= products.count - 5,   // 10 before last	
-           viewModel.canLoadMorePages,
-           !viewModel.isLoadingProduct {
-            
-            Task {
-                await viewModel.getSubCategoryAccordingProductListNew(
-                    subCategory_id: (selectedTab?.id ?? 0).description,
-                    category_id: (selectedTab?.category_id ?? 0).description
-                ) { _ in }
+    private func handleOnAppear(_ product: ProductModel, index: Int, totalCount: Int) {
+        // Trigger pagination only when 2-3 items from the end
+        debounce(delay: 0.3) {
+            if index >= totalCount - 5 && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
+                Task {
+                    await viewModel.getSubCategoryAccordingProductListNew(
+                        subCategory_id: (selectedTab?.id ?? 0).description,
+                        category_id: (selectedTab?.category_id ?? 0).description
+                    ) { _ in }
+                }
             }
         }
-
-        // ✅ Lightweight cart/favourite sync
-        // updateCartAndFav(product)
     }
 
     private func updateCartAndFav(_ product: ProductModel) {
@@ -509,149 +501,14 @@ struct CategoryDetailView: View {
     }
 
     @ViewBuilder
-    func productCardView(product: ProductModel, geo: GeometryProxy) -> some View {
-        Button(action: {
+    func productCardView(product: ProductModel) -> some View {
+        ProductGridCard(product: product, color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")) {
+        } onAddProductQuantity: {
+
+        } onRemovePrudctQuantity: {
+        }
+        .onTapGesture {
             router.navigate(to: .productDetailView(productId: product.id))
-        }) {
-            ProductGridCard(product: product, color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")) {
-                Task {
-                    await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
-                    if favoriteModel.addCardResponse?.status ?? false,
-                       let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                        viewModel.productResponse?[index].isfavourite?.toggle()
-                        store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
-                    }
-                }
-            } onAddProductQuantity: {
-                offsetY = -80
-                
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                if SessionManager.shared.isLoggedIn {
-                    let currentQuantity = product.quantity ?? 0
-                    let updatedQuantity = currentQuantity + 1
-                    Task {
-                        await favoriteModel.addToCartNew(
-                            product_id: product.id?.description ?? "0",
-                            quantity: "\(updatedQuantity)"
-                        )
-                        
-                        if favoriteModel.addCardResponse?.status ?? false,
-                           let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                            viewModel.productResponse?[index].quantity = updatedQuantity
-                            bottomValueUpdate.cartItemCount += 1
-                            store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
-                        }
-                    }
-                } else if SessionManager.shared.isGuest {
-                    guard let id = product.id?.description else {
-                            print("Invalid product")
-                            return
-                        }
-
-                        let productId = id
-                        let price = product.price ?? "0"
-                        let filteredPrice = price.filter { "0123456789.".contains($0) }
-                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                        let newQuantity = currentQuantity + 1
-
-                           if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                               viewModel.productResponse?[index].quantity = newQuantity
-                            }
-                        // Update local quantity
-                     
-
-                        // Add/update Core Data
-                        CoreDataManager.shared.addOrUpdateCartItem(
-                            productId: productId,
-                            quantity: newQuantity,
-                            price: filteredPrice,
-                            attribute: nil
-                        )
-
-                        // Update cart count
-                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
-
-                        if currentQuantity == 0 {
-                            print("First time adding")
-                        }
-                }
-             
-                    offsetY = -4
-                }
-                
-            } onRemovePrudctQuantity: {
-                offsetY = -80
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.6, blendDuration: 0.5)) {
-                if SessionManager.shared.isLoggedIn {
-                    let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
-                    Task {
-                        await favoriteModel.addToCartNew(
-                            product_id: product.id?.description ?? "0",
-                            quantity: "\(updatedQuantity)"
-                        )
-                        
-                        if favoriteModel.addCardResponse?.status ?? false,
-                           let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                            viewModel.productResponse?[index].quantity = updatedQuantity
-                            
-                            store.addOrUpdateProduct(productId:  product.id?.description ?? "0", count: viewModel.productResponse?[index].quantity ?? 0, favourite: viewModel.productResponse?[index].isfavourite  ?? false)
-                            
-                            if updatedQuantity != 0 {
-                                bottomValueUpdate.cartItemCount -= 1
-                            }
-                        }
-                    }
-                } else if SessionManager.shared.isGuest {
-                    guard let id = product.id?.description else {
-                            print("Invalid product")
-                            return
-                        }
-
-                        let productId = id
-                        let price = product.price ?? "0"
-                        let filteredPrice = price.filter { "0123456789.".contains($0) }
-                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                        let updatedLocal = max((currentQuantity) - 1, 0)
-                            if updatedLocal == 0 {
-                              let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
-                                if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                                    viewModel.productResponse?[index].quantity = 0
-                                 }
-                                if status {
-                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-                                }
-                            } else {
-                                let newQuantity = currentQuantity - 1
-
-                                // Update local quantity
-                               
-                                if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
-                                    viewModel.productResponse?[index].quantity = newQuantity
-                                    
-                                 }
-                                // Add/update Core Data
-                                CoreDataManager.shared.addOrUpdateCartItem(
-                                    productId: productId,
-                                    quantity: newQuantity,
-                                    price: filteredPrice,
-                                    attribute: nil
-                                )
-
-                                // Update cart count
-                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-
-                                if currentQuantity == 0 {
-                                    print("First time adding")
-                                }
-                            }
-                      }
-             
-                   
-                        offsetY = -4
-                    }
-                
-            }
-            .padding(.bottom, geo.size.width * 0.012)
         }
     }
 
@@ -664,9 +521,10 @@ struct CategoryDetailView: View {
                 debugPrint("Category details fetch Failed")
             }
         }
-        await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: selectedTab?.id?.description ?? "0",category_id: selectedTab?.category_id?.description ?? "0") { status in
+        await viewModel.getSubCategoryAccordingProductListNew(subCategory_id: selectedTab?.id?.description ?? "0",category_id: selectedTab?.category_id?.description ?? "0")   { status in
             if status {
                 debugPrint("Product list fetch Success")
+                
             } else {
                 debugPrint("Product list fetch Failed")
             }

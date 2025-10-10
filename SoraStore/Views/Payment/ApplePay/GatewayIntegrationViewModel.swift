@@ -38,7 +38,7 @@ class GatewayIntegrationViewModel: ObservableObject {
     
     func getSession() async {
         request = MFExecutePaymentRequest(invoiceValue: Decimal(amount ?? 0), displayCurrencyIso: .kuwait_KWD)
-        let session = await MFPaymentRequest.shared.initiateSession(request: MFInitiateSessionRequest(customerIdentifier: "\(SessionManager.shared.userId ?? SessionManager.shared.guestUserId ?? "1234")"), apiLanguage: .english)
+        let session = await MFPaymentRequest.shared.initiateSession(request: MFInitiateSessionRequest(customerIdentifier: "\(SessionManager.shared.userId ?? SessionManager.shared.guestUserId ?? "1234")"), apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
         switch session {
         case .success(let session):
             self.session = session
@@ -49,7 +49,7 @@ class GatewayIntegrationViewModel: ObservableObject {
     }
     
     func getPaymentMethods() async {
-        let result = await MFPaymentRequest.shared.initiatePayment(request: MFInitiatePaymentRequest(), apiLanguage: .english)
+        let result = await MFPaymentRequest.shared.initiatePayment(request: MFInitiatePaymentRequest(), apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
         switch result {
         case .success(let respone):
             self.paymentMethods = respone.paymentMethods
@@ -75,10 +75,11 @@ class GatewayIntegrationViewModel: ObservableObject {
         resetView()
         let request = MFExecutePaymentRequest(invoiceValue:  Decimal(amount ?? 0.0))
         if let token = selectedToken, !cvv.isEmpty, let session = session?.sessionId {
-            let (response, _) = await MFPaymentRequest.shared.executeTokenPayment(updateSessionRequest: MFUpdateSessionRequest(sessionId: session, tokenType: .mfToken, token: token, securityCode: cvv), paymentRequest: request, apiLanguage: .english)
+            let (response, _) = await MFPaymentRequest.shared.executeTokenPayment(updateSessionRequest: MFUpdateSessionRequest(sessionId: session, tokenType: .mfToken, token: token, securityCode: cvv), paymentRequest: request, apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
             switch response {
             case .success(let executePaymentResponse):
                 paymentStatus = executePaymentResponse.invoiceStatus ?? ""
+                transID = executePaymentResponse.invoiceTransactions?.first?.transactionID ?? ""
             case .failure(let error):
                 errorDescription = error.errorDescription
             }
@@ -99,6 +100,7 @@ class GatewayIntegrationViewModel: ObservableObject {
         switch result {
         case.success(let response):
             paymentStatus = response.invoiceStatus ?? ""
+            transID = response.invoiceTransactions?.first?.transactionID ?? ""
         case.failure(let error):
             errorDescription = error.errorDescription
         }

@@ -53,7 +53,7 @@ struct CreateAccountView: View {
                                     keyboardType: .emailAddress,
                                     validationMessage: $viewModel.validationMessage,
                                     validationField: $viewModel.validationField
-                                ).keyboardType(.emailAddress)
+                                )
                                 
                                 InputField(
                                     icon: "imgEmail",

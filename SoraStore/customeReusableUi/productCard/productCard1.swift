@@ -247,7 +247,6 @@ struct ProductGridCard: View {
         VStack {
             // Product Image Section
             ZStack() {
-                
                 ImageView(urlString: product?.image ?? "") // If product is nil, use placeholder image
                      .scaledToFill()
                     .frame(width: w * 0.427, height: w * 0.39)
@@ -303,12 +302,7 @@ struct ProductGridCard: View {
                         let imageURL = URL(string: product?.image ?? "")!
                         ShareSheet(activityItems: [title, shareURL, imageURL])
                     }
-                    
                     Spacer()
-//                    VStack {
-//                        Spacer()
-//                        AnimatedAddToCartView(product: product,color: color, onAddProduct: onAddProductQuantity, onRemoveProduct: onRemovePrudctQuantity)
-//                    }
                     
                 }
              
@@ -316,8 +310,6 @@ struct ProductGridCard: View {
             .frame(width: w * 0.427,height: w * 0.39) // Controlled height
             .background(AppColors.cartBgColor)
             .clipShape(RoundedCorner(radius: 16, corners: [.topLeft, .topRight]))
-            
-            
             
             // Product Text Section
             VStack(alignment: .leading, spacing: 2) {

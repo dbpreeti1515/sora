@@ -21,26 +21,35 @@ struct ImageView: View {
     ]
 
     private let options: SDWebImageOptions = [
-        .retryFailed, .scaleDownLargeImages, .highPriority, .progressiveLoad
+        .retryFailed,
+        .scaleDownLargeImages,
+        .highPriority,
+        .progressiveLoad,
+        .waitStoreCache // Add to wait for memory/disk cache before display
     ]
+
 
     @State private var isLoaded = false
 
     var body: some View {
         GeometryReader { geo in
+            
             WebImage(
                 url: URL(string: urlString),
                 options: options,
-                context: makeContext(for: geo.size)
+                context: makeContext(for: geo.size),
+                isAnimating: $isLoaded
             ) { image in
                 image
                     .resizable()
                     .scaledToFit()
+                    .transition(.opacity.animation(.easeInOut(duration: 0.3)))
             } placeholder: {
                 Image(placeholderImage ?? "placeholder_image")
                     .resizable()
                     .scaledToFit()
                     .padding(10)
+                    .findDisabled()
                     .opacity(0.7)
             }
             .onSuccess { _, _, _ in
@@ -51,7 +60,7 @@ struct ImageView: View {
                     }
                 }
             }
-            .blur(radius: isLoaded ? 0 : 9)   // 👈 only blur animation
+            .blur(radius: isLoaded ? 0 : 7)   // 👈 only blur animation
             .transition(.opacity)
             .scaledToFill()
         }
@@ -66,6 +75,8 @@ struct ImageView: View {
         return ctx
     }
 }
+
+
 
 struct ProductCard1Previews: PreviewProvider {
     

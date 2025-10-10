@@ -183,7 +183,7 @@ struct HomeView: View {
           //  await homeViewModel.getAllImages()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
-            DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) { // Matches fade-out duration
                 loaderUI = true
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
@@ -214,7 +214,6 @@ struct HomeView: View {
          }
          
          Task {
-          
              await viewModel.getCartCount()
              await homeViewModel.fetchAllData(forceRefresh: true)
            //  await homeViewModel.getAllImages()
@@ -222,7 +221,7 @@ struct HomeView: View {
             
             
              // Delay for loader animation
-             DispatchQueue.main.asyncAfter(deadline: .now() +  0.9) {
+             DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) {
                  loaderUI = true
                  withAnimation(.easeInOut(duration: 0.1)) {
                      overlayOpacity = 0
@@ -408,8 +407,7 @@ struct ProductSection: View {
                                                         productId: productId,
                                                         quantity: newQuantity,
                                                         price: filteredPrice,
-                                                        attribute: nil
-                                                    )
+                                                        attribute: nil )
 
                                                     // Update cart count
                                                     bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1

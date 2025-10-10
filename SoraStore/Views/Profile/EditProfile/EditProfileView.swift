@@ -181,55 +181,37 @@ struct EditProfileView: View {
                     print("Delete account action performed!")
                     
                     Task {
-                        viewModel.isLoading = true     // Show loader initially
-                        overlayOpacity = 0.8
-                        
                         await viewModel.deleteAccount { status in
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
-                                withAnimation(.easeInOut(duration: 1.4)) { // Adjusted fade-out duration
-                                    overlayOpacity = 0.0 // Start the fade-out animation
-                                }
-
-                                // 3. Crucially, delay 'newLoader = false' until AFTER the animation completes.
-                                // This duration should match or be slightly longer than the 'withAnimation' duration.
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { // Matches fade-out duration
-                                    viewModel.isLoading = false // Remove the loader entirely
-                                }
-                            }
-                            
                             if status {
                                 SessionManager.shared.logout()
-                                LocalizationManager.shared.changeLanguage(to: "en")
+                              //  LocalizationManager.shared.changeLanguage(to: "en")
                                 router.setRoot(.changeAccount)
                             } else {
                                 // Handle deletion failure, e.g., show a SnackBar
                                 SnackBarManager.shared.show(title: "Error", message: viewModel.errorMessage, type: .error)
                             }
                         }
-                   
-
                     }
                 }
                 .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
         }
             
-            if  viewModel.isLoading {
-                Color.white
-                    .ignoresSafeArea()
-                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
-                    .overlay(
-                        VStack {
-                            LottieView1( "loading_animation")
-                                .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-                               
-                        }
-                    )
-                    .transition(.opacity) // This transition applies when 'newLoader' changes
-                    .zIndex(1)
-            }
-            
-            
+//            if  viewModel.isLoading {
+//                Color.white
+//                    .ignoresSafeArea()
+//                    .opacity(overlayOpacity) // Apply opacity to the entire overlay
+//                    .overlay(
+//                        VStack {
+//                            LottieView1( "loading_animation")
+//                                .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
+//                               
+//                        }
+//                    )
+//                    .transition(.opacity) // This transition applies when 'newLoader' changes
+//                    .zIndex(1)
+//            }
+   
     }
         .enableSwipeBack()
         // MARK: Modifiers for Image Picker and Confirmation Dialogs (outside ZStack)
@@ -273,10 +255,7 @@ struct EditProfileView: View {
                 phoneNumber = initialProfileData.phoneNumber ?? ""
                 if let countryCodes = initialProfileData.countryCode, !countryCodes.isEmpty {
                     countryCode = countryCodes
-                } else {
-                    countryCode = "+966"
                 }
-                
             }
             
       
@@ -290,8 +269,6 @@ struct EditProfileView: View {
                         phoneNumber = fetchedProfileData.phoneNumber ?? ""
                         if let countryCodes = fetchedProfileData.countryCode, !countryCodes.isEmpty {
                             countryCode = countryCodes
-                        } else {
-                            countryCode = "+966"
                         }
                     } else {
                         // Handle error in fetching profile data

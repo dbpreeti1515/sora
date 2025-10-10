@@ -27,7 +27,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
-    let limit = 50
+    let limit = 20
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     
@@ -68,11 +68,8 @@ class CategoriesDetailViewModel: ObservableObject {
         isLoading = false
     }
     
-    func getSubCategoryAccordingProductListNew(
-        subCategory_id: String,
-        category_id: String,
-        completion: @escaping (Bool) -> Void
-    ) async {
+    func getSubCategoryAccordingProductListNew( subCategory_id: String, category_id: String,
+        completion: @escaping (Bool) -> Void ) async  {
         
         // ✅ Start loading
         await MainActor.run {
@@ -168,6 +165,43 @@ class CategoriesDetailViewModel: ObservableObject {
         SDWebImagePrefetcher.shared.prefetchURLs(urls)
     }
     
+    func getAllImageData(category_id: String) async {
+        let subCategory = ""
+        
+        var endUrl = APIConstants.Endpoints.categoryAccordingProduct
+        endUrl += "&subcategoryId=\(subCategory)"
+        endUrl += "&categoryId=\(category_id)"
+        endUrl += "&limit=\(meta?.totalProducts ?? 0)"
+        endUrl += "&page=\("1")"
+        
+        do {
+            let response: ProductAPIResponseModel = try await NetworkService.shared.performRequest(
+                endPoint: endUrl,
+                method: .get,
+                responseType: ProductAPIResponseModel.self
+            )
+          //  meta = response.meta
+            
+            if response.status ?? false {
+                // ✅ Skip the first 60 records safely
+//                let allProducts = response.data ?? []
+//                let skippedProducts = Array(allProducts.dropFirst(60))
+                           
+                // ✅ Preload only the remaining images
+                Task.detached(priority: .background) {
+                    await self.preloadAllProductImages(from:  response.data ?? [])
+                }
+            } else {
+                self.errorMessageProduct = response.message ?? ""
+            }
+            
+        } catch {
+            self.errorMessageProduct = error.localizedDescription
+            debugPrint("❌ Subcategory fetch error: \(error.localizedDescription)")
+          
+        }
+    }
+    
     func getSubCategoryAccordingProductList(subCategory_id: String, category_id: String, completion: @escaping (Bool) -> Void) async {
         // Prevent duplicate requests
         guard !isLoadingProduct else { return }
@@ -180,12 +214,7 @@ class CategoriesDetailViewModel: ObservableObject {
             LoaderManager2.shared.hide()
             isLoadingProduct = false
         }
-        var subCategory = ""
-        if subCategory_id == "0" {
-            subCategory = ""
-        } else {
-            subCategory = subCategory_id
-        }
+        let subCategory = subCategory_id == "0" ? "" : subCategory_id
         
         var endUrl = APIConstants.Endpoints.categoryAccordingProduct
         endUrl += "&subcategoryId=\(subCategory)"
@@ -224,7 +253,6 @@ class CategoriesDetailViewModel: ObservableObject {
                 } else {
                     productResponse?.append(contentsOf: response.data ?? [])
                 }
-                
                 // Meta-based pagination
                 if let meta = response.meta {
                     if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {

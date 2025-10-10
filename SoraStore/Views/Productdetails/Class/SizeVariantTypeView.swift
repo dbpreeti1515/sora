@@ -75,6 +75,7 @@ struct SizeVariantValueView: View {
                 )
                 .scaleEffect(isSelected ? 1.05 : 1.0) // Animate selection scale
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+               
                 .onTapGesture {
                     guard let availableStock = Int(value?.stock ?? "0"), availableStock > 0 else { return }
 
@@ -93,6 +94,7 @@ struct SizeVariantValueView: View {
                 }
                 .animation(.easeInOut(duration: 0.1).repeatCount(3, autoreverses: true), value: shake)
             }
+            .padding(.top ,value?.stock == "0" ? 20 : 0)
 
             // Badge OUTSIDE (like Flipkart)
             if value?.stock == "0" {

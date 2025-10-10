@@ -146,12 +146,14 @@ class ForgotPasswordViewModel: ObservableObject {
            // validationStatus = true
             validationMessage = TextUtils.validation.messages.kPasswordRequired
              return
-        } else if !ValidationManager.shared.isValidPassword(password )  {
-            // validationStatus = true
-            validationField = .password
-            validationMessage = TextUtils.validation.messages.kPasswordValid
-             return
-        } else if password != newPassword {
+        }
+//        else if !ValidationManager.shared.isValidPassword(password )  {
+//            // validationStatus = true
+//            validationField = .password
+//            validationMessage = TextUtils.validation.messages.kPasswordValid
+//             return
+//        }
+        else if password != newPassword {
            // validationStatus = true
             validationField = .confirmPassword
             validationMessage = TextUtils.validation.messages.kPasswordNotMatch

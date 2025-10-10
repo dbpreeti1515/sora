@@ -43,7 +43,7 @@ struct SplashView: View {
                 .edgesIgnoringSafeArea(.all)
                 .environmentObject(localizationManager)
                 .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                               SessionManager.shared.tabBarViewColor = "#8A4C3D"
                             withAnimation {
                                 self.isSplashFinished = true

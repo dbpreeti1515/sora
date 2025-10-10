@@ -191,6 +191,7 @@ struct CartView: View {
                                     }
                                     // showPayment = true
                                     viewModelApplePay.amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0
+                                    //viewModelApplePay.amount = 0.01
                                     Task {
                                         print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
                                         await viewModelApplePay.executePayment()

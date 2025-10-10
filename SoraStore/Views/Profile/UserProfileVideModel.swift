@@ -109,14 +109,14 @@ class UserProfileVideModel : ObservableObject {
     
     func deleteAccount(completion:@escaping (Bool) -> Void) async {
         errorMessage = ""
-       // LoaderManager.shared.show()
+        LoaderManager.shared.show()
          do {
                let response: AddToCartResponse = try await NetworkService.shared.performRequest(
                   endPoint: APIConstants.Endpoints.deleteAccount,
                   method: .delete,
                   responseType: AddToCartResponse.self
                )
-            // LoaderManager.shared.hide()
+             LoaderManager.shared.hide()
              if response.status ?? false {
                         // Scenario 1: API reports successful account deletion
                         debugPrint("Account deletion success: \(response.message ?? "")")

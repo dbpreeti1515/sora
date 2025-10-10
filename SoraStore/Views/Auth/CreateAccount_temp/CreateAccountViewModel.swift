@@ -49,11 +49,13 @@ class CreateAccountViewModel: ObservableObject {
             validationField = .password
             validationMessage = TextUtils.validation.messages.kPasswordRequired
             return
-        } else if !ValidationManager.shared.isValidPassword(password) {
-            validationField = .password
-            validationMessage = TextUtils.validation.messages.kPasswordValid
-            return
-        } else if !agreed {
+        }
+//        else if !ValidationManager.shared.isValidPassword(password) {
+//            validationField = .password
+//            validationMessage = TextUtils.validation.messages.kPasswordValid
+//            return
+//        }
+        else if !agreed {
             //validationField = .password
             SnackBarManager.shared.show(
                 title: "actionRequired", // A clear title indicating something needs to be done
