@@ -27,10 +27,11 @@ struct MyOrderCard: View {
             .scaledToFit()
             .frame(width: w * 0.15, height: w * 0.15)
         }
+          
         VStack(alignment: .leading, spacing: h * 0.007) {
             MyMontserratText(text: "Order #87788",fontSize: w*0.038,fontWeight: .medium)
-          MyMontserratText(text: "Items :10",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
-          MyMontserratText(text: "KD 5.500",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+            MyMontserratText(text: "Items :10",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
+            MyMontserratText(text: "KD 5.500",fontSize: w*0.0267,color: .gray,fontWeight: .regular)
             MyMontserratText(text: product.status!, fontSize: w * 0.032, color: product.statusTextColour!, fontWeight: .regular)
             .padding(.horizontal, w * 0.04)
             .padding(.vertical, h * 0.008)
@@ -48,7 +49,7 @@ struct MyOrderCard: View {
       RoundedRectangle(cornerRadius: w * 0.045)
         .stroke(AppColors.cartBorderColor, lineWidth: 1) )
       
-    .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
+     .shadow(color: Color.black.opacity(0.05), radius: w * 0.04, x: 4, y: 12)
   }
 }
 

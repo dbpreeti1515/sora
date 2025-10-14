@@ -33,24 +33,9 @@ struct OrderDetailItemCard: View {
                     MyMontserratText(text: product.name,fontSize: w*0.04,fontWeight: .regular)
                     MyMontserratText(text: "Qty: 2",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
                     MyMontserratText(text: "KD 5.500",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
-                    //          MyMontserratText(text: product.status!, fontSize: w * 0.0345, color: product.statusTextColour!)
-                    //            .padding(.horizontal, w * 0.04)
-                    //            .padding(.vertical, h * 0.008)
-                    //            .background(product.statusColour)
-                    //            .cornerRadius(w * 0.4)
                 }
                 Spacer()
             }
-            //      HStack {
-            //        StarRatingView(rating: $rating)
-            //
-            //        Spacer()
-            //
-            //        MyMontserratText(text: "Add Review",fontSize: w*0.035, color: AppColors.primary,
-            //
-            //                 fontWeight: .medium)
-            //
-            //      }
         }
         .padding(15)
         .background(Color.white)

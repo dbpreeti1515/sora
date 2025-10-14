@@ -29,5 +29,6 @@ struct BackButton: View {
 
 
 #Preview {
-    TermsConditionsView()}
+    TermsConditionsView()
+}
 

@@ -18,8 +18,10 @@ struct HomeView: View {
                     notificationAction: { print("Notification clicked") },
                     searchAction: { print("Search clicked") }
                 )
+                
                 .padding(.horizontal, screenWidth * 0.045)
                 .padding(.bottom, screenHeight * 0.0214)
+                
                 ScrollView {
                     VStack(spacing: screenWidth * 0.0989) {
                      

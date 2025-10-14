@@ -52,7 +52,9 @@ struct ProductCard1: View {
                     .lineLimit(2) // Limit to 2 lines
                     .multilineTextAlignment(.leading) // Align text to the left
                     .padding(.top, 4) // Reduced padding
-                    .fixedSize(horizontal: false, vertical: true) // Ensures text wraps without causing unnecessary space
+                    .fixedSize(horizontal: false, vertical: true)
+                
+                // Ensures text wraps without causing unnecessary space
                 HStack(spacing: 2) {
                     if let discountedPrice = product?.discountedPrice, !discountedPrice.isEmpty {
                         MyMontserratText(

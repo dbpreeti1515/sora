@@ -35,34 +35,24 @@ struct userProfile: View {
                                         router.navigate(to: .editProfileView)
                                     }
                                 
-                                VStack(alignment: .leading, spacing: h * 0.005) {
                                     MyMontserratText(text: "Visitor"
                                                      ,fontSize: w * 0.0427,
                                                      color: .black,
                                                      fontWeight: .medium)
-                                    //                            MyMontserratText(text: "(308) 555-0121"
-                                    //                                             ,fontSize: w * 0.0372,
-                                    //                                             color: AppColors.secondaryText,
-                                    //                                             fontWeight: .medium)
-                                }
+                             
                                 
                                 Spacer()
                                 
                                 Button(action: {
                                     // Edit profile action
-                                    router.navigate(to: .editProfileView)
+                                    router.navigate(to: .signup)
                                 }) {
                                     
                                     MyMontserratText(text: "Create account"
                                                      ,fontSize: w * 0.032,
                                                      color: AppColors.primary,
                                                      fontWeight: .bold)
-                                    
-                                    //                            Image(ImageUtils.ProfileScreen.pensil)
-                                    //                                .resizable()
-                                    //                                .scaledToFit()
-                                    //                                .frame(width: w * 0.054, height: h * 0.054)
-                                    //                                .foregroundColor(AppColors.primary)
+                                 
                                 }
                             }
                             .padding(.top , 5)
@@ -255,11 +245,6 @@ struct userProfile: View {
                     .interactiveDismissDisabled(false)   // Allow swipe to dismiss
             }
             .environmentObject(localizationManager)
-//            if(showLanguageSheet) {
-//                SelectLanguageView(showModal: $showLanguageSheet)
-//                    .environmentObject(localizationManager) // Pass environment object
-//                        .presentationBackground(.clear) // For iOS 16+, ensures clear background
-//            }
         }
         // if you want to hide default nav bar
     }

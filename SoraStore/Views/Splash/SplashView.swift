@@ -30,6 +30,7 @@ struct SplashView: View {
         Group {
             if self.isSplashFinished  {
                 OnboardingView()
+                    .preferredColorScheme(.light)
             } else {
                 // Show Splash screen
                 GeometryReader { geometry in
@@ -62,6 +63,7 @@ struct SplashView: View {
      
            
         }
+        
     }
 }
 

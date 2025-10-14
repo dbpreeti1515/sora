@@ -94,7 +94,8 @@ struct CategoryDetailView: View {
                             }
                             
                         }
-                        .padding(.top, safeAreaTop).padding(.horizontal,w*0.045)
+                        .padding(.top, safeAreaTop)
+                        .padding(.horizontal,w*0.045)
     //                    .frame(height: navBarHeight)
 
                         Spacer(minLength: 10)
@@ -163,7 +164,8 @@ struct CategoryDetailView: View {
                             }
                            
                         }
-                        .padding(.horizontal, w*0.045).padding(.top,w*0.03)
+                        .padding(.horizontal, w*0.045)
+                        .padding(.top,w*0.03)
                         .background(
                             GeometryReader { proxy -> Color in
                                 let offset = -proxy.frame(in: .named("scroll")).origin.y

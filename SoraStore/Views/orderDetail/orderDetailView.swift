@@ -79,6 +79,7 @@ struct OrderDetailView: View {
                         isItalic: false
                     )
                     .padding(.bottom, h * 0.0035).frame(maxWidth: .infinity,alignment: .leading)
+                    
                     VStack(alignment: .leading){
                         MyMontserratText(
                             text: "+965 9876 5432", // Add line break
@@ -159,8 +160,7 @@ struct OrderDetailView: View {
                     )
                 }
             }
-            .navigationBarBackButtonHidden(true)
-            .navigationBarHidden(true)
+      
         }
     }
     

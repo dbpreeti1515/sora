@@ -25,6 +25,7 @@ struct ResetPasswordView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     VStack(spacing: 16) {
+                        Spacer(minLength: 2)
                         InputField(
                             icon: "imgEmail",
                             placeholder: TextUtils.AuthKey.kNewPassword,

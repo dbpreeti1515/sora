@@ -5,6 +5,7 @@ struct PaymentSuccessView: View {
     let h = UIScreen.main.bounds.height
     @EnvironmentObject var router: AppRouter
     @State private var navigateToChangeAccount = false
+    
     var body: some View {
         NavigationView{
          //   ScrollView {

@@ -81,18 +81,14 @@ struct ProductDetailView: View {
                             Spacer(minLength: w * 0.1)
                             TabView(selection: $currentPage){
                                 ForEach(images.indices, id: \.self) { index in
-                                    ZStack {
-                                        
-                                        
-                                        
+                                  
                                         // Product image
                                         Image(images[index])
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: geometry.size.width * 0.6, height: geometry.size.height * 0.4)
                                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                                    }
-                                    .frame(width: geometry.size.width * 0.8, height: geometry.size.height * 0.5)
+                              
                                     //                                    .background(Color.gray)
                                 }
                             }
@@ -165,7 +161,7 @@ struct ProductDetailView: View {
                     .background(AppColors.cartBgColor.opacity(0.02))
             
                     
-                    HStack{
+                    HStack {
                         VStack(spacing: 10) {
                             // Product Name
                             MyMontserratText(text: "Soft Plush Bear Toy", fontSize: w * 0.0534, fontWeight: .bold)

@@ -33,7 +33,7 @@ struct LoginView: View {
                     HeaderView(title: "Sign in") // Assuming HeaderView is outside the main scrollable area or properly sized
                     ScrollView(.vertical, showsIndicators: false) {                       // If HeaderView should scroll with content, keep it inside this VStack.
                         Spacer(minLength: width * 0.095)
-                    SignInTitleView()
+                      SignInTitleView()
 
                     VStack {
                         InputField(

@@ -35,6 +35,7 @@ struct BottomNavBar: View {
                 ProfileTab()
             }
             // Custom bottom navigation bar overlay
+            .preferredColorScheme(.light)
             .overlay(alignment: .bottom) {
                 HStack {
                     ForEach(0..<tabs.count, id: \.self) { i in

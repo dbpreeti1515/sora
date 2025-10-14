@@ -15,7 +15,6 @@ struct DropdownTextField: View {
     @State private var showOptions = false
     let width = UIScreen.main.bounds.width
     
-    
     var body: some View {
         VStack(spacing: 0) {
             TextField(text: $selectedItem) {

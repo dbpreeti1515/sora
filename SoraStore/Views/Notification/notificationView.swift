@@ -72,11 +72,6 @@ struct NotificationCard: View {
                     .frame(width: w * 0.096,height: w * 0.096)
                     .background(AppColors.primary.opacity(0.05))
                     .clipShape(Circle())
-//            Image(item.icon)
-//                .resizable()
-//                .padding(w * 0.0214)
-//                .background(AppColors.primary.opacity(0.05))
-//                .clipShape(Circle())
 
             
             VStack(alignment: .leading, spacing: w * 0.032) {

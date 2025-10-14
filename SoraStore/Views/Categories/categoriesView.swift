@@ -137,7 +137,7 @@ struct CategoryCardView: View {
         )
         .cornerRadius(screenWidth * 0.0535) // Rounded corners for the card
         .padding(.horizontal) // Horizontal padding from the screen edges
-       // .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 5) // Subtle shadow
+      
     }
 }
 

@@ -75,10 +75,10 @@ struct InputField: View {
             )
             .frame(height: width * 0.16)
            // .background(Color.pink)
-//            if validationField == fieldType {
-//                MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
-//                    .padding(.leading, 12)
-//            }
+            if validationField == fieldType {
+                MyMontserratText(text: validationMessage, fontSize: width * 0.03, color: .red, fontWeight: .medium)
+                    .padding(.leading, 12)
+            }
         }
         .animation(.easeInOut(duration: 0.3), value: text)
     }
