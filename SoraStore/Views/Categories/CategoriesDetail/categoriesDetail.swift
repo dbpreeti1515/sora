@@ -431,12 +431,12 @@ struct CategoryDetailView: View {
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
                
                 LazyVGrid(columns: columns,spacing: geo.size.width * 0.032) {
-                        ForEach(Array(productList.enumerated()), id: \.element.uuid) { index, product in
+                        ForEach(Array(productList.enumerated()), id: \.element.id) { index, product in
                             productCardView(product: product)
                                 .onAppear {
                                     handleOnAppear(product, index: index, totalCount: productList.count)
                                 }
-                              
+                                //.overlay(Text("Item \(index + 1)").font(.largeTitle).foregroundStyle(.white))
                                 .scrollTransition { content, phase in
                                         content
                                         // Opacity: Full (1.0) when visible, reduced (0.3) when moving away

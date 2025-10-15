@@ -10,6 +10,7 @@ import Foundation
 import MFSDK
 
 
+
 @MainActor
 class GatewayIntegrationViewModel: ObservableObject {
     @Published var session: MFInitiateSessionResponse?
@@ -34,9 +35,17 @@ class GatewayIntegrationViewModel: ObservableObject {
     @Published var paymentMethod: Int?
     @Published var selectedToken: String?
     @Published var cvv: String = ""
+    @Published var customerName: String?
+    @Published var customerEmail: String?
+    @Published var customerMobile: String?
+    @Published var mobileCountryCode: String?
+    @Published var customerCivilId: String?
+    @Published var customerAddress: MFCustomerAddress?
+    @Published var invoiceItems: [MFProduct]? = []
     
     
     func getSession() async {
+       
         request = MFExecutePaymentRequest(invoiceValue: Decimal(amount ?? 0), displayCurrencyIso: .kuwait_KWD)
         let session = await MFPaymentRequest.shared.initiateSession(request: MFInitiateSessionRequest(customerIdentifier: "\(SessionManager.shared.userId ?? SessionManager.shared.guestUserId ?? "1234")"), apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
         switch session {
@@ -61,7 +70,15 @@ class GatewayIntegrationViewModel: ObservableObject {
     func executePayment() async {
         resetView()
         let request = MFExecutePaymentRequest(invoiceValue:  Decimal(amount ?? 0), paymentMethod: paymentMethod ?? 1)
-        let (response, _) = await MFPaymentRequest.shared.executePayment(request: request, apiLanguage: .english)
+        request.customerName = customerName ?? ""
+        request.customerEmail = customerEmail ?? ""
+        request.customerMobile = customerMobile ?? ""
+        request.mobileCountryCode = mobileCountryCode ?? ""
+       // request.customerCivilId = customerCivilId ?? ""
+        request.customerAddress = customerAddress
+        request.invoiceItems = invoiceItems ?? []
+        
+        let (response, _) = await MFPaymentRequest.shared.executePayment(request: request, apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
         switch response {
         case .success(let executePaymentResponse):
             paymentStatus = executePaymentResponse.invoiceStatus ?? ""
@@ -74,6 +91,8 @@ class GatewayIntegrationViewModel: ObservableObject {
     func tokenPayment() async {
         resetView()
         let request = MFExecutePaymentRequest(invoiceValue:  Decimal(amount ?? 0.0))
+        
+        
         if let token = selectedToken, !cvv.isEmpty, let session = session?.sessionId {
             let (response, _) = await MFPaymentRequest.shared.executeTokenPayment(updateSessionRequest: MFUpdateSessionRequest(sessionId: session, tokenType: .mfToken, token: token, securityCode: cvv), paymentRequest: request, apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
             switch response {

@@ -20,21 +20,36 @@ struct CustomButton: View {
     var horizontalPadding: CGFloat = 16
     var fontWeight: Font.Weight = .regular
     var imageName:String = ""
+    var loaderActive: Bool? = nil
     var action: () -> Void
 
     var body: some View {
         
         
-        Button(action: action) {
+        Button(action: {
+            if loaderActive != true { // Prevent multiple taps while loading
+                action()
+            }
+        }) {
             HStack(alignment: .center, spacing: 8) {
-                if !imageName.isEmpty {
+                if !imageName.isEmpty &&  loaderActive != true {
                     Image(imageName)
                         .resizable()
                         .scaledToFit()
                                 .frame(width: w * 0.064, height: w * 0.064)
                 }
-             
-                MyMontserratText(text: title, fontSize: font, color:titleColor, fontWeight: fontWeight)
+                if loaderActive == true {
+                                    ProgressView()
+                                        .progressViewStyle(CircularProgressViewStyle(tint: titleColor))
+                                        .scaleEffect(1.2)
+                                } else {
+                                    MyMontserratText(
+                                        text: title,
+                                        fontSize: font,
+                                        color: titleColor,
+                                        fontWeight: fontWeight
+                                    )
+                    }
                 
                     // dynamic corner radius
             }
@@ -42,7 +57,7 @@ struct CustomButton: View {
                 .frame(height: height ?? h * 0.08)
                 .background(backgroundColor)
                 .cornerRadius(cornerRadius ?? w  * 0.054)
-                
+                .disabled(loaderActive == true)
             
         }
         

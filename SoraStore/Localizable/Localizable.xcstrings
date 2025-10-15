@@ -1245,7 +1245,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المبلغ الإجمالي"
+            "value" : "رسوم التوصيل"
           }
         },
         "en" : {
@@ -2675,13 +2675,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يجب أن تتكون كلمة المرور من أحرف على الأقل، وتحتوي على حرف واحد ورقم واحد على الأقل"
+            "value" : "يرجى إدخال كلمة المرور المكونة من 4 أرقام (مطلوبة)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Password must be at least 6 characters long and include at least one letter and one number"
+            "value" : "Please enter your 4-digit password (required)."
           }
         }
       }

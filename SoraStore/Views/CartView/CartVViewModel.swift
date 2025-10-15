@@ -365,7 +365,7 @@ class CartVViewModel: ObservableObject {
         params[APIConstants.bodyParams.kAmount] = amount
         params[APIConstants.bodyParams.kaddressId] = Int(address_id)
     
-        LoaderManager.shared.show()
+      //  LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.checkout + (self.cartResponseModel?.data?.cartId ?? "")
         // Assuming this constant holds the correct endpoint
@@ -378,7 +378,7 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self // Ensure this matches your model struct name
             )
-            LoaderManager.shared.hide()
+          //  LoaderManager.shared.hide()
             // Check the status from the API response
              BottomViewModel.shared.cartItemCount = 0
                    if response.status ?? false {
@@ -434,7 +434,7 @@ class CartVViewModel: ObservableObject {
 //            params[APIConstants.bodyParams.kproducts] = parseDoubleEncodedJSONString(cartItems ?? "")
 //        }
     
-        LoaderManager.shared.show()
+      //  LoaderManager.shared.show()
         // Define the API endpoint for fetching the cart
         let endUrl = APIConstants.Endpoints.guestCheckout
         // Assuming this constant holds the correct endpoint
@@ -447,7 +447,7 @@ class CartVViewModel: ObservableObject {
                 params,
                 responseType: AddToCartResponse.self // Ensure this matches your model struct name
             )
-            LoaderManager.shared.hide()
+           // LoaderManager.shared.hide()
             // Check the status from the API response
             BottomViewModel.shared.cartItemCount = 0
                    if response.status ?? false {

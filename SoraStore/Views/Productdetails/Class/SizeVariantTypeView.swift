@@ -8,7 +8,7 @@
 import SwiftUI
 
 #Preview {
-    ProductDetailView(productId: 982)
+    ProductDetailView(productId: 1104)
 }
 
 
@@ -34,10 +34,12 @@ struct SizeVariantTypeView: View {
                         }
                     }
                     .padding(.leading , 8)
+                    .padding(.top ,20)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        
     }
 }
 
@@ -94,7 +96,7 @@ struct SizeVariantValueView: View {
                 }
                 .animation(.easeInOut(duration: 0.1).repeatCount(3, autoreverses: true), value: shake)
             }
-            .padding(.top ,value?.stock == "0" ? 20 : 0)
+           
 
             // Badge OUTSIDE (like Flipkart)
             if value?.stock == "0" {
@@ -103,7 +105,7 @@ struct SizeVariantValueView: View {
                     .padding(.vertical, 2)
                     .background(AppColors.redColor)
                     .clipShape(Capsule())
-                    .offset(x: 6, y: -6) // Moves it outside top-right corner
+                    .offset(x: 6, y: -8) // Moves it outside top-right corner
                     .transition(.opacity.combined(with: .scale)) // Smooth fade-in
                     .animation(.easeInOut(duration: 0.3), value: value?.stock)
             }

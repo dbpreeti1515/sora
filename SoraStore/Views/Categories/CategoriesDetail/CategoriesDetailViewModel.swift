@@ -112,13 +112,14 @@ class CategoriesDetailViewModel: ObservableObject {
             
             if response.status ?? false {
                 preloadAllProductImages(from: response.data ?? [])
-                
+               
                 if page == 1 {
                     productResponse = response.data
                 } else {
                     productResponse?.append(contentsOf: response.data ?? [])
                 }
-                
+                // ✅ Remove duplicates
+                productResponse = productResponse?.unique(by: \.id)
                 // ✅ Pagination logic
                 if let meta = response.meta {
                     if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
@@ -253,6 +254,8 @@ class CategoriesDetailViewModel: ObservableObject {
                 } else {
                     productResponse?.append(contentsOf: response.data ?? [])
                 }
+                // ✅ Remove duplicates
+                productResponse = productResponse?.unique(by: \.id)
                 // Meta-based pagination
                 if let meta = response.meta {
                     if (meta.currentPage ?? 1) >= (meta.totalPages ?? 1) {
@@ -313,5 +316,9 @@ class CategoriesDetailViewModel: ObservableObject {
     }
 }
 
-
-
+extension Array {
+    func unique<T: Hashable>(by keyPath: KeyPath<Element, T>) -> [Element] {
+        var seen = Set<T>()
+        return filter { seen.insert($0[keyPath: keyPath]).inserted }
+    }
+}

@@ -27,7 +27,7 @@ final class ValidationManager {
 //        return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: password)
 //    }
     func isValidPassword(_ password: String) -> Bool {
-        let regex = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[!@#$%^&*(),.?\":{}|<>])[A-Za-z\\d!@#$%^&*(),.?\":{}|<>]{8,16}$"
+        let regex =  "^[A-Za-z0-9@#$%^&+=!._-]{4,}$"
         let predicate = NSPredicate(format: "SELF MATCHES %@", regex)
         return predicate.evaluate(with: password)
     }

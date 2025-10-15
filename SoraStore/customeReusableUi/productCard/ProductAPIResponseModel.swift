@@ -64,6 +64,8 @@ struct ProductModel: Mappable ,  Identifiable {
     var isfavourite : Bool?
     var quantity :Int?
     var stock_quantity :Int?
+    var variants:[AttributesChoosenModel]?
+    
 
     init?(map: Map) {
 
@@ -79,12 +81,13 @@ struct ProductModel: Mappable ,  Identifiable {
         image <- map["image"]
         background_image <- map["background_image"]
         isfavourite <- map["isfavourite"]
-        if let cartCount = map.JSON["cartCount"] {
+        if map.JSON["cartCount"] != nil {
             quantity <- map["cartCount"]
         } else {
             quantity <- map["quantity"]
         }
         stock_quantity <- map["stock_quantity"]
+        variants <- map["variants"]
     }
 }
 

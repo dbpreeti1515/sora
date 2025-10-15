@@ -1,9 +1,11 @@
 
 import SwiftUI
+import MFSDK
+
 struct CartView: View {
     @State private var couponCodes: String = ""
     @State private var couponApplied: Bool = false
-
+    @StateObject private var viewModelProfile = UserProfileVideModel()
     @State private var userAddress: AddressModel? = nil
     @StateObject private var viewModel = CartVViewModel()
     @StateObject private var globalViewModel = GlobalApisViewModel()
@@ -33,6 +35,7 @@ struct CartView: View {
     @State private var newLoader = true // Controls whether the entire overlay is present
     @State private var overlayOpacity: Double = 1.0 // Controls the opacity of the entire
     @State private var hasLoaded = false
+    @State private var clickCheckout : Bool? = false
 
     var body: some View {
   
@@ -143,74 +146,15 @@ struct CartView: View {
                                 
                                 PaymentMethods(paymentMethods: $viewModelApplePay.paymentMethods, selectedPaymentMethod: $viewModelApplePay.paymentMethod)
                                 
-                                // Continue Button
-                                CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold) {
-                                    vm.tapped = true
-                                    let outOfStockProduct = viewModel.cartResponseModel?.data?.products?.first { product in
-                                        return Int(product.available_stock ?? "0") ?? 0 < Int(product.quantity ?? "0") ?? 0
-                                    }
+                               
+                                
 
-                                    if let outOfStock = outOfStockProduct {
-                                        print("Out of stock product found: \(outOfStock)")
-                                        if localizationManager.currentLanguage == "ar" {
-                                            SnackBarManager.shared.show(
-                                                title:"", // Clear, concise title
-                                                message: "عذراً، المنتج \(outOfStock.name ?? "هذا المنتج") غير متوفر حالياً في المخزون. يرجى المحاولة لاحقاً.", // Action-oriented and polite message
-                                                type: .warning
-                                            )
-                                            return
-                                            
-                                           } else {
-                                               SnackBarManager.shared.show(
-                                                   title:"", // Clear, concise title
-                                                   message: "Sorry, the product \(outOfStock.name ?? "this product") is currently out of stock. Please try again later.", // Action-oriented and polite message
-                                                   type: .warning
-                                               )
-                                               return
-                                           }
-                                    }
-                                    
-                                    if SessionManager.shared.isLoggedIn {
-                                        if userAddress?.id == nil {
-                                            SnackBarManager.shared.show(
-                                                title: "AddressRequired", // Clear, concise title
-                                                message: "msgAddressReq", // Action-oriented and polite message
-                                                type: .warning
-                                            )
-                                            return
-                                        }
-                                    } else if SessionManager.shared.isGuest {
-                                        if userAddress?.id == nil {
-                                            SnackBarManager.shared.show(
-                                                title: "AddressRequired", // Clear, concise title
-                                                message: "geustAddressMessage", // Action-oriented and polite message
-                                                type: .warning
-                                            )
-                                            return
-                                        }
-                                    }
-                                    // showPayment = true
-                                    viewModelApplePay.amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0
-                                    //viewModelApplePay.amount = 0.01
-                                    Task {
-                                        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-                                        await viewModelApplePay.executePayment()
-                                        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! \(viewModelApplePay.paymentStatus ?? "")")
-                                        if viewModelApplePay.paymentStatus == nil {
-                                            SnackBarManager.shared.show(
-                                                title: "", // Clear, concise title
-                                                message: "paymentFaild", // Action-oriented and polite message
-                                                type: .warning
-                                            )
-                                           // return
-                                        }
-                                    }
-                                    
+                          
+                                CustomButton(title: "Checkout", height: w * 0.16, fontWeight: .bold, loaderActive: clickCheckout) {
+                                    handleCheckout()
                                 }
                                 .disabled(viewModelApplePay.paymentMethod == nil)
                           
-                               // .disabled(viewModelApplePay.selectedToken == nil)
-                               // mfapplePayButton
                             }
                              
                         } else {
@@ -288,6 +232,7 @@ struct CartView: View {
     
     private func handlePaymentStatus(_ status: String) {
         if status == "Paid" {
+            clickCheckout = false
             Task {
                 await paymentSuccessAndFailed(
                     paynebtStatus: "success",
@@ -295,8 +240,125 @@ struct CartView: View {
                 )
             }
         } else {
+            clickCheckout = false
             print("Payment failed with status: \(status)")
-        }	
+        }
+    }
+    
+    // Payment Handle
+    private func handleCheckout() {
+        vm.tapped = true
+     
+        // 1️⃣ Check stock availability
+        if let outOfStock = viewModel.cartResponseModel?.data?.products?.first(where: {
+            (Int($0.available_stock ?? "0") ?? 0) < (Int($0.quantity ?? "0") ?? 0)
+        }) {
+            let message: String
+            if localizationManager.currentLanguage == "ar" {
+                message = "عذراً، المنتج \(outOfStock.name ?? "هذا المنتج") غير متوفر حالياً في المخزون. يرجى المحاولة لاحقاً."
+            } else {
+                message = "Sorry, the product \(outOfStock.name ?? "this product") is currently out of stock. Please try again later."
+            }
+            SnackBarManager.shared.show(title: "", message: message, type: .warning)
+            return
+        }
+        
+        // 2️⃣ Set customer details
+        if SessionManager.shared.isLoggedIn {
+            guard let addressId = userAddress?.id else {
+                SnackBarManager.shared.show(title: "AddressRequired", message: "msgAddressReq", type: .warning)
+                return
+            }
+            print("✅ Logged-in address id: \(addressId)")
+            viewModelApplePay.customerName = viewModelProfile.profile?.data?.name ?? ""
+            viewModelApplePay.customerEmail = viewModelProfile.profile?.data?.email ?? ""
+            viewModelApplePay.customerMobile = "\(viewModelProfile.profile?.data?.phoneNumber ?? "")".removeSpaces()
+            viewModelApplePay.mobileCountryCode = "\(viewModelProfile.profile?.data?.countryCode ?? "")".removeSpaces()
+          
+        } else if SessionManager.shared.isGuest {
+            guard let addressId = userAddress?.id else {
+                SnackBarManager.shared.show(title: "AddressRequired", message: "geustAddressMessage", type: .warning)
+                return
+            }
+            print("✅ Guest address id: \(addressId)")
+            viewModelApplePay.customerName = userAddress?.name ?? ""
+            viewModelApplePay.customerEmail = viewModelProfile.profile?.data?.email ?? ""
+            viewModelApplePay.customerMobile = "\(userAddress?.phone_number ?? "")".removeSpaces()
+            viewModelApplePay.mobileCountryCode = "\(userAddress?.country_code ?? "")".removeSpaces()
+           
+        }
+        viewModelApplePay.customerAddress = MFCustomerAddress(block: userAddress?.block ?? "", street: userAddress?.street ?? "", houseBuildingNo: userAddress?.house_no ?? "", address: userAddress?.area ?? "", addressInstructions: userAddress?.additional_details ?? "")
+        viewModelApplePay.customerCivilId =  SessionManager.shared.getToken() ?? ""
+        // 3️⃣ Build product invoices
+        if let products = viewModel.cartResponseModel?.data?.products {
+            viewModelApplePay.invoiceItems = []
+            
+            for product in products {
+                let name = product.name ?? "Unnamed Product"
+                let quantity = Int(product.quantity ?? "1") ?? 1
+                let priceString = (product.discounted_price?.isEmpty == false)
+                          ? product.discounted_price
+                          : product.price
+                     // let unitPrice = Double(priceString ?? "0.0") ?? 0.0
+                // ✅ Remove "KD", "kwd", and extra spaces before conversion
+                let cleanPriceString = priceString?
+                            .replacingOccurrences(of: "KD", with: "", options: .caseInsensitive)
+                            .trimmingCharacters(in: .whitespacesAndNewlines) ?? "0.0"
+
+                let unitPrice = Double(cleanPriceString) ?? 0.0
+                
+                print("🛒 \(name) | 💰 \(unitPrice) | 🔢 \(quantity)")
+                
+                let invoice = MFProduct(name: name, unitPrice: unitPrice, quantity: quantity)
+                viewModelApplePay.invoiceItems?.append(invoice)
+            }
+        }
+        
+        if  let deliveryCharges =  viewModel.cartResponseModel?.data?.calculations?.deliveryCharges, !deliveryCharges.isEmpty  {
+            let charger = deliveryCharges
+                        .replacingOccurrences(of: "KD", with: "", options: .caseInsensitive)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+            let unitPrice = Double(charger) ?? 0.0
+            if unitPrice != 0 {
+                let invoice = MFProduct(name: localizationManager.currentLanguage == "ar" ? "التوصيل" : "Delivery Charge", unitPrice: unitPrice, quantity: 1)
+                viewModelApplePay.invoiceItems?.append(invoice)
+            }
+        }
+        
+        if  let discount =  viewModel.cartResponseModel?.data?.calculations?.discount, !discount.isEmpty  {
+            let charger = discount
+                        .replacingOccurrences(of: "KD", with: "", options: .caseInsensitive)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+            let unitPrice = Double(charger) ?? 0.0
+            if unitPrice != 0 {
+                let invoice = MFProduct(name: localizationManager.currentLanguage == "ar" ? "الخصم" : "Discount", unitPrice: -unitPrice, quantity: 1)
+                viewModelApplePay.invoiceItems?.append(invoice)
+            }
+        }
+        
+        
+        // 4️⃣ Set total amount
+        //viewModelApplePay.amount = 0.01
+        // or use live total:
+         viewModelApplePay.amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal ?? 0.0
+        
+        // 5️⃣ Execute payment
+        Task {
+            clickCheckout = true
+            await viewModelApplePay.getSession()
+            print("⚡ Starting payment...")
+            await viewModelApplePay.executePayment()
+            print("✅ Payment Status: \(viewModelApplePay.paymentStatus ?? "nil")")
+            
+            if viewModelApplePay.paymentStatus == nil {
+                clickCheckout = false
+                SnackBarManager.shared.show(
+                    title: "",
+                    message: viewModelApplePay.errorDescription ?? "paymentFaild",
+                    type: .warning
+                )
+            }
+        }
     }
     
     func apiCall() async {
@@ -307,6 +369,9 @@ struct CartView: View {
                 await viewModel.getCartList()
                 if !(viewModel.cartResponseModel?.data?.products?.isEmpty ?? false) {
                     //viewModelApplePay.$amount = viewModel.cartResponseModel?.data?.calculations?.tempsubTotal
+                    await viewModelProfile.getUserProfile { status in
+                        
+                    }
                     await viewModelApplePay.getSession()
                     await viewModelApplePay.getPaymentMethods()
                 }
@@ -326,7 +391,7 @@ struct CartView: View {
             }
     }
     
-
+    
     
     func updateGuestCard(productId:String, index:Int, newQuantity:Int) {
         // ... (existing logic) ...
@@ -440,7 +505,7 @@ struct CartView: View {
                     totalProduct: viewModel.cartResponseModel?.data?.calculations?.totalItems ?? "",
                     paymentStatus: paynebtStatus
                 )
-                		
+                        
                 if status {
                     router.navigate(to: .paymentSuccess(payment: payment, fromWare: fromWare))
                     selectedTab = 0
@@ -527,6 +592,7 @@ struct CartItemView: View {
     @StateObject private var bottomValueUpdate = BottomViewModel.shared
     private let h = UIScreen.main.bounds.height
     private let w = UIScreen.main.bounds.width
+    @State var attributes : String = ""
 
     var body: some View {
         if let product = product {
@@ -615,17 +681,22 @@ struct CartItemView: View {
                         if let attributes_choosen = product.attributes_choosen, !attributes_choosen.isEmpty {
                             HStack(alignment: .top) {
                               //  VStack(alignment: .leading) {
-                                ForEach(Array(attributes_choosen.enumerated()), id: \.1.id) { index, attributes in
-                                    if let name = attributes.name, !name.isEmpty {
-                                        if let value = attributes.value, !value.isEmpty {
-                                            MyMontserratText(
-                                                text: "\(value)\(index < attributes_choosen.count - 1 ? " |" : "")",
-                                                fontSize: w * 0.032,
-                                                color: AppColors.secondaryText,
-                                                fontWeight: .medium
-                                            )
+                                MyMontserratText(
+                                    text: attributes,
+                                    fontSize: w * 0.032,
+                                    color: AppColors.secondaryText,
+                                    fontWeight: .medium
+                                )
+                                .onAppear {
+                                    let formatted = attributes_choosen.compactMap { attr in
+                                        if let name = attr.name, let value = attr.value, !name.isEmpty, !value.isEmpty {
+                                            return "\(value)"
+                                        } else {
+                                            return nil
                                         }
-                                    }
+                                    }.joined(separator: " | ")
+                                    
+                                    attributes = formatted
                                 }
                            // }
                                 
@@ -635,7 +706,7 @@ struct CartItemView: View {
                                         HStack(spacing: 4) {
                                             Button(action: {
                                                 if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
-                                                    onQuantityChange?(product.uuid.uuidString ?? "0", currentQty - 1)
+                                                    onQuantityChange?(product.uuid.uuidString, currentQty - 1)
                                                     bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
                                                 }
                                             }) {
@@ -664,7 +735,7 @@ struct CartItemView: View {
                                                             type: .error // Assuming a .error type exists for visual indication of a problem
                                                         )
                                                     } else {
-                                                        onQuantityChange?(product.uuid.uuidString ?? "0", currentQty + 1)
+                                                        onQuantityChange?(product.uuid.uuidString, currentQty + 1)
                                                         bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
                                                     }
                                                 }
@@ -690,7 +761,7 @@ struct CartItemView: View {
                                     HStack(spacing: 4) {
                                         Button(action: {
                                             if let currentQty = Int(product.quantity ?? "0"), currentQty > 1 {
-                                                onQuantityChange?(product.uuid.uuidString ?? "0", currentQty - 1)
+                                                onQuantityChange?(product.uuid.uuidString, currentQty - 1)
                                                 bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount - 1
                                             }
                                         }) {
@@ -719,7 +790,7 @@ struct CartItemView: View {
                                                         type: .error // Assuming a .error type exists for visual indication of a problem
                                                     )
                                                 } else {
-                                                    onQuantityChange?(product.uuid.uuidString ?? "0", currentQty + 1)
+                                                    onQuantityChange?(product.uuid.uuidString, currentQty + 1)
                                                     bottomValueUpdate.cartItemCount =   bottomValueUpdate.cartItemCount + 1
                                                 }
                                             }

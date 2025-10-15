@@ -44,12 +44,25 @@ struct OrderDetailItemCard: View {
                    
                     VStack(alignment: .leading, spacing: h * 0.007) {
                         MyMontserratText(text: itemsDetails?.name ?? "",fontSize: w*0.04,fontWeight: .medium, maxLines: 2)
-                     
-                        
                         MyMontserratText(text: "\(qty) \(itemsDetails?.quantity ?? 0)",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
-                   
                         MyMontserratText(text: "\(itemsDetails?.price ?? "")",fontSize: w*0.0335,color: .gray,fontWeight: .regular)
-                
+                        
+                        if let attributes_choosen = itemsDetails?.variants, !attributes_choosen.isEmpty {
+                            HStack(alignment: .top) {
+                                ForEach(Array(attributes_choosen.enumerated()), id: \.1.id) { index, attributes in
+                                    if let name = attributes.name, !name.isEmpty {
+                                        if let value = attributes.value, !value.isEmpty {
+                                            MyMontserratText(
+                                                text: "\(value)\(index < attributes_choosen.count - 1 ? " |" : "")",
+                                                fontSize: w * 0.032,
+                                                color: AppColors.secondaryText,
+                                                fontWeight: .medium
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                     .onAppear {
                         qty = Bundle.localizedString(forKey: "qty")

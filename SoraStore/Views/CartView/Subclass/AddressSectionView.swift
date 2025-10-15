@@ -53,8 +53,7 @@ struct AddressSectionView: View {
                            } else {
                                print("Received unknown product add notification.")
                            }
-                        
-                }
+                       }
             .store(in: &cancellables)
         }
     }
