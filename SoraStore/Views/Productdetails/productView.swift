@@ -873,56 +873,56 @@ struct CarouselView: View {
                 TabView(selection: $currentPage) {
                     
                     ForEach(Array(images.enumerated()), id: \.element) { index, image in
-//                        ImageViewDetails(urlString: image)
-//                            .scaledToFill() // keep correct aspect
-//                            .tag(index)
-//                            .onTapGesture {
-//                                withAnimation(.spring()) {
-//                                    actionZoomHandle()
-//                                }
-//                            }
-                        
-                                WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
-                                    image
-                                        .resizable()
-                                        .scaledToFit()
-                                        .opacity(imageOpacity)
-                                        .onAppear {
-                                            withAnimation(.easeInOut(duration: 0.1)) {
-                                                imageOpacity = 1.0
-                                            }
-        
-                                        }
-        
-                                } placeholder: {
-                                    Image("placeholder_image")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
-                                        .padding(10)
-        
-                                }
-                                .onSuccess { uiImage, _, _ in
-                                    let size = uiImage.size
-                                    DispatchQueue.main.async {
-                                        withAnimation(.easeInOut(duration: 0.1)) {   // 👈 smooth animation
-                                            imageWidth = size.width
-                                            imageHeight = size.height
-                                        }
-                                    }
-                                }
-                                .scaledToFill() // keep correct aspect
-                                .transition(.fade(duration: 0.25))
-                                .tag(index)
-                                .onTapGesture {
+                        ImageViewDetails(urlString: image)
+                            .scaledToFill() // keep correct aspect
+                            .tag(index)
+                            .onTapGesture {
+                                withAnimation(.spring()) {
                                     actionZoomHandle()
                                 }
+                            }
+                        
+//                                WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
+//                                    image
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .opacity(imageOpacity)
+//                                        .onAppear {
+//                                            withAnimation(.easeInOut(duration: 0.1)) {
+//                                                imageOpacity = 1.0
+//                                            }
+//        
+//                                        }
+//        
+//                                } placeholder: {
+//                                    Image("placeholder_image")
+//                                        .resizable()
+//                                        .scaledToFit()
+//                                        .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
+//                                        .padding(10)
+//        
+//                                }
+//                                .onSuccess { uiImage, _, _ in
+//                                    let size = uiImage.size
+//                                    DispatchQueue.main.async {
+//                                        withAnimation(.easeInOut(duration: 0.1)) {   // 👈 smooth animation
+//                                            imageWidth = size.width
+//                                            imageHeight = size.height
+//                                        }
+//                                    }
+//                                }
+//                                .scaledToFill() // keep correct aspect
+//                                .transition(.fade(duration: 0.25))
+//                                .tag(index)
+//                                .onTapGesture {
+//                                    actionZoomHandle()
+//                                }
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 .matchedGeometryEffect(id: "image", in: animation)
                 .frame(width: geometry.size.width,
-                       height: imageWidth > 0 ? geometry.size.width * (imageHeight  / imageWidth) + 60 : geometry.size.height * 0.52)
+                       height: imageWidth > 0 ? geometry.size.width * (imageHeight  / imageWidth) + 60 : (geometry.size.height * 0.52) + 60)
             }
             .background(AppColors.cartBgColor)  
             
