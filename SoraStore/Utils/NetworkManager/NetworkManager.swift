@@ -15,7 +15,7 @@ import ObjectMapper
 final class NetworkService {
     // MARK: - Singleton Instance
     static let shared = NetworkService()
-
+   // @EnvironmentObject var router: AppRouter
     // MARK: - Private Initializer
     // Private init to enforce the singleton pattern.
    // @StateObject var localizationManager = LocalizationManager.shared
@@ -156,10 +156,10 @@ final class NetworkService {
         debugPrint(responseString)
         // Step 5: Validate HTTP status code
         if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-            if let apiError = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {
-                // ... (Scenario 1 above)
-                print(apiError.localizedDescription)
-            } else {
+//            if let apiError = try? JSONDecoder().decode(APIErrorResponse.self, from: data) {
+//                // ... (Scenario 1 above)
+//                print(apiError.localizedDescription)
+//            } else {
                 // This 'else' block means the API response was NOT a decodable APIErrorResponse
                 let responseString = String(data: data, encoding: .utf8) ?? "Unreadable error response."
                 let userInfo: [String: Any] = [
@@ -176,12 +176,18 @@ final class NetworkService {
                 case 401: // Unauthorized
                     userTitle = "AuthenticationRequired"
                     userMessage = "msgAuthenticationRequired"
+                
+                    SessionManager.shared.logout()
+                   // router.setRoot(.login)
+                    
                 case 403: // Forbidden
                     userTitle = "AccessDenied"
                     userMessage = "msgAccessDenied"
                 case 404: // Not Found (e.g., trying to access a non-existent resource)
                     userTitle = "contentNotFound"
                     userMessage = "itemNotFound"
+                    SessionManager.shared.logout()
+                    //router.setRoot(.login)
                 case 500...599: // Server-side errors
                     userTitle = "ServerError"
                     userMessage = "technicalError"
@@ -197,7 +203,7 @@ final class NetworkService {
                 )
 
                 throw NSError(domain: "NetworkServiceError", code: httpResponse.statusCode, userInfo: userInfo)
-            }
+           // }
         }
 
         // Step 6: Decode response
@@ -314,8 +320,7 @@ final class NetworkService {
                             SnackBarManager.shared.show(
                                 title: "appError", // User-friendly title
                                 message: "weCouldnt", // Actionable/informative message
-                                type: .error
-                            )
+                                type: .error )
                             completion(.failure(error))
                         }
                     } catch {
@@ -325,8 +330,7 @@ final class NetworkService {
                         SnackBarManager.shared.show(
                             title: "serverResponseError", // More descriptive title
                             message: "UnexpectedServerData", // Explains the issue without jargon
-                            type: .error
-                        )
+                            type: .error )
                         completion(.failure(AFError.responseSerializationFailed(reason: .jsonSerializationFailed(error: error))))
                     }
 
@@ -334,6 +338,19 @@ final class NetworkService {
                     // Scenario 3: General network/Alamofire failure
                     var userMessage: String
                     let userTitle: String
+                    // You can handle different codes here:
+                       let statusCode = response.response?.statusCode
+                          if let code = statusCode {
+                              switch code {
+                              case 401:
+                                  SessionManager.shared.logout()
+                                 // self.router.setRoot(.login)
+                                 // SnackBarManager.shared.show(title: "Unauthorized", message: "Please login again.", type: .error)
+                            
+                              default:
+                                  SnackBarManager.shared.show(title: "Error", message: "Code \(code)", type: .error)
+                              }
+                          }
                     
                     // Try to get a more specific message from the error itself
                     if let afError = error.asAFError {
@@ -349,6 +366,7 @@ final class NetworkService {
                             case .cannotConnectToHost, .cannotFindHost:
                                 userTitle = "ConnectionProblem"
                                 userMessage = "ServerReachError"
+                            
                             case .cancelled:
                                 userTitle = "RequestCanceled"
                                 userMessage = "RequestWasCanceled" // Or "The operation was canceled."

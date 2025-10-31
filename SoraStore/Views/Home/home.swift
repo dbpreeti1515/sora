@@ -29,15 +29,10 @@ struct HomeView: View {
                 searchAction: { router.navigate(to: .searchScreen) }
             )
             .padding(.horizontal, w * 0.045)
-            //.padding(.bottom, screenHeight * 0.0214)
-
             Spacer()
             ZStack(alignment: .center) {
-              //  if (!homeViewModel.homeCategoryProducts.isEmpty ) {
                 if (loaderUI) {
-                    
                     ScrollView(showsIndicators: false) {
-                       
                        VStack(spacing: w * 0.043) {
                             // Header Banner
                             if let headerBanners = homeViewModel.headerBanners, !headerBanners.isEmpty  {
@@ -81,18 +76,7 @@ struct HomeView: View {
                                             .id(index)
                                             .onAppear {
                                           
-                                                let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
-                                                 var canLoadMorePages: Bool {
-                                                     homeViewModel.currentPage < homeViewModel.totalPages
-                                                 }
-
-                                                 if isLastItem && homeViewModel.canLoadMorePages && !homeViewModel.isLoadingMore && canLoadMorePages {
-                                                     homeViewModel.isLoadingMore = true
-                                                     Task {
-                                                         await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
-                                                         homeViewModel.isLoadingMore = false
-                                                     }
-                                                 }
+                                                Task { await loadMoreIfNeeded(index: index) }
                                             }
                                         }
                                     
@@ -114,7 +98,7 @@ struct HomeView: View {
                             EmptyStateHomeView()
                         }
                     }
-                    .enableFastScroll(rate: 0.95)
+                    .smoothScroll(.fast)
                 }
                 
                 // --- Loader Overlay ---
@@ -133,7 +117,6 @@ struct HomeView: View {
                        
                         .transition(.opacity) // This transition applies when 'newLoader' changes
                         .zIndex(1)
-                    
                 }
             }
         }
@@ -167,11 +150,13 @@ struct HomeView: View {
             handleDeepLink(url: urls)
         }).refreshable {
             // 1. Ensure full opacity and loader is present at the start of refresh
-          
             apiCall()
         }
 
         .task {
+//            if SessionManager.shared.deviceToken == nil {
+//                router.setRoot(.changeAccount)
+//            }
             await viewModel.getCartCount()
             guard !hasLoaded else { return }
             homeViewModel.homeCategoryProducts = []
@@ -183,7 +168,7 @@ struct HomeView: View {
           //  await homeViewModel.getAllImages()
             // After data is fetched, initiate the fade-out
             // This gives the user time to register the completed refresh.
-            DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  1.4) { // Matches fade-out duration
                 loaderUI = true
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
@@ -199,8 +184,22 @@ struct HomeView: View {
         }
     }
     
+    func loadMoreIfNeeded(index: Int) async {
+        let isLastItem = index == homeViewModel.homeCategoryProducts.count - 1
+        let canLoadMorePages = homeViewModel.currentPage < homeViewModel.totalPages
+        guard isLastItem, homeViewModel.canLoadMorePages, !homeViewModel.isLoadingMore, canLoadMorePages else { return }
+
+        homeViewModel.isLoadingMore = true
+        await homeViewModel.getHomeCategoryProducts(page: homeViewModel.currentPage + 1)
+        homeViewModel.isLoadingMore = false
+    }
+    
 
     func apiCall() {
+//        if SessionManager.shared.deviceToken == nil {
+//            router.setRoot(.changeAccount)
+//        }
+        
         BottomViewModel.shared.cartItemCount = 0
         overlayOpacity = 1.0
          newLoader = true
@@ -221,7 +220,7 @@ struct HomeView: View {
             
             
              // Delay for loader animation
-             DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) {
+             DispatchQueue.main.asyncAfter(deadline: .now() +  1.4) {
                  loaderUI = true
                  withAnimation(.easeInOut(duration: 0.1)) {
                      overlayOpacity = 0
@@ -300,10 +299,6 @@ struct ProductSection: View {
                 LazyHStack(spacing: w * 0.025) {
                     if let products = products {
                         ForEach(Array(products.enumerated()), id: \.element.id) { newIndex, product in
-                            
-                            Button {
-                                router.navigate(to: .productDetailView(productId: product.id))
-                            } label: {
                                 ProductCard1(product: product) {
                                     Task {
                                         await favoriteModel.addToFavorite(product_id: product.id?.description ?? "0")
@@ -313,127 +308,26 @@ struct ProductSection: View {
                                     }
                                     
                                 } onAddProductQuantity: {
-                                   
-                                    if SessionManager.shared.isLoggedIn {
-                                        let currentQuantity = homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity
-                                        let updatedQuantity = (currentQuantity ?? 0) + 1
-                                        
-                                        Task {
-                                            await favoriteModel.addToCartNew(
-                                                product_id: product.id?.description ?? "0",
-                                                quantity: "\(updatedQuantity)"
-                                            )
-
-                                            if favoriteModel.addCardResponse?.status ?? false {
-                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
-                                                bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount +  1
-                                            }
-                                        }
-                                    } else if SessionManager.shared.isGuest {
-                                    guard let id = product.id?.description else {
-                                        debugPrint("Invalid product")
-                                            return
-                                        }
-
-                                        let productId = id
-                                        let price = product.price ?? "0"
-                                        let filteredPrice = price.filter { "0123456789.".contains($0) }
-                                        let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                                        let newQuantity = currentQuantity + 1
-
-                                        // Update local quantity
-                                        homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
-
-                                        // Add/update Core Data
-                                        CoreDataManager.shared.addOrUpdateCartItem(
-                                            productId: productId,
-                                            quantity: newQuantity,
-                                            price: filteredPrice,
-                                            attribute: nil
-                                        )
-
-                                        // Update cart count
-                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount + 1
-
-                                        if currentQuantity == 0 {
-                                            debugPrint("First time adding")
-                                        }
-                                    }
-                                  
+                                    
                                 } onRemovePrudctQuantity: {
-                                    if SessionManager.shared.isLoggedIn {
-                                        if let product = homeViewModel.homeCategoryProducts[index].products?[safe: newIndex] {
-                                            let updatedQuantity = max((product.quantity ?? 0) - 1, 0)
-
-                                            Task {
-                                                await favoriteModel.addToCartNew(
-                                                    product_id: product.id?.description ?? "0",
-                                                    quantity: "\(updatedQuantity)"
-                                                )
-
-                                                if favoriteModel.addCardResponse?.status ?? false {
-                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = updatedQuantity
-                                                   // if updatedQuantity != 0 {
-                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-                                                   // }
-                                                }
-                                            }
-                                        }
-                                    } else if SessionManager.shared.isGuest {
-                                        guard let id = product.id?.description else {
-                                            debugPrint("Invalid product")
-                                                return
-                                            }
-
-                                            let productId = id
-                                            let price = product.price ?? "0"
-                                            let filteredPrice = price.filter { "0123456789.".contains($0) }
-                                            let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: productId) ?? 0
-                                            let updatedLocal = max((currentQuantity) - 1, 0)
-                                                if updatedLocal == 0 {
-                                                  let status =  CoreDataManager.shared.deleteCardProduct(productId: productId)
-                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = 0
-                                                    if status {
-                                                        bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-                                                    }
-                                                } else {
-                                                    let newQuantity = currentQuantity - 1
-
-                                                    // Update local quantity
-                                                    homeViewModel.homeCategoryProducts[index].products?[newIndex].quantity = newQuantity
-
-                                                    // Add/update Core Data
-                                                    CoreDataManager.shared.addOrUpdateCartItem(
-                                                        productId: productId,
-                                                        quantity: newQuantity,
-                                                        price: filteredPrice,
-                                                        attribute: nil )
-
-                                                    // Update cart count
-                                                    bottomValueUpdate.cartItemCount = bottomValueUpdate.cartItemCount - 1
-
-                                                    if currentQuantity == 0 {
-                                                        debugPrint("First time adding")
-                                                    }
-                                                }
-                                      }
-                                  
+                                   
                                 }
-
-                            }
-                            .id(product.id)
-                            .onAppear {
-                                if SessionManager.shared.isLoggedIn {
-                                    if let id = product.id?.description {
-                                        if store.hasProduct(productId: id) {
-                                            let isFavFromStore = store.isFavourite(productId: id)
-                                            homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
-                                        } else {
-                                            debugPrint("❌ Product not found")
+                                .onTapGesture {
+                                    router.navigate(to: .productDetailView(productId: product.id))
+                                }
+                                .id(product.id)
+                                .onAppear {
+                                    if SessionManager.shared.isLoggedIn {
+                                        if let id = product.id?.description {
+                                            if store.hasProduct(productId: id) {
+                                                let isFavFromStore = store.isFavourite(productId: id)
+                                                homeViewModel.homeCategoryProducts[index].products?[newIndex].isfavourite = isFavFromStore
+                                            } else {
+                                                debugPrint("❌ Product not found")
+                                            }
                                         }
                                     }
                                 }
-                            }
                         }
                     }
                  

@@ -153,6 +153,7 @@ struct AddToCartConfirmCard: View {
             .offset(y: appear ? 0 : 40)
             .opacity(appear ? 1 : 0)
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: appear)
+            .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
             .onAppear { appear = true }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Added to Cart. \(title). Quantity \(quantity ?? 0).")

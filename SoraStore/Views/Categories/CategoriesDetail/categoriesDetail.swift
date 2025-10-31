@@ -10,11 +10,10 @@ struct CategoryDetailView: View {
     
     @State private var selectedTab: SubCategoryModel?
     @Environment(\.dismiss) var dismiss
-
-
+    
     @State private var scrollOffset: CGFloat = 100
     @Namespace private var teddyNamespace
-
+    
     @EnvironmentObject var router: AppRouter
     @State private var accentColor: Color = .yellow
     @State private var imageName: URL?
@@ -39,7 +38,8 @@ struct CategoryDetailView: View {
     @State private var delayTask: Task<Void, Never>? = nil
     @State private var lastScrollOffset: CGFloat = 0
     let columns = Array(repeating: GridItem(.flexible()), count: 2)
-    
+    @State private var isCollapsed = false
+    @State private var tappedCardId: Int? // ✅ efficient tap animation tracking
     
     var body: some View {
         GeometryReader { geo in
@@ -47,52 +47,54 @@ struct CategoryDetailView: View {
             let maxHeight = geo.size.height * 0.25
             let minHeight = geo.size.height * 0.1
             let scrollRange = maxHeight - minHeight
-
+            
             ZStack{
-               // ScrollViewReader { scrollProxy in
+                // ScrollViewReader { scrollProxy in
                 ScrollView(showsIndicators: false) {
-                  
+                    
                     GeometryReader { proxy in
                         Color.clear
                             .preference(key: ScrollOffsetKey.self, value: -proxy.frame(in: .named("scroll")).origin.y)
                             .onPreferenceChange(ScrollOffsetKey.self) { value in
-                                //  debounce(delay: 0.3) {
-                                //   withAnimation(.easeInOut(duration: 0.2)) {
-                                //  max(minHeight, (maxHeight - scrollOffset) - 80)
-                                scrollOffset = value
-                                //   }
-                                //   }
-                                
-                            }
+                                debounce(delay: 0.015) {
+                                    scrollOffset = value
+                                    let collapsed = value > 120
+                                    if collapsed != isCollapsed {
+                                        withAnimation(.easeOut(duration: 0.25)) {
+                                            isCollapsed = collapsed
+                                        }
+                                    }
+                                }
+                          }
                     }
                     .frame(height: 0)
                     
                     Spacer().frame(height: geo.size.height * 0.385)
-                    
                     productListView(geo: geo)
-                
+                    
                 }
                 .coordinateSpace(name: "scroll")
+                .scrollClipDisabled()
                 .overlay(alignment: .top, content: {
-                        headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
-                           // .background(currentHeight == 0.0 ? accentColor : .clear)
-                            .background(
-                                 // MARK: Example 3: Horizontal Gradient with Color Stops
-                                 LinearGradient(
-                                     gradient: Gradient(stops: [
-                                        .init(color: accentColor, location: 0.0),
-                                        .init(color: .white, location: 0.99),
-                                        
-                                     ]),
-                                     startPoint: .top, // Starts green on the left
-                                     endPoint: .bottom   // Ends blue on the right
-                                 )
-                             )
-                    })
-                    .enableFastScroll(rate: 0.99)
-                    
-               // }
-       
+                    headerView(geo:geo,safeTop: safeTop, maxHeight: maxHeight, minHeight: minHeight, scrollRange: scrollRange)
+                    // .background(currentHeight == 0.0 ? accentColor : .clear)
+                        .background(
+                            // MARK: Example 3: Horizontal Gradient with Color Stops
+                            LinearGradient(
+                                gradient: Gradient(stops: [
+                                    .init(color: accentColor, location: 0.0),
+                                    .init(color: .white, location: 0.99),
+                                    
+                                ]),
+                                startPoint: .top, // Starts green on the left
+                                endPoint: .bottom   // Ends blue on the right
+                            )
+                        )
+                })
+                .smoothScroll(.fast)
+                
+                // }
+                
                 if newLoader {
                     Color.white
                         .ignoresSafeArea()
@@ -101,35 +103,34 @@ struct CategoryDetailView: View {
                             VStack {
                                 LottieView1(  "loading_animation")
                                     .frame(width: 220, height: 220) .transition(.opacity) // This transition applies when 'newLoader' changes
-                                   
                             }
                         )
                         .transition(.opacity) // This transition applies when 'newLoader' changes
                         .zIndex(1)
                 }
-
+                
             }
-       
-
+            
+            
             //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
             .edgesIgnoringSafeArea(.top)
             .navigationBarHidden(true)
-           .navigationBarBackButtonHidden(true)
-           
+            .navigationBarBackButtonHidden(true)
+            
         }
         .enableSwipeBack()
         .noInternetOverlay(onRetry: {
             try? await Task.sleep(nanoseconds: 1_000_000_000) // wait 1s
-               if NetworkMonitor.shared.isConnected {
-                   // maybe refresh your API or UI here
-                    apiCall()
-               }
+            if NetworkMonitor.shared.isConnected {
+                // maybe refresh your API or UI here
+                apiCall()
+            }
         })
         .onAppear {
             apiCall()
         }
-   
-   
+        
+        //avenger$234
     }
     
     func debounce(delay: TimeInterval, action: @escaping () -> Void) {
@@ -142,41 +143,41 @@ struct CategoryDetailView: View {
     
     func apiCall() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-        accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
-        backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
-        foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
+            accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
+            backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
+            foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
             
-        imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
-        // SessionManager.shared.tabBarViewColor = category?.color_code_dark
-        
-        guard !hasLoaded else { return }
-        self.hasLoaded = true
-        // LoaderManager.shared.show()
-        overlayOpacity = 1.0
-        newLoader = true
-        showEmptyView = false
+            imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+            // SessionManager.shared.tabBarViewColor = category?.color_code_dark
             
-        Task {
-           // await viewModel.getAllImageData(category_id: selectedTab?.category_id?.description ?? "0")
-            await getSubCategoryApi()
-            // LoaderManager.shared.hide()
-            if (viewModel.productResponse?.count ?? 0) == 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    showEmptyView = true
+            guard !hasLoaded else { return }
+            self.hasLoaded = true
+            // LoaderManager.shared.show()
+            overlayOpacity = 1.0
+            newLoader = true
+            showEmptyView = false
+            
+            Task {
+                // await viewModel.getAllImageData(category_id: selectedTab?.category_id?.description ?? "0")
+                await getSubCategoryApi()
+                // LoaderManager.shared.hide()
+                if (viewModel.productResponse?.count ?? 0) == 0 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        showEmptyView = true
+                    }
+                }
+                
+            }
+            
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+                withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                    overlayOpacity = 1.0 // Start the fade-out animation
+                    newLoader = false
                 }
             }
-         
+            
         }
-        
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
-            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
-                overlayOpacity = 1.0 // Start the fade-out animation
-                newLoader = false
-            }
-        }
-        
-      }
     }
     
     
@@ -188,8 +189,8 @@ struct CategoryDetailView: View {
         let progress = min(max(scrollOffset / scrollRange, 0), 1)
         let scale = 1.0 - (progress * 0.60) // scale from 1.0 to 0.6
         let yOffset = -progress * 35
-       // @State var overlayOpacityx: CGFloat = scale
-       
+        // @State var overlayOpacityx: CGFloat = scale
+        
         VStack {
             
             HStack {
@@ -210,39 +211,39 @@ struct CategoryDetailView: View {
                 Spacer()
                 MyMontserratText(text: category?.name ?? "Demo",fontSize: geo.size.width * 0.042, color: .black, fontWeight: .bold)
                     .offset(x: progress * 10)
-               
+                
                 
                 Spacer()
-              
+                
                 Button(action: {
                     router.navigate(to: .cartView(fromWare: "showBackButton", index: 1))
                 }) {
                     CartCategoryMenu(iconColor:backgroundColor ,imgBgColor: foregroundColor,bottomValueUpdate: bottomValueUpdate, offsetY: $offsetY)
-                  
+                    
                 }
             }
             .padding(.horizontal)
             .padding(.top, safeTop)
             
             VStack {
-                   ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
-                        .scaledToFit()
-                        .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
-                        .scaleEffect(scale)
-                        .offset(x: progress * -105, y: yOffset )
-                        .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-            
+                ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+                    .scaledToFit()
+                    .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
+                    .scaleEffect(scale)
+                    .offset(x: progress * -105, y: yOffset )
+                    .animation(.easeInOut(duration: 0.2), value: scrollOffset)
+                
             }
             .frame(height: currentHeight)
             .animation(.easeInOut(duration: 0.2), value: scrollOffset)
-                   
-                       // .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
-
+            
+            // .matchedGeometryEffect(id: "teddy", in: teddyNamespace)
+            
             subcategoryTabBar(geo: geo)
             HStack {
                 MyMontserratText(text:localizationManager.currentLanguage == "ar" ? "\(viewModel.meta?.totalProducts ?? 0) نتيجة" : "\(viewModel.meta?.totalProducts ?? 0) Results",fontSize: geo.size.width * 0.028, color: AppColors.threeText, fontWeight: .bold)
                 Spacer()
-                 
+                
                 HStack(spacing: 4) {
                     Image("imgSortBy")
                         .resizable()
@@ -260,7 +261,7 @@ struct CategoryDetailView: View {
                 .onTapGesture {
                     showSortModal.toggle()
                 }
-              
+                
                 .fullScreenCover(isPresented: $showSortModal) {
                     SortOptionsView(selectedSortOption: $selectedSortOption, completionHandle: { value in
                         viewModel.selectedSortOption = value
@@ -269,11 +270,11 @@ struct CategoryDetailView: View {
                         showEmptyView = false
                         Task {
                             await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description, category_id: (selectedTab?.category_id ?? 0).description) { status in
-                                    if status {
-                                        debugPrint("Product list fetch Success")
-                                    } else {
-                                        debugPrint("Product list fetch Failed")
-                                    }
+                                if status {
+                                    debugPrint("Product list fetch Success")
+                                } else {
+                                    debugPrint("Product list fetch Failed")
+                                }
                                 if (viewModel.productResponse?.count ?? 0) == 0 {
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                                         showEmptyView = true
@@ -282,12 +283,12 @@ struct CategoryDetailView: View {
                             }
                         }
                     })
-                   
+                    
                     .presentationBackground(AppColors.presentViewColor.opacity(0.2))
                     .transition(.opacity.animation(.easeOut(duration: 0.2)))
-                     
+                    
                 }
-
+                
                 HStack(spacing: 4) {
                     Image("imgFilterBy")
                         .resizable()
@@ -316,11 +317,11 @@ struct CategoryDetailView: View {
                         showEmptyView = false
                         Task {
                             await viewModel.getSubCategoryAccordingProductList(subCategory_id: (selectedTab?.id ?? 0).description, category_id: (selectedTab?.category_id ?? 0).description) { status in
-                                    if status {
-                                        debugPrint("Product list fetch Success")
-                                    } else {
-                                        debugPrint("Product list fetch Failed")
-                                    }
+                                if status {
+                                    debugPrint("Product list fetch Success")
+                                } else {
+                                    debugPrint("Product list fetch Failed")
+                                }
                                 if (viewModel.productResponse?.count ?? 0) == 0 {
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                                         showEmptyView = true
@@ -335,22 +336,22 @@ struct CategoryDetailView: View {
                 }
             }
             .padding(.horizontal, w * 0.055)
-          
+            
         }
         .onChange(of: scale, { oldValue, newValue in
-          //  withAnimation {
-               // currentHeight = -scrollOffset
-                 //if progress <= 0.99 {
+            //  withAnimation {
+            // currentHeight = -scrollOffset
+            //if progress <= 0.99 {
             //overlayOpacityx  = scale * 4
-              //  }
-                print("scrollRange \(newValue)")
-          //  }
-             
+            //  }
+            print("scrollRange \(newValue)")
+            //  }
+            
         })
         .frame(width: geo.size.width, alignment: .center)
         //.animation(.easeInOut(duration: 0.2), value: scrollOffset)
     }
-
+    
     @ViewBuilder
     func subcategoryTabBar(geo: GeometryProxy) -> some View {
         VStack {
@@ -387,7 +388,7 @@ struct CategoryDetailView: View {
                                             }
                                         }
                                     }
-                                  
+                                    
                                 }) {
                                     
                                     MyMontserratText(text:  category.name ?? "", fontSize: geo.size.width * 0.028,
@@ -400,8 +401,8 @@ struct CategoryDetailView: View {
                                 .id(category.category_id ?? 0)
                             }
                         }
-                       
-                       // .padding(.horizontal, geo.size.width * 0.01)
+                        
+                        // .padding(.horizontal, geo.size.width * 0.01)
                         .padding(.bottom, geo.size.height * 0.01)
                         .padding(.leading, w * 0.045)
                     }
@@ -412,7 +413,7 @@ struct CategoryDetailView: View {
                             }
                         }
                     }
-                
+                    
                 }
             }
         }
@@ -429,37 +430,38 @@ struct CategoryDetailView: View {
                 }
                 Spacer()
             } else if let productList = viewModel.productResponse, !productList.isEmpty {
-               
+                
                 LazyVGrid(columns: columns,spacing: geo.size.width * 0.032) {
-                        ForEach(Array(productList.enumerated()), id: \.element.id) { index, product in
-                            productCardView(product: product)
-                                .onAppear {
-                                    handleOnAppear(product, index: index, totalCount: productList.count)
-                                }
-                                //.overlay(Text("Item \(index + 1)").font(.largeTitle).foregroundStyle(.white))
-                                .scrollTransition { content, phase in
-                                        content
-                                        // Opacity: Full (1.0) when visible, reduced (0.3) when moving away
+                    ForEach(Array(productList.enumerated()), id: \.element.id) { index, product in
+                        productCardView(product: product)
+                            .scrollTargetLayout()
+                            .onAppear {
+                                handleOnAppear(product, index: index, totalCount: productList.count)
+                            }
+                        //.overlay(Text("Item \(index + 1)").font(.largeTitle).foregroundStyle(.white))
+                            .scrollTransition { content, phase in
+                                content
+                                // Opacity: Full (1.0) when visible, reduced (0.3) when moving away
                                     .opacity(phase.isIdentity ? 1.0 : 0.3)
-                                     // Scale: Full (1.0) when visible, reduced (0.8) when moving away
+                                // Scale: Full (1.0) when visible, reduced (0.8) when moving away
                                     .scaleEffect(phase.isIdentity ? 1.0 : 0.8)
-                                }
-                               // .shadow(radius: 1)
-                        }
+                            }
                     }
-                    .padding(.horizontal, w * 0.045)
-                    .padding(.top, w * 0.03)
-                    .id("GridListView")
-                    
-                // ✅ Loader with smooth fade-in
-                    if viewModel.isLoadingProduct {
-                        ProgressView()
-                                           .padding()
-                                          .transition(.opacity.combined(with: .scale))
-                                          .animation(.easeInOut, value: viewModel.isLoadingProduct)
+                }
+                .drawingGroup(opaque: false)
+                .padding(.horizontal, w * 0.045)
+                .padding(.top, w * 0.03)
+                .id("GridListView")
+                
+                        // ✅ Loader with smooth fade-in
+                        if viewModel.isLoadingProduct {
+                            ProgressView()
+                                .padding()
+                                .transition(.opacity.combined(with: .scale))
+                                .animation(.easeInOut, value: viewModel.isLoadingProduct)
                         }
-               
-             
+                
+                
             }
         }
         .frame(alignment: .center)
@@ -469,7 +471,7 @@ struct CategoryDetailView: View {
     private func handleOnAppear(_ product: ProductModel, index: Int, totalCount: Int) {
         // Trigger pagination only when 2-3 items from the end
         debounce(delay: 0.3) {
-            if index >= totalCount - 5 && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
+            if index >= totalCount - 10 && viewModel.canLoadMorePages && !viewModel.isLoadingProduct {
                 Task {
                     await viewModel.getSubCategoryAccordingProductListNew(
                         subCategory_id: (selectedTab?.id ?? 0).description,
@@ -479,10 +481,10 @@ struct CategoryDetailView: View {
             }
         }
     }
-
+    
     private func updateCartAndFav(_ product: ProductModel) {
         guard let id = product.id?.description else { return }
-
+        
         if SessionManager.shared.isGuest {
             let currentQuantity = CoreDataManager.shared.getCartItemQuantity(productId: id) ?? 0
             if let index = viewModel.productResponse?.firstIndex(where: { $0.id == product.id }) {
@@ -499,19 +501,31 @@ struct CategoryDetailView: View {
             }
         }
     }
-
+    
     @ViewBuilder
     func productCardView(product: ProductModel) -> some View {
-        ProductGridCard(product: product, color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")) {
-        } onAddProductQuantity: {
+        let isTapped = tappedCardId == product.id
 
-        } onRemovePrudctQuantity: {
-        }
-        .onTapGesture {
-            router.navigate(to: .productDetailView(productId: product.id))
-        }
+             ProductGridCard(
+                 product: product,
+                 color: Color(hex: self.category?.image_background_color ?? "#FFFFFF")
+             ) {
+             } onAddProductQuantity: {
+             } onRemovePrudctQuantity: {
+             }
+             .scaleEffect(isTapped ? 0.97 : 1.0)
+             .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isTapped)
+             .contentShape(Rectangle())
+             .onTapGesture {
+                 tappedCardId = product.id
+                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                     tappedCardId = nil
+                     router.navigate(to: .productDetailView(productId: product.id))
+                 }
+             }
     }
-
+    
     func getSubCategoryApi() async {
         await viewModel.getSubCategory(category_id: category?.id?.description ?? "1") { status in
             if status {
@@ -530,7 +544,7 @@ struct CategoryDetailView: View {
             }
         }
     }
-
+    
     func getSubCategoryAccodingProductList(subCategoryId: Int,category_id:Int) async {
         
         await viewModel.getSubCategoryAccordingProductList(subCategory_id: subCategoryId.description, category_id: category_id.description) { status in
@@ -541,37 +555,24 @@ struct CategoryDetailView: View {
             }
         }
     }
+    
 
-    func addtoCardApiCall(product_id: Int) async {
-        await viewModel.addToCard(product_id: product_id.description) { status in
-            if status {
-                debugPrint("Add to cart Success")
-            } else {
-                debugPrint("Add to cart Failed")
-            }
-        }
-    }
 }
 
 // MARK: - Scroll Offset Key
-struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
+
 
 struct CategoryDetailView_Previews: PreviewProvider {
     static let json = [
-            "id": 232,
-            "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/232-1754032848179.png",
-            "name": "Clothing",
-            "background_image": "",
-            "color_code": "#F9F8FF",
-            "color_code_dark": "#B7B1F2",
-            "image_background_color": "#928BDD"
+        "id": 232,
+        "icon": "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/232-1754032848179.png",
+        "name": "Clothing",
+        "background_image": "",
+        "color_code": "#F9F8FF",
+        "color_code_dark": "#B7B1F2",
+        "image_background_color": "#928BDD"
     ] as [String: Any]
-
+    
     static var previews: some View {
         CategoryDetailView(category: CategoryModel(JSON: json))
     }

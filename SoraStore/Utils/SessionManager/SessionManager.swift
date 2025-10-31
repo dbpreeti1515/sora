@@ -112,6 +112,7 @@ final class SessionManager {
     // MARK: - Logout
     func logout() {
         deleteToken()
+        deviceToken = nil
         isLoggedIn = false
         userId = nil
         isGuest = false

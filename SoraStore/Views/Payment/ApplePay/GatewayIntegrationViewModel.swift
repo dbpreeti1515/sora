@@ -76,7 +76,7 @@ class GatewayIntegrationViewModel: ObservableObject {
         request.mobileCountryCode = mobileCountryCode ?? ""
        // request.customerCivilId = customerCivilId ?? ""
         request.customerAddress = customerAddress
-        request.invoiceItems = invoiceItems ?? []
+        //request.invoiceItems = invoiceItems ?? []
         
         let (response, _) = await MFPaymentRequest.shared.executePayment(request: request, apiLanguage: localizationManager.currentLanguage == "ar" ? .arabic :  .english)
         switch response {

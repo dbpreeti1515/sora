@@ -45,12 +45,12 @@ struct ImageView: View {
                     .scaledToFit()
                     .transition(.opacity.animation(.easeInOut(duration: 0.3)))
             } placeholder: {
-                Image(placeholderImage ?? "placeholder_image")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(10)
-                    .findDisabled()
-                    .opacity(0.7)
+//                Image(placeholderImage ?? "placeholder_image")
+//                    .resizable()
+//                    .scaledToFit()
+//                    .padding(10)
+//                    .findDisabled()
+//                    .opacity(0.7)
             }
             .onSuccess { _, _, _ in
                 // When the image finishes, animate blur away

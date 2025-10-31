@@ -109,7 +109,7 @@ struct CategoryView: View {
                 await viewModel.resetAndReload { status in
                     
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) { // Matches fade-out duration
+                DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
                     withAnimation(.easeInOut(duration: 0.1)) {
                         overlayOpacity = 1.0
                         newLoader = false // Remove the loader entirely
@@ -125,7 +125,7 @@ struct CategoryView: View {
             overlayOpacity = 1.0
             newLoader = true
             
-            DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
@@ -133,7 +133,7 @@ struct CategoryView: View {
             }
         }
     }
-    
+     
     func apiCall() {
         overlayOpacity = 1.0
         newLoader = true
@@ -141,7 +141,7 @@ struct CategoryView: View {
         Task {
             await viewModel.resetAndReload { status in
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() +  2.4) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely

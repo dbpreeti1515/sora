@@ -148,12 +148,16 @@ struct SelectLanguageView: View {
                 CustomButton(title: "Save", fontWeight: .bold) {
                     print("Selected language: \(selectedLanguage.rawValue)")
                     
-                     localizationManager.changeLanguage(to: selectedLanguage.languageCode)
-                    Task {
-                        await homeViewModel.fetchAllData()
-                        await viewModel.updateLanguage(to:selectedLanguage.languageCode) { status, mesage in
-                            handle?(true)
-                        }
+                    if selectedLanguage.languageCode == localizationManager.currentLanguage {
+                        
+                    } else {
+                        localizationManager.changeLanguage(to: selectedLanguage.languageCode)
+                       Task {
+                           await homeViewModel.fetchAllData()
+                           await viewModel.updateLanguage(to:selectedLanguage.languageCode) { status, mesage in
+                               handle?(true)
+                           }
+                       }
                     }
                     showModal = false
                     dismiss() // Dismiss the sheet after changing language

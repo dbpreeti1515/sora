@@ -7,61 +7,95 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7"
+            uuid = "13A4541B-5BBF-4182-B19E-D9C268213945"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+            filePath = "SoraStore/Utils/NetworkManager/NetworkManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "192"
-            endingLineNumber = "192"
-            landmarkName = "body"
-            landmarkType = "24">
+            startingLineNumber = "342"
+            endingLineNumber = "342"
+            landmarkName = "uploadImage(endPoint:parameters:imageData:fileName:responseType:completion:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "E7E27E16-92B9-4C71-9536-43E1ADB10CD4"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "SoraStore/Utils/NetworkManager/NetworkManager.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "356"
+            endingLineNumber = "356"
+            landmarkName = "uploadImage(endPoint:parameters:imageData:fileName:responseType:completion:)"
+            landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 6a8206642fd44bda"
+                  uuid = "E7E27E16-92B9-4C71-9536-43E1ADB10CD4 - 388391173f51f57f"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(1) suspend resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
+                  symbolName = "closure #2 @Sendable (Alamofire.DataResponse&lt;Foundation.Data, Alamofire.AFError&gt;) -&gt; () in SoraStore.NetworkService.uploadImage&lt;&#x3c4;_0_0 where &#x3c4;_0_0: ObjectMapper.Mappable&gt;(endPoint: Swift.String, parameters: Swift.Optional&lt;Swift.Dictionary&lt;Swift.String, Any&gt;&gt;, imageData: Swift.Optional&lt;Foundation.Data&gt;, fileName: Swift.String, responseType: &#x3c4;_0_0.Type, completion: (Swift.Result&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; ()) -&gt; ()"
                   moduleName = "SoraStore.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Utils/NetworkManager/NetworkManager.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "192"
-                  endingLineNumber = "192">
+                  startingLineNumber = "356"
+                  endingLineNumber = "356">
                </Location>
                <Location
-                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 383c868f406ff825"
+                  uuid = "E7E27E16-92B9-4C71-9536-43E1ADB10CD4 - 388391173f51f57f"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(2) await resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
+                  symbolName = "closure #2 @Sendable (Alamofire.DataResponse&lt;Foundation.Data, Alamofire.AFError&gt;) -&gt; () in SoraStore.NetworkService.uploadImage&lt;&#x3c4;_0_0 where &#x3c4;_0_0: ObjectMapper.Mappable&gt;(endPoint: Swift.String, parameters: Swift.Optional&lt;Swift.Dictionary&lt;Swift.String, Any&gt;&gt;, imageData: Swift.Optional&lt;Foundation.Data&gt;, fileName: Swift.String, responseType: &#x3c4;_0_0.Type, completion: (Swift.Result&lt;&#x3c4;_0_0, Alamofire.AFError&gt;) -&gt; ()) -&gt; ()"
                   moduleName = "SoraStore.debug.dylib"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
+                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Utils/NetworkManager/NetworkManager.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "192"
-                  endingLineNumber = "192">
-               </Location>
-               <Location
-                  uuid = "E8EFA815-D936-46BB-BFFF-2C81CF7D92C7 - 23034d3340f0fdc"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for closure #1 () async -&gt; () in closure #1 @Swift.MainActor () -&gt; () in closure #2 (Swift.Bool, Swift.Optional&lt;SoraStore.AppleSignInCoordinator.UserDetails&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in closure #2 () -&gt; () in SoraStore.CreateAccountView.body.getter : some"
-                  moduleName = "SoraStore.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/dbtech/Documents/iOSDevelopment/SoraStore/SoraStore/Views/Auth/CreateAccount_temp/createAccount.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "192"
-                  endingLineNumber = "192">
+                  startingLineNumber = "356"
+                  endingLineNumber = "356">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F64D83D2-9154-4451-98CE-A9AB520AF936"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "SoraStore/Utils/NetworkManager/NetworkManager.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "312"
+            endingLineNumber = "312"
+            landmarkName = "uploadImage(endPoint:parameters:imageData:fileName:responseType:completion:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "493736EF-6BB9-4EA6-AF24-813E41423EA3"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "SoraStore/Utils/NetworkManager/NetworkManager.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "340"
+            endingLineNumber = "340"
+            landmarkName = "uploadImage(endPoint:parameters:imageData:fileName:responseType:completion:)"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

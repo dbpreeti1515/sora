@@ -6,10 +6,17 @@
 //
 
 
-
+import SwiftUI
 import Combine
 import SDWebImage
 
+@MainActor
+struct ScrollOffsetKey: @preconcurrency PreferenceKey {
+    static var defaultValue: CGFloat = 0
+      static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+          value = nextValue()
+      }
+}
 
 @MainActor
 class CategoriesDetailViewModel: ObservableObject {
@@ -27,7 +34,7 @@ class CategoriesDetailViewModel: ObservableObject {
     @Published var addCardResponse: AddToCartResponse?
     @Published var addTocarterrorMessage = ""
     
-    let limit = 20
+    let limit = 30
     @Published var page: Int = 1
     @Published  var canLoadMorePages = true
     

@@ -190,8 +190,6 @@ struct ProductDetailView: View {
                                                 viewModel.productDetail?.images = [imageUrl]
                                                 viewModel.productDetail?.cartCounts = 0
                                                 
-                                           
-                                            
                                             }
                                             // Size And Color
                                         } else if let sizeAndColor = details.variants?.sizeColor, !sizeAndColor.isEmpty {
@@ -295,6 +293,7 @@ struct ProductDetailView: View {
             
         }
         .task {
+           // localizationManager.changeLanguage(to: "ar")
             await apiCall()
         }
         .noInternetOverlay(onRetry: {
@@ -313,17 +312,19 @@ struct ProductDetailView: View {
         newLoader = true     // Show loader initially
         overlayOpacity = 1.0 // Ensure full opacity at the start
         await viewModel.fetchProductDetail(id: productId)
-        preloadAllProductImages(viewModel.productDetail?.images ?? [""])
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
-            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
-                overlayOpacity = 0.0 // Start the fade-out animation
-            }
        
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
+        
+       // DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
+           // withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+                overlayOpacity = 0.0 // Start the fade-out animation
+           // }
+       
+       //     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
                 newLoader = false // Remove the loader entirely
-            }
-        }
+            preloadAllProductImages(viewModel.productDetail?.images ?? [""])
+           // }
+       // }
     }
     
     func preloadAllProductImages(_ urls: [String]) {
@@ -1268,57 +1269,86 @@ struct ProductDetailsSectionView: View {
 }
 
 #Preview {
-    ProductDetailView(productId: 981)
+    ProductDetailView(productId: 905)
 }
 
 
 struct ExpandableTextView: View {
     let text: String
     let lineLimit: Int
-    
+
     @State private var expanded = false
     @State private var isTruncated = false
-    
+    @ObservedObject var localizationManager = LocalizationManager.shared
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ZStack(alignment: .topLeading) {
-                Text(text)
-                    .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
-                    .foregroundColor(AppColors.threeText)
-                    .lineLimit(expanded ? nil : lineLimit)
-                    .background(
-                        Text(text)
-                            .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 16): .custom("Montserrat", size: 16))
-                            .lineLimit(lineLimit)
-                            .background(GeometryReader { proxy in
-                                Color.clear.onAppear {
-                                    let totalHeight = proxy.size.height
-                                    let lineHeight = UIFont(name: localizationManager.currentLanguage == "ar" ? "Rubik" : "Montserrat", size: 16)?.lineHeight ?? 20
-                                    
-                                    // If text takes more than lineLimit * lineHeight, it's truncated
-                                    if totalHeight > lineHeight * CGFloat(lineLimit) {
-                                        isTruncated = true
+        // ✅ Clean text before displaying
+        let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        VStack(
+            alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading,
+            spacing: 4
+        ) {
+            // MARK: - Main Text
+            Text(cleanText)
+                .font(localizationManager.currentLanguage == "ar"
+                      ? .custom("Rubik", size: 16)
+                      : .custom("Montserrat", size: 16))
+                .foregroundColor(AppColors.threeText)
+                .lineLimit(expanded ? nil : lineLimit)
+                .multilineTextAlignment(localizationManager.currentLanguage == "ar" ? .trailing : .leading)
+                .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
+                .background(
+                    Text(cleanText)
+                        .font(localizationManager.currentLanguage == "ar"
+                              ? .custom("Rubik", size: 16)
+                              : .custom("Montserrat", size: 16))
+                        .lineLimit(lineLimit)
+                        //.multilineTextAlignment(localizationManager.currentLanguage == "ar" ? .trailing : .leading)
+                       // .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
+                        .background(
+                            GeometryReader { geometry in
+                                Color.clear
+                                    .onAppear {
+                                        let size = cleanText.boundingRect(
+                                               with: CGSize(width: geometry.size.width, height: .greatestFiniteMagnitude),
+                                               options: .usesLineFragmentOrigin,
+                                               attributes: [.font: UIFont.systemFont(ofSize: UIFont.systemFontSize)],
+                                               context: nil
+                                           )
+                                        DispatchQueue.main.async {
+                                            isTruncated = size.height > geometry.size.height
+                                        }
                                     }
-                                }
-                            })
-                            .hidden()
-                    )
-                    .animation(.easeInOut, value: expanded)
-            }
-            
+                            }
+                        )
+                        .hidden()
+                )
+                .animation(.easeInOut, value: expanded)
+
+            // MARK: - Read More / Show Less Button
             if isTruncated {
-                Button(action: {
-                    expanded.toggle()
-                }) {
-                    Text(expanded ? "Show Less" : "Read More")
-                        .font(localizationManager.currentLanguage == "ar" ? .custom("Rubik", size: 14): .custom("Montserrat", size: 14))
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        expanded.toggle()
+                    }
+                } label: {
+                    Text(expanded
+                         ? (localizationManager.currentLanguage == "ar" ? "عرض أقل" : "Show Less")
+                         : (localizationManager.currentLanguage == "ar" ? "قراءة المزيد" : "Read More"))
+                        .font(localizationManager.currentLanguage == "ar"
+                              ? .custom("Rubik", size: 14)
+                              : .custom("Montserrat", size: 14))
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.primary)
+                       // .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
                 }
             }
         }
+       // .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
     }
 }
+
 
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]

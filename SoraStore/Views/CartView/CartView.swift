@@ -362,6 +362,9 @@ struct CartView: View {
     }
     
     func apiCall() async {
+//        if SessionManager.shared.deviceToken == nil {
+//            router.setRoot(.changeAccount)
+//        }
         overlayOpacity = 0.8
         newLoader = true
        // Task {

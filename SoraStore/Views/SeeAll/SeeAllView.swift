@@ -367,7 +367,7 @@ struct SeeAllView: View {
                                     if index == viewModel.products.count - 1,
                                        viewModel.canLoadMorePages {
                                         Task {
-                                            await viewModel.fetchProductList(categoryId: String(categoriesId ?? 0))
+                                            await viewModel.fetchProductListBottom(categoryId: String(categoriesId ?? 0))
                                         }
                                     }
                                 }
@@ -375,7 +375,14 @@ struct SeeAllView: View {
                         }
                         .padding(.horizontal, geo.size.width * 0.045)
                         .padding(.top, geo.size.width * 0.05)
+                        if viewModel.canLoadMorePages {
+                            ProgressView()
+                                .padding()
+                                .transition(.opacity.combined(with: .scale))
+                                .animation(.easeInOut, value: viewModel.canLoadMorePages)
+                        }
                     }
+                   
                 }
                 .refreshable {
                     Task {

@@ -147,7 +147,7 @@ struct BottomNavBar: View {
     
     @ViewBuilder
     private func ProfileTab() -> some View {
-    userProfile(selectedTab: $selectedTab)
+    UserProfile(selectedTab: $selectedTab)
                 .tabItem { EmptyView() }.tag(4)
     
         

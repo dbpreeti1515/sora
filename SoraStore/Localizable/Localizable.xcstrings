@@ -1361,6 +1361,12 @@
     "editAddress" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل العنوان"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4811,6 +4817,12 @@
           }
         }
       }
+    },
+    "عرض أقل" : {
+
+    },
+    "قراءة المزيد" : {
+
     }
   },
   "version" : "1.0"
