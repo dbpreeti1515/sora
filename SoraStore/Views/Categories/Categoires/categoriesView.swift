@@ -102,14 +102,14 @@ struct CategoryView: View {
         })
         
         .refreshable {
-            overlayOpacity = 1.0
+            overlayOpacity = 0.5
             newLoader = true
            // viewModel.meta?.currentPage = 1
             Task {
                 await viewModel.resetAndReload { status in
                     
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
+                DispatchQueue.main.asyncAfter(deadline: .now() +  0.4) { // Matches fade-out duration
                     withAnimation(.easeInOut(duration: 0.1)) {
                         overlayOpacity = 1.0
                         newLoader = false // Remove the loader entirely
@@ -122,10 +122,10 @@ struct CategoryView: View {
             guard !hasLoaded else { return }
             hasLoaded = true
             await apiCall()
-            overlayOpacity = 1.0
+            overlayOpacity = 0.5
             newLoader = true
             
-            DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.4) { // Matches fade-out duration
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely
@@ -135,13 +135,13 @@ struct CategoryView: View {
     }
      
     func apiCall() {
-        overlayOpacity = 1.0
+        overlayOpacity = 0.5
         newLoader = true
        // viewModel.meta?.currentPage = 1
         Task {
             await viewModel.resetAndReload { status in
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() +  1.0) { // Matches fade-out duration
+            DispatchQueue.main.asyncAfter(deadline: .now() +  0.4) { // Matches fade-out duration
                 withAnimation(.easeInOut(duration: 0.1)) {
                     overlayOpacity = 1.0
                     newLoader = false // Remove the loader entirely

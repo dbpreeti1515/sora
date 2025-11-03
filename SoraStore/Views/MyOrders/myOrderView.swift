@@ -106,13 +106,13 @@ struct MyOrderView: View {
     fileprivate func loginUserApiCall() {
         if SessionManager.shared.isLoggedIn {
             viewModel.isLoading = true
-            overlayOpacity = 1.0
+            overlayOpacity = 0.5
             Task {
                 await viewModel.fetchMyOrder()
             }
             
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { // Increased initial delay
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { // Increased initial delay
                 withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                     overlayOpacity = 0.0 // Start the fade-out animation
                     viewModel.isLoading = false

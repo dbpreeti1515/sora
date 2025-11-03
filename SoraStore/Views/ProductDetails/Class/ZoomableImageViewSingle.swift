@@ -18,8 +18,8 @@ struct ZoomableImageView: View {
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
-    @State private var isImageZoomed = true
-
+    @State private var isImageZoomed = false  // Start as false to enable scrolling initially
+    
     var body: some View {
         GeometryReader { geometry in
             VStack {
@@ -43,12 +43,24 @@ struct ZoomableImageView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 20)
-
+                        
                         // Zoomable Images in TabView
                         TabView(selection: $currentPage) {
                             ForEach(Array(images.enumerated()), id: \.element) { index, url in
-                                ZoomableImageViewSingle(imageURL: url, currentPage: $currentPage, animation: animation)
-                                    .tag(index)
+                                ZoomableImageViewSingle(
+                                    imageURL: url,
+                                    currentPage: $currentPage,
+                                    animation: animation,
+                                    index: index,
+                                    onZoomedChange: { idx, zoomed in
+                                        if idx == currentPage {
+                                            withAnimation(.easeInOut(duration: 0.1)) {
+                                                isImageZoomed = zoomed
+                                            }
+                                        }
+                                    }
+                                )
+                                .tag(index)
                             }
                         }
                         .tabViewStyle(PageTabViewStyle(indexDisplayMode: images.count == 1 ? .never : .always))
@@ -65,20 +77,24 @@ struct ZoomableImageView: View {
             }
             .background(.ultraThinMaterial)
             .frame(height: geometry.size.height)
+            .onChange(of: currentPage) { _, _ in
+                isImageZoomed = false
+            }
         }
     }
 }
-
 
 struct ZoomableImageViewSingle: View {
     let imageURL: String
     @Binding var currentPage: Int
     var animation: Namespace.ID
+    let index: Int
+    let onZoomedChange: (Int, Bool) -> Void
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
-
+    
     var body: some View {
         GeometryReader { geo in
             WebImage(url: URL(string: imageURL),
@@ -156,6 +172,9 @@ struct ZoomableImageViewSingle: View {
             }
             .indicator(.activity)
             .frame(width: geo.size.width, height: geo.size.height) // Full frame for centering
+            .onChange(of: scale) { _, newValue in
+                onZoomedChange(index, newValue > 1.0)
+            }
         }
         .onChange(of: currentPage) { _, _ in
             withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
@@ -166,7 +185,7 @@ struct ZoomableImageViewSingle: View {
             }
         }
     }
-
+    
     private func boundedOffset(for offset: CGSize, in size: CGSize) -> CGSize {
         let maxX = (scale - 1) * size.width / 2
         let maxY = (scale - 1) * size.height / 2

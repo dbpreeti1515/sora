@@ -142,18 +142,18 @@ struct CategoryDetailView: View {
     }
     
     func apiCall() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+      //  DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             accentColor =  Color(hex: category?.color_code_dark ?? "#FFFFFF")
             backgroundColor = Color(hex: category?.image_background_color ?? "#F2C549")
             foregroundColor = Color(hex: category?.color_code ?? "#FFFAF1")
             
-            imageName = URL(string: category?.icon  ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+            imageName = URL(string: category?.icon  ?? "")
             // SessionManager.shared.tabBarViewColor = category?.color_code_dark
             
             guard !hasLoaded else { return }
             self.hasLoaded = true
             // LoaderManager.shared.show()
-            overlayOpacity = 1.0
+            overlayOpacity = 0.5
             newLoader = true
             showEmptyView = false
             
@@ -166,18 +166,17 @@ struct CategoryDetailView: View {
                         showEmptyView = true
                     }
                 }
-                
             }
             
             
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { // Increased initial delay
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { // Increased initial delay
                 withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                     overlayOpacity = 1.0 // Start the fade-out animation
                     newLoader = false
                 }
             }
             
-        }
+       // }
     }
     
     
@@ -226,7 +225,7 @@ struct CategoryDetailView: View {
             .padding(.top, safeTop)
             
             VStack {
-                ImageView(urlString: imageName?.description ?? "https://sorastore-media.s3.me-south-1.amazonaws.com/category/icon/223.png")
+                ImageView(urlString: imageName?.description ?? "")
                     .scaledToFit()
                     .frame(width: geo.size.width * 0.2667 , height: geo.size.width * 0.2667)
                     .scaleEffect(scale)

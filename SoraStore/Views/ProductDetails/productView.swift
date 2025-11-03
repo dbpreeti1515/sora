@@ -107,7 +107,7 @@ struct ProductDetailView: View {
             
             GeometryReader { geometry in
                 VStack {
-                    ZStack{
+                    ZStack {
                     if let details = viewModel.productDetail {
                        
                             ScrollView {
@@ -178,7 +178,7 @@ struct ProductDetailView: View {
                                         // Spacer()
                                     }
                                     
-                                    VStack(spacing: 12) {
+                                    VStack(alignment:.leading, spacing: 12) {
                                         ProductInfoView(details: details, geometry: geometry)
                                         
                                         ExpandableTextView(text: details.description ?? "", lineLimit: 1)
@@ -261,7 +261,10 @@ struct ProductDetailView: View {
                             Spacer()
                         }
                         
+                    } else {
+                        shimmerPlaceholderView
                     }
+                        
                         if newLoader {
                             Color.white
                                 .ignoresSafeArea()
@@ -306,19 +309,55 @@ struct ProductDetailView: View {
         .enableSwipeBack()
     }
     
-  
+    private var shimmerPlaceholderView: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.gray.opacity(0.3))
+                .frame(height: 280)
+                .shimmer()
+
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: 200, height: 20)
+                .shimmer()
+
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.gray.opacity(0.3))
+                .frame(width: 80, height: 20)
+                .shimmer()
+
+            VStack(alignment: .leading, spacing: 8) {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(height: 15)
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 250, height: 15)
+            }
+            .shimmer()
+
+            HStack(spacing: 8) {
+                ForEach(0..<3) { _ in
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(width: 60, height: 60)
+                }
+            }
+            .shimmer()
+        }
+    }
 
     func  apiCall() async {
         newLoader = true     // Show loader initially
-        overlayOpacity = 1.0 // Ensure full opacity at the start
+        overlayOpacity = 0.5 // Ensure full opacity at the start
         await viewModel.fetchProductDetail(id: productId)
         
-       
+        //LocalizationManager.shared.changeLanguage(to: "ar")
         
        // DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { // Increased initial delay
-           // withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
+            withAnimation(.easeInOut(duration: 0.1)) { // Adjusted fade-out duration
                 overlayOpacity = 0.0 // Start the fade-out animation
-           // }
+            }
        
        //     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { // Matches fade-out duration
                 newLoader = false // Remove the loader entirely
@@ -378,11 +417,15 @@ struct ProductDetailView: View {
         .background(AppColors.primary)
         .clipShape(RoundedRectangle(cornerRadius: w * 0.0427))
         .onTapGesture {
-            #if os(iOS)
-            let impactMed = UIImpactFeedbackGenerator(style: .medium)
-            impactMed.impactOccurred()
-            #endif
-            handleAddTap(details: details)
+            if details.outOfStock ?? false {
+                return
+            } else {
+#if os(iOS)
+                let impactMed = UIImpactFeedbackGenerator(style: .medium)
+                impactMed.impactOccurred()
+#endif
+                handleAddTap(details: details)
+            }
         }
         
         
@@ -410,7 +453,7 @@ struct ProductDetailView: View {
     }
     
     private func outOfStockButton() -> some View {
-        MyMontserratText(text: "outofStock", color: AppColors.primary, fontWeight: .bold)
+        MyMontserratText(text: "outofStock", color: .white, fontWeight: .bold)
             .frame(height: h * 0.07)
             .frame(maxWidth: w)
     }
@@ -882,42 +925,7 @@ struct CarouselView: View {
                                     actionZoomHandle()
                                 }
                             }
-                        
-//                                WebImage(url: URL(string: image),options: [.highPriority, .retryFailed]) { image in
-//                                    image
-//                                        .resizable()
-//                                        .scaledToFit()
-//                                        .opacity(imageOpacity)
-//                                        .onAppear {
-//                                            withAnimation(.easeInOut(duration: 0.1)) {
-//                                                imageOpacity = 1.0
-//                                            }
-//        
-//                                        }
-//        
-//                                } placeholder: {
-//                                    Image("placeholder_image")
-//                                        .resizable()
-//                                        .scaledToFit()
-//                                        .frame(width: geometry.size.width, height: geometry.size.height * 0.4)
-//                                        .padding(10)
-//        
-//                                }
-//                                .onSuccess { uiImage, _, _ in
-//                                    let size = uiImage.size
-//                                    DispatchQueue.main.async {
-//                                        withAnimation(.easeInOut(duration: 0.1)) {   // 👈 smooth animation
-//                                            imageWidth = size.width
-//                                            imageHeight = size.height
-//                                        }
-//                                    }
-//                                }
-//                                .scaledToFill() // keep correct aspect
-//                                .transition(.fade(duration: 0.25))
-//                                .tag(index)
-//                                .onTapGesture {
-//                                    actionZoomHandle()
-//                                }
+
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
@@ -1286,7 +1294,7 @@ struct ExpandableTextView: View {
         let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         
         VStack(
-            alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading,
+            alignment:  .leading,
             spacing: 4
         ) {
             // MARK: - Main Text
@@ -1296,16 +1304,13 @@ struct ExpandableTextView: View {
                       : .custom("Montserrat", size: 16))
                 .foregroundColor(AppColors.threeText)
                 .lineLimit(expanded ? nil : lineLimit)
-                .multilineTextAlignment(localizationManager.currentLanguage == "ar" ? .trailing : .leading)
-                .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
+                //.background(Color.red)
                 .background(
                     Text(cleanText)
                         .font(localizationManager.currentLanguage == "ar"
                               ? .custom("Rubik", size: 16)
                               : .custom("Montserrat", size: 16))
                         .lineLimit(lineLimit)
-                        //.multilineTextAlignment(localizationManager.currentLanguage == "ar" ? .trailing : .leading)
-                       // .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
                         .background(
                             GeometryReader { geometry in
                                 Color.clear
@@ -1341,11 +1346,10 @@ struct ExpandableTextView: View {
                               : .custom("Montserrat", size: 14))
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.primary)
-                       // .frame(maxWidth: .infinity, alignment: localizationManager.currentLanguage == "ar" ? .trailing : .leading)
                 }
             }
         }
-       // .environment(\.layoutDirection, localizationManager.currentLanguage == "ar" ? .rightToLeft : .leftToRight)
+      
     }
 }
 

@@ -594,7 +594,7 @@
 				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = 2M5DAR43M8;
@@ -639,7 +639,7 @@
 				CODE_SIGN_ENTITLEMENTS = SoraStore/SoraStore.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"SoraStore/Preview Content\"";
 				DEVELOPMENT_TEAM = 2M5DAR43M8;
