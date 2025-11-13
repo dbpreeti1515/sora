@@ -344,6 +344,7 @@ struct ProductDetailView: View {
                 }
             }
             .shimmer()
+            Spacer()
         }
     }
 

@@ -1,6 +1,0 @@
-framework module Pods_SoraStore_SoraStoreUITests {
-  umbrella header "Pods-SoraStore-SoraStoreUITests-umbrella.h"
-
-  export *
-  module * { export * }
-}
